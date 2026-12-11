@@ -352,6 +352,29 @@ test.describe('Map: zoom reveals groups, then nodes', () => {
     await expect(page.locator('.map-group-blob')).toHaveCount(0)
   })
 
+  // Once a graph's regions show, its name moves out above the blob, over open ground: a
+  // click on the name used to fall through to the ground and do nothing. It must open
+  // the graph, as a click on the blob does. The name takes no pointer events itself, so
+  // this clicks the spot it is drawn at.
+  test("clicking a graph's name above its blob opens that graph", async ({ page }) => {
+    await createGraph(page, MAP_GROUPED_YAML)
+    await page.goto('/map')
+    const blob = page.locator('.map-blob', { hasText: 'Zoom Test Graph' })
+    await expect(blob).toBeVisible()
+    await zoomIn(page, 8)
+    await expect(page.locator('.map-group-blob')).toHaveCount(1)
+
+    const label = page.locator('.map-blob-label', { hasText: 'ZOOM TEST GRAPH' })
+    const lb = (await label.boundingBox())!
+    const bb = (await blob.boundingBox())!
+    // The name is above the blob, so this is a click that misses the blob itself.
+    expect(lb.y + lb.height).toBeLessThanOrEqual(bb.y + 4)
+    await expect(page.locator('.map-details')).toHaveCount(0)
+    await page.mouse.click(lb.x + lb.width / 2, lb.y + lb.height / 2)
+    await expect(page.locator('.map-details-title')).toHaveText('Zoom Test Graph')
+    await expect(page).toHaveURL(/\/map#g\//)
+  })
+
   test('graph and group labels center when contents are hidden and move outside when revealed', async ({ page }) => {
     await createGraph(page, MAP_GROUPED_YAML)
     await page.goto('/map')

@@ -701,6 +701,9 @@ export default function MapView({
     }
     return out;
   }, [frames, transform, viewport, insetLeft]);
+  // Mirrored for hitTest, which is stable and reads everything through refs.
+  const titlesRef = useRef(titles);
+  useEffect(() => { titlesRef.current = titles; });
 
   // What part of the world is worth drawing, in world coordinates — and, crucially,
   // SNAPPED, so it holds still while the camera moves inside it.
@@ -776,6 +779,19 @@ export default function MapView({
   const hitTest = useCallback((clientX: number, clientY: number): MapSelection | null => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return null;
+    // A graph's name stands for the graph. At overview altitude it floats above its
+    // blob, out over open ground, so without this a click on the name fell through to
+    // the ground and zoomed out instead of in. Tested first because it is drawn on top.
+    // The box is the one the names are laid out with, padded a little for a finger.
+    const sx = clientX - rect.left;
+    const sy = clientY - rect.top;
+    for (const [entryId, tp] of titlesRef.current) {
+      if (tp.opacity < 0.5) continue;
+      const w = labelWidth(tp.text, tp.fontSize) / 2 + 4;
+      const h = tp.fontSize * 0.7 + 4;
+      if (Math.abs(sx - tp.x) <= w && Math.abs(sy - tp.y) <= h) return { entryId, nodeId: null };
+    }
+
     const t = transformRef.current;
     const worldX = (clientX - rect.left - t.x) / t.scale;
     const worldY = (clientY - rect.top - t.y) / t.scale;
