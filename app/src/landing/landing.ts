@@ -2,4 +2,5 @@
 // no behaviour; this entry only pulls in the same bundled fonts as the viewer, so the page
 // fetches nothing from another host.
 import "../fonts";
+import "../wordmark.css";
 import "./landing.css";

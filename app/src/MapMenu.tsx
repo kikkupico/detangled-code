@@ -16,6 +16,7 @@ import { api } from "./api";
 import { SOURCE_LABEL, SOURCE_TINT } from "./mapGeometry";
 import type { MapEntry, MapEntrySource } from "./mapData";
 import "./MapMenu.css";
+import "./wordmark.css";
 
 const SOURCE_ORDER: MapEntrySource[] = ["device"];
 
@@ -138,7 +139,7 @@ export default function MapMenu({
       >
         <div className="map-menu-head">
           <a href="/" className="map-menu-brand" aria-label="All graphs">
-            <img src="/logo.svg" alt="detangled" className="map-menu-brand-img" />
+            <span className="wordmark map-menu-wordmark"><span className="wordmark-dot wordmark-d">d</span>et<span className="wordmark-dot wordmark-a">a</span>n<span className="wordmark-dot wordmark-g">g</span>led</span>
           </a>
           <button type="button" className="map-menu-close" onClick={onClose} title="Close" aria-label="Close the library">
             <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">

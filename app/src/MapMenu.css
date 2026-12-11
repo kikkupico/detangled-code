@@ -52,12 +52,11 @@
 .map-menu-brand {
   display: inline-flex;
   align-items: center;
+  text-decoration: none;
 }
 
-.map-menu-brand-img {
-  height: 20px;
-  width: auto;
-  display: block;
+.map-menu-wordmark {
+  font-size: 21px;
 }
 
 .map-menu-close {

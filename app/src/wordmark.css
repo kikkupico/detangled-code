@@ -1,0 +1,47 @@
+/* The wordmark: "detangled" set in Outfit SemiBold, with a dot in the bowls of the first
+ * d, the a and the g. Real text rather than a picture of it, so the browser rasterises
+ * it the way it does all text: snapped to the pixel grid, and hinted where the platform
+ * hints, which a scaled-down SVG never is.
+ *
+ * Its own @font-face, bundled like every other font here: the page fetches nothing from
+ * another host. `block` because the dots are placed against Outfit's own bowls, and in a
+ * fallback face they would land beside the letters, not inside them.
+ */
+@font-face {
+  font-family: "Outfit Wordmark";
+  src: url("@fontsource/outfit/files/outfit-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+.wordmark {
+  font-family: "Outfit Wordmark", sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: #18181b;
+}
+
+/* Each dot is placed from its own letter's origin and baseline, in em, so it scales with
+ * the text. The figures are measured from the glyph outlines: the bowl's centre (--x
+ * along, --y above the baseline) and a dot just under half the bowl's inner radius (--r).
+ * An inline box's content area runs from the font's ascent to its descent, and Outfit
+ * gives the same 1em / 0.26em on every platform, so the baseline sits 0.26em above the
+ * span's bottom edge. */
+.wordmark-dot {
+  position: relative;
+}
+.wordmark-dot::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  left: calc(var(--x) - var(--r));
+  bottom: calc(0.26em + var(--y) - var(--r));
+  border-radius: 50%;
+  background: currentColor;
+}
+.wordmark-d, .wordmark-a { --x: 0.2846em; --y: 0.2415em; --r: 0.0588em; }
+.wordmark-g { --x: 0.2797em; --y: 0.2531em; --r: 0.0573em; }
