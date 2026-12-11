@@ -54,6 +54,32 @@ test('the demo map opens with the showcase on it and no server behind it', async
   expect(offsite).toEqual([])
 })
 
+// detangled.dev once served an older detangled, whose data can still fill most of a
+// returning visitor's storage for the origin. The demo used to copy its graphs into that
+// storage and showed only the ones that fitted; it must show them all whatever is left.
+test('the demo shows every pull request even when storage is full', async ({ page }) => {
+  await page.goto('/map')
+  await page.evaluate(() => {
+    localStorage.clear()
+    const chunk = 'x'.repeat(256 * 1024)
+    for (let i = 0; ; i++) {
+      try { localStorage.setItem(`detangled:leftover-${i}`, chunk) } catch { break }
+    }
+    // Room for a little, never for a graph.
+    for (let i = 0; i < 4; i++) localStorage.removeItem(`detangled:leftover-${i}`)
+    const small = 'x'.repeat(1024)
+    for (let i = 0; ; i++) {
+      try { localStorage.setItem(`detangled:leftover-small-${i}`, small) } catch { break }
+    }
+  })
+  await page.reload()
+  await expect(page.getByText(`${SHOWCASE.length} graphs`)).toBeVisible()
+  await expect(page.locator('.map-blob')).toHaveCount(SHOWCASE.length)
+  // And each opens, the last of them included.
+  await page.goto(`/map#g/${SHOWCASE[SHOWCASE.length - 1].id}`)
+  await expect(page.locator('.map-details-title')).toContainText(SHOWCASE[SHOWCASE.length - 1].graphTitle.slice(0, 20))
+})
+
 test('a showcase card opens its pull request on the map', async ({ page }) => {
   await page.goto('/')
   await page.locator('a.pr').first().click()

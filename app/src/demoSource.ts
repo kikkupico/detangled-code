@@ -14,13 +14,9 @@ export function loadDemoGraphs(): void {
   for (const pr of SHOWCASE) {
     const yaml = graphs[`./demo/graphs/${pr.id}.yaml`];
     if (!yaml) continue;
-    // Rewritten only when the graph has changed, so a returning visitor's "recently
-    // opened" order survives a reload.
+    // Held in memory (see storage.ts), so this cannot run out of room. The index entry
+    // is kept as it was, so a returning visitor's "recently opened" order survives.
     if (loadLocalGraph(pr.id) === yaml && getLocalGraphEntry(pr.id)?.title === pr.graphTitle) continue;
-    try {
-      saveLocalGraph(pr.id, pr.graphTitle, yaml);
-    } catch {
-      return; // storage is full or off: the map opens with what it has
-    }
+    saveLocalGraph(pr.id, pr.graphTitle, yaml);
   }
 }
