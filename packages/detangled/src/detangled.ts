@@ -118,9 +118,11 @@ export function renderDetangled(a: Analysis, range: Range, title?: string, pr?: 
     }
     return out;
   };
+  // The first full tour is the one the viewer opens on, so it is the CLI's own order:
+  // bottom up, each change after what it uses, as the terminal prints it.
   const tours: [string, number[]][] = [
-    ['Top down', inline(a.topDown)],
     ['Bottom up', inline(a.order.map((o) => o.index))],
+    ['Top down', inline(a.topDown)],
     ['File order', a.order.slice().sort(byPath).map((o) => o.index)],
     ['Smallest first', a.order.slice().sort(bySize(1)).map((o) => o.index)],
     ['Largest first', a.order.slice().sort(bySize(-1)).map((o) => o.index)],

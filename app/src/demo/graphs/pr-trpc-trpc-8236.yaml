@@ -20,10 +20,10 @@ meta:
       - { path: "www/v11/docs/client/links/retryLink.md", status: modified, added: 38, removed: 0, decls: 0, role: other, node: n15_retrylink_md }
   start: [n1_retryfnoptions, n4_links_that_give_the_operation_to, n8_factory]
   tours:
-    - title: "Top down"
-      nodes: [n7_createtrpcclient, n6_retrylink, n5_retrylinkcontext, n13_imports, n3_retrylinkoptions, n2_retryfn, n1_retryfnoptions, n14_links_md, n15_retrylink_md, n4_links_that_give_the_operation_to, n8_factory, n9_approuter, n12_a_retry_flag_added_to_operationc, n11_a_context_retry_that_isn_t_a_fun, n10_context_retry_replaces_the_link_]
     - title: "Bottom up"
       nodes: [n1_retryfnoptions, n2_retryfn, n3_retrylinkoptions, n5_retrylinkcontext, n6_retrylink, n7_createtrpcclient, n13_imports, n14_links_md, n15_retrylink_md, n4_links_that_give_the_operation_to, n8_factory, n9_approuter, n12_a_retry_flag_added_to_operationc, n11_a_context_retry_that_isn_t_a_fun, n10_context_retry_replaces_the_link_]
+    - title: "Top down"
+      nodes: [n7_createtrpcclient, n6_retrylink, n5_retrylinkcontext, n13_imports, n3_retrylinkoptions, n2_retryfn, n1_retryfnoptions, n14_links_md, n15_retrylink_md, n4_links_that_give_the_operation_to, n8_factory, n9_approuter, n12_a_retry_flag_added_to_operationc, n11_a_context_retry_that_isn_t_a_fun, n10_context_retry_replaces_the_link_]
     - title: "File order"
       nodes: [n4_links_that_give_the_operation_to, n7_createtrpcclient, n13_imports, n8_factory, n9_approuter, n10_context_retry_replaces_the_link_, n11_a_context_retry_that_isn_t_a_fun, n12_a_retry_flag_added_to_operationc, n2_retryfn, n5_retrylinkcontext, n3_retrylinkoptions, n1_retryfnoptions, n6_retrylink, n14_links_md, n15_retrylink_md]
     - title: "Smallest first"

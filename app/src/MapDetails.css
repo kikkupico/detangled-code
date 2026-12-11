@@ -243,6 +243,12 @@
   white-space: nowrap;
 }
 
+/* Figures that change as the reader scrolls hold their width, so the line doesn't
+   shuffle under the eye each time the count goes up. */
+.map-details-bar-position {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Sitting over prose while the bar itself is transparent, so it carries its own disc
    the way a floating control on the map does. */
 .map-details-dropdown-toggle {
@@ -337,17 +343,6 @@
   color: var(--bg-color);
 }
 
-/* The transport dock floats across the card's bottom edge (see .map-transport below) and
-   stays up even while this dropdown is open — Listen lives in here, and the dock is what
-   steps a tour once it's started. This keeps a long dropdown's last rows from settling
-   underneath the dock, where its higher stacking would swallow taps meant for them. Now
-   that the dock is a row along the bottom rather than a column up the side, what has to
-   be cleared is its height (60px at the largest rung) plus the gap it holds off the
-   bottom edge — re-measure if the dock's padding or button size changes again. */
-.map-details-dropdown--with-transport {
-  padding-bottom: 92px;
-}
-
 .map-details-dropdown-close {
   display: block;
   width: 100%;
@@ -371,137 +366,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .map-details-dropdown { animation: none; }
-}
-
-/* ── The tour transport ────────────────────────────────────────────────────────
-   Moved here from the seam it used to share with every other graph's own transport —
-   this one belongs to whichever graph is open, so it belongs on the card. It stays out
-   of the way until the reader has scrolled past the Read button that starts the same
-   tour (see `condensed` at the call site), and it is always this one horizontal row —
-   the phone override below only resizes it, it never reflows it into a column. */
-.map-transport {
-  position: absolute;
-  /* Centred across the panel and sitting near its bottom edge, where a transport belongs
-     and where a thumb already is on a phone (the sheet's bottom is the screen's). `bottom`
-     resolves against the padding box, so the sheet's own safe-area padding holds it clear
-     of a home indicator without this rule having to know about one. */
-  left: 50%;
-  bottom: var(--space-4);
-  transform: translateX(-50%);
-  z-index: 7;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  /* The one place the dock's size is stated. Everything below reads these, so the phone
-     overrides are three numbers rather than a second copy of the layout. */
-  --tp-btn: 35px;
-  --tp-icon: 19px;
-  --tp-count: 12px;
-  --tp-count-pad: var(--space-2);
-  gap: 4px;
-  /* Wider than it is tall: the row starts and ends on a round button, and the pill's own
-     ends are half-circles, so an equal inset would read as crowding at the two corners
-     where the two curves come closest. */
-  padding: var(--space-2) var(--space-4);
-  /* A pill: the radius is larger than half the row's height at every size below, so the
-     ends are always full half-circles however tall the buttons inside make it. */
-  border-radius: var(--radius-full);
-  /* Its own keyframes, not the dropdown's: an animation's `transform` replaces the
-     rule's for as long as it runs rather than composing with it, so borrowing
-     map-details-dropdown-in (which animates to a bare `translateY(0)`) would fight the
-     `translateX(-50%)` centering above for the animation's own 0.15s — the dock would
-     appear off to one side and then jump into centre the instant the animation ended. */
-  animation: map-transport-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Rises into place from just below, the direction it now comes from. */
-@keyframes map-transport-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-/* A square of a stated size rather than a glyph plus padding: the hit area is the thing
-   being sized here (a thumb has to land on it), and driving it off the icon means every
-   size change has to be made twice, in two units, to keep the target from drifting. */
-.map-transport-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  width: var(--tp-btn);
-  height: var(--tp-btn);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
-  /* Named rather than `all`, like every other transition in this file. `all` also caught
-     the button's own geometry, which is set per rung of the size ladder below — so
-     crossing a breakpoint (a rotation, a resized window, a phone's URL bar coming and
-     going) animated all five buttons between sizes over 150ms instead of just being the
-     other size. Only the three properties hover and :disabled actually change belong
-     here. */
-  transition: background-color var(--transition-fast), color var(--transition-fast),
-    opacity var(--transition-fast);
-  color: var(--text-primary);
-}
-
-/* Overrides the width/height attributes on the glyphs themselves (MapDetails.tsx), which
-   are only there to give the SVG an intrinsic size to fall back on. */
-.map-transport-btn svg {
-  width: var(--tp-icon);
-  height: var(--tp-icon);
-}
-
-.map-transport-btn:hover:not(:disabled) {
-  background: var(--bg-color);
-  color: var(--brand-color);
-}
-
-.map-transport-btn:disabled {
-  opacity: 0.15;
-  cursor: not-allowed;
-}
-
-/* Position readout, reading across with the row: plain "1/3" on one line. The stacked
-   version this replaces had to draw its separator as a rule, since a slash between two
-   numbers one above the other means nothing; along a row the slash is the separator, and
-   is far easier to pick out over moving prose than a hairline was. */
-.map-transport-count {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  /* No gap: "3/14" is one token, not three, and a mono face already sets the slash off
-     from the digits either side of it. */
-  gap: 0;
-  padding: 0 var(--tp-count-pad);
-  font-family: var(--font-mono);
-  font-size: var(--tp-count);
-  font-weight: 700;
-  color: var(--text-muted);
-  white-space: nowrap;
-  /* Held at the width of the widest thing it will ever say, so the dock around it is one
-     size for a whole tour instead of growing a digit at a time as the reader steps. The
-     character count comes from the call site (--tp-count-chars, "<total>/<total>"), and
-     `ch` is exactly a digit here because the face is monospaced — the slash measures the
-     same as a digit in it, so the reservation is the string, not an estimate of it. The
-     3-character fallback covers the frame before the inline style lands. Padding is added
-     back on because box-sizing is border-box app-wide (index.css), which would otherwise
-     have min-width eating it. The numbers sit centred in whatever slack is left. */
-  min-width: calc(var(--tp-count-chars, 3) * 1ch + var(--tp-count-pad) * 2);
-  justify-content: center;
-}
-
-/* Reads in the same ink as the numbers it separates. It kept --border-med from the days
-   when it was a drawn hairline rather than a character, and a hairline grey slash over a
-   frosted pill is invisible — which is the same as having no separator at all. Lighter
-   only in weight, so "3" and "14" still carry the readout. */
-.map-transport-count-sep {
-  font-weight: 400;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .map-transport { animation: none; }
 }
 
 .map-details-scroll {

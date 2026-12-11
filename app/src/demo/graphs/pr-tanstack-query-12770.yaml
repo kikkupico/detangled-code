@@ -22,10 +22,10 @@ meta:
       - { path: "packages/query-core/src/query.ts", status: modified, added: 25, removed: 47, decls: 4, role: source, node: file_packages_query_core_src_query_ts }
   start: [n1_fetchcontext, n2_infinitequerybehavior, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n11_should_declare_exactly_its_own_k, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a, n17_infinite_fetch_setup_md]
   tours:
-    - title: "Top down"
-      nodes: [n6_imports, n7_imports, n2_infinitequerybehavior, n3_createinfinitefetch, n15_imports, n10_should_surface_the_abort_reason_, n4_querybehavior, n16_imports, n5_query_fetch, n1_fetchcontext, n12_querybehavior, n17_infinite_fetch_setup_md, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n11_should_declare_exactly_its_own_k, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a]
     - title: "Bottom up"
       nodes: [n1_fetchcontext, n2_infinitequerybehavior, n3_createinfinitefetch, n15_imports, n10_should_surface_the_abort_reason_, n4_querybehavior, n16_imports, n5_query_fetch, n12_querybehavior, n6_imports, n7_imports, n17_infinite_fetch_setup_md, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n11_should_declare_exactly_its_own_k, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a]
+    - title: "Top down"
+      nodes: [n6_imports, n7_imports, n2_infinitequerybehavior, n3_createinfinitefetch, n15_imports, n10_should_surface_the_abort_reason_, n4_querybehavior, n16_imports, n5_query_fetch, n1_fetchcontext, n12_querybehavior, n17_infinite_fetch_setup_md, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n11_should_declare_exactly_its_own_k, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a]
     - title: "File order"
       nodes: [n17_infinite_fetch_setup_md, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n15_imports, n10_should_surface_the_abort_reason_, n16_imports, n11_should_declare_exactly_its_own_k, n12_querybehavior, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a, n6_imports, n2_infinitequerybehavior, n3_createinfinitefetch, n7_imports, n1_fetchcontext, n4_querybehavior, n5_query_fetch]
     - title: "Smallest first"

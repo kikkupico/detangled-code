@@ -17,7 +17,7 @@ import {
   type Box, type Frame, type TitlePlacement, type Transform,
 } from "./mapGeometry";
 import { snippetAround } from "./search";
-import { defaultTourId, tourStops, tourTitle } from "./tours";
+import { defaultTourId, tourStops } from "./tours";
 import { buildMemberOf } from "./viewGraph";
 import { isLite } from "./perf";
 
@@ -255,9 +255,6 @@ export default function MapView({
   /** True while "show all graphs" is still waiting for the outer tiers to arrive, and the
    *  framing should follow them out. */
   const [refitting, setRefitting] = useState(false);
-  // Read by callbacks that must not change identity with every step of the tour.
-  const tourRef = useRef<ActiveTour | null>(null);
-  useEffect(() => { tourRef.current = tour; });
   useEffect(() => {
     let cancelled = false;
      
@@ -1141,17 +1138,6 @@ export default function MapView({
     setPendingFocus(null);
   }, [pendingFocus, placed, detailTick, focusEntity]);
 
-  // Moving to a stop is one action, not an effect: it sets where we are in the tour and
-  // flies the camera there, and everything else — the column scrolling, the marker on the
-  // map — falls out of the selection focusEntity sets. Only the WAITING between stops needs
-  // a timer.
-  const goToStop = useCallback((index: number) => {
-    const t = tourRef.current;
-    if (!t || index < 0 || index >= t.stops.length) return;
-    setTour({ ...t, index });
-    focusEntity(t.entryId, t.stops[index]);
-  }, [focusEntity]);
-
   const stopTour = useCallback(() => { setTour(null); }, []);
   // showWholeMap is declared before this and has to be able to end a tour; a ref keeps
   // the two from having to be ordered around each other.
@@ -1297,75 +1283,18 @@ export default function MapView({
     const px = GRID_BASE * k * transform.scale;
     return Number.isFinite(px) && px > 1 ? px : GRID_TARGET_PX;
   }, [transform.scale]);
-  const activeTransport = useMemo(() => {
+  // Where the reader is along the column's order: the selected change, counted in the
+  // loaded tour's order, or the default tour's when none is loaded. The column reads in
+  // that same order (tourReadingOrder), so the count matches what the reader sees.
+  const readingPosition = useMemo(() => {
     void detailTick;
     if (!selection) return null;
     const detail = getDetail(selection.entryId);
-    // The graph's default tour is a cover-to-cover authored one if it has one, and the
-    // full walkthrough otherwise — never just whatever tours[0] is.
-    const defaultId = detail ? defaultTourId(detail.graph) : "topological";
-    const defaultTitle = detail ? tourTitle(detail.graph, defaultId) : "Full walkthrough";
-    const resolvedStops = detail ? tourStops(detail.graph, defaultId, { testsLast }) : [];
-
+    if (!detail) return null;
     const currentTour = (tour && tour.entryId === selection.entryId) ? tour : null;
-    const stops = currentTour ? currentTour.stops : resolvedStops;
-    // Which stop the transport says the reader is on. Derived from the SELECTION wherever
-    // the selection names one of the stops, not from the loaded tour's own cursor: the
-    // selection is what every other way of moving through a graph writes to — a tap on
-    // the terrain, a search hit, a link in the prose, and now scrolling the column with
-    // the tether on — and a readout that only ever moved when the transport's own buttons
-    // were pressed would sit on stop 3 while the reader was plainly reading stop 9. The
-    // step buttons below read this same number, so stepping goes on from where the reader
-    // actually is rather than from wherever the tour was abandoned.
-    const selectedIdx = selection.nodeId ? stops.indexOf(selection.nodeId) : -1;
-    const index = selectedIdx >= 0 ? selectedIdx
-      : currentTour ? currentTour.index
-      : 0;
-    const total = stops.length;
-
-    return {
-      title: currentTour?.title ?? defaultTitle,
-      index,
-      total,
-      onFirst: () => {
-        if (currentTour) goToStop(0);
-        else if (stops.length > 0) {
-          setTour({ entryId: selection.entryId, tourId: defaultId, title: defaultTitle, stops, index: 0 });
-          focusEntity(selection.entryId, stops[0]);
-        }
-      },
-      onPrev: () => {
-        const prevIdx = index - 1;
-        if (prevIdx >= 0 && prevIdx < stops.length) {
-          if (currentTour) goToStop(prevIdx);
-          else {
-            setTour({ entryId: selection.entryId, tourId: defaultId, title: defaultTitle, stops, index: prevIdx });
-            focusEntity(selection.entryId, stops[prevIdx]);
-          }
-        }
-      },
-      onNext: () => {
-        const nextIdx = index + 1;
-        if (nextIdx < stops.length) {
-          if (currentTour) goToStop(nextIdx);
-          else {
-            setTour({ entryId: selection.entryId, tourId: defaultId, title: defaultTitle, stops, index: nextIdx });
-            focusEntity(selection.entryId, stops[nextIdx]);
-          }
-        }
-      },
-      onLast: () => {
-        const lastIdx = stops.length - 1;
-        if (lastIdx >= 0) {
-          if (currentTour) goToStop(lastIdx);
-          else {
-            setTour({ entryId: selection.entryId, tourId: defaultId, title: defaultTitle, stops, index: lastIdx });
-            focusEntity(selection.entryId, stops[lastIdx]);
-          }
-        }
-      },
-    };
-  }, [selection, tour, detailTick, goToStop, focusEntity, testsLast]);
+    const stops = currentTour ? currentTour.stops : tourStops(detail.graph, defaultTourId(detail.graph), { testsLast });
+    return { index: selection.nodeId ? stops.indexOf(selection.nodeId) : -1, total: stops.length };
+  }, [selection, tour, detailTick, testsLast]);
 
   // ---------------------------------------------------------------------------
   // The route, both ways.
@@ -1492,7 +1421,7 @@ export default function MapView({
         onStartTour={(tourId, title) => startTour(selection.entryId, tourId, title)}
         // No stepper dock on a phone: the sheet is already the thumb's whole surface, and
         // scrolling the column is how a reader moves through it there.
-        transport={isMobile ? undefined : activeTransport}
+        position={readingPosition}
         activeTourId={tour?.entryId === selectedEntry.id ? (tour.tourId ?? tour.title) : undefined}
         // Mobile only: the sheet's own two states with content on screen, and the steps
         // between them now that there's no seam left to drag it there. The grip walks
@@ -1511,7 +1440,7 @@ export default function MapView({
       />
     );
 
-  }, [selection, selectedEntry, detailTick, dividerOn, isMobile, tour, activeTransport,
+  }, [selection, selectedEntry, detailTick, dividerOn, isMobile, tour, readingPosition,
       selectNodeHere, startTour, stopTour, split, tetherNodeHere, testsLast, toggleTestsLast]);
 
   const gridTransform = `translate(${transform.x} ${transform.y}) rotate(${GRID_ANGLE})`;

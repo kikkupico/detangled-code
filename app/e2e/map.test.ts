@@ -2,14 +2,10 @@ import { test, expect } from './fixtures'
 import type { Page } from '@playwright/test'
 import { createGraph, MINIMAL_YAML } from './helpers'
 
-// The tour transport now lives on the card itself, and only stays on screen for as long
-// as an actual scroll is happening (see MapDetails' own `scrolling` state) — so any test
-// that steps a tour by hand has to trigger a genuine scroll event, not just set scrollTop
-// to a value it may already be at (selecting a tour scrolls to its first stop on its own,
-// which can already leave the column at its max scroll — setting the same value again
-// fires no 'scroll' event at all). Nudging off the very bottom and back is guaranteed to
-// move every time, however far the reader already is.
-const revealTransport = (page: Page) =>
+// Scrolls the card out of reach so the bar over the column condenses, with a genuine
+// scroll event: setting scrollTop to a value it is already at fires none, so this nudges
+// off the very bottom when it is already there.
+const condenseBar = (page: Page) =>
   page.locator('.map-details-scroll').evaluate((el) => {
     const max = el.scrollHeight - el.clientHeight
     el.scrollTop = el.scrollTop >= max ? Math.max(0, max - 1) : max
@@ -733,43 +729,25 @@ test.describe('Map: tours walk the terrain', () => {
     ])
   })
 
-  test('a tour moves the camera and the column together; stepping tracks both', async ({ page }) => {
+  test('a tour moves the camera and the column together; the bar counts where the reader is', async ({ page }) => {
     await createGraph(page, MAP_TOUR_YAML)
     await page.goto('/map')
     await page.locator('.map-blob').first().click()
     await page.locator('.header-tour-selector-btn').click()
     await page.locator('.header-menu--selector .header-menu-item', { hasText: 'The short way' }).click()
 
-    // The transport is a step further down the card now — scroll to it, the way a
-    // reader would once Read (up top) has already framed the first stop.
-    await revealTransport(page)
-
-    // Stop one: the map picks the node out, the column marks it.
-    await expect(page.locator('.map-transport-count')).toHaveText('1/3')
+    // Stop one: the map picks the node out, the column marks it, the bar counts it.
     await expect(page.locator('.map-node--selected')).toHaveCount(1)
     await expect(page.locator('.map-details-section--current')).toContainText('Intro')
+    await expect(page.locator('.map-details-bar-position')).toHaveText(' · 1 of 3')
 
-    // Stepping by hand moves both.
-    await page.getByLabel('Next stop').click()
-    await revealTransport(page)
-    await expect(page.locator('.map-transport-count')).toHaveText('2/3')
-    await expect(page.locator('.map-details-section--current')).toContainText('Alpha')
+    // Any other way of moving keeps the count: a node picked on the map.
+    await page.locator('.map-svg .map-node[data-node-id="beta"]').click()
+    await expect(page.locator('.map-details-section--current')).toContainText('Beta')
+    await expect(page.locator('.map-details-bar-position')).toHaveText(' · 3 of 3')
 
-    await page.getByLabel('Previous stop').click()
-    await revealTransport(page)
-    await expect(page.locator('.map-transport-count')).toHaveText('1/3')
-    await expect(page.locator('.map-details-section--current')).toContainText('Intro')
-
-    // First and last buttons jump across the tour; end tour button is removed.
-    await page.getByLabel('Last stop').click()
-    await revealTransport(page)
-    await expect(page.locator('.map-transport-count')).toHaveText('3/3')
-    await page.getByLabel('First stop').click()
-    await revealTransport(page)
-    await expect(page.locator('.map-transport-count')).toHaveText('1/3')
-    await expect(page.getByLabel('End tour')).toHaveCount(0)
-    await expect(page.locator('.map-transport')).toBeVisible()
-    await expect(page.locator('.map-details')).toBeVisible()
+    // The tour's step buttons are gone: scrolling, with the map tethered, steps it.
+    await expect(page.getByLabel('Next stop')).toHaveCount(0)
   })
 })
 
@@ -1039,11 +1017,8 @@ nodes:
     await expect(page.locator('.map-svg .map-node--selected')).toHaveAttribute('data-node-id', 'beta')
     await expect(page.locator('.map-details-scroll .map-details-section--current')).toHaveAttribute('data-node-id', 'beta')
 
-    // The transport's readout is a statement about where the reader is, so it moves with
-    // them: tethering to the last section puts it on the last stop, without anyone having
-    // pressed a step button. (It is on screen at all because the scroll just now revealed
-    // it — see `revealTransport`.)
-    await expect(page.locator('.map-transport-count')).toHaveText('3/3')
+    // The bar's count is a statement about where the reader is, so it moves with them.
+    await expect(page.locator('.map-details-bar-position')).toHaveText(' · 3 of 3')
 
     // And the selection travelling back never moved the column off where it was left.
     await page.waitForTimeout(400)
@@ -1451,23 +1426,6 @@ test.describe('Map: the search box before anything is typed', () => {
 })
 
 test.describe('Map: the sheet on a narrow screen', () => {
-  test('a phone gets no tour stepper dock, even scrolling a tour at full height', async ({ page }) => {
-    await createGraph(page, MAP_TOUR_YAML)
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/map')
-    await page.locator('.map-blob').first().click()
-    await expect(page.locator('.map-details')).toBeVisible()
-    await page.locator('.header-tour-selector-btn').first().click()
-    await page.locator('.header-menu--selector .header-menu-item', { hasText: 'The short way' }).click()
-    await swipeUpHandle(page)
-    await expect.poll(async () => (await page.locator('.map-details').boundingBox())?.height).toBeGreaterThan(800)
-    // Checked at once, not with a retrying expect: the dock hides itself again a moment
-    // after the scroll stops, so waiting would pass whether or not it ever appeared.
-    await revealTransport(page)
-    await page.waitForTimeout(100)
-    expect(await page.locator('.map-transport').count()).toBe(0)
-  })
-
   test('the handle expands the sheet to full height, and stays a grip there', async ({ page }) => {
     await createGraph(page, MINIMAL_YAML.replace('E2E Test Graph', 'Sheet Graph'))
     await page.setViewportSize({ width: 390, height: 844 })
@@ -1583,7 +1541,7 @@ nodes:
     await swipeUpHandle(page)
     await expect.poll(async () => (await page.locator('.map-details').boundingBox())?.height).toBeGreaterThan(before.height + 200)
 
-    await revealTransport(page)
+    await condenseBar(page)
     await page.getByLabel('Graph controls').click()
     await page.getByRole('button', { name: 'Close this graph' }).click()
     await expect(page.locator('.map-details')).toHaveCount(0)
@@ -1598,13 +1556,10 @@ nodes:
   })
 })
 
-test.describe('Map: the column and the transport agree', () => {
-  // The user-visible half of the ordering fix: whatever the transport calls stop 1 is
-  // the section the column starts with. It used to be able to name a different node —
-  // the column was always the topological listing while the transport walked whichever
-  // tour was loaded, and even on the same tour only the column pulled group headings in
-  // front of their members.
-  test('stop one is the first section of the column', async ({ page }) => {
+test.describe('Map: the column and the count agree', () => {
+  // Whatever the bar counts as 1 is the section the column starts with, and the count
+  // runs over the whole column, not some shorter route through it.
+  test('the first section of the column is 1 of all of them', async ({ page }) => {
     await createGraph(page, `meta:
   title: Agreeing Graph
 nodes:
@@ -1618,20 +1573,14 @@ nodes:
     await page.goto('/map')
     await page.locator('.map-blob').first().click()
     await expect(page.locator('.map-details-title')).toHaveText('Agreeing Graph')
+    // On the graph itself there is no position to give.
+    await expect(page.locator('.map-details-bar-position')).toHaveCount(0)
 
     const first = await page.locator('.map-details-section').first().getAttribute('data-node-id')
-
-    await revealTransport(page)
-    // Forward, then back to the top: "First stop" is disabled while the transport is
-    // already parked on stop one, which is exactly where a freshly opened graph sits.
-    await page.getByLabel('Next stop').click()
-    await revealTransport(page)
-    await page.getByLabel('First stop').click()
+    await page.locator(`.map-svg .map-node[data-node-id="${first}"]`).click()
     await expect(page.locator('.map-details-section--current')).toHaveAttribute('data-node-id', first!)
-    // Every section of the graph is a stop of the tour it opens on, so the readout counts
-    // the column rather than some shorter route through it.
-    await expect(page.locator('.map-transport-count'))
-      .toHaveText(`1/${await page.locator('.map-details-section').count()}`)
+    await expect(page.locator('.map-details-bar-position'))
+      .toHaveText(` · 1 of ${await page.locator('.map-details-section').count()}`)
   })
 })
 

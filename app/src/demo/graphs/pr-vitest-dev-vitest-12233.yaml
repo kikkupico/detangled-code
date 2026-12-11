@@ -18,10 +18,10 @@ meta:
       - { path: "test/e2e/test/prewarm-worker-start.test.ts", status: added, added: 91, removed: 0, decls: 2, role: test, node: file_test_e2e_test_prewarm_worker_start_test_ts }
   start: [n1_pool_schedule, n2_poolrunner_prewarming, n4_builtinviteenvironments, n5_modulefetcher, n7_normalizeddistdir, n10_methodsoptions, n13_imports, n14_runprewarmtest]
   tours:
-    - title: "Top down"
-      nodes: [n1_pool_schedule, n3_poolrunner_constructor, n9_poolrunner_prewarm, n4_builtinviteenvironments, n2_poolrunner_prewarming, n11_createmethodsrpc, n10_methodsoptions, n6_createmodulefetcher, n5_modulefetcher, n8_prewarmmodulegraph, n7_normalizeddistdir, n12_imports, n13_imports, n14_runprewarmtest, n15_imports]
     - title: "Bottom up"
       nodes: [n1_pool_schedule, n2_poolrunner_prewarming, n3_poolrunner_constructor, n4_builtinviteenvironments, n5_modulefetcher, n6_createmodulefetcher, n7_normalizeddistdir, n8_prewarmmodulegraph, n9_poolrunner_prewarm, n10_methodsoptions, n11_createmethodsrpc, n12_imports, n13_imports, n14_runprewarmtest, n15_imports]
+    - title: "Top down"
+      nodes: [n1_pool_schedule, n3_poolrunner_constructor, n9_poolrunner_prewarm, n4_builtinviteenvironments, n2_poolrunner_prewarming, n11_createmethodsrpc, n10_methodsoptions, n6_createmodulefetcher, n5_modulefetcher, n8_prewarmmodulegraph, n7_normalizeddistdir, n12_imports, n13_imports, n14_runprewarmtest, n15_imports]
     - title: "File order"
       nodes: [n1_pool_schedule, n12_imports, n4_builtinviteenvironments, n2_poolrunner_prewarming, n3_poolrunner_constructor, n9_poolrunner_prewarm, n13_imports, n10_methodsoptions, n5_modulefetcher, n7_normalizeddistdir, n6_createmodulefetcher, n11_createmethodsrpc, n8_prewarmmodulegraph, n15_imports, n14_runprewarmtest]
     - title: "Smallest first"

@@ -61,7 +61,7 @@ detangled app --host 0.0.0.0    # ... reachable from your other devices, after p
 
 `--open` turns each range into a Detangled graph (folders and files as groups, changed
 declarations as nodes, dependencies as edges, each node holding its slice of the diff,
-syntax-highlighted, readable in five orders: top down (the default), bottom up, by file,
+syntax-highlighted, readable in five orders: bottom up (the default, as the terminal prints it), top down, by file,
 smallest change first and largest first) and serves the viewer from `app/dist` on `127.0.0.1` until you press
 Ctrl-C. The server answers only to its own host name, and the page fetches nothing from
 anywhere else: fonts, the highlighter and its grammars are all bundled. It always uses

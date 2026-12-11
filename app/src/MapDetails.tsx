@@ -15,20 +15,13 @@ export interface MapSelection {
   nodeId: string | null;
 }
 
-/** The tour transport: which stop the graph is on, and the handful of things that move
- *  it. Built by MapView (it is the one place that knows both the tour and the camera),
- *  and rendered here as a dock that only appears once the card itself has scrolled out
- *  of reach (see `condensed` below) — at the top of the column the Read button already
- *  starts the same tour, and a second set of transport controls sitting over it would be
- *  chrome for chrome's sake. */
-export interface TourTransport {
-  title?: string;
+/** Where the reader is in the column's order: the change selected, counted along it.
+ *  Built by MapView, which knows the selection and the order; shown in the bar over the
+ *  column. `index` is -1 while nothing in the order is selected (the graph itself, or a
+ *  group), when there is no position to report. */
+export interface ReadingPosition {
   index: number;
   total: number;
-  onFirst: () => void;
-  onPrev: () => void;
-  onNext: () => void;
-  onLast: () => void;
 }
 
 interface Props {
@@ -47,10 +40,8 @@ interface Props {
   onClose?: () => void;
   /** Load one of the graph's tours: the camera frames its first stop. */
   onStartTour: (tourId: string, title: string) => void;
-  /** The tour's step controls. Null outside a selection; MapView builds one fresh
-   *  transport per selected graph whether or not a tour is loaded, since stepping is what
-   *  starts one. */
-  transport?: TourTransport | null;
+  /** Which change the reader is on, out of how many. Null outside a selection. */
+  position?: ReadingPosition | null;
   activeTourId?: string;
   /** Mobile only: which of the sheet's two visible-content states this is — the fixed
    *  peek height once something is selected, or the full height that hides the map. Absent
@@ -101,13 +92,6 @@ function readTethered(): boolean {
 /** See the note at the call site. */
 const LONG_COLUMN = 40;
 
-/** How long the transport dock lingers after the last scroll event (see `scheduleHide`
- *  below) versus after a direct tap on one of its own buttons — a tap gets the reader's
- *  attention already on the dock, so it earns a much longer hold than a passing scroll
- *  ever needs. */
-const SCROLL_HOLD_MS = 1200;
-const SCROLL_HOLD_BUTTON_MS = 4000;
-
 export default function MapDetails({
   entry,
   detail,
@@ -115,7 +99,7 @@ export default function MapDetails({
   onSelectNode,
   onClose,
   onStartTour,
-  transport,
+  position,
   activeTourId,
   sheetState,
   onExpandSheet,
@@ -307,23 +291,15 @@ export default function MapDetails({
   // is nowhere further for the reader to go, so whatever of the card is still peeking in
   // is as gone as it is ever going to get.
   const cardIntersectingRef = useRef(true);
-  // Whether there's a long region left to scroll through — measured, not counted: three
-  // nodes of dense prose is a longer scroll than fifty one-liners, and it's the scroll the
-  // transport dock is a control FOR (see the dock below), not the node count. "Long" means
-  // more than one screen still left beyond the first, so a graph that fits in a glance
-  // never earns a dock it has no use for.
-  const [hasLongScroll, setHasLongScroll] = useState(false);
   // Reads the scroll metrics LIVE rather than off a ref the scroll handler maintains:
   // "bottomed out" is a fact about the scroller's current height, and that changes without
   // any scroll event at all — a window resize, or the detail arriving and growing the
   // column under a reader who is already parked at the end. A ref written only on scroll
-  // would keep answering with whatever was true the last time a finger moved. Same for
-  // `hasLongScroll`, computed alongside it from the same live measurement.
+  // would keep answering with whatever was true the last time a finger moved.
   const recomputeCondensed = useCallback(() => {
     const el = scrollRef.current;
     const atMax = el !== null && el.scrollTop >= el.scrollHeight - el.clientHeight - 1;
     setCondensed(!cardIntersectingRef.current || atMax);
-    if (el) setHasLongScroll(el.scrollHeight - el.clientHeight > el.clientHeight);
   }, []);
   useEffect(() => {
     const root = scrollRef.current;
@@ -357,62 +333,12 @@ export default function MapDetails({
     return () => { observer.disconnect(); resize.disconnect(); };
   }, [recomputeCondensed]);
 
-  // The transport dock is a control for the scroll gesture itself, not for the stop the
-  // reader has landed on — so it only belongs on screen while a scroll is actually
-  // happening, the way a scrollbar thumb does. It lingers a moment after the last scroll
-  // event rather than vanishing the instant motion stops, since a reader who just
-  // scrolled to reach it needs a moment to actually tap it.
-  const [scrolling, setScrolling] = useState(false);
-  // `scheduleHide` only ever pushes the hide time LATER, never sooner: a tap on the dock
-  // itself (see SCROLL_HOLD_BUTTON_MS below) asks for a much longer hold than a passing
-  // scroll event does, and that scroll the tap's own step causes — every step re-centers
-  // the reader on the new stop — would otherwise land right after the tap and clobber the
-  // long hold with the short default before the reader's finger has even left the button.
-  const hideAtRef = useRef(0);
-  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // A pointer resting on the dock (hovering, or a finger held down on it) is itself
-  // attention on it — `scheduleHide` bails out entirely while this is true, so nothing
-  // can time it out from under a reader whose hand is already there. Released by
-  // `onDockRelease` below, which restarts the countdown at the long, button-tap hold.
-  const dockHeldRef = useRef(false);
-  const scheduleHide = useCallback((ms: number) => {
-    if (dockHeldRef.current) return;
-    const at = Date.now() + ms;
-    if (at < hideAtRef.current) return;
-    hideAtRef.current = at;
-    setScrolling(true);
-    if (hideTimerRef.current !== undefined) clearTimeout(hideTimerRef.current);
-    hideTimerRef.current = setTimeout(() => {
-      hideAtRef.current = 0;
-      setScrolling(false);
-    }, ms);
-  }, []);
-  const onDockEngage = useCallback(() => {
-    dockHeldRef.current = true;
-    hideAtRef.current = 0;
-    if (hideTimerRef.current !== undefined) {
-      clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = undefined;
-    }
-    setScrolling(true);
-  }, []);
-  const onDockRelease = useCallback(() => {
-    dockHeldRef.current = false;
-    scheduleHide(SCROLL_HOLD_BUTTON_MS);
-  }, [scheduleHide]);
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const onScroll = () => {
-      recomputeCondensed();
-      scheduleHide(SCROLL_HOLD_MS);
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      el.removeEventListener("scroll", onScroll);
-      if (hideTimerRef.current !== undefined) clearTimeout(hideTimerRef.current);
-    };
-  }, [recomputeCondensed, scheduleHide]);
+    el.addEventListener("scroll", recomputeCondensed, { passive: true });
+    return () => el.removeEventListener("scroll", recomputeCondensed);
+  }, [recomputeCondensed]);
 
   // The condensed bar's control used to close the card outright; now it opens a dropdown
   // holding the same actions and fact rows the card itself carries, so scrolling down
@@ -653,23 +579,6 @@ export default function MapDetails({
     if (handleDragRef.current?.id === e.pointerId) handleDragRef.current = null;
   };
 
-  // Wraps a transport button's own handler so pressing it — not just the scroll the step
-  // causes — is what earns the dock its long hold (see SCROLL_HOLD_BUTTON_MS).
-  const holdOnClick = (fn?: () => void) => () => {
-    fn?.();
-    scheduleHide(SCROLL_HOLD_BUTTON_MS);
-  };
-
-  // Whether the dock is actually on screen — see the render site for the reasoning
-  // behind each clause. Pulled out to a plain boolean (rather than inlined at the render
-  // site) so the effect below can reset `dockHeldRef` for every way this can go false,
-  // including ones that unmount the dock outright (the card scrolling back into view,
-  // editing opening) where no pointerleave/blur of its own would ever fire to release it.
-  const dockShown = condensed && Boolean(transport && hasLongScroll && scrolling);
-  useEffect(() => {
-    if (!dockShown) dockHeldRef.current = false;
-  }, [dockShown]);
-
   return (
     <aside className="map-details ambient amb-elevation-3 elevation-3" aria-label="Details">
       {/* One control at both heights. The name states what a TAP does, since that is the
@@ -705,6 +614,14 @@ export default function MapDetails({
           <span className="map-details-bar-subtitle">
             {tourLabel}
             {hasTests && <> · {testsLast ? "tests last" : "tests inline"}</>}
+            {/* How far along the reader is, now that scrolling (with the map tethered to it)
+                is how one moves through the order. Only on a change in the order: on the
+                graph itself or a group there is no position to give. */}
+            {position && position.index >= 0 && (
+              <span className="map-details-bar-position" aria-label={`Change ${position.index + 1} of ${position.total}`}>
+                {" · "}{position.index + 1} of {position.total}
+              </span>
+            )}
           </span>
         </div>
         {/* Pans and rescales the map onto whatever the reader has scrolled to. In the
@@ -751,7 +668,7 @@ export default function MapDetails({
 
       {condensed && dropdownOpen && (
         <div
-          className={`map-details-dropdown${transport ? " map-details-dropdown--with-transport" : ""} ambient amb-elevation-3 elevation-3`}
+          className="map-details-dropdown ambient amb-elevation-3 elevation-3"
           role="menu"
           aria-label="Graph controls"
         >
@@ -766,60 +683,6 @@ export default function MapDetails({
               Close this graph
             </button>
           )}
-        </div>
-      )}
-
-      {/* The tour transport, moved here from the seam it used to share with every other
-          graph's — this one belongs to whichever graph is actually open, so it belongs on
-          the card. It only shows up while the reader is actually scrolling (see
-          `scrolling` above) over a region long enough that stepping it by hand is worth a
-          dock (`hasLongScroll`) — a control for a long scroll has nothing to do over a
-          short one, and a dock that stayed up for as long as the reader merely lingered
-          past the card would sit over the prose it's supposed to get out of the way of. It
-          stays up, and clickable, even while the dropdown is open.
-          (See the dropdown's own reserved bottom padding in MapDetails.css for how it
-          avoids sitting underneath
-          the dock.) */}
-      {dockShown && transport && (
-        <div
-          className="map-transport ambient amb-elevation-3 elevation-3 amb-chamfer amb-mat-glass"
-          role="group"
-          aria-label="Tour playback"
-          onPointerEnter={onDockEngage}
-          onPointerLeave={onDockRelease}
-          onPointerDown={onDockEngage}
-          onPointerUp={onDockRelease}
-          onPointerCancel={onDockRelease}
-          onFocus={onDockEngage}
-          onBlur={onDockRelease}
-        >
-          <button type="button" className="map-transport-btn" onClick={holdOnClick(transport.onFirst)} disabled={transport.index <= 0 || transport.total === 0} title="First stop" aria-label="First stop">
-            <svg viewBox="0 0 20 20" width="19" height="19"><path d="M6 4 L6 16 M15 6 L9 10 L15 14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-          <button type="button" className="map-transport-btn" onClick={holdOnClick(transport.onPrev)} disabled={transport.index <= 0 || transport.total === 0} title="Previous stop" aria-label="Previous stop">
-            <svg viewBox="0 0 20 20" width="19" height="19"><path d="M13 5 L7 10 L13 15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-          {/* The readout's width is reserved from the TOTAL, not from what it currently
-              says: the index can never have more digits than the total it counts towards,
-              so "<total>/<total>" is the widest this can ever get, and holding that width
-              from the first stop keeps the dock from resizing under the reader's thumb
-              every time a step crosses 9, 99, 999. The characters are the unit because
-              the readout is set in the mono face — see .map-transport-count. */}
-          <span
-            className="map-transport-count"
-            style={{ "--tp-count-chars": `${String(transport.total).length * 2 + 1}` } as React.CSSProperties}
-            aria-label={transport.total > 0 ? `Stop ${transport.index + 1} of ${transport.total}` : "No stops"}
-          >
-            <span>{transport.total > 0 ? transport.index + 1 : 0}</span>
-            <span className="map-transport-count-sep" aria-hidden="true">/</span>
-            <span>{transport.total}</span>
-          </span>
-          <button type="button" className="map-transport-btn" onClick={holdOnClick(transport.onNext)} disabled={transport.index >= transport.total - 1 || transport.total === 0} title="Next stop" aria-label="Next stop">
-            <svg viewBox="0 0 20 20" width="19" height="19"><path d="M7 5 L13 10 L7 15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-          <button type="button" className="map-transport-btn" onClick={holdOnClick(transport.onLast)} disabled={transport.index >= transport.total - 1 || transport.total === 0} title="Last stop" aria-label="Last stop">
-            <svg viewBox="0 0 20 20" width="19" height="19"><path d="M14 4 L14 16 M5 6 L11 10 L5 14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
         </div>
       )}
 

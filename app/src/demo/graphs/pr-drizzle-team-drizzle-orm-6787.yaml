@@ -24,10 +24,10 @@ meta:
       - { path: "drizzle-orm/tests/up-migrations.test.ts", status: added, added: 189, removed: 0, decls: 9, role: test, node: file_drizzle_orm_tests_up_migrations_test_ts }
   start: [n1_migrationrowmatch, n17_imports, n18_t, n20_sqla, n21_sqlb, n22_writefolders, n23_ledgerrow, n27_1_0_0_rc_7_md]
   tours:
-    - title: "Top down"
-      nodes: [n3_uptov1, n4_uptov1, n5_uptov1, n6_uptov1, n7_uptov1, n8_uptov1, n9_uptov1, n2_matchmigrationrows, n1_migrationrowmatch, n10_imports, n11_imports, n12_imports, n13_imports, n14_imports, n15_imports, n16_imports, n17_imports, n27_1_0_0_rc_7_md, n20_sqla, n21_sqlb, n18_t, n19_matchmigrationrows, n22_writefolders, n23_ledgerrow, n25_upgradesqlite, n24_upgradepg, n26_imports]
     - title: "Bottom up"
       nodes: [n1_migrationrowmatch, n2_matchmigrationrows, n3_uptov1, n4_uptov1, n5_uptov1, n6_uptov1, n7_uptov1, n8_uptov1, n9_uptov1, n10_imports, n11_imports, n12_imports, n13_imports, n14_imports, n15_imports, n16_imports, n17_imports, n27_1_0_0_rc_7_md, n18_t, n19_matchmigrationrows, n20_sqla, n21_sqlb, n22_writefolders, n23_ledgerrow, n25_upgradesqlite, n24_upgradepg, n26_imports]
+    - title: "Top down"
+      nodes: [n3_uptov1, n4_uptov1, n5_uptov1, n6_uptov1, n7_uptov1, n8_uptov1, n9_uptov1, n2_matchmigrationrows, n1_migrationrowmatch, n10_imports, n11_imports, n12_imports, n13_imports, n14_imports, n15_imports, n16_imports, n17_imports, n27_1_0_0_rc_7_md, n20_sqla, n21_sqlb, n18_t, n19_matchmigrationrows, n22_writefolders, n23_ledgerrow, n25_upgradesqlite, n24_upgradepg, n26_imports]
     - title: "File order"
       nodes: [n27_1_0_0_rc_7_md, n10_imports, n3_uptov1, n11_imports, n4_uptov1, n12_imports, n5_uptov1, n13_imports, n6_uptov1, n14_imports, n7_uptov1, n15_imports, n8_uptov1, n16_imports, n9_uptov1, n17_imports, n1_migrationrowmatch, n2_matchmigrationrows, n26_imports, n20_sqla, n21_sqlb, n18_t, n22_writefolders, n23_ledgerrow, n24_upgradepg, n25_upgradesqlite, n19_matchmigrationrows]
     - title: "Smallest first"

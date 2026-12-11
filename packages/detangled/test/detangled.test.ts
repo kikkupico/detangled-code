@@ -123,8 +123,8 @@ test('orders definitions before uses, groups cycles, puts tests last', () => {
   // The reading orders: five of them, each naming every change exactly once and no group.
   const changeIds = keys.filter((k) => /^n\d+_/.test(k));
   const tours = new Map([...yaml.matchAll(/^    - title: "([^"]+)"\n      nodes: \[(.*)\]$/gm)].map((m) => [m[1], m[2].split(', ')]));
-  // Top down first: the order a graph opens on.
-  assert.deepEqual([...tours.keys()], ['Top down', 'Bottom up', 'File order', 'Smallest first', 'Largest first']);
+  // Bottom up first: the order a graph opens on, and the one the terminal prints.
+  assert.deepEqual([...tours.keys()], ['Bottom up', 'Top down', 'File order', 'Smallest first', 'Largest first']);
   for (const [name, seq] of tours) assert.deepEqual([...seq].sort(), [...changeIds].sort(), `${name} covers every change once`);
   const nodeText = (id: string) => new RegExp(`^  ${id}:\n    title: "([^"]*)"\n(?:    .*\n)*?      \`([^\`]+)\`(?: · \\+(\\d+) −(\\d+))?`, 'm').exec(yaml)!;
   const drawn = [...yaml.matchAll(/^  (n\d+_\w+):\n(?:    .*\n|\n|      .*\n)*?    parents: \[(.*)\]$/gm)]

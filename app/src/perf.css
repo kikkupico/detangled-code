@@ -23,19 +23,6 @@ html.perf-lite * {
   -webkit-backdrop-filter: none !important;
 }
 
-/* The tour transport dock is the one exception. It is small (a band roughly 300x60 across
- * the card's bottom edge — see the phone size ladder in MapDetails.css) and only ever on
- * screen for a few seconds — while a tour plays or the reader is mid-scroll (see
- * `condensed`/`scrolling` in MapDetails.tsx) — so its blur is a brief compositor cost
- * rather than a continuous one the way the map's own chrome would be. It also has more
- * riding on the frost than the others: it is a bare capsule sitting directly on top of
- * scrolling prose, and without the blur there is nothing telling "control" apart from
- * "text going past underneath it". */
-html.perf-lite .map-transport {
-  backdrop-filter: blur(11px) !important;
-  -webkit-backdrop-filter: blur(11px) !important;
-}
-
 /* Softer surfaces need to stay legible now that nothing behind them is blurred out: an
  * 80%-opaque bar over a blur reads as frosted glass, and over sharp terrain it reads as a
  * smear. These push the app's translucent chrome to nearly solid. */

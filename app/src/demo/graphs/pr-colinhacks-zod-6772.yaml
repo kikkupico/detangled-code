@@ -18,10 +18,10 @@ meta:
       - { path: "packages/zod/src/v4/core/schemas.ts", status: modified, added: 62, removed: 12, decls: 7, role: source, node: file_packages_zod_src_v4_core_schemas_ts }
   start: [n1_issuebucket, n2_pathkey, n3_sameissue, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail, n11_api_mdx]
   tours:
-    - title: "Top down"
-      nodes: [n6_handleunionresults, n7_handleexclusiveunionresults, n5_pushunionissues, n4_findissue, n1_issuebucket, n3_sameissue, n2_pathkey, n11_api_mdx, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail]
     - title: "Bottom up"
       nodes: [n1_issuebucket, n2_pathkey, n3_sameissue, n4_findissue, n5_pushunionissues, n6_handleunionresults, n7_handleexclusiveunionresults, n11_api_mdx, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail]
+    - title: "Top down"
+      nodes: [n6_handleunionresults, n7_handleexclusiveunionresults, n5_pushunionissues, n4_findissue, n1_issuebucket, n3_sameissue, n2_pathkey, n11_api_mdx, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail]
     - title: "File order"
       nodes: [n11_api_mdx, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail, n6_handleunionresults, n3_sameissue, n1_issuebucket, n2_pathkey, n4_findissue, n5_pushunionissues, n7_handleexclusiveunionresults]
     - title: "Smallest first"
