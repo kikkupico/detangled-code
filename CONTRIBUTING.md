@@ -46,7 +46,14 @@ CI runs all of these on every pull request.
 ## The website and its demo
 
 The website (landing page at `/`, demo viewer at `/map`) is `app` built with
-`--mode site`. It deploys as a Cloudflare Worker with static assets through the `cf` CLI:
+`--mode site`, as a Cloudflare Worker with static assets (`detangled-site`).
+
+It deploys itself: the Worker is connected to this repository with Workers Builds, and
+every push to `main` that changes something under `app/` runs `npm run lint`, then
+`npm run deploy:site`, in `app/`. It doesn't wait for GitHub's CI, so run the checks
+before pushing. Build logs are in the Cloudflare dashboard, under the Worker's Builds tab.
+
+To work on it locally, or to deploy by hand:
 
 ```sh
 cd app
