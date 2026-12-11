@@ -2,13 +2,13 @@
 
 <p align="center"><b>Review a pull request in dependency order.</b></p>
 
-A diff lists files alphabetically, but a change doesn't happen that way. **detangled** breaks
+A diff lists files by path, but a change doesn't happen that way. **detangled** breaks
 a pull request into the declarations it changes (functions, classes, members, types,
 variables, test blocks), links each one to what it uses, and orders them topologically: you
 meet a type before the function that takes it, and a helper beside its caller.
 
 Read the order in the terminal, as one self-contained HTML page, or in the graph viewer: a
-map of your pull requests that you can search, tour and zoom from a whole PR down to a
+map of your pull requests that you can search, read and zoom from a whole PR down to a
 single hunk.
 
 **[Try the demo](https://detangled.dev/map)**: ten merged pull requests from hono, jotai,

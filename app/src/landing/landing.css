@@ -175,6 +175,9 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
   align-items: stretch;
   gap: 1.25rem;
 }
+/* Grid items default to their content's width, and a file name that won't wrap would
+   push the figure off a phone's screen. */
+.orders-grid > * { min-width: 0; }
 .orders-arrow {
   align-self: center;
   color: var(--faint);
@@ -208,7 +211,11 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
   border-radius: 0.4rem;
 }
 .order--diff ol { counter-reset: file; }
-.order--diff li::before {
+/* A folder in the tree: a heading over its files, unnumbered, with the number column
+   kept so the names line up. */
+.order--diff li.dir { padding-block: 0.55rem 0.15rem; color: var(--faint); font-size: 0.76rem; }
+.order--diff li.dir::before { content: ""; min-width: 1.2rem; }
+.order--diff li.f::before {
   counter-increment: file;
   content: counter(file);
   color: var(--faint);
@@ -225,6 +232,18 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
 .add { color: var(--add); }
 .del { color: var(--del); }
 .order-note { margin: 0.9rem 0 0; color: var(--muted); font-size: 0.88rem; }
+
+/* The dependency graph beside the tree: each node numbered in reading order, an arrow
+   from each declaration to what it uses. */
+.dgraph { display: block; width: 100%; height: auto; }
+.dg-node rect { fill: var(--panel); stroke: var(--border); stroke-width: 1.2; }
+.dg-node--hub rect { fill: #eceef3; stroke: var(--ink); stroke-width: 1.6; }
+.dg-n { fill: var(--faint); font: 500 11px var(--mono); text-anchor: middle; }
+.dg-node--hub .dg-n { fill: var(--ink); }
+.dg-label { fill: var(--text); font: 500 11.5px var(--mono); }
+.dg-kind { fill: var(--muted); font-weight: 400; }
+.dg-edge { fill: none; stroke: var(--ink-line); stroke-width: 1.4; }
+.dg-head { fill: var(--ink); opacity: 0.55; }
 
 /* ── Feature rows ─────────────────────────────────────────────────────── */
 .feature {
@@ -355,6 +374,9 @@ footer {
 @media (max-width: 52rem) {
   section { margin-block: 4.5rem; }
   .orders-grid { grid-template-columns: 1fr; }
+  .order { padding: 1rem; }
+  /* The counts don't make the point here; the "calls 9" notes do, and keep the room. */
+  .order--diff .num { display: none; }
   .orders-arrow { justify-self: center; transform: rotate(90deg); }
   .feature, .feature--flip { grid-template-columns: 1fr; gap: 1.75rem; }
   .feature--flip .feature-text { order: 0; }
