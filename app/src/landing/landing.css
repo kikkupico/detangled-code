@@ -79,6 +79,20 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
 
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 .hero { margin-top: 3.5rem; }
+/* "No AI": the first thing in the hero, since it's the first question a code tool gets. */
+.badge {
+  display: table;
+  text-decoration: none;
+  margin: 0 0 1.25rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.badge b { color: var(--text); font-weight: 650; }
+.badge:hover { border-color: var(--muted); }
 .hero-text { max-width: 46rem; }
 .hero--short { margin-block: 6rem; max-width: 46rem; }
 .lede { margin: 0; font-size: 1.2rem; color: var(--muted); }
@@ -274,6 +288,21 @@ pre b { font-weight: 600; }
 .pr-title code { font-size: 0.85em; }
 .pr-stats { font-size: 0.82rem; color: var(--muted); }
 .pr-source { margin: 0.4rem 0 0 1.2rem; font-size: 0.82rem; color: var(--muted); }
+
+/* ── No AI ────────────────────────────────────────────────────────────── */
+.noai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem;
+}
+.noai-grid > div {
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--panel);
+}
+.noai-grid h3 { margin: 0 0 0.4rem; font-size: 1.05rem; letter-spacing: -0.01em; }
+.noai-grid p { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
 /* ── Details, closing call, footer ────────────────────────────────────── */
 .install .term { max-width: 52rem; }

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
     <title>detangled: review a pull request in dependency order</title>
-    <meta name="description" content="detangled breaks a diff into the declarations it changes, links each one to what it uses, and orders them so you read what a change depends on before what depends on it. A CLI and a graph viewer for TypeScript, JavaScript and Python." />
+    <meta name="description" content="detangled breaks a diff into the declarations it changes, links each one to what it uses, and orders them so you read what a change depends on before what depends on it. No AI: static analysis only. A CLI and a graph viewer for TypeScript, JavaScript and Python." />
     <meta property="og:title" content="detangled: review a pull request in dependency order" />
-    <meta property="og:description" content="Changed declarations as a dependency graph, read in topological order. TypeScript, JavaScript and Python." />
+    <meta property="og:description" content="Changed declarations as a dependency graph, read in topological order. No AI, static analysis only. TypeScript, JavaScript and Python." />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -29,6 +29,7 @@
     <main>
       <section class="hero">
         <div class="hero-text">
+          <a class="badge" href="#no-ai"><b>No AI</b> · static analysis only</a>
           <h1>Review a pull request in dependency order.</h1>
           <p class="lede">
             A diff lists files A to Z. <b>detangled</b> breaks a pull request into the
@@ -88,6 +89,33 @@
             </ol>
             <p class="order-note">13 declarations, 19 dependencies. Each one arrives after what it uses.</p>
           </figure>
+        </div>
+      </section>
+
+      <section class="noai" id="no-ai">
+        <div class="section-head">
+          <h2>No AI. Just static analysis.</h2>
+          <p>
+            detangled reads your code the way a compiler does. It parses each file (with the
+            TypeScript compiler API, or tree-sitter for Python), finds the declarations a diff
+            touches, and resolves what each one refers to through imports, re-exports and
+            <code>tsconfig</code> paths. There is no model anywhere in it: nothing is
+            summarised, guessed or generated, and your code goes to no one.
+          </p>
+        </div>
+        <div class="noai-grid">
+          <div>
+            <h3>The same answer every time</h3>
+            <p>The same diff always gives the same graph and the same order, so a review can be repeated and checked.</p>
+          </div>
+          <div>
+            <h3>Every edge is in the code</h3>
+            <p>Each link is a name your code uses, resolved to the declaration it means. Titles are the declarations' and tests' own names.</p>
+          </div>
+          <div>
+            <h3>No key, no account, no bill</h3>
+            <p>Nothing to sign up for and no tokens to pay for. A local diff is analysed offline; only opening a GitHub PR goes through <code>gh</code>.</p>
+          </div>
         </div>
       </section>
 
