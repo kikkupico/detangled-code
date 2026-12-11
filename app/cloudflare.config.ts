@@ -1,13 +1,10 @@
-// The website's build: the landing page and the demo viewer, as static assets.
+// The website: the landing page and the demo viewer, as an assets-only Worker.
 //
 //   npx cf build --mode site     build into .cloudflare/output (no credentials needed)
-//   npm run deploy:pages         build, then upload the assets to the Pages project
-//                                "detangled" (detangled.pages.dev)
+//   npx cf deploy --mode site    build and deploy
 //
 // Always pass `--mode site`: without it Vite builds the CLI's viewer, which has no landing
-// page and no demo graphs (vite.config.ts). The asset settings below are what `cf deploy`
-// and the local preview (`npm run preview:site`) use; Pages serves map.html at /map and
-// 404.html for unknown paths on its own.
+// page and no demo graphs (vite.config.ts).
 import type { CloudflareConfig } from "cf/config";
 
 export default {
