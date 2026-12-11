@@ -213,7 +213,7 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
 .order--diff ol { counter-reset: file; }
 /* A folder in the tree: a heading over its files, unnumbered, with the number column
    kept so the names line up. */
-.order--diff li.dir { padding-block: 0.55rem 0.15rem; color: var(--faint); font-size: 0.76rem; }
+.order--diff li.dir { color: var(--faint); font-size: 0.76rem; }
 .order--diff li.dir::before { content: ""; min-width: 1.2rem; }
 .order--diff li.f::before {
   counter-increment: file;
@@ -231,19 +231,35 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
 .order .dep { margin-left: auto; color: var(--ink); white-space: nowrap; }
 .add { color: var(--add); }
 .del { color: var(--del); }
+/* GitHub's file tree: folders and files indented by depth, with a guide line per level. */
+.ftree { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 0.82rem; }
+.ftree li {
+  --guides: repeating-linear-gradient(to right, transparent 0 0.45rem, var(--border) 0.45rem calc(0.45rem + 1px), transparent calc(0.45rem + 1px) 1.15rem) 0.5rem 0 / calc(var(--d) * 1.15rem) 100% no-repeat;
+  padding-left: calc(0.5rem + var(--d) * 1.15rem);
+  background: var(--guides);
+}
+/* The highlight is a colour under the guides, not a background in their place. */
+.ftree li.hl { background: var(--guides), var(--ink-soft); }
+.ftree .t-icon { width: 0.95rem; height: 0.95rem; flex: none; align-self: center; fill: none; stroke: var(--faint); stroke-width: 1.2; stroke-linejoin: round; }
+.ftree .t-dir { color: var(--muted); }
+.ftree .t-dir .t-icon { fill: #dbe1ea; stroke: #94a3b8; }
 .order-note { margin: 0.9rem 0 0; color: var(--muted); font-size: 0.88rem; }
 
-/* The dependency graph beside the tree: each node numbered in reading order, an arrow
-   from each declaration to what it uses. */
-.dgraph { display: block; width: 100%; height: auto; }
-.dg-node rect { fill: var(--panel); stroke: var(--border); stroke-width: 1.2; }
-.dg-node--hub rect { fill: #eceef3; stroke: var(--ink); stroke-width: 1.6; }
-.dg-n { fill: var(--faint); font: 500 11px var(--mono); text-anchor: middle; }
-.dg-node--hub .dg-n { fill: var(--ink); }
-.dg-label { fill: var(--text); font: 500 11.5px var(--mono); }
-.dg-kind { fill: var(--muted); font-weight: 400; }
-.dg-edge { fill: none; stroke: var(--ink-line); stroke-width: 1.4; }
-.dg-head { fill: var(--ink); opacity: 0.55; }
+/* The gutter draws the dependencies of one row, the highlighted one, and only its circle
+   is joined to the lines. Each thing it uses is a small circle on the left whose line
+   runs into it; each thing that uses it is a small circle on the right, on a line out
+   of it. The other rows' circles stand alone. Rows have a fixed height so
+   the drawing (0.1rem to the unit, 19 to a row) lines up with them. */
+.glist { position: relative; padding-left: 4.4rem; }
+.gutter { position: absolute; left: 0; top: 0; width: 4.2rem; overflow: visible; }
+.g-line { fill: none; stroke: var(--faint); stroke-width: 1.2; }
+.g-tick { fill: var(--panel); stroke: var(--muted); stroke-width: 1.1; }
+.g-dot { fill: var(--panel); stroke: var(--muted); stroke-width: 1.3; }
+.g-dot--hl { fill: var(--ink); stroke: var(--ink); }
+.glist li { height: 1.9rem; padding-block: 0; align-items: center; }
+.glist li.dir { display: block; padding-top: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order .decl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order .where { color: var(--faint); white-space: nowrap; }
 
 /* ── Feature rows ─────────────────────────────────────────────────────── */
 .feature {
@@ -377,6 +393,10 @@ footer {
   .order { padding: 1rem; }
   /* The counts don't make the point here; the "calls 9" notes do, and keep the room. */
   .order--diff .num { display: none; }
+  /* The name is the point of each row; the kind and then the file give way to it. */
+  .order--detangled .kind { display: none; }
+  .order--detangled .decl { flex: 0 0 auto; }
+  .order--detangled .where { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; }
   .orders-arrow { justify-self: center; transform: rotate(90deg); }
   .feature, .feature--flip { grid-template-columns: 1fr; gap: 1.75rem; }
   .feature--flip .feature-text { order: 0; }

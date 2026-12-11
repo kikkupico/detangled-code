@@ -62,96 +62,84 @@
 
       <section class="orders">
         <div class="section-head">
-          <h2>File tree, or dependency graph</h2>
+          <h2>Ordered by dependency, not folder structure</h2>
           <p>
             <a href="https://github.com/drizzle-team/drizzle-orm/pull/6787">drizzle-orm#6787</a>
             adds one helper, <code>matchMigrationRows</code>, and calls it from seven migration
-            files. GitHub shows the files by where they live, so you read all seven callers
-            before you reach the helper. detangled shows the change by what uses what: the
-            helper first, then everything that depends on it.
+            files. GitHub lists the files by where they live, so you read all seven callers
+            before you reach the helper. detangled lists the changes by what uses what:
+            the helper first, then everything that depends on it.
           </p>
         </div>
         <div class="orders-grid">
           <figure class="order order--diff">
-            <figcaption><span class="tag">GitHub</span> the file tree</figcaption>
-            <ol>
-              <li class="dir">changelogs/drizzle-orm/</li>
-              <li class="f"><span class="file">1.0.0-rc.7.md</span><span class="num"><span class="add">+5</span></span></li>
-              <li class="dir">drizzle-orm/src/up-migrations/</li>
-              <li class="f"><span class="file">cockroach.ts</span><span class="dep">calls 9 ↓</span><span class="num"><span class="add">+9</span> <span class="del">−62</span></span></li>
-              <li class="f"><span class="file">dsql.ts</span><span class="dep">calls 9 ↓</span><span class="num"><span class="add">+7</span> <span class="del">−60</span></span></li>
-              <li class="f"><span class="file">mssql.ts</span><span class="dep">calls 9 ↓</span><span class="num"><span class="add">+9</span> <span class="del">−62</span></span></li>
-              <li class="f"><span class="file">mysql-program.ts</span><span class="dep">calls 9 ↓</span><span class="num"><span class="add">+7</span> <span class="del">−60</span></span></li>
-              <li class="f"><span class="file">pg-program.ts</span><span class="dep">calls 9 ↓</span><span class="num"><span class="add">+7</span> <span class="del">−60</span></span></li>
-              <li class="f"><span class="file">singlestore-program.ts</span><span class="dep">calls 9 ↓</span><span class="num"><span class="add">+7</span> <span class="del">−60</span></span></li>
-              <li class="f"><span class="file">sqlite-program.ts</span><span class="dep">calls 9 ↓</span><span class="num"><span class="add">+15</span> <span class="del">−88</span></span></li>
-              <li class="f hl"><span class="file">utils.ts</span><span class="dep">defines it</span><span class="num"><span class="add">+80</span></span></li>
-              <li class="dir">drizzle-orm/tests/</li>
-              <li class="f"><span class="file">up-migrations.test.ts</span><span class="num"><span class="add">+189</span></span></li>
-            </ol>
-            <p class="order-note">Files 2 to 8 call a function that file 9 defines.</p>
+            <figcaption><span class="tag">GitHub</span> file tree order</figcaption>
+            <ul class="ftree">
+              <li class="t-dir" style="--d:0"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 2.5h4.1l1.5 1.75h6.9c.41 0 .75.34.75.75v8.25c0 .41-.34.75-.75.75H1.75A.75.75 0 0 1 1 13.25V3.25c0-.41.34-.75.75-.75Z" /></svg><span class="file">changelogs/drizzle-orm</span></li>
+              <li class="t-file" style="--d:1"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">1.0.0-rc.7.md</span><span class="num"><span class="add">+5</span></span></li>
+              <li class="t-dir" style="--d:0"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 2.5h4.1l1.5 1.75h6.9c.41 0 .75.34.75.75v8.25c0 .41-.34.75-.75.75H1.75A.75.75 0 0 1 1 13.25V3.25c0-.41.34-.75.75-.75Z" /></svg><span class="file">drizzle-orm</span></li>
+              <li class="t-dir" style="--d:1"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 2.5h4.1l1.5 1.75h6.9c.41 0 .75.34.75.75v8.25c0 .41-.34.75-.75.75H1.75A.75.75 0 0 1 1 13.25V3.25c0-.41.34-.75.75-.75Z" /></svg><span class="file">src/up-migrations</span></li>
+              <li class="t-file" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">cockroach.ts</span><span class="dep">calls ↓</span><span class="num"><span class="add">+9</span> <span class="del">−62</span></span></li>
+              <li class="t-file" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">dsql.ts</span><span class="dep">calls ↓</span><span class="num"><span class="add">+7</span> <span class="del">−60</span></span></li>
+              <li class="t-file" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">mssql.ts</span><span class="dep">calls ↓</span><span class="num"><span class="add">+9</span> <span class="del">−62</span></span></li>
+              <li class="t-file" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">mysql-program.ts</span><span class="dep">calls ↓</span><span class="num"><span class="add">+7</span> <span class="del">−60</span></span></li>
+              <li class="t-file" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">pg-program.ts</span><span class="dep">calls ↓</span><span class="num"><span class="add">+7</span> <span class="del">−60</span></span></li>
+              <li class="t-file" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">singlestore-program.ts</span><span class="dep">calls ↓</span><span class="num"><span class="add">+7</span> <span class="del">−60</span></span></li>
+              <li class="t-file" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">sqlite-program.ts</span><span class="dep">calls ↓</span><span class="num"><span class="add">+15</span> <span class="del">−88</span></span></li>
+              <li class="t-file hl" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">utils.ts</span><span class="dep">the helper</span><span class="num"><span class="add">+80</span></span></li>
+              <li class="t-dir" style="--d:1"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 2.5h4.1l1.5 1.75h6.9c.41 0 .75.34.75.75v8.25c0 .41-.34.75-.75.75H1.75A.75.75 0 0 1 1 13.25V3.25c0-.41.34-.75.75-.75Z" /></svg><span class="file">tests</span></li>
+              <li class="t-file" style="--d:2"><svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 1.5h5.6l3.4 3.4v9.35c0 .41-.34.75-.75.75h-8.25a.75.75 0 0 1-.75-.75V2.25c0-.41.34-.75.75-.75Z M9.25 1.5v3.5h3.5" /></svg><span class="file">up-migrations.test.ts</span><span class="num"><span class="add">+189</span></span></li>
+            </ul>
+            <p class="order-note">Seven files call <code>matchMigrationRows</code> before you reach <code>utils.ts</code>, where it is defined.</p>
           </figure>
           <div class="orders-arrow" aria-hidden="true">→</div>
           <figure class="order order--detangled">
-            <figcaption><span class="tag tag--ink">detangled</span> the dependency graph</figcaption>
-            <svg class="dgraph" viewBox="0 0 520 324" role="img" aria-labelledby="dgraph-t">
-              <title id="dgraph-t">The dependency graph: matchMigrationRows uses the interface MigrationRowMatch, and the seven upToV1 functions, one per database, each call matchMigrationRows. Read bottom up, the interface is first, the helper second, and its callers third to ninth.</title>
-              <defs><marker id="dg-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" class="dg-head" /></marker></defs>
-              <path class="dg-edge" d="M318,39 C280,39 284,165 246,165" marker-end="url(#dg-arrow)" />
-              <path class="dg-edge" d="M318,81 C280,81 284,165 246,165" marker-end="url(#dg-arrow)" />
-              <path class="dg-edge" d="M318,123 C280,123 284,165 246,165" marker-end="url(#dg-arrow)" />
-              <path class="dg-edge" d="M318,165 C280,165 284,165 246,165" marker-end="url(#dg-arrow)" />
-              <path class="dg-edge" d="M318,207 C280,207 284,165 246,165" marker-end="url(#dg-arrow)" />
-              <path class="dg-edge" d="M318,249 C280,249 284,165 246,165" marker-end="url(#dg-arrow)" />
-              <path class="dg-edge" d="M318,291 C280,291 284,165 246,165" marker-end="url(#dg-arrow)" />
-              <path class="dg-edge" d="M128,150 L128,112" marker-end="url(#dg-arrow)" />
-              <g class="dg-node">
-                <rect x="10" y="80" width="236" height="30" rx="7" />
-                <text class="dg-n" x="26" y="99">1</text>
-                <text class="dg-label" x="42" y="99"><tspan class="dg-kind">interface</tspan> MigrationRowMatch</text>
-              </g>
-              <g class="dg-node dg-node--hub">
-                <rect x="10" y="150" width="236" height="30" rx="7" />
-                <text class="dg-n" x="26" y="169">2</text>
-                <text class="dg-label" x="42" y="169"><tspan class="dg-kind">function</tspan> matchMigrationRows</text>
-              </g>
-              <g class="dg-node">
-                <rect x="320" y="24" width="190" height="30" rx="7" />
-                <text class="dg-n" x="336" y="43">3</text>
-                <text class="dg-label" x="352" y="43"><tspan class="dg-kind">upToV1</tspan> · cockroach</text>
-              </g>
-              <g class="dg-node">
-                <rect x="320" y="66" width="190" height="30" rx="7" />
-                <text class="dg-n" x="336" y="85">4</text>
-                <text class="dg-label" x="352" y="85"><tspan class="dg-kind">upToV1</tspan> · dsql</text>
-              </g>
-              <g class="dg-node">
-                <rect x="320" y="108" width="190" height="30" rx="7" />
-                <text class="dg-n" x="336" y="127">5</text>
-                <text class="dg-label" x="352" y="127"><tspan class="dg-kind">upToV1</tspan> · mssql</text>
-              </g>
-              <g class="dg-node">
-                <rect x="320" y="150" width="190" height="30" rx="7" />
-                <text class="dg-n" x="336" y="169">6</text>
-                <text class="dg-label" x="352" y="169"><tspan class="dg-kind">upToV1</tspan> · mysql</text>
-              </g>
-              <g class="dg-node">
-                <rect x="320" y="192" width="190" height="30" rx="7" />
-                <text class="dg-n" x="336" y="211">7</text>
-                <text class="dg-label" x="352" y="211"><tspan class="dg-kind">upToV1</tspan> · pg</text>
-              </g>
-              <g class="dg-node">
-                <rect x="320" y="234" width="190" height="30" rx="7" />
-                <text class="dg-n" x="336" y="253">8</text>
-                <text class="dg-label" x="352" y="253"><tspan class="dg-kind">upToV1</tspan> · singlestore</text>
-              </g>
-              <g class="dg-node">
-                <rect x="320" y="276" width="190" height="30" rx="7" />
-                <text class="dg-n" x="336" y="295">9</text>
-                <text class="dg-label" x="352" y="295"><tspan class="dg-kind">upToV1</tspan> · sqlite</text>
-              </g>
-            </svg>
-            <p class="order-note">Read bottom up, what everything uses comes first. 27 declarations, 25 dependencies; the tests come last.</p>
+            <figcaption><span class="tag tag--ink">detangled</span> dependency order</figcaption>
+            <div class="glist">
+              <svg class="gutter" viewBox="0 0 42 209" style="height:20.9rem" aria-hidden="true">
+              <path class="g-line" d="M7.3,9.5 H11 V28.5 H17.4" />
+              <circle class="g-tick" cx="5" cy="9.5" r="2.3" />
+              <path class="g-line" d="M24.6,28.5 H31 V161.5" />
+              <path class="g-line" d="M31,47.5 H35.7" />
+              <circle class="g-tick" cx="38" cy="47.5" r="2.3" />
+              <path class="g-line" d="M31,66.5 H35.7" />
+              <circle class="g-tick" cx="38" cy="66.5" r="2.3" />
+              <path class="g-line" d="M31,85.5 H35.7" />
+              <circle class="g-tick" cx="38" cy="85.5" r="2.3" />
+              <path class="g-line" d="M31,104.5 H35.7" />
+              <circle class="g-tick" cx="38" cy="104.5" r="2.3" />
+              <path class="g-line" d="M31,123.5 H35.7" />
+              <circle class="g-tick" cx="38" cy="123.5" r="2.3" />
+              <path class="g-line" d="M31,142.5 H35.7" />
+              <circle class="g-tick" cx="38" cy="142.5" r="2.3" />
+              <path class="g-line" d="M31,161.5 H35.7" />
+              <circle class="g-tick" cx="38" cy="161.5" r="2.3" />
+              <circle class="g-dot" cx="21" cy="9.5" r="3.6" />
+              <circle class="g-dot g-dot--hl" cx="21" cy="28.5" r="3.6" />
+              <circle class="g-dot" cx="21" cy="47.5" r="3.6" />
+              <circle class="g-dot" cx="21" cy="66.5" r="3.6" />
+              <circle class="g-dot" cx="21" cy="85.5" r="3.6" />
+              <circle class="g-dot" cx="21" cy="104.5" r="3.6" />
+              <circle class="g-dot" cx="21" cy="123.5" r="3.6" />
+              <circle class="g-dot" cx="21" cy="142.5" r="3.6" />
+              <circle class="g-dot" cx="21" cy="161.5" r="3.6" />
+              <circle class="g-dot" cx="21" cy="199.5" r="3.6" />
+              </svg>
+              <ol>
+                <li><span class="n">1</span><span class="decl"><span class="kind">interface</span> MigrationRowMatch</span><span class="where">utils.ts</span></li>
+                <li class="hl"><span class="n">2</span><span class="decl"><span class="kind">function</span> matchMigrationRows</span><span class="where">utils.ts</span></li>
+                <li><span class="n">3</span><span class="decl"><span class="kind">function</span> upToV1</span><span class="where">cockroach.ts</span></li>
+                <li><span class="n">4</span><span class="decl"><span class="kind">function</span> upToV1</span><span class="where">dsql.ts</span></li>
+                <li><span class="n">5</span><span class="decl"><span class="kind">function</span> upToV1</span><span class="where">mssql.ts</span></li>
+                <li><span class="n">6</span><span class="decl"><span class="kind">function</span> upToV1</span><span class="where">mysql-program.ts</span></li>
+                <li><span class="n">7</span><span class="decl"><span class="kind">function</span> upToV1</span><span class="where">pg-program.ts</span></li>
+                <li><span class="n">8</span><span class="decl"><span class="kind">function</span> upToV1</span><span class="where">singlestore-program.ts</span></li>
+                <li><span class="n">9</span><span class="decl"><span class="kind">function</span> upToV1</span><span class="where">sqlite-program.ts</span></li>
+                <li class="skip"><span class="n"></span><span class="decl">10–18: imports, changelog</span></li>
+                <li><span class="n">19</span><span class="decl">the tests, last</span><span class="where">up-migrations.test.ts</span></li>
+              </ol>
+            </div>
+            <p class="order-note">Centred on <code>matchMigrationRows</code>: what it uses comes before it, and everything that uses it after. 27 changes, 25 dependencies.</p>
           </figure>
         </div>
       </section>
