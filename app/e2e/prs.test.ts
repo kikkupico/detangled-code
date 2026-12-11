@@ -61,6 +61,8 @@ async function seed(page: Page, id: string, title: string, yaml: string) {
 // A pull request graph as the CLI writes it, with meta.change for the summary.
 const CHANGE_YAML = MINIMAL_YAML
   .replace('E2E Test Graph', 'Add the widget (acme/lib#7)')
+  .replace('      This is the root node of a test graph.', '      `src/widget.ts:1-4` · +4 −0')
+  .replace('      This node depends on root.', '      `src/widget.ts:6-20` · +15 −1')
   .replace('  start: [root]', `  start: [root]
   change:
     label: "acme/lib#7"
@@ -75,11 +77,8 @@ const CHANGE_YAML = MINIMAL_YAML
       - { path: "src/widget.test.ts", status: added, added: 20, removed: 0, decls: 1, role: test }
       - { path: "README.md", status: modified, added: 3, removed: 1, decls: 0, role: other }`)
 
-// The same graph with what the CLI writes at the top of each change, and two orders.
-const ORDERED_YAML = CHANGE_YAML
-  .replace('      This is the root node of a test graph.', '      `src/widget.ts:1-4` · +4 −0')
-  .replace('      This node depends on root.', '      `src/widget.ts:6-20` · +15 −1')
-  .replace('  start: [root]', `  start: [root]
+// The same graph with two reading orders.
+const ORDERED_YAML = CHANGE_YAML.replace('  start: [root]', `  start: [root]
   tours:
     - title: "Bottom up"
       nodes: [root, child]
@@ -98,12 +97,11 @@ test.describe('Pull requests on the map', () => {
     await expect(card.locator('a.cs-pr')).toHaveAttribute('href', 'https://github.com/acme/lib/pull/7')
     await expect(card.locator('a.cs-range')).toHaveAttribute('href', 'https://github.com/acme/lib/compare/1111111aaaaaaa...2222222bbbbbbb')
     await expect(card.locator('.cs-totals')).toContainText('+63')
-    await expect(card.locator('.cs-totals')).toContainText('3 files')
+    await expect(card.locator('.cs-totals')).toContainText('2 changes')
     await expect(card.locator('.cs-mix-legend')).toContainText('Source 63%')
-    // Its changes don't say where they are, so it lists files: largest first, and a
-    // file with a node opens it.
+    // Its changes, each opening its section.
     await expect(card.locator('.cs-file').first()).toContainText('widget.ts')
-    await card.locator('button.cs-file').first().click()
+    await card.locator('button.cs-file').nth(1).click()
     await expect(page).toHaveURL(/#g\/pr-acme-lib-7\/child$/)
   })
 

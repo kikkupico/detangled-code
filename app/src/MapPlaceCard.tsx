@@ -218,7 +218,7 @@ export default function MapPlaceCard({ graph, fallbackTitle, nodeCount, editing,
   const title = change?.pr ? fullTitle.replace(` (${change.pr.repo}#${change.pr.number})`, "") : fullTitle;
   const description = graph?.meta.description ?? "";
   // Rebuilt only when the order changes (another tour, tests moved), not on every render.
-  const changes = useMemo(() => (graph && order ? changeRows(graph, order) : undefined), [graph, order]);
+  const changes = useMemo(() => (graph ? changeRows(graph, order ?? []) : []), [graph, order]);
   const groupCount = graph
     ? Object.values(graph.nodes).filter((n) => n.isGroup && n.members.length > 0).length
     : 0;
