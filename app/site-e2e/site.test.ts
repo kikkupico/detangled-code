@@ -1,15 +1,23 @@
 import { expect, test, type Page } from '@playwright/test'
 import { SHOWCASE } from '../src/demo/showcase'
 
-/** Every request the page makes to a host other than the one serving it. */
-function offsiteRequests(page: Page, origin: string): string[] {
+/** Every request the page makes to a host other than the one serving it, or the
+ *  allowed ones. */
+function offsiteRequests(page: Page, origin: string, allowed: string[] = []): string[] {
   const seen: string[] = []
-  page.on('request', (r) => { if (new URL(r.url()).origin !== origin) seen.push(r.url()) })
+  page.on('request', (r) => {
+    const o = new URL(r.url()).origin
+    if (o !== origin && !allowed.includes(o)) seen.push(r.url())
+  })
   return seen
 }
 
+/** The landing page's screenshots are served from R2 (scripts/landing-shots.mjs). The demo
+ *  itself, like the viewer, fetches from nowhere but its own origin. */
+const ASSETS = 'https://assets.detangled.dev'
+
 test('the landing page lists every showcase pull request, linked into the demo', async ({ page, baseURL }) => {
-  const offsite = offsiteRequests(page, baseURL!)
+  const offsite = offsiteRequests(page, baseURL!, [ASSETS])
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('dependency order')
   const cards = page.locator('a.pr')
@@ -17,6 +25,23 @@ test('the landing page lists every showcase pull request, linked into the demo',
   await expect(cards.first()).toHaveAttribute('href', `/map#g/${SHOWCASE[0].id}`)
   await page.waitForLoadState('networkidle')
   expect(offsite).toEqual([])
+})
+
+test('every image on the landing page loads', async ({ page }) => {
+  await page.goto('/')
+  const images = page.locator('img')
+  expect(await images.count()).toBeGreaterThan(1)
+  for (const img of await images.all()) {
+    await img.scrollIntoViewIfNeeded()
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0)
+  }
+})
+
+test('the landing page stays light when the system is dark', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  expect(bg).toBe('rgb(244, 244, 245)')
 })
 
 test('the demo map opens with the showcase on it and no server behind it', async ({ page, baseURL }) => {

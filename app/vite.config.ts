@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin, type UserConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { SHOWCASE, type ShowcasePr } from './src/demo/showcase'
+import SHOTS from './src/landing/shots.json'
 
 /** Where the landing page points for the source, the README and issues. */
 const REPO_URL = 'https://github.com/kikkupico/detangled-code'
@@ -48,7 +49,11 @@ function siteLayout(): Plugin {
     name: 'detangled-site-layout',
     enforce: 'post',
     transformIndexHtml(html) {
-      return html.replaceAll('%REPO_URL%', REPO_URL).replace('<!--showcase-->', SHOWCASE.map(showcaseCard).join(''))
+      return html
+        .replaceAll('%REPO_URL%', REPO_URL)
+        // The landing page's screenshots live in R2 (scripts/landing-shots.mjs), not the repo.
+        .replace(/%SHOT_(\w+)%/g, (_, name: string) => SHOTS[name as keyof typeof SHOTS] ?? '')
+        .replace('<!--showcase-->', SHOWCASE.map(showcaseCard).join(''))
     },
     generateBundle(_options, bundle) {
       const moved = Object.entries(rename).flatMap(([from, to]) => {

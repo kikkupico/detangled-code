@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
     <title>detangled: review a pull request in dependency order</title>
     <meta name="description" content="detangled breaks a diff into the declarations it changes, links each one to what it uses, and orders them so you read what a change depends on before what depends on it. A CLI and a graph viewer for TypeScript, JavaScript and Python." />
     <meta property="og:title" content="detangled: review a pull request in dependency order" />
@@ -26,60 +27,133 @@
 
     <main>
       <section class="hero">
-        <h1>Review a pull request in dependency order.</h1>
-        <p class="lede">
-          A diff lists files alphabetically. A change doesn't happen that way. <b>detangled</b>
-          breaks a pull request into the declarations it changes, links each one to what it
-          uses, and orders them so you meet a type before the function that takes it, and a
-          helper beside its caller.
-        </p>
-        <div class="actions">
-          <a class="button button--primary" href="/map">Explore the demo</a>
-          <a class="button" href="#install">Install the CLI</a>
+        <div class="hero-text">
+          <h1>Review a pull request in dependency order.</h1>
+          <p class="lede">
+            A diff lists files A to Z. <b>detangled</b> breaks a pull request into the
+            declarations it changes, links each one to what it uses, and walks you through
+            them in order: a type before the function that takes it, a helper beside its
+            caller, the tests last.
+          </p>
+          <div class="actions">
+            <a class="button button--primary" href="/map">Explore the demo</a>
+            <a class="button" href="#install">Install the CLI</a>
+          </div>
+          <p class="fine">Open source, MIT licensed. Runs on your machine; your code never leaves it.</p>
         </div>
-        <p class="fine">Open source, MIT licensed. Runs on your machine; your code never leaves it.</p>
+        <a class="shot shot--hero" href="/map#g/pr-trpc-trpc-8236/n6_retrylink" aria-label="Open this change in the demo">
+          <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
+          <img src="%SHOT_node%" width="2880" height="1800"
+            alt="The detangled viewer on tRPC pull request 8236: the function retryLink, its diff, the two types it uses above it and the tests that use it below, beside a map of the change with retryLink's dependencies drawn as edges." />
+        </a>
       </section>
 
-      <section class="terminal" aria-label="Example output">
-        <div class="terminal-bar"><span></span><span></span><span></span></div>
-<pre><code><span class="dim">$</span> detangled bf6e60a~1..bf6e60a     <span class="dim"># in a clone of pmndrs/zustand; output trimmed</span>
-<b>detangled</b>  bf6e60a~1..bf6e60a · 25 changes in 3 files · 23 dependencies
-
-   1  type Join                  <span class="dim">src/middleware/devtools.ts:83-85</span>    <span class="add">+3</span>
-   2  type NextPrefix            <span class="dim">src/middleware/devtools.ts:87-89</span>    <span class="add">+3</span>
-   3  type FunctionPaths         <span class="dim">src/middleware/devtools.ts:91-101</span>   <span class="add">+11</span>  <span class="dep">← 1 Join; 2 NextPrefix</span>
-   4  type ActionCreators        <span class="dim">src/middleware/devtools.ts:103-110</span>  <span class="add">+8</span>   <span class="dep">← 3 FunctionPaths</span>
-   7  interface DevtoolsOptions  <span class="dim">src/middleware/devtools.ts:126-134</span>  <span class="add">+4</span> <span class="del">-1</span> <span class="dep">← 4 ActionCreators</span>
-   8  type Devtools              <span class="dim">src/middleware/devtools.ts:136-144</span>  <span class="add">+1</span> <span class="del">-1</span> <span class="dep">← 7 DevtoolsOptions</span>
-  <span class="dim">...</span>
-  20  function devtoolsImpl      <span class="dim">src/middleware/devtools.ts:237-561</span>  <span class="add">+118</span> <span class="del">-43</span>
-  21  it("rehydrates persist…    <span class="dim">tests/devtools.test.tsx:248-267</span>     <span class="add">+19</span>
-
-<span class="dim">graph: 25 nodes · 23 edges · 6 isolated · longest chain 6</span></code></pre>
+      <section class="orders">
+        <div class="section-head">
+          <h2>Same pull request, two orders</h2>
+          <p>
+            <a href="https://github.com/trpc/trpc/pull/8236">trpc/trpc#8236</a> lets a call
+            pass its own <code>retry</code>. GitHub shows its six files alphabetically, so you
+            meet the tests before the code they test. detangled starts from the types that
+            everything else uses.
+          </p>
+        </div>
+        <div class="orders-grid">
+          <figure class="order order--diff">
+            <figcaption><span class="tag">The diff</span> files, A to Z</figcaption>
+            <ol>
+              <li><span class="file">createTRPCClient.test.ts</span><span class="num"><span class="add">+5</span> <span class="del">-3</span></span></li>
+              <li><span class="file">createTRPCClient.ts</span><span class="num"><span class="add">+5</span> <span class="del">-2</span></span></li>
+              <li><span class="file">links/retryLink.test.ts</span><span class="num"><span class="add">+92</span></span></li>
+              <li class="hl"><span class="file">links/retryLink.ts</span><span class="num"><span class="add">+41</span> <span class="del">-10</span></span></li>
+              <li><span class="file">docs/client/links.md</span><span class="num"><span class="add">+1</span> <span class="del">-1</span></span></li>
+              <li><span class="file">docs/client/links/retryLink.md</span><span class="num"><span class="add">+38</span></span></li>
+            </ol>
+            <p class="order-note">The change itself is the fourth of six files, after 92 lines of tests.</p>
+          </figure>
+          <div class="orders-arrow" aria-hidden="true">→</div>
+          <figure class="order order--detangled">
+            <figcaption><span class="tag tag--ink">detangled</span> declarations, in dependency order</figcaption>
+            <ol>
+              <li><span class="n">1</span><span class="kind">interface</span> RetryFnOptions</li>
+              <li><span class="n">2</span><span class="kind">type</span> RetryFn <span class="dep">← 1</span></li>
+              <li><span class="n">3</span><span class="kind">interface</span> RetryLinkOptions <span class="dep">← 1, 2</span></li>
+              <li class="skip">…</li>
+              <li><span class="n">5</span><span class="kind">type</span> RetryLinkContext <span class="dep">← 2</span></li>
+              <li class="hl"><span class="n">6</span><span class="kind">function</span> retryLink <span class="dep">← 2, 5</span></li>
+              <li><span class="n">7</span><span class="kind">function</span> createTRPCClient</li>
+              <li class="skip">…</li>
+              <li><span class="n">10</span><span class="kind">test</span> context.retry replaces the link’s retry <span class="dep">← 6, 7, 8, 9</span></li>
+            </ol>
+            <p class="order-note">13 declarations, 19 dependencies. Each one arrives after what it uses.</p>
+          </figure>
+        </div>
       </section>
 
-      <section class="points">
-        <div>
-          <h2>Declarations, not files</h2>
+      <section class="feature">
+        <div class="feature-text">
+          <h2>See the whole change first</h2>
           <p>
-            Every changed function, class, member, type, variable and test block becomes one
-            node holding its own slice of the diff.
+            Every pull request opens on a summary: how much changed, how much of it is tests,
+            and which files carry it. Beside it, the change is a place on a map, with folders
+            and files as regions and each declaration as a point inside them.
+          </p>
+          <ul class="checks">
+            <li>Five reading orders: top down, bottom up, by file, smallest or largest first</li>
+            <li>Guided tours that step through the order one change at a time</li>
+            <li>Every diff syntax-highlighted, sliced to the declaration it belongs to</li>
+          </ul>
+        </div>
+        <a class="shot" href="/map#g/pr-honojs-hono-5693" aria-label="Open this pull request in the demo">
+          <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
+          <img src="%SHOT_pr%" width="2880" height="1800" loading="lazy"
+            alt="The summary of hono pull request 5693: 512 lines added and 82 removed across 13 files, 36 declarations and 52 dependencies, a list of the changed files, and the change drawn as colored regions on the map." />
+        </a>
+      </section>
+
+      <section class="feature feature--flip">
+        <div class="feature-text">
+          <h2>All your pull requests, one map</h2>
+          <p>
+            Each pull request is a place you can fly to. Search finds any graph or
+            declaration by name. <code>detangled app</code> lists the PRs waiting for your
+            review and opens any other by its URL, private repositories included.
+          </p>
+          <ul class="checks">
+            <li>Search across every graph and every declaration</li>
+            <li>Your PRs and review requests, through the GitHub CLI</li>
+            <li>Graphs stay in your browser; nothing is uploaded</li>
+          </ul>
+        </div>
+        <a class="shot" href="/map" aria-label="Open the demo map">
+          <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
+          <img src="%SHOT_map%" width="2880" height="1800" loading="lazy"
+            alt="The demo map with ten pull requests as labelled places: jotai, flask, drizzle-orm, h3, zod, tRPC, TanStack Query, click and hono." />
+        </a>
+      </section>
+
+      <section class="feature">
+        <div class="feature-text">
+          <h2>Or stay in the terminal</h2>
+          <p>
+            The same order prints as a list, as the diff itself sliced per declaration
+            (<code>-p</code>), as JSON, Graphviz or Mermaid, or as one self-contained HTML
+            page you can attach to a review.
           </p>
         </div>
-        <div>
-          <h2>Dependencies, followed</h2>
-          <p>
-            A node depends on another when its changed lines use a name the other declares,
-            resolved through imports, re-exports, <code>tsconfig</code> paths and Python
-            packages.
-          </p>
-        </div>
-        <div>
-          <h2>An order, and a map</h2>
-          <p>
-            Read it top down in the terminal, as one self-contained HTML page, or as a map
-            you can search, tour and zoom from a whole PR down to a single hunk.
-          </p>
+        <div class="term" aria-label="Example output">
+<pre><code><span class="prompt">$</span> detangled 8ec0609..d3cd3bb      <span class="dim"># trpc/trpc#8236</span>
+<b>detangled</b>  8ec0609..d3cd3bb · 13 changes in 6 files · 19 dependencies
+
+   1  interface RetryFnOptions   <span class="dim">retryLink.ts:46-63</span>   <span class="add">+5</span> <span class="del">-1</span>
+   2  type RetryFn               <span class="dim">retryLink.ts:10-12</span>   <span class="add">+3</span>     <span class="dep">← 1</span>
+   3  interface RetryLinkOptions <span class="dim">retryLink.ts:35-44</span>   <span class="add">+2</span> <span class="del">-2</span>  <span class="dep">← 1; 2</span>
+   <span class="dim">…</span>
+   5  type RetryLinkContext      <span class="dim">retryLink.ts:14-33</span>   <span class="add">+20</span>    <span class="dep">← 2</span>
+   6  function retryLink         <span class="dim">retryLink.ts:65-175</span>  <span class="add">+9</span> <span class="del">-7</span>  <span class="dep">← 2; 5</span>
+   <span class="dim">…</span>
+
+<span class="dim">graph: 13 nodes · 19 edges · 1 isolated · longest chain 5</span></code></pre>
         </div>
       </section>
 
@@ -99,19 +173,16 @@
           <h2>Install</h2>
           <p>Node.js 20 or later. Run it in any git clone.</p>
         </div>
-<pre class="commands"><code><span class="dim">$</span> npm install -g detangled
+        <div class="term">
+<pre><code><span class="prompt">$</span> npm install -g detangled
 
-<span class="dim">$</span> detangled                   <span class="dim"># this branch against its merge-base with main</span>
-<span class="dim">$</span> detangled main..feature     <span class="dim"># any range; -w for uncommitted changes</span>
-<span class="dim">$</span> detangled -p | less -R      <span class="dim"># the diff itself, sliced per declaration, in order</span>
-<span class="dim">$</span> detangled -f html > pr.html <span class="dim"># one self-contained page</span>
-<span class="dim">$</span> detangled --open            <span class="dim"># explore it in the graph viewer</span>
-<span class="dim">$</span> detangled app               <span class="dim"># the viewer on its own: open any GitHub PR by URL</span></code></pre>
-        <p>
-          <code>detangled app</code> lists your own pull requests and those waiting for your
-          review through the GitHub CLI (<code>gh</code>), and opens any other by its URL,
-          private repositories included.
-        </p>
+<span class="prompt">$</span> detangled                   <span class="dim"># this branch against its merge-base with main</span>
+<span class="prompt">$</span> detangled main..feature     <span class="dim"># any range; -w for uncommitted changes</span>
+<span class="prompt">$</span> detangled -p | less -R      <span class="dim"># the diff itself, sliced per declaration, in order</span>
+<span class="prompt">$</span> detangled -f html > pr.html <span class="dim"># one self-contained page</span>
+<span class="prompt">$</span> detangled --open            <span class="dim"># explore it in the graph viewer</span>
+<span class="prompt">$</span> detangled app               <span class="dim"># the viewer on its own: open any GitHub PR by URL</span></code></pre>
+        </div>
       </section>
 
       <section class="details">
@@ -140,6 +211,14 @@
             <a href="%REPO_URL%/tree/main/packages/detangled#known-limits">README</a> lists the
             limits.
           </p>
+        </div>
+      </section>
+
+      <section class="cta">
+        <h2>Read your next review in order.</h2>
+        <div class="actions">
+          <a class="button button--primary" href="/map">Explore the demo</a>
+          <a class="button" href="#install">Install the CLI</a>
         </div>
       </section>
     </main>

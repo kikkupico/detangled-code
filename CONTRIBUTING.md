@@ -55,6 +55,15 @@ npm run build:site        # cf build --mode site: no credentials needed
 npm run deploy:site       # cf deploy --mode site: needs `cf auth login` or CLOUDFLARE_API_TOKEN
 ```
 
+The landing page's screenshots aren't in the repo: they live in the R2 bucket
+`detangled-site-assets`, served at `assets.detangled.dev`. After a visible change to the
+viewer, recapture and upload them, then commit the updated `app/src/landing/shots.json`:
+
+```sh
+cd app
+node scripts/landing-shots.mjs   # needs `cf auth login`
+```
+
 The demo's pull requests come from `packages/detangled/src/showcase.ts`. After changing
 that list, or the analysis, regenerate the bundled graphs and commit them:
 
