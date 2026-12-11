@@ -1,0 +1,53 @@
+{
+  "name": "detangled",
+  "version": "0.2.7",
+  "description": "Review a pull request in dependency order: changed declarations as a DAG, sorted topologically.",
+  "keywords": [
+    "code-review",
+    "pull-request",
+    "diff",
+    "dependency-graph",
+    "git",
+    "cli",
+    "typescript",
+    "python"
+  ],
+  "homepage": "https://github.com/kikkupico/detangled-code#readme",
+  "bugs": {
+    "url": "https://github.com/kikkupico/detangled-code/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kikkupico/detangled-code.git",
+    "directory": "packages/detangled"
+  },
+  "license": "MIT",
+  "author": "Ram",
+  "type": "module",
+  "bin": {
+    "detangled": "dist/src/cli.js"
+  },
+  "files": [
+    "dist/src",
+    "grammars",
+    "viewer"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "start": "node dist/src/cli.js",
+    "showcase": "npm run build && node scripts/showcase.mjs",
+    "prepack": "npm run build && node scripts/bundle-viewer.mjs",
+    "postpack": "node -e \"require('fs').rmSync('viewer',{recursive:true,force:true})\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "typescript": "~6.0.3",
+    "web-tree-sitter": "^0.27.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

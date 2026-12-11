@@ -1,0 +1,648 @@
+.map-view {
+  user-select: none;
+  /* The width the panel opens at, mirrored by MapView.tsx's panelWidth(). MapView writes
+     --map-panel-w onto this element from its own state whenever a graph is selected, so
+     this is only the fallback for the moments before that: no graph selected, or the
+     create form. Neither pane is resizable any more — there is no seam left on either
+     platform to drag one wider — so this single value is the panel's one width, half the
+     screen between a floor sized to stay legible and a ceiling sized to fit a diff line of
+     80 columns (see PANEL_MAX in MapView.tsx); past that a wider panel just pads the
+     margins. */
+  --map-panel-w: clamp(340px, 60vw, 800px);
+  --map-panel-h: min(540px, 58vh);
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  background: var(--chrome-bg);
+  overflow: hidden;
+}
+
+/* Two separate bars, not one row spanning the screen: the search box (and its collapse
+   button) tracks the panel's own width and sits directly above it, reading as one column;
+   anything else floats at the opposite edge, over the terrain, and never has to make
+   room for however wide the panel is.
+
+   Above the panel in the stack (z 1200 to its 1100) precisely because it overlaps it. */
+.map-header {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 12px;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+
+/* Exactly the panel's own width, so the box and the panel underneath read as one column
+   rather than a pill parked on a wider strip. The collapse button (see .map-collapse-btn)
+   is a second child of this same box, sized out of what's left after the search input. */
+.map-search-container {
+  order: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: var(--map-panel-w);
+  max-width: calc(100vw - 24px);
+  /* Side margins within the panel's own width, not against it: the outer box still
+     matches the panel exactly (see .map-header's left:0), so the search input and the
+     collapse button read as inset content on that column rather than edge-to-edge chrome. */
+  padding: 0 12px;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.map-search-container .map-search-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* .map-search itself isn't a flex item — its parent .map-search-wrap is only
+   `position: relative` — so growing it takes an explicit width, not a flex-basis that
+   its own hardcoded 260px default would just supply as. */
+.map-search-container .map-search {
+  width: 100%;
+}
+
+/* Desktop's one way to put the panel away now that there is no seam beside it — pressing
+   it keeps the selection and hides the panel; picking anything brings it back. Bare, not
+   a disc of its own chrome: it reads as part of the column it sits above, the way the
+   sheet's own handle and dropdown toggle are plain glyphs rather than a second button
+   floating beside the search pill. */
+.map-collapse-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.map-collapse-btn:hover {
+  color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  /* One row on a phone: the box you search with, with the way into your library at one end
+     of it and the way to start a graph at the other. */
+  /* Inset clear of the zoom controls' column (12px off the edge, 44px wide, plus an 8px
+     gap), and by the same amount on the left so the box stays centred. With the sheet
+     open the map is only the top third of the screen, and the controls ride up into the
+     header's band; on a shorter phone they would sit on top of the search box. */
+  .map-header {
+    top: 8px;
+    left: 64px;
+    right: 64px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 6px;
+  }
+
+  /* Basis 0, and none of the desktop cap. Up here the container is a column matched to
+     the panel's width and capped so it cannot outgrow the viewport; down here it shares a
+     375px row with the account, and both of those become the wrong instruction. Sized
+     from its content it claimed the full 351px the cap allows, which left nothing for the
+     account beside it and broke it onto a second line — so the box that is meant to share
+     the top row with the account was the reason it couldn't. Basis 0 gives the account
+     its width first and hands the box whatever is left. */
+  .map-search-container {
+    order: 1;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    gap: 6px;
+  }
+
+  .map-search-container .map-search-wrap,
+  .map-search-container .map-search {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .map-search input {
+    font-size: 15px;
+  }
+
+  .map-search-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.map-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-color);
+  font-size: 15px;
+}
+
+.map-canvas {
+  /* The ground the whole map sits on — a flat, slightly warm neutral, so the graph
+     tints on top of it are the only saturated thing on screen. Every label's casing is
+     painted in this same colour, so the two are one token rather than two literals that
+     could drift apart. */
+  --map-ground: #f6f5f2;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: var(--map-ground);
+}
+
+.map-dragging {
+  cursor: grabbing;
+}
+
+.map-svg {
+  overflow: visible;
+  display: block;
+}
+
+/* Lattice texture. Barely-there on purpose: it should register as a surface when you
+   pan across it and disappear the moment you look at a graph. */
+.map-grid-line {
+  stroke: #1a1a1a;
+  stroke-opacity: 0.045;
+  stroke-width: 1;
+}
+
+.map-grid-line--major {
+  stroke-opacity: 0.07;
+}
+
+.map-ground {
+  pointer-events: none;
+}
+
+.map-blob {
+  cursor: pointer;
+}
+
+.map-blob path,
+.map-blob circle {
+  transition: fill var(--transition-fast), fill-opacity var(--transition-fast);
+}
+
+.map-blob--dimmed {
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* Everything that ISN'T the answer, while the panel has one open. This is how a selection
+   is marked now: not by ringing what is selected, but by standing the rest of the map
+   down around it — the same move the regions inside the selected graph make (see
+   MapBlob's own opacities), carried up a level to its neighbours. Lighter than the search
+   dim above, which is saying "not a match"; this one is saying "still here, just not what
+   you asked about", so the shape of the world around the answer survives. */
+.map-blob--faded,
+.map-labels--faded {
+  opacity: 0.34;
+}
+
+.map-blob-outline,
+.map-blob-core {
+  transition: fill-opacity var(--transition-fast, 0.25s), filter 0.15s;
+}
+
+.map-blob-outline--selected,
+.map-blob-core--selected {
+  --amb-elevation: 2;
+  filter: drop-shadow(
+    calc(var(--amb-light-x, 0) * var(--amb-elevation, 2) * -1.5px)
+    calc(var(--amb-light-y, -1) * var(--amb-elevation, 2) * -2px)
+    calc(var(--amb-elevation, 2) * 2.5px)
+    hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 0% / calc((var(--amb-key-light-intensity, 0.9) - var(--amb-fill-light-intensity, 0.7)) * 1.5))
+  );
+}
+
+/* Hovered graph: the rim (see MapBlob's HOVER_STROKE) plus the same lift as a
+   selection, at half the elevation — a lighter claim, since a hover only lasts as long
+   as the pointer stays. */
+.map-blob-outline--hovered,
+.map-blob-core--hovered {
+  --amb-elevation: 1;
+  filter: drop-shadow(
+    calc(var(--amb-light-x, 0) * var(--amb-elevation, 1) * -1.5px)
+    calc(var(--amb-light-y, -1) * var(--amb-elevation, 1) * -2px)
+    calc(var(--amb-elevation, 1) * 2.5px)
+    hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 0% / calc((var(--amb-key-light-intensity, 0.9) - var(--amb-fill-light-intensity, 0.7)) * 1.5))
+  );
+}
+
+.map-group-blob {
+  transition: fill 0.25s ease, fill-opacity var(--transition-fast, 0.25s), filter 0.15s;
+}
+
+/* A subregion's hatching, over its blob. Hover and selection are hit-tested geometrically
+   and drawn on the blob underneath, so this is paint only. */
+.map-group-hatch {
+  pointer-events: none;
+  stroke: none;
+  transition: fill-opacity var(--transition-fast, 0.25s);
+}
+
+.map-group-blob--selected {
+  --amb-elevation: 2;
+  filter: drop-shadow(
+    calc(var(--amb-light-x, 0) * var(--amb-elevation, 2) * -1.5px)
+    calc(var(--amb-light-y, -1) * var(--amb-elevation, 2) * -2px)
+    calc(var(--amb-elevation, 2) * 2.5px)
+    hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 0% / calc((var(--amb-key-light-intensity, 0.9) - var(--amb-fill-light-intensity, 0.7)) * 1.5))
+  );
+}
+
+.map-group-blob--hovered {
+  --amb-elevation: 1;
+  filter: drop-shadow(
+    calc(var(--amb-light-x, 0) * var(--amb-elevation, 1) * -1.5px)
+    calc(var(--amb-light-y, -1) * var(--amb-elevation, 1) * -2px)
+    calc(var(--amb-elevation, 1) * 2.5px)
+    hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 0% / calc((var(--amb-key-light-intensity, 0.9) - var(--amb-fill-light-intensity, 0.7)) * 1.5))
+  );
+}
+
+/* Ambient elevation classes for nodes */
+.elevation-0,
+.amb-elevation-0 {
+  --amb-elevation: 0;
+}
+
+.elevation-1,
+.amb-elevation-1 {
+  --amb-elevation: 1;
+}
+
+.elevation-2,
+.amb-elevation-2 {
+  --amb-elevation: 2;
+}
+
+.map-node {
+  transition: opacity var(--transition-fast, 0.25s);
+}
+
+/* Resting node: elevation-0 (no elevation / flat on terrain), clean light border */
+.map-node-core {
+  fill: #ffffff;
+  stroke: var(--border-med);
+  stroke-width: 1.5;
+  filter: none;
+  transition: stroke 0.15s, filter 0.15s;
+}
+
+.map-node.elevation-0 .map-node-core,
+.map-node.amb-elevation-0 .map-node-core,
+.map-node-core.elevation-0,
+.map-node-core.amb-elevation-0 {
+  --amb-elevation: 0;
+  filter: none;
+}
+
+.map-node-emoji {
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* Selected node: elevation-2 shadow with ambient light from top */
+.map-node--selected .map-node-core,
+.map-node.elevation-2 .map-node-core,
+.map-node.amb-elevation-2 .map-node-core,
+.map-node-core.elevation-2,
+.map-node-core.amb-elevation-2 {
+  fill: #ffffff;
+  stroke: var(--border-med);
+  stroke-width: 1.5;
+  --amb-elevation: 2;
+  filter: drop-shadow(
+    calc(var(--amb-light-x, 0) * var(--amb-elevation, 2) * -1.5px)
+    calc(var(--amb-light-y, -1) * var(--amb-elevation, 2) * -2px)
+    calc(var(--amb-elevation, 2) * 2.5px)
+    hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 0% / calc((var(--amb-key-light-intensity, 0.9) - var(--amb-fill-light-intensity, 0.7)) * 1.5))
+  );
+}
+
+/* Edges are terrain, not diagram: unsaturated, translucent, and clearly beneath the nodes
+   they join. Each is a tapered ribbon — filled, not stroked, so the width is geometry and
+   scales with the camera — laid down at low alpha with no casing, so where edges overlap
+   the ink accumulates and a crowded part of a graph simply goes darker. Nothing encodes
+   that density; it is what happens when ink lands twice, as on paper. Grey throughout,
+   with hue kept for typed edges. */
+.map-edge {
+  fill: #38424e;
+  fill-opacity: 0.36;
+  stroke: none;
+  transition: fill-opacity var(--transition-fast, 0.25s);
+}
+
+/* The node whose card is open gets its own edges picked out of the wash. Without casings a
+   crossing no longer says which line passes over which, so this answers that question for
+   the one node the reader asked about rather than everywhere at once. */
+.map-edge--selected {
+  fill-opacity: 0.8;
+}
+
+/* Selection: marked directly on the selected node core. */
+.map-node--selected {
+  fill-opacity: 1;
+}
+
+/* Hovered node: a translucent rim (colour set inline — see MapBlob's HOVER_STROKE) plus
+   an elevation-1 shadow, matching groups and graphs (unless selected). Softer than a
+   selection's, and than the old solid-black rim: a hover is a statement about one shape
+   for as long as you point at it, not a statement about the whole map the way a
+   selection is (see .map-blob--faded and MapBlob's region opacities). */
+.map-node.elevation-1 .map-node-core,
+.map-node.amb-elevation-1 .map-node-core,
+.map-node-core.elevation-1,
+.map-node-core.amb-elevation-1 {
+  --amb-elevation: 1;
+  filter: drop-shadow(
+    calc(var(--amb-light-x, 0) * var(--amb-elevation, 1) * -1.5px)
+    calc(var(--amb-light-y, -1) * var(--amb-elevation, 1) * -2px)
+    calc(var(--amb-elevation, 1) * 2.5px)
+    hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 0% / calc((var(--amb-key-light-intensity, 0.9) - var(--amb-fill-light-intensity, 0.7)) * 1.5))
+  );
+}
+
+/* A sea lane: the route between two regions. Dashed and stroked, where a node edge is a
+   filled ribbon with no stroke — the same split the graph view makes between its group
+   edges and its thread edges, so the two never read as the same kind of line. The gaps
+   are transparent on purpose: what shows through them is the water the route is sailing
+   in, which is how a lane says which region it is inside without spending any ink on it.
+
+   Width, dash and stroke colour are inline — the first two are functions of the camera,
+   and the colour is the region at that end of the route. This rule is the fallback for
+   the ends that have no region (a lone node) and for a lane too short on screen to carry
+   two colours without shimmering. */
+.map-group-link {
+  fill: none;
+  stroke: #38424e;
+  stroke-linecap: round;
+  transition: stroke-opacity var(--transition-fast, 0.25s);
+}
+
+/* Forced neutral: a short lane drops its two-tone body and lets its ports carry the ends. */
+.map-group-link--plain {
+  stroke: #38424e !important;
+}
+
+/* A land bridge, for two regions whose coasts touch: there is no water to cross, so the
+   mark is solid rather than dashed, with a tick at each end. A different mark from the
+   sea lane on purpose — the two say different things about how the regions sit. */
+.map-group-link--causeway,
+.map-group-link--tick {
+  stroke-linecap: butt;
+  stroke-dasharray: none;
+}
+
+/* The road itself: a tapered ribbon, FILLED rather than stroked, exactly as the map draws
+   the graph's own edges — a stroke is one width for its whole length, and the width is
+   where the direction lives. Its own class because .map-group-link sets `fill: none`, and
+   a filled path wearing that would draw nothing at all, silently. */
+.map-road {
+  fill: #38424e;
+  stroke: none;
+  transition: fill-opacity var(--transition-fast, 0.25s);
+}
+
+/* The road's CENTRELINE, drawn but not painted. The visible mark is the .map-road ribbon
+   over it; this stays because a closed outline cannot say where a road's two ends are or
+   how long it is, and those are exactly the facts a road is asserted on — that it lands
+   inside both of the regions it names, and that it runs straight between them rather than
+   wandering. Same split, and the same reason, as RenderedEdge's centreline against its
+   ribbon in edgeRender.ts. `stroke-opacity`, not `stroke: none`: a path with no stroke at
+   all has no stroke bounding box either, and a road that happens to run dead horizontal
+   would then measure zero pixels high. */
+.map-group-link--causeway {
+  stroke-opacity: 0;
+}
+
+/* Where a route meets the coast, AND which way it runs there: an arrowhead pointing
+   downstream. It used to be a ring — a hole punched in the line — which said where but not
+   which way, and then a ring with an arrow inside it, which could only carry the direction
+   at whatever size was left over inside the ring. */
+.map-group-port {
+  fill: #38424e;
+  stroke: none;
+  transition: fill-opacity var(--transition-fast, 0.25s);
+}
+
+.map-labels {
+  pointer-events: none;
+}
+
+/* Every label on the map is plain text with a light casing — the same treatment a place
+   name gets on a road map, and the reason none of them need a chip or a background box
+   to stay readable where they cross a blob's edge. */
+.map-blob-label,
+.map-group-label,
+.map-node-label {
+  fill: var(--text-primary);
+  paint-order: stroke;
+  stroke: var(--map-ground);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  dominant-baseline: middle;
+  font-family: var(--font-sans);
+  transition: opacity var(--transition-fast, 0.25s);
+}
+
+/* Level 1: Graph Name (Prominent cartographic territory uppercase) */
+.map-blob-label {
+  font-weight: 700;
+  fill: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  stroke-width: 4.5px;
+}
+
+/* Level 2: Group Name (Sub-region / District uppercase) */
+.map-group-label {
+  font-weight: 600;
+  fill: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  stroke-width: 3.5px;
+}
+
+/* Level 3: Node Name (POI / Landmark title case) */
+.map-node-label {
+  font-weight: 500;
+  fill: var(--text-primary);
+  letter-spacing: 0.01em;
+  stroke-width: 3px;
+}
+
+/* The bottom-right corner: the create button (phones only) above the zoom stack. One
+   wrapper for both, so the pair lifts clear of the sheet together and neither has to
+   know how tall the other is. */
+.map-bottom-right {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  transition: bottom 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.map-bottom-right.map-bottom-right--above-panel {
+  bottom: calc(var(--map-inset-b, var(--map-panel-h, 45vh)) + 16px);
+}
+
+.map-floating-controls {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.map-control-btn {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.map-control-btn:hover {
+  background: var(--bg-color);
+  color: var(--text-primary);
+}
+
+.map-control-btn:active {
+  background: var(--border-color);
+  color: var(--text-primary);
+}
+
+.map-control-divider {
+  height: 1px;
+  background: var(--border-med);
+  margin: 0 6px;
+}
+
+/* Attribution badge: bottom left */
+.map-attribution {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  /* Above the canvas, and taking pointers: the graph count used to be a caption and
+     could sit under the map ignoring clicks. It opens the legend now. */
+  z-index: 1050;
+  pointer-events: auto;
+  transition: bottom 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Past the seam, wherever the seam is. At left: 16 the badge was behind the panel while
+   it was open and half under the seam while it was collapsed — visible at neither of the
+   two widths the map actually has. `--map-inset-l` is where the visible map starts, which
+   is the only place a caption about the map belongs. */
+@media (min-width: 769px) {
+  .map-view[data-split] .map-attribution {
+    left: calc(var(--map-inset-l, 0px) + 16px);
+    transition: left var(--transition-med);
+  }
+}
+
+/* Same doubled-selector fix as .map-floating-controls above, and for the same reason. */
+.map-attribution.map-attribution--above-panel {
+  bottom: calc(var(--map-inset-b, var(--map-panel-h, 45vh)) + 16px);
+}
+
+.map-attribution-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+  .map-bottom-right {
+    right: 12px;
+    bottom: 16px;
+    gap: 10px;
+  }
+
+  .map-control-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .map-attribution {
+    left: 12px;
+    bottom: 16px;
+  }
+}
+
+
+/* A pull request being fetched and analysed, or why it couldn't be: under the search box,
+   since that is where it was asked for (or the drawer, which closes over the same spot). */
+.map-pr-status {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(420px, 90vw);
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  z-index: 5;
+}
+
+.map-pr-status--error { color: #b3261e; }
+
+.map-pr-status-close {
+  flex: none;
+  padding: 0 var(--space-1);
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map-search-container { position: relative; }

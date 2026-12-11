@@ -1,0 +1,229 @@
+/* The change at the head of the place card: source link, size, mix, files.
+   Additions and deletions wear the same green and red as the diffs in the column
+   (CodeBlock.css), so a count here and a line there read as the same thing. */
+
+.cs {
+  --cs-add: #1a7f37;
+  --cs-del: #cf222e;
+  --cs-add-soft: #4ac26b;
+  --cs-del-soft: #ff8182;
+  margin-top: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+/* ── Where it came from ─────────────────────────────────────────────────── */
+
+.cs-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.cs-pr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid var(--border-med);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+a.cs-pr:hover {
+  border-color: var(--text-primary);
+  background: var(--bg-color);
+}
+
+.cs-pr--local { font-family: var(--font-mono); font-size: 12.5px; }
+.cs-gh { flex: none; }
+.cs-pr-number { color: var(--text-muted); font-weight: 400; }
+.cs-ext { color: var(--text-muted); font-size: 12px; }
+
+.cs-range {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+a.cs-range:hover { color: var(--text-primary); text-decoration: underline; }
+
+/* ── Size ───────────────────────────────────────────────────────────────── */
+
+.cs-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-diffstat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cs-add { color: var(--cs-add); }
+.cs-del { color: var(--cs-del); }
+
+.cs-blocks { display: inline-flex; gap: 2px; margin-left: 2px; }
+.cs-block { width: 8px; height: 8px; border-radius: 2px; background: var(--border-color); }
+.cs-block--add { background: var(--cs-add-soft); }
+.cs-block--del { background: var(--cs-del-soft); }
+
+/* ── Where the lines went ───────────────────────────────────────────────── */
+
+.cs-mix { margin-top: var(--space-3); }
+
+.cs-mix-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.cs-mix-seg { flex-basis: 0; min-width: 3px; }
+
+.cs-role--source { background: var(--accent-ink); }
+.cs-role--types { background: #8b97b5; }
+.cs-role--test { background: #c3cad9; }
+.cs-role--other { background: #e4e4e7; }
+
+.cs-mix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.cs-mix-key { display: inline-flex; align-items: center; gap: 6px; }
+.cs-swatch { width: 9px; height: 9px; border-radius: 2px; }
+.cs-mix-pct { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+/* ── Files ──────────────────────────────────────────────────────────────── */
+
+.cs-files {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.cs-file {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 72px 76px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 4px;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  text-align: left;
+}
+
+button.cs-file { cursor: pointer; }
+button.cs-file:hover { background: var(--bg-color); }
+button.cs-file:hover .cs-name { text-decoration: underline; }
+
+.cs-status {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.cs-status--added { background: var(--cs-add); }
+.cs-status--deleted { background: var(--cs-del); }
+.cs-status--modified { background: #9a6700; }
+.cs-status--renamed { background: var(--text-muted); }
+
+/* Long paths give up their folders first: the file name is what tells rows apart. */
+.cs-path {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.cs-dir, .cs-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-dir { flex: 0 1 auto; color: var(--text-muted); }
+.cs-name { flex: 0 0 auto; max-width: 100%; font-weight: 500; }
+
+.cs-tag {
+  flex: none;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--bg-color);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.cs-bar {
+  display: flex;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-color);
+  overflow: hidden;
+}
+
+.cs-bar-add { background: var(--cs-add-soft); }
+.cs-bar-del { background: var(--cs-del-soft); }
+
+.cs-count {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-bin { color: var(--text-muted); }
+
+.cs-more {
+  margin-top: 6px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.cs-more:hover { text-decoration: underline; }
+
+@container (max-width: 420px) {
+  .cs-file { grid-template-columns: 18px minmax(0, 1fr) 72px; }
+  .cs-bar { display: none; }
+}

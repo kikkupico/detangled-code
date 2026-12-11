@@ -1,0 +1,489 @@
+meta:
+  version: 2
+  title: "feat(client): take a per-call retry function in `context.retry` (trpc/trpc#8236)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "trpc/trpc#8236"
+    base: "8ec0609ed36471d9613cb182dd165f5202397057"
+    head: "d3cd3bb3ea671dc6938ad92f381627ac195f5edc"
+    repo: "trpc/trpc"
+    number: 8236
+    url: "https://github.com/trpc/trpc/pull/8236"
+    dependencies: 19
+    files:
+      - { path: "packages/client/src/createTRPCClient.test.ts", status: modified, added: 5, removed: 3, decls: 1, role: test, node: file_packages_client_src_createtrpcclient_test_ts }
+      - { path: "packages/client/src/createTRPCClient.ts", status: modified, added: 5, removed: 2, decls: 1, role: source, node: file_packages_client_src_createtrpcclient_ts }
+      - { path: "packages/client/src/links/retryLink.test.ts", status: modified, added: 92, removed: 0, decls: 6, role: test, node: file_packages_client_src_links_retrylink_test_ts }
+      - { path: "packages/client/src/links/retryLink.ts", status: modified, added: 41, removed: 10, decls: 5, role: source, node: file_packages_client_src_links_retrylink_ts }
+      - { path: "www/v11/docs/client/links.md", status: modified, added: 1, removed: 1, decls: 0, role: other, node: n14_links_md }
+      - { path: "www/v11/docs/client/links/retryLink.md", status: modified, added: 38, removed: 0, decls: 0, role: other, node: n15_retrylink_md }
+  start: [n1_retryfnoptions, n4_links_that_give_the_operation_to, n8_factory]
+  tours:
+    - title: "Top down"
+      nodes: [n7_createtrpcclient, n6_retrylink, n5_retrylinkcontext, n13_imports, n3_retrylinkoptions, n2_retryfn, n1_retryfnoptions, n14_links_md, n15_retrylink_md, n4_links_that_give_the_operation_to, n8_factory, n9_approuter, n12_a_retry_flag_added_to_operationc, n11_a_context_retry_that_isn_t_a_fun, n10_context_retry_replaces_the_link_]
+    - title: "Bottom up"
+      nodes: [n1_retryfnoptions, n2_retryfn, n3_retrylinkoptions, n5_retrylinkcontext, n6_retrylink, n7_createtrpcclient, n13_imports, n14_links_md, n15_retrylink_md, n4_links_that_give_the_operation_to, n8_factory, n9_approuter, n12_a_retry_flag_added_to_operationc, n11_a_context_retry_that_isn_t_a_fun, n10_context_retry_replaces_the_link_]
+    - title: "File order"
+      nodes: [n4_links_that_give_the_operation_to, n7_createtrpcclient, n13_imports, n8_factory, n9_approuter, n10_context_retry_replaces_the_link_, n11_a_context_retry_that_isn_t_a_fun, n12_a_retry_flag_added_to_operationc, n2_retryfn, n5_retrylinkcontext, n3_retrylinkoptions, n1_retryfnoptions, n6_retrylink, n14_links_md, n15_retrylink_md]
+    - title: "Smallest first"
+      nodes: [n9_approuter, n14_links_md, n2_retryfn, n3_retrylinkoptions, n1_retryfnoptions, n7_createtrpcclient, n13_imports, n4_links_that_give_the_operation_to, n12_a_retry_flag_added_to_operationc, n6_retrylink, n8_factory, n11_a_context_retry_that_isn_t_a_fun, n5_retrylinkcontext, n10_context_retry_replaces_the_link_, n15_retrylink_md]
+    - title: "Largest first"
+      nodes: [n15_retrylink_md, n10_context_retry_replaces_the_link_, n5_retrylinkcontext, n11_a_context_retry_that_isn_t_a_fun, n8_factory, n6_retrylink, n12_a_retry_flag_added_to_operationc, n4_links_that_give_the_operation_to, n7_createtrpcclient, n13_imports, n1_retryfnoptions, n3_retrylinkoptions, n2_retryfn, n14_links_md, n9_approuter]
+nodes:
+  dir_packages_client_src_links:
+    title: "packages/client/src/links/"
+    short_title: "src/links/"
+    emoji: "📁"
+    kind: group
+    content: |
+      11 changes in 2 files: `retryLink.ts`, `retryLink.test.ts`.
+    parents: []
+  dir_packages_client_src:
+    title: "packages/client/src/"
+    short_title: "client/src/"
+    emoji: "📁"
+    kind: group
+    content: |
+      2 changes in 2 files: `createTRPCClient.test.ts`, `createTRPCClient.ts`.
+    parents: []
+  dir_www_v11_docs_client:
+    title: "www/v11/docs/client/"
+    short_title: "docs/client/"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `links.md`.
+    parents: []
+  dir_www_v11_docs_client_links:
+    title: "www/v11/docs/client/links/"
+    short_title: "client/links/"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `retryLink.md`.
+    parents: []
+  file_packages_client_src_links_retrylink_ts:
+    title: "packages/client/src/links/retryLink.ts"
+    short_title: "retryLink.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/client/src/links/retryLink.ts`: 5 changed declarations, +39 −10.
+    parents: []
+    group: dir_packages_client_src_links
+  file_packages_client_src_createtrpcclient_test_ts:
+    title: "packages/client/src/createTRPCClient.test.ts"
+    short_title: "createTRPCClient.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/client/src/createTRPCClient.test.ts`: 1 changed declaration, +5 −3.
+    parents: []
+    group: dir_packages_client_src
+  file_packages_client_src_createtrpcclient_ts:
+    title: "packages/client/src/createTRPCClient.ts"
+    short_title: "createTRPCClient.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/client/src/createTRPCClient.ts`: 1 changed declaration, +5 −2.
+    parents: []
+    group: dir_packages_client_src
+  file_packages_client_src_links_retrylink_test_ts:
+    title: "packages/client/src/links/retryLink.test.ts"
+    short_title: "retryLink.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/client/src/links/retryLink.test.ts`: 6 changed declarations, +84 −0.
+    parents: []
+    group: dir_packages_client_src_links
+  n1_retryfnoptions:
+    title: "interface RetryFnOptions"
+    short_title: "RetryFnOptions"
+    emoji: "🧩"
+    content: |
+      `packages/client/src/links/retryLink.ts:46-63` · +5 −1
+
+      ```diff packages/client/src/links/retryLink.ts
+      @@ -21,1 +46,5 @@ packages/client/src/links/retryLink.ts
+      -interface RetryFnOptions<TInferrable extends InferrableClientTypes> {
+      +/**
+      + * What a `retry` function is given.
+      + * @public
+      + */
+      +export interface RetryFnOptions<TInferrable extends InferrableClientTypes> {
+      ```
+    parents: []
+    group: file_packages_client_src_links_retrylink_ts
+  n2_retryfn:
+    title: "type RetryFn"
+    short_title: "RetryFn"
+    emoji: "🔷"
+    content: |
+      `packages/client/src/links/retryLink.ts:10-12` · +3 −0
+
+      ```diff packages/client/src/links/retryLink.ts
+      @@ -9,0 +10,3 @@ packages/client/src/links/retryLink.ts
+      +type RetryFn<TInferrable extends InferrableClientTypes> = (
+      +  opts: RetryFnOptions<TInferrable>,
+      +) => boolean;
+      ```
+    parents: [{ id: n1_retryfnoptions, rel: [uses-type] }]
+    group: file_packages_client_src_links_retrylink_ts
+  n3_retrylinkoptions:
+    title: "interface RetryLinkOptions"
+    short_title: "RetryLinkOptions"
+    emoji: "🧩"
+    content: |
+      `packages/client/src/links/retryLink.ts:35-44` · +2 −2
+
+      ```diff packages/client/src/links/retryLink.ts
+      @@ -12,1 +37,1 @@ packages/client/src/links/retryLink.ts
+      -   * The retry function
+      +   * The retry function. A call's `context.retry` replaces it for that call.
+      @@ -14,1 +39,1 @@ packages/client/src/links/retryLink.ts
+      -  retry: (opts: RetryFnOptions<TInferrable>) => boolean;
+      +  retry: RetryFn<TInferrable>;
+      ```
+    parents: [{ id: n1_retryfnoptions, rel: [uses-type] }, { id: n2_retryfn, rel: [uses-type] }]
+    group: file_packages_client_src_links_retrylink_ts
+  n4_links_that_give_the_operation_to:
+    title: "test(\"links that give the operation to a callback take …\")"
+    short_title: "links that give the operation to a callback take …"
+    emoji: "🧪"
+    content: |
+      `packages/client/src/createTRPCClient.test.ts:153-181` · +5 −3
+
+      ```diff packages/client/src/createTRPCClient.test.ts
+      @@ -170,1 +170,1 @@ packages/client/src/createTRPCClient.test.ts
+      -    'token' | 'skipLog'
+      +    'token' | 'skipLog' | 'retry'
+      @@ -173,1 +173,3 @@ packages/client/src/createTRPCClient.test.ts
+      -    void client.flaky.query('a', { context: { token: 't', skipLog: true } });
+      +    void client.flaky.query('a', {
+      +      context: { token: 't', skipLog: true, retry: () => false },
+      +    });
+      @@ -177,1 +179,1 @@ packages/client/src/createTRPCClient.test.ts
+      -    void client.flaky.query('a', { context: { token: 1 } });
+      +    void client.flaky.query('a', { context: { retry: true } });
+      ```
+    parents: []
+    group: file_packages_client_src_createtrpcclient_test_ts
+  n5_retrylinkcontext:
+    title: "type RetryLinkContext"
+    short_title: "RetryLinkContext"
+    emoji: "🔷"
+    content: |
+      `packages/client/src/links/retryLink.ts:14-33` · +20 −0
+
+      ```diff packages/client/src/links/retryLink.ts
+      @@ -9,0 +13,22 @@ packages/client/src/links/retryLink.ts
+      +
+      +/**
+      + * The `context` calls can pass through `retryLink`: the fields added to
+      + * `OperationContext` (`TAugmented`), which its callbacks may read, and
+      + * `retry`.
+      + * @public
+      + */
+      +export type RetryLinkContext<
+      +  TInferrable extends InferrableClientTypes,
+      +  TAugmented extends object = AugmentedOperationContext,
+      +> = Omit<TAugmented, 'retry'> & {
+      +  /**
+      +   * Decides whether to retry this call, in place of the link's `retry`.
+      +   * Anything else, such as a flag added to `OperationContext` that the
+      +   * link's `retry` reads, is left to the link.
+      +   * @example client.post.byId.query(input, { context: { retry: (opts) => opts.attempts <= 3 } })
+      +   */
+      +  retry?:
+      +    | RetryFn<TInferrable>
+      +    | ('retry' extends keyof TAugmented ? TAugmented['retry'] : never);
+      +};
+      +
+      ```
+    parents: [{ id: n2_retryfn, rel: [uses-type] }]
+    group: file_packages_client_src_links_retrylink_ts
+  n6_retrylink:
+    title: "function retryLink"
+    short_title: "retryLink"
+    emoji: "⚙️"
+    content: |
+      `packages/client/src/links/retryLink.ts:65-175` · +9 −7
+
+      ```diff packages/client/src/links/retryLink.ts
+      @@ -38,1 +67,1 @@ packages/client/src/links/retryLink.ts
+      - * id.
+      + * id. A call can pass its own `retry` in `context`.
+      @@ -44,5 +73,1 @@ packages/client/src/links/retryLink.ts
+      -): TRPCLink<
+      -  TInferrable,
+      -  // its callbacks may read the fields added to `OperationContext`
+      -  { context: AugmentedOperationContext }
+      -> {
+      +): TRPCLink<TInferrable, { context: RetryLinkContext<TInferrable> }> {
+      @@ -86,1 +111,7 @@ packages/client/src/links/retryLink.ts
+      -              const shouldRetry = opts.retry({
+      +              const callRetry = op.context['retry'];
+      +              // a `retry` that isn't a function is a flag for the link's own `retry`
+      +              const retry =
+      +                typeof callRetry === 'function'
+      +                  ? (callRetry as RetryFn<TInferrable>)
+      +                  : opts.retry;
+      +              const shouldRetry = retry({
+      ```
+    parents: [{ id: n2_retryfn, rel: [uses-type] }, { id: n5_retrylinkcontext, rel: [uses-type] }]
+    group: file_packages_client_src_links_retrylink_ts
+  n7_createtrpcclient:
+    title: "function createTRPCClient"
+    short_title: "createTRPCClient"
+    emoji: "⚙️"
+    content: |
+      `packages/client/src/createTRPCClient.ts:233-256` · +5 −2
+
+      ```diff packages/client/src/createTRPCClient.ts
+      @@ -241,1 +241,1 @@ packages/client/src/createTRPCClient.ts
+      - *   links: [httpBatchLink({ url: 'http://localhost:3000/trpc' })],
+      + *   links: [retryLink({ retry: () => false }), httpBatchLink({ url })],
+      @@ -243,1 +243,4 @@ packages/client/src/createTRPCClient.ts
+      - * const post = await client.post.byId.query({ id: '1' });
+      + * const post = await client.post.byId.query(
+      + *   { id: '1' },
+      + *   { context: { retry: (opts) => opts.attempts <= 3 } },
+      + * );
+      ```
+    parents: [{ id: n6_retrylink, rel: [names], note: "in a comment" }]
+    group: file_packages_client_src_createtrpcclient_ts
+  n8_factory:
+    title: "function factory"
+    short_title: "factory"
+    emoji: "🧪"
+    content: |
+      `packages/client/src/links/retryLink.test.ts:223-239` · +17 −0
+
+      ```diff packages/client/src/links/retryLink.test.ts
+      @@ -214,0 +222,18 @@ packages/client/src/links/retryLink.test.ts
+      +
+      +function factory() {
+      +  const flakyCalls = vi.fn();
+      +  const t = initTRPC.create();
+      +  const appRouter = t.router({
+      +    flaky: t.procedure.input(z.string()).query((opts) => {
+      +      flakyCalls();
+      +      if (flakyCalls.mock.calls.length === 1) {
+      +        throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      +      }
+      +      return opts.input;
+      +    }),
+      +    onEvent: t.procedure.subscription(async function* () {
+      +      yield 1;
+      +    }),
+      +  });
+      +  return { appRouter, flakyCalls };
+      +}
+      ```
+    parents: []
+    group: file_packages_client_src_links_retrylink_test_ts
+  n9_approuter:
+    title: "type AppRouter"
+    short_title: "AppRouter"
+    emoji: "🧪"
+    content: |
+      `packages/client/src/links/retryLink.test.ts:240` · +1 −0
+
+      ```diff packages/client/src/links/retryLink.test.ts
+      @@ -214,0 +240,1 @@ packages/client/src/links/retryLink.test.ts
+      +type AppRouter = ReturnType<typeof factory>['appRouter'];
+      ```
+    parents: [{ id: n8_factory, rel: [tests, uses-type] }]
+    group: file_packages_client_src_links_retrylink_test_ts
+  n10_context_retry_replaces_the_link_:
+    title: "test(\"`context.retry` replaces the link’s `retry` for t…\")"
+    short_title: "`context.retry` replaces the link’s `retry` for t…"
+    emoji: "🧪"
+    content: |
+      `packages/client/src/links/retryLink.test.ts:242-275` · +31 −0
+
+      ```diff packages/client/src/links/retryLink.test.ts
+      @@ -214,0 +241,35 @@ packages/client/src/links/retryLink.test.ts
+      +
+      +test('`context.retry` replaces the link’s `retry` for that call', async () => {
+      +  const { appRouter, flakyCalls } = factory();
+      +  await using ctx = testServerAndClientResource(appRouter);
+      +  const client = createTRPCClient({
+      +    router: routerType<AppRouter>(),
+      +    links: [
+      +      // never retry
+      +      retryLink({ retry: () => false }),
+      +      httpBatchLink({ url: ctx.httpUrl }),
+      +    ],
+      +  });
+      +
+      +  await expect(client.flaky.query('a')).rejects.toMatchObject({
+      +    data: { code: 'INTERNAL_SERVER_ERROR' },
+      +  });
+      +  expect(flakyCalls).toHaveBeenCalledTimes(1);
+      +
+      +  flakyCalls.mockClear();
+      +  const retry = vi.fn((opts: { attempts: number }) => opts.attempts < 3);
+      +  expect(await client.flaky.query('b', { context: { retry } })).toBe('b');
+      +  expect(flakyCalls).toHaveBeenCalledTimes(2);
+      +  expect(retry).toHaveBeenCalledTimes(1);
+      +
+      +  void (() => {
+      +    void client.flaky.query('c', {
+      +      context: {
+      +        retry: (opts) => {
+      +          expectTypeOf(opts.attempts).toEqualTypeOf<number>();
+      +          return false;
+      +        },
+      +      },
+      +    });
+      +  });
+      +});
+      ```
+    parents: [{ id: n6_retrylink, rel: [tests, calls] }, { id: n7_createtrpcclient, rel: [tests, calls] }, { id: n8_factory, rel: [tests, calls] }, { id: n9_approuter, rel: [tests, uses-type] }]
+    group: file_packages_client_src_links_retrylink_test_ts
+  n11_a_context_retry_that_isn_t_a_fun:
+    title: "test(\"a `context.retry` that isn’t a function is left t…\")"
+    short_title: "a `context.retry` that isn’t a function is left t…"
+    emoji: "🧪"
+    content: |
+      `packages/client/src/links/retryLink.test.ts:277-296` · +19 −0
+
+      ```diff packages/client/src/links/retryLink.test.ts
+      @@ -214,0 +276,21 @@ packages/client/src/links/retryLink.test.ts
+      +
+      +test('a `context.retry` that isn’t a function is left to the link’s `retry`', async () => {
+      +  // e.g. a flag the link's own `retry` reads, as apps did before
+      +  // `context.retry` took a function
+      +  const { appRouter, flakyCalls } = factory();
+      +  await using ctx = testServerAndClientResource(appRouter);
+      +  const client = createTRPCClient<AppRouter>({
+      +    links: [
+      +      retryLink({
+      +        retry: (opts) =>
+      +          opts.op.context['retry'] !== false && opts.attempts < 3,
+      +      }),
+      +      httpBatchLink({ url: ctx.httpUrl }),
+      +    ],
+      +  });
+      +
+      +  await expect(
+      +    client.flaky.query('a', { context: { retry: false } }),
+      +  ).rejects.toMatchObject({ data: { code: 'INTERNAL_SERVER_ERROR' } });
+      +  expect(flakyCalls).toHaveBeenCalledTimes(1);
+      +});
+      ```
+    parents: [{ id: n6_retrylink, rel: [tests, calls] }, { id: n7_createtrpcclient, rel: [tests, calls] }, { id: n8_factory, rel: [tests, calls] }, { id: n9_approuter, rel: [tests, uses-type] }]
+    group: file_packages_client_src_links_retrylink_test_ts
+  n12_a_retry_flag_added_to_operationc:
+    title: "test(\"a `retry` flag added to `OperationContext` keeps …\")"
+    short_title: "a `retry` flag added to `OperationContext` keeps …"
+    emoji: "🧪"
+    content: |
+      `packages/client/src/links/retryLink.test.ts:298-306` · +9 −0
+
+      ```diff packages/client/src/links/retryLink.test.ts
+      @@ -214,0 +297,10 @@ packages/client/src/links/retryLink.test.ts
+      +
+      +test('a `retry` flag added to `OperationContext` keeps its type', () => {
+      +  // as `declare module '@trpc/client' { interface OperationContext { retry?: boolean } }` would add
+      +  type Context = RetryLinkContext<AppRouter, { retry?: boolean }>;
+      +  expectTypeOf<{ retry: false }>().toExtend<Context>();
+      +  expectTypeOf<{ retry: () => false }>().toExtend<Context>();
+      +  expectTypeOf<{ retry: 1 }>().not.toExtend<Context>();
+      +  // without it, `retry` is a function
+      +  expectTypeOf<{ retry: false }>().not.toExtend<RetryLinkContext<AppRouter>>();
+      +});
+      ```
+    parents: [{ id: n5_retrylinkcontext, rel: [tests, uses-type] }, { id: n9_approuter, rel: [tests, uses-type] }]
+    group: file_packages_client_src_links_retrylink_test_ts
+  n13_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "🧪"
+    content: |
+      `packages/client/src/links/retryLink.test.ts:3-13` · +7 −0
+
+      ```diff packages/client/src/links/retryLink.test.ts
+      @@ -2,0 +3,1 @@ packages/client/src/links/retryLink.test.ts
+      +import { testServerAndClientResource } from '../__tests__/testClientResource';
+      @@ -3,0 +5,1 @@ packages/client/src/links/retryLink.test.ts
+      +import { initTRPC, TRPCError } from '@trpc/server';
+      @@ -4,0 +7,2 @@ packages/client/src/links/retryLink.test.ts
+      +import { z } from 'zod';
+      +import { createTRPCClient } from '../createTRPCClient';
+      @@ -5,0 +10,1 @@ packages/client/src/links/retryLink.test.ts
+      +import { routerType } from '../routerType';
+      @@ -6,0 +12,2 @@ packages/client/src/links/retryLink.test.ts
+      +import { httpBatchLink } from './httpBatchLink';
+      +import type { RetryLinkContext } from './retryLink';
+      ```
+    parents: [{ id: n5_retrylinkcontext, rel: [tests, imports] }, { id: n7_createtrpcclient, rel: [tests, imports] }]
+    group: file_packages_client_src_links_retrylink_test_ts
+  n14_links_md:
+    title: "www/v11/docs/client/links.md"
+    short_title: "links.md"
+    emoji: "📄"
+    content: |
+      `www/v11/docs/client/links.md` · +1 −1
+
+      ```diff www/v11/docs/client/links.md
+      @@ -181,1 +181,1 @@ www/v11/docs/client/links.md
+      -Create the client with `router: routerType<AppRouter>()` and the `context` each call takes is typed from the links. A link declares what it reads with the second type argument of `TRPCLink`.
+      +Create the client with `router: routerType<AppRouter>()` and the `context` each call takes is typed from the links. A link declares what it reads with the second type argument of `TRPCLink`. Built-in links declare theirs: [`retryLink`](./links/retryLink.md#changing-retries-for-one-call) reads `retry`.
+      ```
+    parents: [{ id: n6_retrylink, rel: [names], note: "in the text" }]
+    group: dir_www_v11_docs_client
+  n15_retrylink_md:
+    title: "www/v11/docs/client/links/retryLink.md"
+    short_title: "retryLink.md"
+    emoji: "📄"
+    content: |
+      `www/v11/docs/client/links/retryLink.md` · +38 −0
+
+      ````diff www/v11/docs/client/links/retryLink.md
+      @@ -67,0 +68,38 @@ www/v11/docs/client/links/retryLink.md
+      +## Changing retries for one call
+      +
+      +Pass a `retry` function in a call's `context` to use it instead of the link's `retry` for that call. With `router: routerType<AppRouter>()`, it's typed like the link's.
+      +
+      +```ts twoslash
+      +// @filename: server.ts
+      +import { initTRPC } from '@trpc/server';
+      +const t = initTRPC.create();
+      +export const appRouter = t.router({
+      +  createPayment: t.procedure.mutation(() => 'ok'),
+      +});
+      +export type AppRouter = typeof appRouter;
+      +
+      +// @filename: client.ts
+      +// ---cut---
+      +import {
+      +  createTRPCClient,
+      +  httpBatchLink,
+      +  retryLink,
+      +  routerType,
+      +} from '@trpc/client';
+      +import type { AppRouter } from './server';
+      +
+      +const client = createTRPCClient({
+      +  router: routerType<AppRouter>(),
+      +  links: [
+      +    // retry queries and mutations
+      +    retryLink({ retry: (opts) => opts.attempts <= 3 }),
+      +    httpBatchLink({ url: 'http://localhost:3000' }),
+      +  ],
+      +});
+      +
+      +// never send a payment twice
+      +await client.createPayment.mutate(undefined, {
+      +  context: { retry: () => false },
+      +});
+      +```
+      +
+      ````
+    parents: [{ id: n6_retrylink, rel: [names], note: "in the text" }, { id: n7_createtrpcclient, rel: [names], note: "in the text" }]
+    group: dir_www_v11_docs_client_links

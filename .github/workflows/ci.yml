@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    name: CLI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/detangled
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: packages/detangled/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  viewer:
+    name: Viewer and website
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run test:e2e:site
+
+  package:
+    name: npm package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Pack (builds the CLI and bundles the viewer)
+        working-directory: packages/detangled
+        run: npm ci && npm pack
+      - name: The tarball carries the viewer and runs
+        run: |
+          tar -tzf packages/detangled/detangled-*.tgz | grep -qx 'package/viewer/index.html'
+          mkdir /tmp/try && cd /tmp/try && npm init -y >/dev/null
+          npm install "$GITHUB_WORKSPACE"/packages/detangled/detangled-*.tgz
+          npx detangled --help | head -1

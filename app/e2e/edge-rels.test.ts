@@ -1,0 +1,119 @@
+import { test, expect } from './fixtures'
+import { parseGraph } from '../src/parseGraph'
+import { createGraph } from './helpers'
+
+// Typed edges: a parents entry `{ id, rel }` says how a change refers to the one it
+// depends on, with every kind the analysis found, and the viewer shows the strongest.
+// Serial for the same reason as graphs.test.ts.
+test.describe.configure({ mode: 'serial' })
+
+const REL_YAML = `meta:
+  title: Edge kinds test
+nodes:
+  make:
+    title: function make
+    content: Makes it.
+  user:
+    title: function user
+    content: Calls it, and names its type.
+    parents:
+      - { id: make, rel: [uses-type, calls] }
+  spec:
+    title: describe(make)
+    content: Tests it.
+    parents:
+      - { id: make, rel: tests }
+  plain:
+    title: Plain
+    content: Just builds on make.
+    parents: [make]
+`
+
+test.describe('Edge kinds: parsing', () => {
+  test('one kind or a list, kept whole and sorted strongest first', () => {
+    const g = parseGraph(REL_YAML)
+    expect(g.nodes.user.parents).toEqual(['make'])
+    expect(g.nodes.user.parentRels).toEqual({ make: ['calls', 'uses-type'] })
+    expect(g.nodes.spec.parentRels).toEqual({ make: ['tests'] })
+    // Plain string entries stay untyped: no parentRels at all
+    expect(g.nodes.plain.parentRels).toBeUndefined()
+    expect(g.nodes.make.children.sort()).toEqual(['plain', 'spec', 'user'])
+  })
+
+  test('unknown kinds and malformed entries are dropped leniently', () => {
+    const g = parseGraph(`nodes:
+  a:
+    title: A
+  b:
+    title: B
+    parents:
+      - { id: a, rel: [banana, calls, calls] }
+  c:
+    title: C
+    parents:
+      - { id: a, rel: supports }
+  d:
+    title: D
+    parents:
+      - { rel: calls }
+      - a
+`)
+    // An unknown kind goes; the known one stays, once.
+    expect(g.nodes.b.parentRels).toEqual({ a: ['calls'] })
+    // The prose vocabulary this viewer once had is unknown now: the edge survives, untyped.
+    expect(g.nodes.c.parents).toEqual(['a'])
+    expect(g.nodes.c.parentRels).toBeUndefined()
+    // Object without an id string: whole entry dropped
+    expect(g.nodes.d.parents).toEqual(['a'])
+  })
+})
+
+test.describe('Edge notes', () => {
+  test('a note on a typed entry parses; one on a plain entry is dropped', () => {
+    const g = parseGraph(`nodes:
+  make:
+    title: make
+  doc:
+    title: doc
+    parents:
+      - { id: make, rel: [names], note: in a comment }
+`)
+    expect(g.nodes.doc.parentRels).toEqual({ make: ['names'] })
+    expect(g.nodes.doc.parentNotes).toEqual({ make: 'in a comment' })
+
+    // A note needs a kind to annotate.
+    const untyped = parseGraph(`nodes:
+  a:
+    title: A
+  b:
+    title: B
+    parents:
+      - { id: a, note: dangling }
+`)
+    expect(untyped.nodes.b.parents).toEqual(['a'])
+    expect(untyped.nodes.b.parentNotes).toBeUndefined()
+  })
+
+  test('an overlong note is truncated rather than allowed to overflow the chip', () => {
+    const g = parseGraph(`nodes:
+  a:
+    title: A
+  b:
+    title: B
+    parents:
+      - { id: a, rel: names, note: "${'word '.repeat(60)}" }
+`)
+    expect(g.nodes.b.parentNotes!.a.length).toBe(120)
+  })
+})
+
+test.describe('Edge kinds: in the column', () => {
+  test('a link is labelled with its strongest kind, and lists them all on hover', async ({ page }) => {
+    await createGraph(page, REL_YAML)
+    await page.goto('/map')
+    await page.locator('.map-blob').first().click()
+    const rel = page.locator('.map-details-section', { hasText: 'Calls it' }).locator('.node-link-rel')
+    await expect(rel.locator('.node-link-rel-kind')).toHaveText('calls')
+    await expect(rel).toHaveAttribute('title', 'calls, uses type')
+  })
+})

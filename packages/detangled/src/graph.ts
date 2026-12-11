@@ -1,0 +1,467 @@
+import type { FileDiff, Hunk } from './git.js';
+import { declsAt, type Decl, type FileInfo, type Ref, type RefKind } from './symbols.js';
+import { languageOf } from './languages/index.js';
+import type { Resolver } from './resolve.js';
+
+export interface Side {
+  read(path: string): string | null;
+  resolver: Resolver;
+}
+
+export interface ChangeNode {
+  id: string;
+  file: string;
+  symbol: string;
+  top: string;
+  kind: string;
+  headRange?: [number, number];
+  baseRange?: [number, number];
+  hunks: number[];
+  /** hunk id -> indexes into hunk.lines that belong to this node */
+  slices: Map<number, number[]>;
+  added: number;
+  removed: number;
+  /** dependency node id -> names it is used through */
+  deps: Map<string, Set<string>>;
+  /** dependency node id -> every way the code refers to it */
+  kinds: Map<string, Set<RefKind>>;
+  /** node id -> the name a changed line gives it without using it in code: a comment, a
+   *  doc example, a markdown file. Ordered by, but never part of a dependency cycle. */
+  mentions: Map<string, Mention>;
+  code: boolean;
+  test: boolean;
+  typeLike: boolean;
+  fileIdx: number;
+  line: number;
+}
+
+/** Where a mention is: a comment in code, or a file that is not code. */
+export interface Mention { name: string; where: 'comment' | 'text' }
+
+export interface Ordered {
+  /** 1-based reading position */
+  index: number;
+  node: ChangeNode;
+  /** index of the cycle group (strongly connected component) when it has more than one node */
+  cycle?: number;
+}
+
+/** One file of the diff, as the diff itself counts it. */
+export interface FileStat {
+  path: string;
+  status: FileDiff['status'];
+  binary: boolean;
+  added: number;
+  removed: number;
+}
+
+export interface Analysis {
+  /** Every file in the diff, in diff order, including ones with no declarations. */
+  files: FileStat[];
+  nodes: ChangeNode[];
+  order: Ordered[];
+  /** The same changes read top down: each before what it uses. 1-based indexes into `order`. */
+  topDown: number[];
+  hunks: Map<number, Hunk>;
+  stats: {
+    files: number;
+    nodes: number;
+    edges: number;
+    isolated: number;
+    longestChain: number;
+    cycles: number;
+    largestCycle: number;
+    unordered: number;
+  };
+}
+
+const TEST_DIR = /(?:^|\/)(?:__tests__|__mocks__|tests?|spec|test-d|e2e)\//;
+const TYPE_KINDS = new Set(['interface', 'type', 'enum']);
+
+export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side): Analysis {
+  const nodes = new Map<string, ChangeNode>();
+  const byTop = new Map<string, ChangeNode[]>();
+  const hunks = new Map<number, Hunk>();
+  const renamed = new Map<string, string>();
+  for (const d of diffs) if (d.oldPath && d.newPath && d.oldPath !== d.newPath) renamed.set(d.oldPath, d.newPath);
+  const keyOf = (side: 'base' | 'head', path: string) => (side === 'base' ? renamed.get(path) ?? path : path);
+
+  const getNode = (file: string, fileIdx: number, decl: Decl | null, code: boolean, line: number): ChangeNode => {
+    const symbol = decl ? decl.name : code ? '(module)' : '(file)';
+    const id = `${file}#${symbol}`;
+    let n = nodes.get(id);
+    if (!n) {
+      const lang = languageOf(file);
+      const kind = decl ? decl.kind : code ? 'module' : 'file';
+      n = {
+        id, file, symbol, top: decl ? decl.top : symbol, kind,
+        hunks: [], slices: new Map(), added: 0, removed: 0, deps: new Map(), kinds: new Map(), mentions: new Map(), code,
+        test: TEST_DIR.test(file) || !!lang?.testFile.test(file),
+        typeLike: TYPE_KINDS.has(kind) || !!lang?.typeFile?.test(file),
+        fileIdx, line,
+      };
+      nodes.set(id, n);
+      if (decl) {
+        const k = `${file}#${decl.top}`;
+        byTop.set(k, [...(byTop.get(k) ?? []), n]);
+      }
+    }
+    n.line = Math.min(n.line, line);
+    return n;
+  };
+
+  const widen = (r: [number, number] | undefined, d: { start: number; end: number }): [number, number] =>
+    r ? [Math.min(r[0], d.start), Math.max(r[1], d.end)] : [d.start, d.end];
+
+  /** A member of a class that only exists on one side is reviewed as part of the whole class. */
+  const pick = (info: FileInfo, other: FileInfo | null, ln: number): Decl[] =>
+    declsAt(info, ln).map((d) => {
+      let cur = d;
+      while (cur.parent && !(other?.decls.some((o) => o.name === cur.parent!.name))) cur = cur.parent;
+      return cur;
+    }).filter((d, i, a) => a.indexOf(d) === i);
+
+  const pending: { node: ChangeNode; side: 'base' | 'head'; path: string; info: FileInfo; ref: Ref }[] = [];
+
+  diffs.forEach((d, fileIdx) => {
+    const lang = d.binary ? null : languageOf(d.path);
+    const code = !!lang;
+    const bText = code && d.oldPath ? base.read(d.oldPath) : null;
+    const hText = code && d.newPath ? head.read(d.newPath) : null;
+    const bInfo = bText !== null && d.oldPath ? base.resolver.info(d.oldPath) : null;
+    const hInfo = hText !== null && d.newPath ? head.resolver.info(d.newPath) : null;
+
+    if (!code || (!bInfo && !hInfo)) {
+      const n = getNode(d.path, fileIdx, null, false, 0);
+      for (const h of d.hunks) {
+        hunks.set(h.id, h);
+        n.hunks.push(h.id);
+        n.slices.set(h.id, h.lines.map((_, i) => i));
+        for (const l of h.lines) if (l[0] === '+') n.added++; else if (l[0] === '-') n.removed++;
+      }
+      return;
+    }
+
+    for (const h of d.hunks) {
+      hunks.set(h.id, h);
+      let oldLn = h.oldStart;
+      let newLn = h.newStart;
+      const owners: ChangeNode[][] = h.lines.map(() => []);
+      h.lines.forEach((l, li) => {
+        const side = l[0] === '-' ? 'base' : l[0] === '+' ? 'head' : null;
+        if (!side) return;
+        const ln = side === 'base' ? oldLn++ : newLn++;
+        const info = side === 'base' ? bInfo : hInfo;
+        const path = side === 'base' ? d.oldPath! : d.newPath!;
+        if (!info) return;
+        const decls = pick(info, side === 'base' ? hInfo : bInfo, ln);
+        // Blank lines, and comments between declarations or class members, say nothing about
+        // dependencies; they are attached to a neighbouring line's node below.
+        const text = l.slice(1);
+        if (!text.trim()) return;
+        if ((!decls.length || decls.every((dc) => dc.kind === 'class')) && lang!.comment.test(text)) return;
+        const targets = decls.length ? decls.map((dc) => getNode(d.path, fileIdx, dc, true, ln)) : [getNode(d.path, fileIdx, null, true, ln)];
+        decls.forEach((dc, i) => {
+          const n = targets[i];
+          if (side === 'base') n.baseRange = widen(n.baseRange, dc);
+          else n.headRange = widen(n.headRange, dc);
+        });
+        for (const n of targets) {
+          if (side === 'base') n.removed++; else n.added++;
+          if (!n.hunks.includes(h.id)) n.hunks.push(h.id);
+          if (!decls.length) {
+            if (side === 'base') n.baseRange = widen(n.baseRange, { start: ln, end: ln });
+            else n.headRange = widen(n.headRange, { start: ln, end: ln });
+          }
+          for (const ref of info.refsByLine.get(ln) ?? []) pending.push({ node: n, side, path, info, ref });
+        }
+        owners[li] = targets;
+      });
+      if (owners.every((o) => !o.length)) {
+        const n = getNode(d.path, fileIdx, null, true, h.newStart);
+        n.hunks.push(h.id);
+        owners.fill([n]);
+        if (h.newCount) n.headRange = widen(n.headRange, { start: h.newStart, end: h.newStart + h.newCount - 1 });
+        else n.baseRange = widen(n.baseRange, { start: h.oldStart, end: h.oldStart + h.oldCount - 1 });
+        for (const l of h.lines) if (l[0] === '+') n.added++; else if (l[0] === '-') n.removed++;
+      }
+      // Unowned lines (blanks, comments, "no newline" markers) go with the next owned line, else the previous.
+      for (let i = 0; i < owners.length; i++) {
+        if (owners[i].length) continue;
+        const next = owners.slice(i + 1).find((o) => o.length);
+        const prev = owners.slice(0, i).reverse().find((o) => o.length);
+        owners[i] = next ?? prev ?? [];
+      }
+      owners.forEach((os, i) => {
+        for (const n of os) {
+          const list = n.slices.get(h.id);
+          if (list) list.push(i); else n.slices.set(h.id, [i]);
+        }
+      });
+    }
+    // A declaration touched only by removed lines may still exist: show where it lives now.
+    for (const n of nodes.values()) {
+      if (n.file !== d.path || n.headRange || !hInfo) continue;
+      const now = hInfo.decls.find((dc) => dc.name === n.symbol);
+      if (now) n.headRange = [now.start, now.end];
+    }
+  });
+
+  // Resolve references now that every changed declaration has a node.
+  for (const { node, side, path, info, ref } of pending) {
+    const r = side === 'base' ? base.resolver : head.resolver;
+    let target: { file: string; name: string; member?: string } | null = null;
+    const b = ref.self ? undefined : info.imports.get(ref.name);
+    if (b) {
+      const mod = r.resolveModule(path, b.spec);
+      if (mod) {
+        if (b.imported === '*') target = ref.member ? r.resolveExport(mod, ref.member) : null;
+        else {
+          const t = r.resolveExport(mod, b.imported);
+          target = t && { ...t, member: ref.member };
+        }
+      }
+      // `from pkg import utils` then `utils.fn()`: the imported name is a module.
+      if (!target && b.imported !== '*' && ref.member) {
+        const sub = r.submodule(path, b.spec, b.imported);
+        if (sub) target = r.resolveExport(sub, ref.member);
+      }
+    } else if (info.topNames.has(ref.name)) {
+      target = { file: path, name: ref.name, member: ref.member };
+    }
+    if (!target) continue;
+    const all = byTop.get(`${keyOf(side, target.file)}#${target.name}`) ?? [];
+    const exact = target.member ? all.filter((n) => n.symbol === `${target!.name}.${target!.member}`) : [];
+    const deps = ref.self || exact.length ? exact : all;
+    for (const dep of deps) {
+      if (dep === node) continue;
+      // Members of one class order each other only through an exact `this.member` / `Class.member` reference.
+      if (!exact.includes(dep) && dep.file === node.file && dep.top === node.top) continue;
+      const via = exact.includes(dep) ? dep.symbol : target.name;
+      if (!node.deps.has(dep.id)) node.deps.set(dep.id, new Set());
+      node.deps.get(dep.id)!.add(via);
+      if (!node.kinds.has(dep.id)) node.kinds.set(dep.id, new Set());
+      node.kinds.get(dep.id)!.add(ref.kind);
+    }
+  }
+
+  findMentions(nodes, hunks);
+
+  // Tie-break position: where the declaration sits in the new file; old file only for deleted code.
+  for (const n of nodes.values()) n.line = n.headRange?.[0] ?? n.baseRange?.[0] ?? 0;
+  const fileStats = diffs.map((d): FileStat => {
+    let added = 0, removed = 0;
+    for (const h of d.hunks) for (const l of h.lines) if (l[0] === '+') added++; else if (l[0] === '-') removed++;
+    return { path: d.path, status: d.status, binary: d.binary, added, removed };
+  });
+  return { ...order([...nodes.values()], hunks, diffs.length), files: fileStats };
+}
+
+/**
+ * Mentions: a changed comment or document that names another changed declaration. A doc
+ * comment's example calling a new function, a markdown page about it. Matched
+ * by name alone, so only on names that say something: one changed declaration has it, it
+ * is not a member, an import line or a test, and it is longer than a short word.
+ */
+function findMentions(nodes: Map<string, ChangeNode>, hunks: Map<number, Hunk>): void {
+  const byName = new Map<string, ChangeNode[]>();
+  for (const n of nodes.values()) {
+    if (!n.code || n.test || n.kind === 'module' || n.kind === 'block' || n.symbol.includes('.') || n.symbol.length < 5) continue;
+    byName.set(n.symbol, [...(byName.get(n.symbol) ?? []), n]);
+  }
+  for (const n of nodes.values()) {
+    const comment = n.code ? languageOf(n.file)!.comment : null;
+    for (const [h, idxs] of n.slices) {
+      const lines = hunks.get(h)!.lines;
+      for (const i of idxs) {
+        const l = lines[i];
+        if (l[0] !== '+' && l[0] !== '-') continue;
+        // In code, only a comment: a name the code itself uses was resolved above, and if
+        // it did not lead here it is some other thing of the same name.
+        if (n.code && !comment!.test(l.slice(1))) continue;
+        for (const [name] of l.slice(1).matchAll(/[A-Za-z_$][\w$]*/g)) {
+          const hits = byName.get(name);
+          if (!hits || hits.length !== 1) continue;
+          const t = hits[0];
+          if (t === n || n.deps.has(t.id) || t.deps.has(n.id) || (t.file === n.file && t.top === n.top)) continue;
+          n.mentions.set(t.id, { name, where: n.code ? 'comment' : 'text' });
+        }
+      }
+    }
+  }
+}
+
+function rank(n: ChangeNode): number {
+  if (!n.code) return 3;
+  if (n.test) return 2;
+  if (n.typeLike) return 0;
+  return 1;
+}
+
+function order(all: ChangeNode[], hunks: Map<number, Hunk>, files: number): Analysis {
+  const nodes = all.slice().sort((a, b) => a.fileIdx - b.fileIdx || a.line - b.line || a.id.localeCompare(b.id));
+  const idx = new Map(nodes.map((n, i) => [n.id, i]));
+
+  // Tarjan's strongly connected components (iterative).
+  const index: number[] = new Array(nodes.length).fill(-1);
+  const low: number[] = new Array(nodes.length).fill(0);
+  const onStack: boolean[] = new Array(nodes.length).fill(false);
+  const stack: number[] = [];
+  const comp: number[] = new Array(nodes.length).fill(-1);
+  const comps: number[][] = [];
+  const adj = nodes.map((n) => [...n.deps.keys()].map((id) => idx.get(id)!).sort((a, b) => a - b));
+  let counter = 0;
+  for (let s = 0; s < nodes.length; s++) {
+    if (index[s] !== -1) continue;
+    const work: [number, number][] = [[s, 0]];
+    while (work.length) {
+      const top = work[work.length - 1];
+      const [v, i] = top;
+      if (i === 0 && index[v] === -1) {
+        index[v] = low[v] = counter++;
+        stack.push(v);
+        onStack[v] = true;
+      }
+      if (i < adj[v].length) {
+        top[1]++;
+        const w = adj[v][i];
+        if (index[w] === -1) work.push([w, 0]);
+        else if (onStack[w]) low[v] = Math.min(low[v], index[w]);
+        continue;
+      }
+      work.pop();
+      if (work.length) {
+        const u = work[work.length - 1][0];
+        low[u] = Math.min(low[u], low[v]);
+      }
+      if (low[v] === index[v]) {
+        const c: number[] = [];
+        let w: number;
+        do {
+          w = stack.pop()!;
+          onStack[w] = false;
+          comp[w] = comps.length;
+          c.push(w);
+        } while (w !== v);
+        comps.push(c.sort((a, b) => a - b));
+      }
+    }
+  }
+
+  // A depth-first walk of the condensed graph, from the changes nothing else in the
+  // change uses. Its post-order is the bottom-up reading: each change right after what it
+  // uses, so a helper sits next to its caller. Ties, for the starting points and for the
+  // dependencies of one change alike: types first, tests last, then file order, then line.
+  const cDeps = comps.map(() => new Set<number>());
+  const used = comps.map(() => false);
+  const named = nodes.map((n) => [...n.mentions.keys()].map((id) => idx.get(id)!));
+  nodes.forEach((_, v) => {
+    for (const w of [...adj[v], ...named[v]]) {
+      if (comp[w] !== comp[v]) {
+        cDeps[comp[v]].add(comp[w]);
+        used[comp[w]] = true;
+      }
+    }
+  });
+  const key = (c: number): [number, number, number] => {
+    const ns = comps[c].map((i) => nodes[i]);
+    return [Math.min(...ns.map(rank)), Math.min(...ns.map((n) => n.fileIdx)), Math.min(...ns.map((n) => n.line))];
+  };
+  const keys = comps.map((_, c) => key(c));
+  const cmp = (a: number, b: number) => keys[a][0] - keys[b][0] || keys[a][1] - keys[b][1] || keys[a][2] - keys[b][2] || a - b;
+  const children = cDeps.map((s) => [...s].sort(cmp));
+  const byKey = comps.map((_, c) => c).sort(cmp);
+  // A file's import lines use things but say little: a walk starts from a declaration
+  // before it starts from them.
+  const imports = (c: number) => comps[c].every((i) => nodes[i].kind === 'module');
+  const roots = byKey.filter((c) => !used[c])
+    .sort((a, b) => keys[a][0] - keys[b][0] || Number(imports(a)) - Number(imports(b)) || cmp(a, b));
+  const starts = [...roots, ...byKey];
+  const seq: number[] = [];
+  const visited = new Array(comps.length).fill(false);
+  for (const s of starts) {
+    if (visited[s]) continue;
+    visited[s] = true;
+    const work: [number, number][] = [[s, 0]];
+    while (work.length) {
+      const top = work[work.length - 1];
+      const kids = children[top[0]];
+      if (top[1] < kids.length) {
+        const w = kids[top[1]++];
+        if (!visited[w]) { visited[w] = true; work.push([w, 0]); }
+        continue;
+      }
+      work.pop();
+      seq.push(top[0]);
+    }
+  }
+
+  const result: Ordered[] = [];
+  let cycles = 0;
+  let largestCycle = 0;
+  for (const c of seq) {
+    const members = comps[c];
+    const cyc = members.length > 1 ? ++cycles : undefined;
+    largestCycle = Math.max(largestCycle, members.length > 1 ? members.length : 0);
+    for (const i of members) result.push({ index: result.length + 1, node: nodes[i], cycle: cyc });
+  }
+  // Top down: a change once everything that uses it has been read, and then, while they
+  // are ready, what it uses (a stack, so the walk still goes deep before it goes wide).
+  // Tests and import lines use a great deal and are read last, so they hold nothing back.
+  const weak = (c: number) => comps[c].every((i) => nodes[i].test || nodes[i].kind === 'module' || !nodes[i].code);
+  const waiting = comps.map(() => 0);
+  comps.forEach((_, c) => { if (!weak(c)) for (const d of children[c]) waiting[d]++; });
+  // It opens on what the change does, so code before the types nothing else uses.
+  const lead = (c: number) => (keys[c][0] === 1 ? 0 : keys[c][0] === 0 ? 1 : keys[c][0]);
+  // Where it can start: whatever nothing waits on, including what only tests and import
+  // lines use (a new function a re-export and a test reach is still an entry point).
+  const todo = byKey.filter((c) => waiting[c] === 0)
+    .sort((a, b) => lead(a) - lead(b) || Number(imports(a)) - Number(imports(b)) || cmp(a, b))
+    .reverse();
+  const downSeq: number[] = [];
+  const done = new Array(comps.length).fill(false);
+  let left = comps.length;
+  while (left) {
+    // A mention can close a loop the dependency cycles do not cover; then nothing is ready,
+    // and the walk goes on from the first change still unread.
+    if (!todo.length) todo.push(byKey.find((c) => !done[c])!);
+    const c = todo.pop()!;
+    if (done[c]) continue;
+    left--;
+    done[c] = true;
+    downSeq.push(c);
+    if (weak(c)) continue;
+    const ready = children[c].filter((d) => --waiting[d] === 0);
+    for (let k = ready.length - 1; k >= 0; k--) todo.push(ready[k]);
+  }
+  const at = new Map(result.map((o) => [o.node.id, o.index]));
+  const topDown = downSeq.flatMap((c) => comps[c].map((i) => at.get(nodes[i].id)!));
+
+  // Longest dependency chain, counted in nodes.
+  const depth = new Map<string, number>();
+  for (const { node } of result) {
+    let d = 1;
+    for (const id of node.deps.keys()) d = Math.max(d, (depth.get(id) ?? 0) + 1);
+    depth.set(node.id, d);
+  }
+  const code = result.filter((o) => o.node.code);
+  const users = new Set<string>();
+  for (const n of nodes) for (const id of n.deps.keys()) users.add(id);
+  return {
+    files: [], // filled in by analyzeDiff, which has the diff
+    nodes,
+    order: result,
+    topDown,
+    hunks,
+    stats: {
+      files,
+      nodes: code.length,
+      edges: nodes.reduce((s, n) => s + n.deps.size, 0),
+      isolated: code.filter((o) => o.node.deps.size === 0 && !users.has(o.node.id)).length,
+      longestChain: Math.max(0, ...code.map((o) => depth.get(o.node.id) ?? 0)),
+      cycles,
+      largestCycle,
+      unordered: result.length - code.length,
+    },
+  };
+}

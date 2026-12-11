@@ -1,0 +1,345 @@
+meta:
+  version: 2
+  title: "fix(v4): report an issue every union option shares once, beside the union (colinhacks/zod#6772)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "colinhacks/zod#6772"
+    base: "2a343ed2a4ffbea73fb83862ee1e317662292481"
+    head: "8fe17ca883dbfaba4db944bff46bd82a99cd4d6f"
+    repo: "colinhacks/zod"
+    number: 6772
+    url: "https://github.com/colinhacks/zod/pull/6772"
+    dependencies: 8
+    files:
+      - { path: "packages/docs/content/api.mdx", status: modified, added: 2, removed: 0, decls: 0, role: other, node: n11_api_mdx }
+      - { path: "packages/zod/src/v4/classic/tests/cyclic-data.test.ts", status: modified, added: 6, removed: 3, decls: 1, role: test, node: file_packages_zod_src_v4_classic_tests_cyclic_data_test_ts }
+      - { path: "packages/zod/src/v4/classic/tests/union.test.ts", status: modified, added: 54, removed: 0, decls: 2, role: test, node: file_packages_zod_src_v4_classic_tests_union_test_ts }
+      - { path: "packages/zod/src/v4/core/schemas.ts", status: modified, added: 62, removed: 12, decls: 7, role: source, node: file_packages_zod_src_v4_core_schemas_ts }
+  start: [n1_issuebucket, n2_pathkey, n3_sameissue, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail, n11_api_mdx]
+  tours:
+    - title: "Top down"
+      nodes: [n6_handleunionresults, n7_handleexclusiveunionresults, n5_pushunionissues, n4_findissue, n1_issuebucket, n3_sameissue, n2_pathkey, n11_api_mdx, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail]
+    - title: "Bottom up"
+      nodes: [n1_issuebucket, n2_pathkey, n3_sameissue, n4_findissue, n5_pushunionissues, n6_handleunionresults, n7_handleexclusiveunionresults, n11_api_mdx, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail]
+    - title: "File order"
+      nodes: [n11_api_mdx, n8_union_options_that_re_run_one_ch, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail, n6_handleunionresults, n3_sameissue, n1_issuebucket, n2_pathkey, n4_findissue, n5_pushunionissues, n7_handleexclusiveunionresults]
+    - title: "Smallest first"
+      nodes: [n1_issuebucket, n2_pathkey, n11_api_mdx, n4_findissue, n7_handleexclusiveunionresults, n6_handleunionresults, n8_union_options_that_re_run_one_ch, n3_sameissue, n10_a_recursive_union_reports_a_fail, n9_an_issue_every_option_reports_is, n5_pushunionissues]
+    - title: "Largest first"
+      nodes: [n5_pushunionissues, n9_an_issue_every_option_reports_is, n10_a_recursive_union_reports_a_fail, n3_sameissue, n8_union_options_that_re_run_one_ch, n6_handleunionresults, n7_handleexclusiveunionresults, n4_findissue, n11_api_mdx, n1_issuebucket, n2_pathkey]
+nodes:
+  dir_packages_zod_src_v4_classic_tests:
+    title: "packages/zod/src/v4/classic/tests/"
+    short_title: "classic/tests/"
+    emoji: "📁"
+    kind: group
+    content: |
+      3 changes in 2 files: `cyclic-data.test.ts`, `union.test.ts`.
+    parents: []
+  dir_packages_docs_content:
+    title: "packages/docs/content/"
+    short_title: "docs/content/"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `api.mdx`.
+    parents: []
+  file_packages_zod_src_v4_core_schemas_ts:
+    title: "packages/zod/src/v4/core/schemas.ts"
+    short_title: "core/schemas.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/zod/src/v4/core/schemas.ts`: 7 changed declarations, +57 −12.
+    parents: []
+  file_packages_zod_src_v4_classic_tests_cyclic_data_test_ts:
+    title: "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+    short_title: "cyclic-data.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/zod/src/v4/classic/tests/cyclic-data.test.ts`: 1 changed declaration, +6 −3.
+    parents: []
+    group: dir_packages_zod_src_v4_classic_tests
+  file_packages_zod_src_v4_classic_tests_union_test_ts:
+    title: "packages/zod/src/v4/classic/tests/union.test.ts"
+    short_title: "union.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/zod/src/v4/classic/tests/union.test.ts`: 2 changed declarations, +50 −0.
+    parents: []
+    group: dir_packages_zod_src_v4_classic_tests
+  n1_issuebucket:
+    title: "type IssueBucket"
+    short_title: "IssueBucket"
+    emoji: "🔷"
+    content: |
+      `packages/zod/src/v4/core/schemas.ts:2496` · +1 −0
+
+      ```diff packages/zod/src/v4/core/schemas.ts
+      @@ -2485,0 +2496,1 @@ packages/zod/src/v4/core/schemas.ts
+      +type IssueBucket = errors.$ZodIssue[] | Record<string, errors.$ZodIssue[]>;
+      ```
+    parents: []
+    group: file_packages_zod_src_v4_core_schemas_ts
+  n2_pathkey:
+    title: "function pathKey"
+    short_title: "pathKey"
+    emoji: "⚙️"
+    content: |
+      `packages/zod/src/v4/core/schemas.ts:2498` · +1 −0
+
+      ```diff packages/zod/src/v4/core/schemas.ts
+      @@ -2485,0 +2497,2 @@ packages/zod/src/v4/core/schemas.ts
+      +
+      +const pathKey = (iss: errors.$ZodIssue): string => iss.path.map(String).join("\0");
+      ```
+    parents: []
+    group: file_packages_zod_src_v4_core_schemas_ts
+  n3_sameissue:
+    title: "function sameIssue"
+    short_title: "sameIssue"
+    emoji: "⚙️"
+    content: |
+      `packages/zod/src/v4/core/schemas.ts:2482-2494` · +13 −0
+
+      ```diff packages/zod/src/v4/core/schemas.ts
+      @@ -2484,0 +2481,14 @@ packages/zod/src/v4/core/schemas.ts
+      +// structural equality, capped in depth since an issue can carry its input
+      +function sameIssue(x: any, y: any, depth = 16): boolean {
+      +  if (x === y) return true;
+      +  if (!depth || !x || !y || typeof x !== "object" || typeof y !== "object") return false;
+      +  if (Array.isArray(x)) {
+      +    if (!Array.isArray(y) || x.length !== y.length) return false;
+      +    for (let i = 0; i < x.length; i++) if (!sameIssue(x[i], y[i], depth - 1)) return false;
+      +    return true;
+      +  }
+      +  const keys = Object.keys(x);
+      +  if (keys.length !== Object.keys(y).length) return false;
+      +  for (const k of keys) if (!sameIssue(x[k], y[k], depth - 1)) return false;
+      +  return true;
+      +}
+      ```
+    parents: []
+    group: file_packages_zod_src_v4_core_schemas_ts
+  n4_findissue:
+    title: "function findIssue"
+    short_title: "findIssue"
+    emoji: "⚙️"
+    content: |
+      `packages/zod/src/v4/core/schemas.ts:2500-2504` · +5 −0
+
+      ```diff packages/zod/src/v4/core/schemas.ts
+      @@ -2485,0 +2499,6 @@ packages/zod/src/v4/core/schemas.ts
+      +
+      +function findIssue(bucket: IssueBucket, iss: errors.$ZodIssue): errors.$ZodIssue | undefined {
+      +  const list = Array.isArray(bucket) ? bucket : bucket[pathKey(iss)];
+      +  if (list) for (const other of list) if (other.message === iss.message && sameIssue(other, iss)) return other;
+      +  return undefined;
+      +}
+      ```
+    parents: [{ id: n1_issuebucket, rel: [uses-type] }, { id: n2_pathkey, rel: [calls] }, { id: n3_sameissue, rel: [calls] }]
+    group: file_packages_zod_src_v4_core_schemas_ts
+  n5_pushunionissues:
+    title: "function pushUnionIssues"
+    short_title: "pushUnionIssues"
+    emoji: "⚙️"
+    content: |
+      `packages/zod/src/v4/core/schemas.ts:2507-2542` · +34 −0
+
+      ```diff packages/zod/src/v4/core/schemas.ts
+      @@ -2485,0 +2505,36 @@ packages/zod/src/v4/core/schemas.ts
+      +
+      +// an issue every option reports is reported once, beside the union, so options sharing a child don't each carry its errors; if an option is left with nothing else, it is the closest match and the shared issues alone explain the failure
+      +function pushUnionIssues(
+      +  results: ParsePayload[],
+      +  final: ParsePayload,
+      +  inst: $ZodUnion,
+      +  ctx?: ParseContext
+      +): ParsePayload {
+      +  const lists = results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())));
+      +  // a long list is bucketed by path, so it isn't scanned once per issue
+      +  const buckets: IssueBucket[] = lists.some((list) => list.length > 15)
+      +    ? lists.map((list) => {
+      +        const map: Record<string, errors.$ZodIssue[]> = Object.create(null);
+      +        for (const iss of list) {
+      +          const key = pathKey(iss);
+      +          if (map[key]) map[key].push(iss);
+      +          else map[key] = [iss];
+      +        }
+      +        return map;
+      +      })
+      +    : lists;
+      +  const shared: errors.$ZodRawIssue[] = [];
+      +  let matched: Set<errors.$ZodIssue> | undefined;
+      +  // a shared issue is necessarily among the first option's
+      +  lists[0]?.forEach((iss, i) => {
+      +    for (let o = 1; o < buckets.length; o++) if (!findIssue(buckets[o]!, iss)) return;
+      +    matched ??= new Set();
+      +    for (let o = 1; o < buckets.length; o++) matched.add(findIssue(buckets[o]!, iss)!);
+      +    matched.add(iss);
+      +    // already finalized, so an error map runs once per issue; the abort flag still has to reach the parent
+      +    shared.push({ ...iss, continue: results[0]!.issues[i]!.continue } as errors.$ZodRawIssue);
+      +  });
+      +  const own = matched ? lists.map((list) => list.filter((iss) => !matched!.has(iss))) : lists;
+      +  if (own.every((list) => list.length))
+      +    final.issues.push({ code: "invalid_union", input: final.value, inst, errors: own });
+      +  final.issues.push(...shared);
+      ```
+    parents: [{ id: n1_issuebucket, rel: [uses-type] }, { id: n2_pathkey, rel: [calls] }, { id: n4_findissue, rel: [calls] }]
+    group: file_packages_zod_src_v4_core_schemas_ts
+  n6_handleunionresults:
+    title: "function handleUnionResults"
+    short_title: "handleUnionResults"
+    emoji: "⚙️"
+    content: |
+      `packages/zod/src/v4/core/schemas.ts:2460-2479` · +2 −6
+
+      ```diff packages/zod/src/v4/core/schemas.ts
+      @@ -2478,2 +2478,2 @@ packages/zod/src/v4/core/schemas.ts
+      -  final.issues.push({
+      -    code: "invalid_union",
+      +  return pushUnionIssues(results, final, inst, ctx);
+      +}
+      @@ -2481,4 +2480,0 @@ packages/zod/src/v4/core/schemas.ts
+      -    input: final.value,
+      -    inst,
+      -    errors: results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
+      -  });
+      ```
+    parents: [{ id: n5_pushunionissues, rel: [calls] }]
+    group: file_packages_zod_src_v4_core_schemas_ts
+  n7_handleexclusiveunionresults:
+    title: "function handleExclusiveUnionResults"
+    short_title: "handleExclusiveUnionResults"
+    emoji: "⚙️"
+    content: |
+      `packages/zod/src/v4/core/schemas.ts:2607-2639` · +1 −6
+
+      ```diff packages/zod/src/v4/core/schemas.ts
+      @@ -2570,6 +2625,1 @@ packages/zod/src/v4/core/schemas.ts
+      -    final.issues.push({
+      -      code: "invalid_union",
+      -      input: final.value,
+      -      inst,
+      -      errors: results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
+      -    });
+      +    pushUnionIssues(results, final, inst, ctx);
+      ```
+    parents: [{ id: n5_pushunionissues, rel: [calls] }]
+    group: file_packages_zod_src_v4_core_schemas_ts
+  n8_union_options_that_re_run_one_ch:
+    title: "test(\"union options that re-run one child report its is…\")"
+    short_title: "union options that re-run one child report its is…"
+    emoji: "🧪"
+    content: |
+      `packages/zod/src/v4/classic/tests/cyclic-data.test.ts:1251-1299` · +6 −3
+
+      ```diff packages/zod/src/v4/classic/tests/cyclic-data.test.ts
+      @@ -1273,3 +1273,6 @@ packages/zod/src/v4/classic/tests/cyclic-data.test.ts
+      -  const [{ errors }] = U.safeParse({ kind: "a", x: "q", child: { kind: "b", y: "no" } }).error!.issues as any;
+      -  expect(errors[1].at(-1)).toEqual(errors[0].at(-1));
+      -  expect(errors[0].at(-1).errors.map((o: any) => o.map((iss: any) => iss.path))).toEqual([[["kind"], ["x"]], [["y"]]]);
+      +  // both options report the re-run child the same way, so it is reported once beside the union
+      +  const [own, child] = U.safeParse({ kind: "a", x: "q", child: { kind: "b", y: "no" } }).error!.issues as any;
+      +  const paths = (iss: any) => iss.errors.map((o: any) => o.map((i: any) => i.path));
+      +  expect(paths(own)).toEqual([[["x"]], [["kind"], ["y"]]]);
+      +  expect(child.path).toEqual(["child"]);
+      +  expect(paths(child)).toEqual([[["kind"], ["x"]], [["y"]]]);
+      ```
+    parents: []
+    group: file_packages_zod_src_v4_classic_tests_cyclic_data_test_ts
+  n9_an_issue_every_option_reports_is:
+    title: "test(\"an issue every option reports is reported once, b…\")"
+    short_title: "an issue every option reports is reported once, b…"
+    emoji: "🧪"
+    content: |
+      `packages/zod/src/v4/classic/tests/union.test.ts:360-389` · +28 −0
+
+      ```diff packages/zod/src/v4/classic/tests/union.test.ts
+      @@ -358,0 +359,31 @@ packages/zod/src/v4/classic/tests/union.test.ts
+      +
+      +test("an issue every option reports is reported once, beside the union", () => {
+      +  const schema = z.union([
+      +    z.object({ a: z.string(), t: z.literal("x") }),
+      +    z.object({ a: z.string(), t: z.literal("y") }),
+      +    z.object({ a: z.string({ error: "own message" }), t: z.literal("z") }),
+      +  ]);
+      +  const paths = (r: any) =>
+      +    r.error.issues.map((iss: any) => [iss.path, iss.errors?.map((o: any) => o.map((i: any) => i.path))]);
+      +
+      +  // the third option words its `a` issue differently, so only `t` is left per option
+      +  expect(paths(schema.safeParse({ a: 1, t: "w" }))).toEqual([
+      +    [
+      +      [],
+      +      [
+      +        [["a"], ["t"]],
+      +        [["a"], ["t"]],
+      +        [["a"], ["t"]],
+      +      ],
+      +    ],
+      +  ]);
+      +  expect(paths(z.union(schema.options.slice(0, 2)).safeParse({ a: 1, t: "w" }))).toEqual([
+      +    [[], [[["t"]], [["t"]]]],
+      +    [["a"], undefined],
+      +  ]);
+      +
+      +  // an option failing on nothing else is the closest match, so the shared issue alone is reported
+      +  expect(z.union(schema.options.slice(0, 2)).safeParse({ a: 1, t: "x" }).error!.issues).toMatchObject([
+      +    { code: "invalid_type", path: ["a"] },
+      +  ]);
+      +});
+      ```
+    parents: []
+    group: file_packages_zod_src_v4_classic_tests_union_test_ts
+  n10_a_recursive_union_reports_a_fail:
+    title: "test(\"a recursive union reports a failing chain in line…\")"
+    short_title: "a recursive union reports a failing chain in line…"
+    emoji: "🧪"
+    content: |
+      `packages/zod/src/v4/classic/tests/union.test.ts:391-412` · +22 −0
+
+      ```diff packages/zod/src/v4/classic/tests/union.test.ts
+      @@ -358,0 +390,23 @@ packages/zod/src/v4/classic/tests/union.test.ts
+      +
+      +test("a recursive union reports a failing chain in linear size", () => {
+      +  const U: any = z.union([
+      +    z.object({
+      +      kind: z.literal("a"),
+      +      get child() {
+      +        return U.optional();
+      +      },
+      +    }),
+      +    z.object({
+      +      kind: z.literal("b"),
+      +      get child() {
+      +        return U.optional();
+      +      },
+      +    }),
+      +  ]);
+      +  let input: any = { kind: "c" };
+      +  for (let i = 0; i < 40; i++) input = { kind: "c", child: input };
+      +  const { error } = U.safeParse(input);
+      +  expect(error.issues.length).toBe(41);
+      +  expect(error.issues[40].path.length).toBe(40);
+      +  expect(error.message.length).toBeLessThan(100_000);
+      +});
+      ```
+    parents: []
+    group: file_packages_zod_src_v4_classic_tests_union_test_ts
+  n11_api_mdx:
+    title: "packages/docs/content/api.mdx"
+    short_title: "api.mdx"
+    emoji: "📄"
+    content: |
+      `packages/docs/content/api.mdx` · +2 −0
+
+      ```diff packages/docs/content/api.mdx
+      @@ -1647,0 +1648,2 @@ packages/docs/content/api.mdx
+      +Register the memoizer in Zod Mini for a recursive `z.union()` as well, or use `z.discriminatedUnion()`. Otherwise every option parses the same children again, so parse time doubles with each level.
+      +
+      ```
+    parents: []
+    group: dir_packages_docs_content

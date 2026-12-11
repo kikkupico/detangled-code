@@ -1,0 +1,47 @@
+{
+  "name": "detangled-viewer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "build:site": "tsc -b && cf build --mode site",
+    "preview:site": "vite build --mode site && vite preview --mode site",
+    "test:e2e:site": "playwright test -c playwright.site.config.ts",
+    "deploy:site": "tsc -b && cf deploy --mode site"
+  },
+  "dependencies": {
+    "@ambientcss/css": "^3.1.0",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "dompurify": "^3.4.11",
+    "js-yaml": "^4.1.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "shiki": "^4.6.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.59.1",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "cf": "^1.1.0",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vite": "^7.3.1"
+  }
+}

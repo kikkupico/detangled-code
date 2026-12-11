@@ -1,0 +1,75 @@
+/* Deliberately plain and deliberately out of the way: it is an instrument, and it sits on
+   top of the thing it is measuring. Fixed to a corner, never in the layout, and never
+   taking a pointer event the map wanted. */
+.perf-hud {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 9999;
+  width: 210px;
+  padding: 8px 10px 10px;
+  border-radius: 8px;
+  background: rgba(20, 22, 26, 0.9);
+  color: #e8eaed;
+  font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.perf-hud-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.perf-hud-tier {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.perf-hud-tier--full { background: #1e5b34; color: #b6f0c8; }
+.perf-hud-tier--lite { background: #6a4a12; color: #ffd98a; }
+
+.perf-hud-fps { font-size: 13px; font-weight: 600; }
+
+/* The strip. One bar per recent frame, tallest = slowest; the row of green you want to
+   see turns amber then red as frames start missing the 16ms budget. */
+.perf-hud-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 34px;
+  margin-bottom: 7px;
+  padding: 2px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.perf-hud-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  background: #4ba96b;
+  border-radius: 1px;
+}
+.perf-hud-bar--slow { background: #d9a441; }
+.perf-hud-bar--bad { background: #d95f4b; }
+
+.perf-hud-rows { margin: 0; }
+.perf-hud-rows > div { display: flex; justify-content: space-between; gap: 8px; }
+.perf-hud-rows dt { color: #9aa0a6; }
+.perf-hud-rows dd { margin: 0; }
+
+.perf-hud-actions { display: flex; gap: 4px; margin-top: 7px; }
+.perf-hud-actions button {
+  flex: 1;
+  padding: 3px 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.perf-hud-actions button:hover { background: rgba(255, 255, 255, 0.1); }

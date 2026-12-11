@@ -1,0 +1,39 @@
+/* Diff lines span the block's full scroll width so their backgrounds read as rows. The
+   pre's own padding is moved onto the lines, so a coloured row runs edge to edge. */
+.node-content pre.code-block--diff {
+  padding: var(--space-3) 0;
+}
+
+.node-content pre.code-block--diff code {
+  display: inline-block;
+  min-width: 100%;
+}
+
+/* Block rows inside an inline-block <code>: the code box is as wide as the longest line
+   (or the block, if wider), and every row fills it. */
+.diff-line {
+  display: block;
+  padding: 0 var(--space-5);
+}
+
+.diff-sign {
+  display: inline-block;
+  width: 1.4ch;
+  user-select: none;
+  color: var(--text-muted);
+}
+
+.diff-line--add { background: #e6ffec; }
+.diff-line--add .diff-sign { color: #1a7f37; }
+.diff-line--del { background: #ffebe9; }
+.diff-line--del .diff-sign { color: #cf222e; }
+
+.diff-line--hunk {
+  color: #57606a;
+  background: #ddf4ff80;
+}
+
+.diff-line--note {
+  color: var(--text-muted);
+  font-style: italic;
+}

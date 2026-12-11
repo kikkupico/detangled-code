@@ -1,0 +1,636 @@
+/* The map's place card: a panel docked to the left edge, over the map rather than beside
+   it, so the terrain stays continuous underneath. Sized like a reading column, not a
+   sidebar — its whole job is prose. */
+.map-details {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--map-panel-w);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  /* Room at the top for the search box, which floats over the panel rather than beside
+     it: the box and the panel are one column, and this strip is the gap the box sits in.
+     Without it the column's first line of text would start underneath the box. */
+  padding-top: 72px;
+  background: #fff;
+  border-right: 1px solid var(--border-color);
+  container-type: inline-size;
+  animation: map-details-slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Visibility transitions too, so it flips only once the panel is actually off screen —
+     hidden on the first frame would cut the slide short. */
+  transition: transform var(--transition-med), visibility var(--transition-med);
+}
+
+/* With a divider beside it the panel's own right border would double the seam's left
+   one; the seam draws that line for both of them. */
+.map-view[data-split] .map-details {
+  border-right: none;
+}
+
+/* Put away by the divider's document toggle. It slides out rather than shrinking, and
+   stays mounted at its full width: the column keeps its scroll position, and its prose
+   isn't reflowed twice (once to nothing, once back) on the way. */
+.map-view[data-split="map"] .map-details {
+  transform: translateX(-100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes map-details-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.map-details-handle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .map-details {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: var(--map-panel-h, min(540px, 58vh));
+    max-height: none;
+    /* The sheet comes up from the bottom and the search box stays at the top of the
+       screen, so there is nothing overlapping the sheet's head to leave room for. */
+    padding-top: 0;
+    border-right: none;
+    border-top: 1px solid var(--border-color);
+    border-radius: 16px 16px 0 0;
+    animation: map-details-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: transform var(--transition-med), visibility var(--transition-med);
+  }
+
+  /* Put away entirely: down and out, the way it came in. The desktop rule slides it
+     sideways, which on a bottom sheet would send it off the wrong edge of the screen.
+     Reached only by deselecting now — there is no seam left to carry a document toggle
+     of its own. */
+  .map-view[data-split="map"] .map-details {
+    transform: translateY(100%);
+  }
+
+  /* Full height is the whole screen, not a sheet sitting over a strip of map any more —
+     the map itself has stopped rendering underneath (see MapView), so the rounded corners
+     and top border that say "this is a sheet over something else" have nothing left to
+     say either. */
+  .map-view[data-split="text"] .map-details {
+    border-top: none;
+    border-radius: 0;
+  }
+
+  /* In mobile mode, the new graph panel occupies the whole page. */
+  .map-details--create {
+    top: 0;
+    height: 100% !important;
+    height: 100dvh !important;
+    border-top: none;
+    border-radius: 0;
+    z-index: 20;
+    animation: none;
+  }
+
+  .map-details--create .map-details-handle {
+    display: none;
+  }
+
+  .map-details--create .map-details-scroll {
+    padding-bottom: var(--space-8, 32px);
+  }
+
+  /* The one hint that the sheet is a thing you can pull, in place of the seam's own
+     collapse tab. The same grip at both heights: it is the sheet's whole transport, and
+     which way you pull it is what decides where the sheet goes. Full height used to
+     carry an X here instead, which closed outright — a different control, doing a
+     different thing, in the place the reader had just learned to pull. */
+  .map-details-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    padding: 0;
+    margin: 8px auto 0;
+    flex-shrink: 0;
+    background: none;
+    cursor: pointer;
+    /* Sits in normal flow at the very top of the sheet, which the condensed topbar's own
+       absolute positioning (z-index 5, starting from that same top edge) would otherwise
+       paint over the instant it takes on a background — a positioned sibling stacks above
+       plain flow regardless of who comes first in the markup. */
+    position: relative;
+    z-index: 9;
+  }
+
+  /* The visible dash stays 36px wide, but the button around it is the whole top strip of
+     the sheet — the grip is a child element, so the hit area can span the sheet without
+     itself looking like a bigger bar. Full width because a thumb reaching for a sheet
+     lands somewhere along its top edge rather than on the dash: the dash says "pull
+     here", it isn't the only place a pull is heard. Nothing is taken from the bar
+     underneath — the topbar pads its own content down past this strip (see the mobile
+     rule at the foot of this file), so what sits at this height is the grip and only the
+     grip. */
+  .map-details-handle--grip {
+    width: 100%;
+    height: 24px;
+    margin-top: 0;
+    touch-action: none;
+  }
+
+  /* Cut into the sheet rather than laid on top of it: `.amb-groove` draws the recess —
+     a dark inset along the lit edge, a light one opposite — which is what a pull handle
+     physically is, and what the flat painted bar was standing in for. Deep enough to
+     read as a channel: the groove's own inset offsets scale with --amb-thickness, and
+     under 5px of height they have nothing to fall across. */
+  .map-details-grip {
+    width: 36px;
+    height: 5px;
+    border-radius: var(--radius-full);
+    /* A hairline around the channel. The groove is two soft inset shadows, which state a
+       recess beautifully against a tinted panel and almost nothing against a white one —
+       the edge is what makes it a cut rather than a smudge. Inside the 5px: the border
+       box is the pill, so the dash keeps exactly the size it had. */
+    border: 1px solid var(--border-color);
+  }
+
+}
+
+@keyframes map-details-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-details {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ── The bar over the column ──────────────────────────────────────────────────
+   Laid across the top of the scroller, not stacked above it: the text passes underneath
+   and nothing in the column reflows when the bar takes on a background. It carries two
+   things, on different schedules. The NAME appears only once the card carrying it has
+   scrolled away, and so does the DROPDOWN TOGGLE beside it — there is nothing to reopen
+   until the card itself is out of reach. */
+.map-details-topbar {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 60px;
+  padding: 0 var(--space-4) 0 var(--space-5);
+  pointer-events: none;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.map-details-topbar--on {
+  background: var(--panel-bg);
+  border-bottom-color: var(--border-color);
+}
+
+.map-details-bar-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.map-details-topbar--on .map-details-bar-text {
+  opacity: 1;
+}
+
+.map-details-bar-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The bar's second line: which reading order is loaded, and — only where the graph has
+   regions to fold — how much of it is currently folded away. Never its own reason to
+   show the bar; it rides along with the title on the same condensed/opacity schedule. */
+.map-details-bar-subtitle {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sitting over prose while the bar itself is transparent, so it carries its own disc
+   the way a floating control on the map does. */
+.map-details-dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  color: var(--text-muted);
+  pointer-events: auto;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.map-details-topbar--on .map-details-dropdown-toggle {
+  border-color: transparent;
+}
+
+.map-details-dropdown-toggle:hover {
+  background: var(--bg-color);
+  color: var(--text-primary);
+}
+
+.map-details-dropdown-toggle svg {
+  transition: transform var(--transition-fast);
+}
+
+/* Open: the chevron turns to face the panel it just opened, the way the divider's own
+   collapse tab turns to say which way pressing it goes. */
+.map-details-dropdown-toggle--open svg {
+  transform: rotate(180deg);
+}
+
+/* The reopened card — the same PlaceCardControls the card itself renders, laid over the
+   column exactly where the card was, so the reader doesn't lose their place in the text
+   underneath to see it. */
+.map-details-dropdown {
+  position: absolute;
+  top: 132px;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  max-height: calc(100% - 132px);
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-5) var(--space-4);
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--border-color);
+  animation: map-details-dropdown-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes map-details-dropdown-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.map-details-dropdown .map-place-toolbar {
+  margin-top: var(--space-3);
+}
+
+/* Tether: pans and rescales the map onto whatever the reader has scrolled to (see
+   `tetherAvailable` at the call site — either platform, whenever the map and the column
+   are actually on screen together). A flex child of the bar itself rather than floating
+   in its own corner — the graph-controls toggle already claims that corner once the bar
+   condenses, and the two would otherwise sit on top of each other. */
+.map-details-tether-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  pointer-events: auto;
+}
+
+.map-details-tether-toggle--on {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-color);
+}
+
+/* The transport dock floats across the card's bottom edge (see .map-transport below) and
+   stays up even while this dropdown is open — Listen lives in here, and the dock is what
+   steps a tour once it's started. This keeps a long dropdown's last rows from settling
+   underneath the dock, where its higher stacking would swallow taps meant for them. Now
+   that the dock is a row along the bottom rather than a column up the side, what has to
+   be cleared is its height (60px at the largest rung) plus the gap it holds off the
+   bottom edge — re-measure if the dock's padding or button size changes again. */
+.map-details-dropdown--with-transport {
+  padding-bottom: 92px;
+}
+
+.map-details-dropdown-close {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: 10px var(--space-3);
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 8px);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.map-details-dropdown-close:hover {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-details-dropdown { animation: none; }
+}
+
+/* ── The tour transport ────────────────────────────────────────────────────────
+   Moved here from the seam it used to share with every other graph's own transport —
+   this one belongs to whichever graph is open, so it belongs on the card. It stays out
+   of the way until the reader has scrolled past the Read button that starts the same
+   tour (see `condensed` at the call site), and it is always this one horizontal row —
+   the phone override below only resizes it, it never reflows it into a column. */
+.map-transport {
+  position: absolute;
+  /* Centred across the panel and sitting near its bottom edge, where a transport belongs
+     and where a thumb already is on a phone (the sheet's bottom is the screen's). `bottom`
+     resolves against the padding box, so the sheet's own safe-area padding holds it clear
+     of a home indicator without this rule having to know about one. */
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  z-index: 7;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  /* The one place the dock's size is stated. Everything below reads these, so the phone
+     overrides are three numbers rather than a second copy of the layout. */
+  --tp-btn: 35px;
+  --tp-icon: 19px;
+  --tp-count: 12px;
+  --tp-count-pad: var(--space-2);
+  gap: 4px;
+  /* Wider than it is tall: the row starts and ends on a round button, and the pill's own
+     ends are half-circles, so an equal inset would read as crowding at the two corners
+     where the two curves come closest. */
+  padding: var(--space-2) var(--space-4);
+  /* A pill: the radius is larger than half the row's height at every size below, so the
+     ends are always full half-circles however tall the buttons inside make it. */
+  border-radius: var(--radius-full);
+  /* Its own keyframes, not the dropdown's: an animation's `transform` replaces the
+     rule's for as long as it runs rather than composing with it, so borrowing
+     map-details-dropdown-in (which animates to a bare `translateY(0)`) would fight the
+     `translateX(-50%)` centering above for the animation's own 0.15s — the dock would
+     appear off to one side and then jump into centre the instant the animation ended. */
+  animation: map-transport-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Rises into place from just below, the direction it now comes from. */
+@keyframes map-transport-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* A square of a stated size rather than a glyph plus padding: the hit area is the thing
+   being sized here (a thumb has to land on it), and driving it off the icon means every
+   size change has to be made twice, in two units, to keep the target from drifting. */
+.map-transport-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  width: var(--tp-btn);
+  height: var(--tp-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  /* Named rather than `all`, like every other transition in this file. `all` also caught
+     the button's own geometry, which is set per rung of the size ladder below — so
+     crossing a breakpoint (a rotation, a resized window, a phone's URL bar coming and
+     going) animated all five buttons between sizes over 150ms instead of just being the
+     other size. Only the three properties hover and :disabled actually change belong
+     here. */
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    opacity var(--transition-fast);
+  color: var(--text-primary);
+}
+
+/* Overrides the width/height attributes on the glyphs themselves (MapDetails.tsx), which
+   are only there to give the SVG an intrinsic size to fall back on. */
+.map-transport-btn svg {
+  width: var(--tp-icon);
+  height: var(--tp-icon);
+}
+
+.map-transport-btn:hover:not(:disabled) {
+  background: var(--bg-color);
+  color: var(--brand-color);
+}
+
+.map-transport-btn:disabled {
+  opacity: 0.15;
+  cursor: not-allowed;
+}
+
+/* Position readout, reading across with the row: plain "1/3" on one line. The stacked
+   version this replaces had to draw its separator as a rule, since a slash between two
+   numbers one above the other means nothing; along a row the slash is the separator, and
+   is far easier to pick out over moving prose than a hairline was. */
+.map-transport-count {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  /* No gap: "3/14" is one token, not three, and a mono face already sets the slash off
+     from the digits either side of it. */
+  gap: 0;
+  padding: 0 var(--tp-count-pad);
+  font-family: var(--font-mono);
+  font-size: var(--tp-count);
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+  /* Held at the width of the widest thing it will ever say, so the dock around it is one
+     size for a whole tour instead of growing a digit at a time as the reader steps. The
+     character count comes from the call site (--tp-count-chars, "<total>/<total>"), and
+     `ch` is exactly a digit here because the face is monospaced — the slash measures the
+     same as a digit in it, so the reservation is the string, not an estimate of it. The
+     3-character fallback covers the frame before the inline style lands. Padding is added
+     back on because box-sizing is border-box app-wide (index.css), which would otherwise
+     have min-width eating it. The numbers sit centred in whatever slack is left. */
+  min-width: calc(var(--tp-count-chars, 3) * 1ch + var(--tp-count-pad) * 2);
+  justify-content: center;
+}
+
+/* Reads in the same ink as the numbers it separates. It kept --border-med from the days
+   when it was a drawn hairline rather than a character, and a hairline grey slash over a
+   frosted pill is invisible — which is the same as having no separator at all. Lighter
+   only in weight, so "3" and "14" still carry the readout. */
+.map-transport-count-sep {
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-transport { animation: none; }
+}
+
+.map-details-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room to scroll the last section up past the line that decides what is being read —
+     see `--map-details-tail` in MapDetails.tsx, which sizes this against the scroller's
+     own height. The fallback is for the frame or two before that measurement lands, and
+     for anything rendering this without the panel's script. */
+  padding-bottom: var(--map-details-tail, 70vh);
+  /* A reading measure, not the panel's width. NodePane caps a section at 800px, the width
+     an 80-column diff line needs, so past that the panel stops widening the column and
+     starts centring it — otherwise putting the map away entirely leaves an 800px column
+     pinned to the left of a bare screen.
+     Below this the cap does nothing and the column is simply the panel.
+
+     Stated on the scroller rather than on the sections inside it so the container query
+     below measures the column the reader actually has: with the cap on the children, cqw
+     would keep reading the full panel and hold the type at its ceiling in a column half
+     that wide. */
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+  /* NodePane sizes its prose against its container (2.5cqw), the way it does inside
+     Explorer. Without a container here those units fall back to the viewport, which held
+     the text at its 19.5px ceiling however narrow the panel got — big type in a cramped
+     column, the opposite of what the scale is for. */
+  container-type: inline-size;
+}
+
+/* The headline of a reading column, set like the section headings beneath it
+   (.node-title): the body sans at a heavier weight, tracked in as display sizes want. */
+.map-details-title {
+  margin: 0 0 6px;
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--text-primary);
+}
+
+.map-details-pending {
+  padding: var(--space-4);
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* One section per node, plus the group headings between them — the graph's whole text,
+   front to back. Whatever is current is MARKED rather than isolated: the column keeps
+   showing the surrounding text, which is the whole reason all of it is here.
+
+   The mark is the ground it stands on, and nothing else — no rule or bar down its left
+   edge alongside it. One signal for one fact, and a wash is the quieter of the two now
+   that scrolling, not only a deliberate pick on the map, is what moves it: the section
+   the reader is in lights up rather than being pointed at.
+
+   Stated as a background and not as a left border for the same reason the bar it replaces
+   was a shadow rather than a border: a border is layout, so three pixels of it appearing
+   under the reader would nudge that section's prose sideways the moment it became current
+   — every few seconds, with the tether on. A background occupies no space at all.
+
+   The reading accent rather than a neutral grey, because that is what this hue is for
+   everywhere else in the column (see --accent-ink in index.css: node links, list marks,
+   and the column's own position marks). Mixed down to a wash: it has to read as ground
+   behind prose at a glance, not as a highlighter over it. */
+.map-details-section {
+  transition: background-color var(--transition-fast);
+}
+
+.map-details-section--current {
+  background-color: color-mix(in srgb, var(--accent-ink) 7%, transparent);
+}
+
+/* Long columns only, and the qualifier is load-bearing.
+   
+   The column holds the graph's WHOLE text — one section per node, front to back — and a
+   three-hundred-node graph is ten thousand elements of prose, links and headings, of
+   which the reader can see about two. `content-visibility: auto` hands the skipping to
+   the browser: a section that is not near the viewport is not laid out, styled or
+   painted, and it starts doing all three again on its own as it scrolls up. Measured on
+   a 300-node graph, the column opens in 1050ms instead of 1649 and scrolls at 58fps
+   instead of 27.
+
+   `contain-intrinsic-size: auto <len>` is what keeps that from being a trick: a skipped
+   section still occupies space, so the scrollbar and every scroll offset stay honest, and
+   `auto` means the browser remembers the height each section had while it WAS rendered
+   and reuses it. The 260px is only the guess for a section that has never been on screen.
+
+   But a guess is a guess, and on a short column it is all there is — nothing has been
+   rendered yet to correct it — so scrolling to a section lands off by the difference
+   between the estimate and the truth. On a column of five sections that is the whole
+   scroll range, and it is also a column that had nothing to gain here: five sections are
+   not a performance problem. Hence the threshold. Above it there is enough text for the
+   remembered heights to dominate, and the second pass in MapDetails.tsx corrects what is
+   left. */
+.map-details--long .map-details-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+/* Never skipped: it is the section the panel is open ON, so it may be scrolled to from
+   the map before it has ever been near the viewport, and it has to be measurable the
+   instant that happens. */
+.map-details--long .map-details-section--current {
+  content-visibility: visible;
+}
+
+/* Phone overrides for the bar, stated here rather than in the media query above because
+   the rules they override are written between the two: same specificity, and the later
+   one wins. */
+@media (max-width: 768px) {
+  /* No search box floating over a bottom sheet, so the bar would otherwise sit at the
+     very top of it — except the pull handle already lives there too (in normal flow, on
+     top of this bar's own z-index, not part of its flex row). Stated as one taller bar
+     that starts AT the top, with its content padded down clear of the handle, rather
+     than a shorter bar started below it: the two need the same opaque background for the
+     handle to read as sitting on the bar rather than floating over a gap that leaks the
+     scrolled prose behind it. */
+  .map-details-topbar {
+    top: 0;
+    height: 92px;
+    padding: 36px var(--space-3) 0 var(--space-4);
+  }
+
+  .map-details-dropdown {
+    top: 92px;
+    max-height: calc(100% - 92px);
+  }
+}

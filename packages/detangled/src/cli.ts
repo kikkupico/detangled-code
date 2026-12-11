@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+import { createHash } from 'node:crypto';
+import { parseArgs } from 'node:util';
+import { Repo, resolveRange, type Range } from './git.js';
+import type { Analysis } from './graph.js';
+import { analyzeRange, titleOf } from './analyze.js';
+import { renderDetangled } from './detangled.js';
+import { renderHtml } from './html.js';
+import { renderDot, renderJson, renderList, renderMermaid, renderPatch, style } from './render.js';
+import { openBrowser, serve, withKey, type LocalGraph } from './serve.js';
+import { prApi } from './api.js';
+import { prGraph, prGraphId } from './github.js';
+import { SHOWCASE } from './showcase.js';
+
+const HELP = `detangled: review a pull request in dependency order
+
+Usage: detangled [<base> | <base>..<head> | <base>...<head>] [options]
+       detangled --open [<range>...] [options]
+       detangled app [--port <n>] [--no-browser]
+
+\`detangled app\` opens the viewer's map with a showcase of open-source pull requests on
+it. The drawer's "Open a pull request" adds your own (through your \`gh\` login) or any
+PR by URL. It needs no repository.
+
+With no range, compares HEAD with its merge-base on origin/main, main or master.
+
+Options:
+  -w, --worktree        compare <base> (default HEAD) with the working tree
+  -f, --format <fmt>    list (default), patch, json, dot, mermaid, html, yaml
+  -p, --patch           same as --format patch: print the hunks in reading order
+  -o, --open            open the ranges in the graph viewer on 127.0.0.1; one map place per range
+      --port <n>        port for --open and app (default 4477); the viewer's storage is per port
+      --host <addr>     address for --open and app to listen on (default 127.0.0.1). Use
+                        0.0.0.0 to reach it from other devices: it prints links carrying a
+                        pairing key, and refuses any browser that hasn't opened one
+      --no-browser      with --open, print the URL without launching a browser
+  -C <dir>              run as if started in <dir>
+      --color / --no-color
+  -h, --help
+
+Reads TypeScript, JavaScript and Python. Each changed declaration (function, class,
+member, type, variable) is one node. A node depends on another when its changed lines
+reference a name the other declares, resolved through imports, re-exports and tsconfig
+paths. Cycles are grouped; ties put types first, tests last, then file and line order.
+yaml is a Detangled graph: folders and files as groups, dependencies as edges.
+`;
+
+const FORMATS = ['list', 'patch', 'json', 'dot', 'mermaid', 'html', 'yaml'] as const;
+
+function analyze(repo: Repo, spec: string | undefined, worktree: boolean): { range: Range; analysis: Analysis } {
+  const range = resolveRange(repo, spec, worktree);
+  return { range, analysis: analyzeRange(repo, range) };
+}
+
+async function main(argv: string[]): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      worktree: { type: 'boolean', short: 'w' },
+      format: { type: 'string', short: 'f' },
+      patch: { type: 'boolean', short: 'p' },
+      open: { type: 'boolean', short: 'o' },
+      port: { type: 'string' },
+      host: { type: 'string' },
+      'no-browser': { type: 'boolean' },
+      C: { type: 'string', short: 'C' },
+      color: { type: 'boolean' },
+      'no-color': { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+    },
+  });
+  if (values.help) {
+    process.stdout.write(HELP);
+    return 0;
+  }
+  const port = values.port ? Number(values.port) : undefined;
+  if (port !== undefined && !(Number.isInteger(port) && port > 0 && port < 65536)) throw new Error(`bad port: ${values.port}`);
+  const launch = async (graphs: LocalGraph[], replace: boolean, path: (url: string) => string) => {
+    const { url, remoteUrls, pairKey } = await serve(graphs, { port, host: values.host, api: prApi(), replace });
+    const target = withKey(path(url), pairKey);
+    process.stderr.write(`detangled: viewing at ${target} (Ctrl-C to stop)\n`);
+    if (pairKey) {
+      process.stderr.write('detangled: listening on the network; other devices open one of these, which pair them:\n');
+      for (const r of remoteUrls) process.stderr.write(`  ${withKey(path(r), pairKey)}\n`);
+      process.stderr.write('detangled: anyone with one of these links can use your gh login through this server; share them only with your own devices\n');
+    }
+    if (!values['no-browser']) openBrowser(target);
+    return new Promise<number>(() => {}); // serve until interrupted
+  };
+
+  if (positionals[0] === 'app' && !values.open) {
+    if (positionals.length > 1) throw new Error('`detangled app` takes no range');
+    // The showcase goes on the map, so a browser that has never been here opens onto
+    // places rather than an empty field. Analysed once, then read from the disk cache.
+    process.stderr.write(`detangled: preparing ${SHOWCASE.length} showcase pull requests\n`);
+    const settled = await Promise.allSettled(SHOWCASE.map((pin) => prGraph(pin)));
+    const graphs: LocalGraph[] = [];
+    settled.forEach((r, i) => {
+      if (r.status === 'fulfilled') graphs.push(r.value);
+      else process.stderr.write(`detangled: skipping ${SHOWCASE[i].repo}#${SHOWCASE[i].number}: ${r.reason instanceof Error ? r.reason.message : r.reason}\n`);
+    });
+    const first = graphs[0]?.id ?? prGraphId(SHOWCASE[0]);
+    return launch(graphs, false, (url) => (graphs.length ? `${url}/map#g/${encodeURIComponent(first)}` : `${url}/map`));
+  }
+
+  const repo = Repo.open(values.C ?? process.cwd());
+
+  if (values.open) {
+    const specs: (string | undefined)[] = positionals.length ? positionals : [undefined];
+    const graphs: LocalGraph[] = specs.map((spec) => {
+      const { range, analysis } = analyze(repo, spec, !!values.worktree);
+      const title = titleOf(repo, range);
+      const id = 'detangled-' + createHash('sha1').update(`${repo.root}\0${range.base}\0${range.head ?? 'worktree'}`).digest('hex').slice(0, 12);
+      process.stderr.write(`detangled: ${range.label}: ${analysis.stats.nodes} changes, ${analysis.stats.edges} dependencies\n`);
+      return { id, title, yaml: renderDetangled(analysis, range, title) };
+    });
+    return launch(graphs, true, (url) => (graphs.length === 1 ? `${url}/map#g/${encodeURIComponent(graphs[0].id)}` : `${url}/map`));
+  }
+
+  if (positionals.length > 1) throw new Error('expected at most one range argument (several are allowed with --open)');
+  const format = values.patch ? 'patch' : (values.format ?? 'list');
+  if (!(FORMATS as readonly string[]).includes(format)) throw new Error(`unknown format: ${format} (use ${FORMATS.join(', ')})`);
+  const { range, analysis } = analyze(repo, positionals[0], !!values.worktree);
+
+  const color = values['no-color'] ? false : values.color ? true : !!process.stdout.isTTY && !process.env.NO_COLOR;
+  const s = style(color);
+  const out = format === 'json' ? renderJson(analysis, range)
+    : format === 'dot' ? renderDot(analysis)
+    : format === 'mermaid' ? renderMermaid(analysis)
+    : format === 'html' ? renderHtml(analysis, range)
+    : format === 'yaml' ? renderDetangled(analysis, range, titleOf(repo, range))
+    : format === 'patch' ? renderPatch(analysis, range, s)
+    : renderList(analysis, range, s);
+  process.stdout.write(out);
+  return 0;
+}
+
+process.stdout.on('error', (e: NodeJS.ErrnoException) => {
+  if (e.code === 'EPIPE') process.exit(0);
+  throw e;
+});
+
+main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => {
+  const msg = e instanceof Error ? e.message : String(e);
+  process.stderr.write(`detangled: ${msg.split('\n')[0]}\n`);
+  process.exitCode = 1;
+});

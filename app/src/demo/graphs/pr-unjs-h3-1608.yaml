@@ -1,0 +1,993 @@
+meta:
+  version: 2
+  title: "fix: keep middleware-staged headers out of handler-level caches (unjs/h3#1608)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "unjs/h3#1608"
+    base: "31062a07254e61a2826bd87b0a7ed63fe89ff283"
+    head: "3ac560a4578078f43a826789ef5ad4168fdae945"
+    repo: "unjs/h3"
+    number: 1608
+    url: "https://github.com/unjs/h3/pull/1608"
+    dependencies: 22
+    files:
+      - { path: "AGENTS.md", status: modified, added: 1, removed: 1, decls: 0, role: other, node: n24_agents_md }
+      - { path: "docs/2.utils/1.request.md", status: modified, added: 27, removed: 0, decls: 0, role: other, node: n25_1_request_md }
+      - { path: "src/index.ts", status: modified, added: 1, removed: 1, decls: 1, role: source, node: file_src_index_ts }
+      - { path: "src/rules/cache.ts", status: modified, added: 4, removed: 118, decls: 9, role: source, node: file_src_rules_cache_ts }
+      - { path: "src/utils/cache.ts", status: modified, added: 64, removed: 0, decls: 2, role: source, node: file_src_utils_cache_ts }
+      - { path: "src/utils/internal/staged-headers.ts", status: added, added: 118, removed: 0, decls: 7, role: source, node: file_src_utils_internal_staged_headers_ts }
+      - { path: "test/cache.test.ts", status: added, added: 226, removed: 0, decls: 2, role: test, node: file_test_cache_test_ts }
+      - { path: "test/rules/cache.test.ts", status: modified, added: 22, removed: 0, decls: 1, role: test, node: file_test_rules_cache_test_ts }
+      - { path: "test/unit/package.test.ts", status: modified, added: 1, removed: 0, decls: 1, role: test, node: file_test_unit_package_test_ts }
+  start: [n1_getstagedheader, n2_detachstagedheaders, n3_appendvary, n9_re_vary_wildcard, n11_appendvary, n16_imports, n19_imports, n21_never_stores_a_response_behind_m, n22_package_exports_snapshot]
+  tours:
+    - title: "Top down"
+      nodes: [n8_movevolatileheaders, n15_createocacherulehandler, n10_detachstagedheaders, n9_re_vary_wildcard, n13_withstagedheaders, n14_reattachstagedheaders, n12_mergestagedheaders, n11_appendvary, n7_withcacheisolation, n23_imports, n20_describematrix_withcacheisolatio, n1_getstagedheader, n2_detachstagedheaders, n5_withstagedheaders, n6_reattachstagedheaders, n4_mergestagedheaders, n3_appendvary, n16_imports, n17_imports, n18_imports, n19_imports, n24_agents_md, n25_1_request_md, n21_never_stores_a_response_behind_m, n22_package_exports_snapshot]
+    - title: "Bottom up"
+      nodes: [n1_getstagedheader, n2_detachstagedheaders, n3_appendvary, n4_mergestagedheaders, n5_withstagedheaders, n6_reattachstagedheaders, n7_withcacheisolation, n23_imports, n20_describematrix_withcacheisolatio, n8_movevolatileheaders, n9_re_vary_wildcard, n10_detachstagedheaders, n11_appendvary, n12_mergestagedheaders, n13_withstagedheaders, n14_reattachstagedheaders, n15_createocacherulehandler, n16_imports, n17_imports, n18_imports, n19_imports, n24_agents_md, n25_1_request_md, n21_never_stores_a_response_behind_m, n22_package_exports_snapshot]
+    - title: "File order"
+      nodes: [n24_agents_md, n25_1_request_md, n16_imports, n17_imports, n8_movevolatileheaders, n9_re_vary_wildcard, n10_detachstagedheaders, n12_mergestagedheaders, n11_appendvary, n13_withstagedheaders, n14_reattachstagedheaders, n15_createocacherulehandler, n18_imports, n7_withcacheisolation, n19_imports, n1_getstagedheader, n2_detachstagedheaders, n5_withstagedheaders, n6_reattachstagedheaders, n4_mergestagedheaders, n3_appendvary, n23_imports, n20_describematrix_withcacheisolatio, n21_never_stores_a_response_behind_m, n22_package_exports_snapshot]
+    - title: "Smallest first"
+      nodes: [n9_re_vary_wildcard, n22_package_exports_snapshot, n8_movevolatileheaders, n16_imports, n19_imports, n24_agents_md, n17_imports, n1_getstagedheader, n18_imports, n6_reattachstagedheaders, n14_reattachstagedheaders, n23_imports, n5_withstagedheaders, n13_withstagedheaders, n3_appendvary, n11_appendvary, n4_mergestagedheaders, n12_mergestagedheaders, n15_createocacherulehandler, n21_never_stores_a_response_behind_m, n25_1_request_md, n10_detachstagedheaders, n2_detachstagedheaders, n7_withcacheisolation, n20_describematrix_withcacheisolatio]
+    - title: "Largest first"
+      nodes: [n20_describematrix_withcacheisolatio, n7_withcacheisolation, n2_detachstagedheaders, n10_detachstagedheaders, n25_1_request_md, n21_never_stores_a_response_behind_m, n15_createocacherulehandler, n4_mergestagedheaders, n12_mergestagedheaders, n3_appendvary, n11_appendvary, n5_withstagedheaders, n13_withstagedheaders, n23_imports, n6_reattachstagedheaders, n14_reattachstagedheaders, n18_imports, n1_getstagedheader, n17_imports, n8_movevolatileheaders, n16_imports, n19_imports, n24_agents_md, n9_re_vary_wildcard, n22_package_exports_snapshot]
+nodes:
+  dir_root:
+    title: "Repository root"
+    short_title: "root"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `AGENTS.md`.
+    parents: []
+  dir_docs_2_utils:
+    title: "docs/2.utils/"
+    short_title: "docs/2.utils/"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `1.request.md`.
+    parents: []
+  file_src_utils_internal_staged_headers_ts:
+    title: "src/utils/internal/staged-headers.ts"
+    short_title: "internal/staged-headers.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/utils/internal/staged-headers.ts`: 7 changed declarations, +112 −0.
+    parents: []
+  file_src_utils_cache_ts:
+    title: "src/utils/cache.ts"
+    short_title: "utils/cache.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/utils/cache.ts`: 2 changed declarations, +63 −0.
+    parents: []
+  file_src_rules_cache_ts:
+    title: "src/rules/cache.ts"
+    short_title: "rules/cache.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/rules/cache.ts`: 9 changed declarations, +4 −111.
+    parents: []
+  file_src_index_ts:
+    title: "src/index.ts"
+    short_title: "src/index.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/index.ts`: 1 changed declaration, +1 −1.
+    parents: []
+  file_test_cache_test_ts:
+    title: "test/cache.test.ts"
+    short_title: "test/cache.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `test/cache.test.ts`: 2 changed declarations, +199 −0.
+    parents: []
+  file_test_rules_cache_test_ts:
+    title: "test/rules/cache.test.ts"
+    short_title: "rules/cache.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `test/rules/cache.test.ts`: 1 changed declaration, +20 −0.
+    parents: []
+  file_test_unit_package_test_ts:
+    title: "test/unit/package.test.ts"
+    short_title: "unit/package.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `test/unit/package.test.ts`: 1 changed declaration, +1 −0.
+    parents: []
+  n1_getstagedheader:
+    title: "function getStagedHeader"
+    short_title: "getStagedHeader"
+    emoji: "⚙️"
+    content: |
+      `src/utils/internal/staged-headers.ts:4-7` · +4 −0
+
+      ```diff src/utils/internal/staged-headers.ts
+      @@ -0,0 +3,5 @@ src/utils/internal/staged-headers.ts
+      +
+      +/** Read a header staged on `event.res` without creating the response. */
+      +export function getStagedHeader(event: H3Event, name: string): string | null {
+      +  return (event as any)[kEventRes]?.[kEventResHeaders]?.get(name) ?? null;
+      +}
+      ```
+    parents: []
+    group: file_src_utils_internal_staged_headers_ts
+  n2_detachstagedheaders:
+    title: "function detachStagedHeaders"
+    short_title: "detachStagedHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/utils/internal/staged-headers.ts:9-60` · +52 −0
+
+      ```diff src/utils/internal/staged-headers.ts
+      @@ -0,0 +8,53 @@ src/utils/internal/staged-headers.ts
+      +
+      +/**
+      + * Take the headers earlier middleware staged on `event.res` out of the event,
+      + * so the `toResponse` of a cache miss cannot merge them into the shared entry
+      + * (h3js/h3#1605). They are per-request and go back onto every response, hit
+      + * or miss, through {@link withStagedHeaders}.
+      + *
+      + * `Cache-Control` and `Vary` names other than `origin` stay staged: they
+      + * decide whether the response may be stored at all, and the cache only sees
+      + * them in the entry. A middleware staging `private` for an authenticated
+      + * request must keep that response out of the shared cache, not just off the
+      + * wire.
+      + *
+      + * They stay out of the event rather than being restored onto it: an `swr`
+      + * revalidation keeps running the handler on this event after the stale
+      + * response is returned. Error headers are left alone, since an error status
+      + * is never stored.
+      + */
+      +export function detachStagedHeaders(event: H3Event): Headers | undefined {
+      +  const res = (event as any)[kEventRes];
+      +  const staged: Headers | undefined = res?.[kEventResHeaders];
+      +  if (!staged) {
+      +    return;
+      +  }
+      +  const kept = new Headers();
+      +  const cacheControl = staged.get("cache-control");
+      +  if (cacheControl !== null) {
+      +    kept.set("cache-control", cacheControl);
+      +    staged.delete("cache-control");
+      +  }
+      +  const vary = staged.get("vary");
+      +  if (vary !== null) {
+      +    // Only `origin` is detached: it declares the per-request CORS headers that
+      +    // are detached with it. Any other name may select what the handler renders
+      +    // (e.g. middleware reading `accept-language` into the context), so the
+      +    // cache must see it and refuse to store an entry it isn't keyed on.
+      +    const names = vary
+      +      .split(",")
+      +      .map((name) => name.trim())
+      +      .filter(Boolean);
+      +    const rest = names.filter((name) => name.toLowerCase() !== "origin");
+      +    if (rest.length > 0) {
+      +      kept.set("vary", rest.join(", "));
+      +    }
+      +    if (rest.length === names.length) {
+      +      staged.delete("vary");
+      +    } else {
+      +      staged.set("vary", "origin");
+      +    }
+      +  }
+      +  res[kEventResHeaders] = kept.keys().next().done ? undefined : kept;
+      +  return staged.keys().next().done ? undefined : staged;
+      +}
+      ```
+    parents: []
+    group: file_src_utils_internal_staged_headers_ts
+  n3_appendvary:
+    title: "function appendVary"
+    short_title: "appendVary"
+    emoji: "⚙️"
+    content: |
+      `src/utils/internal/staged-headers.ts:104-118` · +15 −0
+
+      ```diff src/utils/internal/staged-headers.ts
+      @@ -0,0 +103,16 @@ src/utils/internal/staged-headers.ts
+      +
+      +function appendVary(headers: Headers, value: string): void {
+      +  const names = headers
+      +    .get("vary")!
+      +    .split(",")
+      +    .map((name) => name.trim());
+      +  const known = new Set(names.map((name) => name.toLowerCase()));
+      +  for (const name of value.split(",")) {
+      +    const trimmed = name.trim();
+      +    if (trimmed && !known.has(trimmed.toLowerCase())) {
+      +      known.add(trimmed.toLowerCase());
+      +      names.push(trimmed);
+      +    }
+      +  }
+      +  headers.set("vary", names.filter(Boolean).join(", "));
+      +}
+      ```
+    parents: []
+    group: file_src_utils_internal_staged_headers_ts
+  n4_mergestagedheaders:
+    title: "function mergeStagedHeaders"
+    short_title: "mergeStagedHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/utils/internal/staged-headers.ts:87-102` · +16 −0
+
+      ```diff src/utils/internal/staged-headers.ts
+      @@ -0,0 +86,17 @@ src/utils/internal/staged-headers.ts
+      +
+      +/**
+      + * Merge `source` into `target` the way h3 merges staged headers into a
+      + * response, except that `Vary` lists are joined: the entry's own `Vary`
+      + * declares its cache key and must not be replaced by a staged one.
+      + */
+      +function mergeStagedHeaders(target: Headers, source: Headers): void {
+      +  for (const [name, value] of source) {
+      +    if (name === "set-cookie") {
+      +      target.append(name, value);
+      +    } else if (name === "vary" && target.has("vary")) {
+      +      appendVary(target, value);
+      +    } else {
+      +      target.set(name, value);
+      +    }
+      +  }
+      +}
+      ```
+    parents: [{ id: n3_appendvary, rel: [calls] }]
+    group: file_src_utils_internal_staged_headers_ts
+  n5_withstagedheaders:
+    title: "function withStagedHeaders"
+    short_title: "withStagedHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/utils/internal/staged-headers.ts:62-75` · +14 −0
+
+      ```diff src/utils/internal/staged-headers.ts
+      @@ -0,0 +61,15 @@ src/utils/internal/staged-headers.ts
+      +
+      +/**
+      + * Apply detached staged headers to the response the cache returned. Headers
+      + * staged during the dispatch (`handleCacheHeaders`, ...) are still on
+      + * `event.res` and are merged over these by h3 as usual. Like h3, success
+      + * headers never reach an error response.
+      + */
+      +export function withStagedHeaders(res: Response, staged: Headers): Response {
+      +  if (res.status >= 400) {
+      +    return res;
+      +  }
+      +  const headers = new Headers(res.headers);
+      +  mergeStagedHeaders(headers, staged);
+      +  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      +}
+      ```
+    parents: [{ id: n4_mergestagedheaders, rel: [calls] }]
+    group: file_src_utils_internal_staged_headers_ts
+  n6_reattachstagedheaders:
+    title: "function reattachStagedHeaders"
+    short_title: "reattachStagedHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/utils/internal/staged-headers.ts:77-85` · +9 −0
+
+      ```diff src/utils/internal/staged-headers.ts
+      @@ -0,0 +76,10 @@ src/utils/internal/staged-headers.ts
+      +
+      +/** Put detached headers back under whatever was staged since, for h3 to render. */
+      +export function reattachStagedHeaders(event: H3Event, staged: Headers): void {
+      +  const res = event.res as any;
+      +  const after: Headers | undefined = res[kEventResHeaders];
+      +  if (after) {
+      +    mergeStagedHeaders(staged, after);
+      +  }
+      +  res[kEventResHeaders] = staged;
+      +}
+      ```
+    parents: [{ id: n4_mergestagedheaders, rel: [calls] }]
+    group: file_src_utils_internal_staged_headers_ts
+  n7_withcacheisolation:
+    title: "function withCacheIsolation"
+    short_title: "withCacheIsolation"
+    emoji: "⚙️"
+    content: |
+      `src/utils/cache.ts:89-145` · +57 −0
+
+      ```diff src/utils/cache.ts
+      @@ -81,0 +88,58 @@ src/utils/cache.ts
+      +
+      +/**
+      + * Wrap a cached handler so headers staged on `event.res` before it runs (for example by global middleware) never enter its cache entry.
+      + *
+      + * A cache miss usually renders the handler result with `toResponse(value, event)`, which merges staged headers into the stored response, so later hits would replay one user's headers to everyone. The wrapper takes them off the event for the cached dispatch and merges them onto each successful response, hit or miss; error responses (4xx/5xx) don't receive them, as in h3. When the handler returns something other than a `Response`, they are put back on the event instead.
+      + *
+      + * A staged header wins over the same header set by the handler, so a miss looks the same as a hit.
+      + *
+      + * Headers that decide whether a response may be stored stay visible to the cache: a staged `Cache-Control` and every staged `Vary` name except `origin`. A response that middleware marked `private`/`no-store`, or that varies on a request header the cache isn't keyed on, is therefore not stored. A staged `private`/`no-store` `Cache-Control` is also sent to the client in place of the one the cached handler sets, so a CDN in front of the app doesn't store it either. A `Vary: Origin` is isolated, because the CORS headers it declares are staged per request as well.
+      + *
+      + * Properties of the wrapped handler (such as ocache's `invalidate`, `expire` and `resolveKeys`) are copied to the returned handler.
+      + *
+      + * @example
+      + * import { handleCacheHeaders, toResponse, withCacheIsolation } from "h3";
+      + * import { defineCachedHandler } from "ocache";
+      + *
+      + * const cached = withCacheIsolation(
+      + *   defineCachedHandler(() => "hello", {
+      + *     maxAge: 60,
+      + *     toResponse: (value, event) => toResponse(value, event),
+      + *     handleCacheHeaders: (event, conditions) => handleCacheHeaders(event, conditions),
+      + *   }),
+      + * );
+      + * app.get("/cached", cached);
+      + *
+      + * @param handler The cached event handler to wrap.
+      + */
+      +export function withCacheIsolation<T extends (event: H3Event) => unknown>(handler: T): T {
+      +  async function _handlerWithCacheIsolation(event: H3Event) {
+      +    const cacheControl = getStagedHeader(event, "cache-control");
+      +    const privateCacheControl =
+      +      cacheControl !== null && RE_PRIVATE.test(cacheControl) ? cacheControl : undefined;
+      +    const staged = detachStagedHeaders(event);
+      +    let res: unknown;
+      +    try {
+      +      res = await handler(event);
+      +    } catch (error) {
+      +      if (staged) {
+      +        reattachStagedHeaders(event, staged);
+      +      }
+      +      throw error;
+      +    }
+      +    if (privateCacheControl) {
+      +      // The cached dispatch's `handleCacheHeaders` replaces it with `public`;
+      +      // a shared cache in front of the app must still see it as private.
+      +      event.res.headers.set("cache-control", privateCacheControl);
+      +    }
+      +    if (!staged) {
+      +      return res;
+      +    }
+      +    if (res instanceof Response) {
+      +      return withStagedHeaders(res, staged);
+      +    }
+      +    reattachStagedHeaders(event, staged);
+      +    return res;
+      +  }
+      +  return Object.assign(_handlerWithCacheIsolation, handler) as unknown as T;
+      +}
+      ```
+    parents: [{ id: n1_getstagedheader, rel: [calls] }, { id: n2_detachstagedheaders, rel: [calls] }, { id: n5_withstagedheaders, rel: [calls] }, { id: n6_reattachstagedheaders, rel: [calls] }]
+    group: file_src_utils_cache_ts
+  n8_movevolatileheaders:
+    title: "function moveVolatileHeaders"
+    short_title: "moveVolatileHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/rules/cache.ts:68-137` · +1 −1
+
+      ```diff src/rules/cache.ts
+      @@ -80,1 +79,1 @@ src/rules/cache.ts
+      - * With `routeRules()` as global middleware {@link detachStagedHeaders} already
+      + * With `routeRules()` as global middleware {@link withCacheIsolation} already
+      ```
+    parents: [{ id: n7_withcacheisolation, rel: [names], note: "in a comment" }]
+    group: file_src_rules_cache_ts
+  n9_re_vary_wildcard:
+    title: "variable RE_VARY_WILDCARD"
+    short_title: "RE_VARY_WILDCARD"
+    emoji: "📦"
+    content: |
+      `src/rules/cache.ts:141 (removed)` · +0 −1
+
+      ```diff src/rules/cache.ts
+      @@ -140,2 +138,0 @@ src/rules/cache.ts
+      -// Matches a `*` entry of a comma-separated `Vary` list.
+      -const RE_VARY_WILDCARD = /(?:^|,)\s*\*\s*(?:,|$)/;
+      ```
+    parents: []
+    group: file_src_rules_cache_ts
+  n10_detachstagedheaders:
+    title: "function detachStagedHeaders"
+    short_title: "detachStagedHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/rules/cache.ts:143-178 (removed)` · +0 −36
+
+      ```diff src/rules/cache.ts
+      @@ -142,37 +138,0 @@ src/rules/cache.ts
+      -
+      -/**
+      - * Take the headers earlier middleware staged on `event.res` out of the event,
+      - * so the `toResponse` of a cache miss cannot merge them into the shared entry
+      - * (h3js/h3#1605). They are per-request and go back onto every response, hit
+      - * or miss, through {@link withStagedHeaders}.
+      - *
+      - * `Cache-Control` and a wildcard `Vary` stay staged: they decide whether the
+      - * response may be stored at all, and ocache only sees them in the entry. A
+      - * middleware staging `private` for an authenticated request must keep that
+      - * response out of the shared cache, not just off the wire.
+      - *
+      - * They stay out of the event rather than being restored onto it: an `swr`
+      - * revalidation keeps running the handler on this event after the stale
+      - * response is returned. Error headers are left alone, since an error status
+      - * is never stored.
+      - */
+      -function detachStagedHeaders(event: H3Event): Headers | undefined {
+      -  const res = (event as any)[kEventRes];
+      -  const staged: Headers | undefined = res?.[kEventResHeaders];
+      -  if (!staged) {
+      -    return;
+      -  }
+      -  const kept = new Headers();
+      -  const cacheControl = staged.get("cache-control");
+      -  if (cacheControl !== null) {
+      -    kept.set("cache-control", cacheControl);
+      -    staged.delete("cache-control");
+      -  }
+      -  const vary = staged.get("vary");
+      -  if (vary !== null && RE_VARY_WILDCARD.test(vary)) {
+      -    kept.set("vary", vary);
+      -    staged.delete("vary");
+      -  }
+      -  res[kEventResHeaders] = kept.keys().next().done ? undefined : kept;
+      -  return staged.keys().next().done ? undefined : staged;
+      -}
+      ```
+    parents: [{ id: n9_re_vary_wildcard, rel: [calls] }]
+    group: file_src_rules_cache_ts
+  n11_appendvary:
+    title: "function appendVary"
+    short_title: "appendVary"
+    emoji: "⚙️"
+    content: |
+      `src/rules/cache.ts:197-211 (removed)` · +0 −15
+
+      ```diff src/rules/cache.ts
+      @@ -196,16 +138,0 @@ src/rules/cache.ts
+      -
+      -function appendVary(headers: Headers, value: string): void {
+      -  const names = headers
+      -    .get("vary")!
+      -    .split(",")
+      -    .map((name) => name.trim());
+      -  const known = new Set(names.map((name) => name.toLowerCase()));
+      -  for (const name of value.split(",")) {
+      -    const trimmed = name.trim();
+      -    if (trimmed && !known.has(trimmed.toLowerCase())) {
+      -      known.add(trimmed.toLowerCase());
+      -      names.push(trimmed);
+      -    }
+      -  }
+      -  headers.set("vary", names.filter(Boolean).join(", "));
+      -}
+      ```
+    parents: []
+    group: file_src_rules_cache_ts
+  n12_mergestagedheaders:
+    title: "function mergeStagedHeaders"
+    short_title: "mergeStagedHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/rules/cache.ts:180-195 (removed)` · +0 −16
+
+      ```diff src/rules/cache.ts
+      @@ -179,17 +138,0 @@ src/rules/cache.ts
+      -
+      -/**
+      - * Merge `source` into `target` the way h3 merges staged headers into a
+      - * response, except that `Vary` lists are joined: the entry's own `Vary`
+      - * declares its cache key and must not be replaced by a staged one.
+      - */
+      -function mergeStagedHeaders(target: Headers, source: Headers): void {
+      -  for (const [name, value] of source) {
+      -    if (name === "set-cookie") {
+      -      target.append(name, value);
+      -    } else if (name === "vary" && target.has("vary")) {
+      -      appendVary(target, value);
+      -    } else {
+      -      target.set(name, value);
+      -    }
+      -  }
+      -}
+      ```
+    parents: [{ id: n11_appendvary, rel: [calls] }]
+    group: file_src_rules_cache_ts
+  n13_withstagedheaders:
+    title: "function withStagedHeaders"
+    short_title: "withStagedHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/rules/cache.ts:213-226 (removed)` · +0 −14
+
+      ```diff src/rules/cache.ts
+      @@ -212,15 +138,0 @@ src/rules/cache.ts
+      -
+      -/**
+      - * Apply detached staged headers to the response the cache returned. Headers
+      - * staged during the dispatch (`handleCacheHeaders`, moved volatile headers)
+      - * are still on `event.res` and are merged over these by h3 as usual. Like h3,
+      - * success headers never reach an error response.
+      - */
+      -function withStagedHeaders(res: Response, staged: Headers): Response {
+      -  if (res.status >= 400) {
+      -    return res;
+      -  }
+      -  const headers = new Headers(res.headers);
+      -  mergeStagedHeaders(headers, staged);
+      -  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      -}
+      ```
+    parents: [{ id: n12_mergestagedheaders, rel: [calls] }]
+    group: file_src_rules_cache_ts
+  n14_reattachstagedheaders:
+    title: "function reattachStagedHeaders"
+    short_title: "reattachStagedHeaders"
+    emoji: "⚙️"
+    content: |
+      `src/rules/cache.ts:228-236 (removed)` · +0 −9
+
+      ```diff src/rules/cache.ts
+      @@ -227,11 +138,0 @@ src/rules/cache.ts
+      -
+      -/** Put detached headers back under whatever was staged since, for h3 to render. */
+      -function reattachStagedHeaders(event: H3Event, staged: Headers): void {
+      -  const res = event.res as any;
+      -  const after: Headers | undefined = res[kEventResHeaders];
+      -  if (after) {
+      -    mergeStagedHeaders(staged, after);
+      -  }
+      -  res[kEventResHeaders] = staged;
+      -}
+      -
+      ```
+    parents: [{ id: n12_mergestagedheaders, rel: [calls] }]
+    group: file_src_rules_cache_ts
+  n15_createocacherulehandler:
+    title: "function createOcacheRuleHandler"
+    short_title: "createOcacheRuleHandler"
+    emoji: "⚙️"
+    content: |
+      `src/rules/cache.ts:286-355` · +2 −17
+
+      ```diff src/rules/cache.ts
+      @@ -434,0 +336,1 @@ src/rules/cache.ts
+      +      const isolatedHandler = withCacheIsolation(ocacheHandler);
+      @@ -442,17 +344,1 @@ src/rules/cache.ts
+      -        const staged = detachStagedHeaders(event);
+      -        let res: unknown;
+      -        if (staged) {
+      -          try {
+      -            res = await ocacheHandler(event);
+      -          } catch (error) {
+      -            reattachStagedHeaders(event, staged);
+      -            throw error;
+      -          }
+      -          if (res instanceof Response) {
+      -            res = withStagedHeaders(res, staged);
+      -          } else {
+      -            reattachStagedHeaders(event, staged);
+      -          }
+      -        } else {
+      -          res = await ocacheHandler(event);
+      -        }
+      +        const res = await isolatedHandler(event);
+      ```
+    parents: [{ id: n7_withcacheisolation, rel: [calls] }, { id: n10_detachstagedheaders, rel: [calls] }, { id: n13_withstagedheaders, rel: [calls] }, { id: n14_reattachstagedheaders, rel: [calls] }]
+    group: file_src_rules_cache_ts
+  n16_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/index.ts:180` · +1 −1
+
+      ```diff src/index.ts
+      @@ -180,1 +180,1 @@ src/index.ts
+      -export { type CacheConditions, handleCacheHeaders } from "./utils/cache.ts";
+      +export { type CacheConditions, handleCacheHeaders, withCacheIsolation } from "./utils/cache.ts";
+      ```
+    parents: []
+    group: file_src_index_ts
+  n17_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/rules/cache.ts:4` · +1 −2
+
+      ```diff src/rules/cache.ts
+      @@ -4,2 +4,1 @@ src/rules/cache.ts
+      -import { handleCacheHeaders } from "../utils/cache.ts";
+      -import { kEventRes, kEventResHeaders } from "../event.ts";
+      +import { handleCacheHeaders, withCacheIsolation } from "../utils/cache.ts";
+      ```
+    parents: [{ id: n7_withcacheisolation, rel: [imports] }]
+    group: file_src_rules_cache_ts
+  n18_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/utils/cache.ts:3-8` · +6 −0
+
+      ```diff src/utils/cache.ts
+      @@ -2,0 +3,6 @@ src/utils/cache.ts
+      +import {
+      +  detachStagedHeaders,
+      +  getStagedHeader,
+      +  reattachStagedHeaders,
+      +  withStagedHeaders,
+      +} from "./internal/staged-headers.ts";
+      ```
+    parents: [{ id: n1_getstagedheader, rel: [imports] }, { id: n2_detachstagedheaders, rel: [imports] }, { id: n5_withstagedheaders, rel: [imports] }, { id: n6_reattachstagedheaders, rel: [imports] }]
+    group: file_src_utils_cache_ts
+  n19_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/utils/internal/staged-headers.ts:1-2` · +2 −0
+
+      ```diff src/utils/internal/staged-headers.ts
+      @@ -0,0 +1,2 @@ src/utils/internal/staged-headers.ts
+      +import { kEventRes, kEventResHeaders } from "../../event.ts";
+      +import type { H3Event } from "../../event.ts";
+      ```
+    parents: []
+    group: file_src_utils_internal_staged_headers_ts
+  n20_describematrix_withcacheisolatio:
+    title: "describeMatrix(\"withCacheIsolation\")"
+    short_title: "describeMatrix(\"withCacheIsolation\")"
+    emoji: "🧪"
+    content: |
+      `test/cache.test.ts:12-226` · +189 −0
+
+      ```diff test/cache.test.ts
+      @@ -0,0 +11,216 @@ test/cache.test.ts
+      +
+      +describeMatrix("withCacheIsolation", (t, { it, expect }) => {
+      +  // A handler-level cache the way frameworks such as Nitro build one (h3js/h3#1607).
+      +  const createCached = (handler: (event: H3Event) => unknown, opts?: { varies?: string[] }) =>
+      +    withCacheIsolation(
+      +      defineCachedHandler(handler, {
+      +        storage: createMemoryStorage(),
+      +        maxAge: 60,
+      +        ...opts,
+      +        toResponse: (value, event) => toResponse(value, event as H3Event),
+      +        handleCacheHeaders: (event, conditions) => handleCacheHeaders(event as H3Event, conditions),
+      +      }),
+      +    );
+      +
+      +  it("keeps middleware-staged headers out of the cache entry", async () => {
+      +    const cached = createCached(() => "hello");
+      +    t.app.use((event) => {
+      +      const echo = event.req.headers.get("x-echo");
+      +      if (echo) event.res.headers.set("x-echo", echo);
+      +    });
+      +    t.app.get(
+      +      "/cached",
+      +      defineHandler((event) => cached(event)),
+      +    );
+      +
+      +    const miss = await t.fetch("/cached", { headers: { "x-echo": "a" } });
+      +    expect(miss.headers.get("x-echo")).toBe("a");
+      +    expect(await miss.text()).toBe("hello");
+      +
+      +    const hit = await t.fetch("/cached");
+      +    expect(hit.headers.get("x-echo")).toBeNull();
+      +    expect(await hit.text()).toBe("hello");
+      +
+      +    const other = await t.fetch("/cached", { headers: { "x-echo": "b" } });
+      +    expect(other.headers.get("x-echo")).toBe("b");
+      +  });
+      +
+      +  it("keeps middleware-staged cookies out of the cache entry", async () => {
+      +    const cached = createCached(() => "hello");
+      +    t.app.use((event) => {
+      +      const user = event.req.headers.get("x-user");
+      +      if (user) event.res.headers.append("set-cookie", `user=${user}`);
+      +    });
+      +    t.app.get("/cached", cached);
+      +
+      +    const miss = await t.fetch("/cached", { headers: { "x-user": "alice" } });
+      +    expect(miss.headers.get("set-cookie")).toBe("user=alice");
+      +    const hit = await t.fetch("/cached");
+      +    expect(hit.headers.get("set-cookie")).toBeNull();
+      +  });
+      +
+      +  it("still caches a route behind middleware that stages `vary: origin`", async () => {
+      +    let calls = 0;
+      +    const cached = createCached(() => `hello ${++calls}`);
+      +    t.app.use((event) => {
+      +      event.res.headers.set("vary", "origin");
+      +    });
+      +    t.app.get("/cached", cached);
+      +
+      +    const first = await t.fetch("/cached");
+      +    expect(await first.text()).toBe("hello 1");
+      +    expect(first.headers.get("vary")).toBe("origin");
+      +    const second = await t.fetch("/cached");
+      +    expect(await second.text()).toBe("hello 1");
+      +    expect(second.headers.get("vary")).toBe("origin");
+      +  });
+      +
+      +  it("does not store a response that varies on a header the cache isn't keyed on", async () => {
+      +    const cached = createCached((event) => `hello in ${event.context.lang}`);
+      +    t.app.use((event) => {
+      +      event.context.lang = event.req.headers.get("accept-language") ?? "en";
+      +      event.res.headers.set("vary", "origin, accept-language");
+      +    });
+      +    t.app.get("/cached", cached);
+      +
+      +    const en = await t.fetch("/cached", { headers: { "accept-language": "en" } });
+      +    expect(await en.text()).toBe("hello in en");
+      +    const fr = await t.fetch("/cached", { headers: { "accept-language": "fr" } });
+      +    expect(await fr.text()).toBe("hello in fr");
+      +    expect(fr.headers.get("vary")).toBe("accept-language, origin");
+      +  });
+      +
+      +  it("caches per value of a staged `Vary` the cache is keyed on", async () => {
+      +    let calls = 0;
+      +    const cached = createCached((event) => `hello in ${event.context.lang} (${++calls})`, {
+      +      varies: ["accept-language"],
+      +    });
+      +    t.app.use((event) => {
+      +      event.context.lang = event.req.headers.get("accept-language") ?? "en";
+      +      event.res.headers.set("vary", "accept-language");
+      +    });
+      +    t.app.get("/cached", cached);
+      +
+      +    const fetchLang = async (lang: string) =>
+      +      (await t.fetch("/cached", { headers: { "accept-language": lang } })).text();
+      +    expect(await fetchLang("en")).toBe("hello in en (1)");
+      +    expect(await fetchLang("fr")).toBe("hello in fr (2)");
+      +    expect(await fetchLang("en")).toBe("hello in en (1)");
+      +  });
+      +
+      +  it("keeps the cached handler's own methods", async () => {
+      +    let calls = 0;
+      +    let url = "";
+      +    const cached = createCached((event) => {
+      +      url = event.req.url;
+      +      return `hello ${++calls}`;
+      +    });
+      +    t.app.get("/cached", cached);
+      +
+      +    expect(await (await t.fetch("/cached")).text()).toBe("hello 1");
+      +    expect(await (await t.fetch("/cached")).text()).toBe("hello 1");
+      +    expect(typeof cached.expire).toBe("function");
+      +    expect(typeof cached.resolveKeys).toBe("function");
+      +    await cached.invalidate(new H3Event(new Request(url)));
+      +    expect(await (await t.fetch("/cached")).text()).toBe("hello 2");
+      +  });
+      +
+      +  it("does not store a response that middleware staged as `private`", async () => {
+      +    let calls = 0;
+      +    const cached = createCached(() => `hello ${++calls}`);
+      +    t.app.use((event) => {
+      +      event.res.headers.set("cache-control", "private, no-store");
+      +    });
+      +    t.app.get("/cached", cached);
+      +
+      +    expect(await (await t.fetch("/cached")).text()).toBe("hello 1");
+      +    expect(await (await t.fetch("/cached")).text()).toBe("hello 2");
+      +  });
+      +
+      +  it("sends a middleware-staged `private` to the client", async () => {
+      +    // `handleCacheHeaders` would otherwise replace it with `public`, and a CDN
+      +    // in front of the app could store the page middleware kept private.
+      +    const cached = createCached(() => "hello");
+      +    t.app.use((event) => {
+      +      if (event.req.headers.has("x-user")) {
+      +        event.res.headers.set("cache-control", "private, no-store");
+      +      }
+      +    });
+      +    t.app.get("/cached", cached);
+      +
+      +    const user = await t.fetch("/cached", { headers: { "x-user": "alice" } });
+      +    expect(user.headers.get("cache-control")).toBe("private, no-store");
+      +    const anonymous = await t.fetch("/cached");
+      +    expect(anonymous.headers.get("cache-control")).toMatch(/^public/);
+      +    const userHit = await t.fetch("/cached", { headers: { "x-user": "alice" } });
+      +    expect(userHit.headers.get("cache-control")).toBe("private, no-store");
+      +  });
+      +
+      +  it("does not store a response that middleware staged with `vary: *`", async () => {
+      +    let calls = 0;
+      +    const cached = createCached(() => `hello ${++calls}`);
+      +    t.app.use((event) => {
+      +      event.res.headers.set("vary", "*");
+      +    });
+      +    t.app.get("/cached", cached);
+      +
+      +    expect(await (await t.fetch("/cached")).text()).toBe("hello 1");
+      +    expect(await (await t.fetch("/cached")).text()).toBe("hello 2");
+      +  });
+      +
+      +  it("keeps staged success headers off an error response", async () => {
+      +    t.app.use((event) => {
+      +      event.res.headers.set("x-echo", "a");
+      +    });
+      +    t.app.get(
+      +      "/missing",
+      +      withCacheIsolation(() => new Response("missing", { status: 404 })),
+      +    );
+      +
+      +    const res = await t.fetch("/missing");
+      +    expect(res.status).toBe(404);
+      +    expect(res.headers.get("x-echo")).toBeNull();
+      +  });
+      +
+      +  it("restores staged headers for a handler that does not return a `Response`", async () => {
+      +    t.app.use((event) => {
+      +      event.res.headers.set("x-echo", "a");
+      +    });
+      +    t.app.get(
+      +      "/plain",
+      +      withCacheIsolation((event) => {
+      +        expect(event.res.headers.get("x-echo")).toBeNull();
+      +        event.res.headers.set("x-handler", "1");
+      +        return "plain";
+      +      }),
+      +    );
+      +
+      +    const res = await t.fetch("/plain");
+      +    expect(await res.text()).toBe("plain");
+      +    expect(res.headers.get("x-echo")).toBe("a");
+      +    expect(res.headers.get("x-handler")).toBe("1");
+      +  });
+      +
+      +  it("restores staged headers when the handler throws", async () => {
+      +    t.app.use((event) => {
+      +      event.res.errHeaders.set("x-err", "1");
+      +      event.res.headers.set("x-echo", "a");
+      +    });
+      +    t.app.get(
+      +      "/throws",
+      +      withCacheIsolation(() => {
+      +        throw new HTTPError({ status: 418 });
+      +      }),
+      +    );
+      +    let staged: string | null = null;
+      +    t.hooks.onError.mockImplementationOnce((_error, event: H3Event) => {
+      +      staged = event.res.headers.get("x-echo");
+      +    });
+      +
+      +    const res = await t.fetch("/throws");
+      +    expect(staged).toBe("a");
+      +    expect(res.status).toBe(418);
+      +    expect(res.headers.get("x-err")).toBe("1");
+      +    expect(res.headers.get("x-echo")).toBeNull();
+      +  });
+      +});
+      ```
+    parents: [{ id: n7_withcacheisolation, rel: [tests, calls] }]
+    group: file_test_cache_test_ts
+  n21_never_stores_a_response_behind_m:
+    title: "describe(\"cache rule (ocache-backed, h3/rules/cache)\") › it(\"never stores a response behind middleware staging…\")"
+    short_title: "never stores a response behind middleware staging…"
+    emoji: "🧪"
+    content: |
+      `test/rules/cache.test.ts:756-776` · +20 −0
+
+      ```diff test/rules/cache.test.ts
+      @@ -755,0 +756,22 @@ test/rules/cache.test.ts
+      +  it("never stores a response behind middleware staging a non-`origin` `Vary`", async () => {
+      +    // Middleware that picks the rendered language from a request header the
+      +    // rule isn't keyed on must keep the cache from storing one language for all.
+      +    const app = new H3();
+      +    app.use((event) => {
+      +      event.context.lang = event.req.headers.get("accept-language") ?? "en";
+      +      event.res.headers.set("vary", "accept-language");
+      +    });
+      +    app.use(routeRules({ "/cached-lang": { cache: { maxAge: 60 } } }, { handlers: { cache } }));
+      +    app.get("/cached-lang", (event) => `hello in ${event.context.lang}`);
+      +
+      +    const en = await app.fetch(
+      +      new Request("http://localhost/cached-lang", { headers: { "accept-language": "en" } }),
+      +    );
+      +    expect(await en.text()).toBe("hello in en");
+      +    const fr = await app.fetch(
+      +      new Request("http://localhost/cached-lang", { headers: { "accept-language": "fr" } }),
+      +    );
+      +    expect(await fr.text()).toBe("hello in fr");
+      +    expect(fr.headers.get("vary")).toMatch(/accept-language/i);
+      +  });
+      +
+      ```
+    parents: []
+    group: file_test_rules_cache_test_ts
+  n22_package_exports_snapshot:
+    title: "describe(\"h3 package\") › it(\"package exports (snapshot)\")"
+    short_title: "package exports (snapshot)"
+    emoji: "🧪"
+    content: |
+      `test/unit/package.test.ts:4-159` · +1 −0
+
+      ```diff test/unit/package.test.ts
+      @@ -153,0 +154,1 @@ test/unit/package.test.ts
+      +        "withCacheIsolation",
+      ```
+    parents: []
+    group: file_test_unit_package_test_ts
+  n23_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "🧪"
+    content: |
+      `test/cache.test.ts:1-10` · +10 −0
+
+      ```diff test/cache.test.ts
+      @@ -0,0 +1,10 @@ test/cache.test.ts
+      +import { createMemoryStorage, defineCachedHandler } from "ocache";
+      +import {
+      +  HTTPError,
+      +  defineHandler,
+      +  handleCacheHeaders,
+      +  toResponse,
+      +  withCacheIsolation,
+      +} from "../src/index.ts";
+      +import { H3Event } from "../src/index.ts";
+      +import { describeMatrix } from "./_setup.ts";
+      ```
+    parents: [{ id: n7_withcacheisolation, rel: [tests, imports] }]
+    group: file_test_cache_test_ts
+  n24_agents_md:
+    title: "AGENTS.md"
+    short_title: "AGENTS.md"
+    emoji: "📄"
+    content: |
+      `AGENTS.md` · +1 −1
+
+      ```diff AGENTS.md
+      @@ -85,1 +85,1 @@ AGENTS.md
+      -│   ├── cache.ts          # handleCacheHeaders
+      +│   ├── cache.ts          # handleCacheHeaders, withCacheIsolation
+      ```
+    parents: [{ id: n7_withcacheisolation, rel: [names], note: "in the text" }]
+    group: dir_root
+  n25_1_request_md:
+    title: "docs/2.utils/1.request.md"
+    short_title: "1.request.md"
+    emoji: "📄"
+    content: |
+      `docs/2.utils/1.request.md` · +27 −0
+
+      ````diff docs/2.utils/1.request.md
+      @@ -164,0 +165,27 @@ docs/2.utils/1.request.md
+      +### `withCacheIsolation(handler)`
+      +
+      +Wrap a cached handler so headers staged on `event.res` before it runs (for example by global middleware) never enter its cache entry.
+      +
+      +A cache miss usually renders the handler result with `toResponse(value, event)`, which merges staged headers into the stored response, so later hits would replay one user's headers to everyone. The wrapper takes them off the event for the cached dispatch and merges them onto each successful response, hit or miss; error responses (4xx/5xx) don't receive them, as in h3. When the handler returns something other than a `Response`, they are put back on the event instead.
+      +
+      +A staged header wins over the same header set by the handler, so a miss looks the same as a hit.
+      +
+      +Headers that decide whether a response may be stored stay visible to the cache: a staged `Cache-Control` and every staged `Vary` name except `origin`. A response that middleware marked `private`/`no-store`, or that varies on a request header the cache isn't keyed on, is therefore not stored. A staged `private`/`no-store` `Cache-Control` is also sent to the client in place of the one the cached handler sets, so a CDN in front of the app doesn't store it either. A `Vary: Origin` is isolated, because the CORS headers it declares are staged per request as well.
+      +
+      +Properties of the wrapped handler (such as ocache's `invalidate`, `expire` and `resolveKeys`) are copied to the returned handler.
+      +
+      +**Example:**
+      +
+      +```ts
+      +import { handleCacheHeaders, toResponse, withCacheIsolation } from "h3";
+      +import { defineCachedHandler } from "ocache";
+      +const cached = withCacheIsolation(
+      +  defineCachedHandler(() => "hello", {
+      +    maxAge: 60,
+      +    toResponse: (value, event) => toResponse(value, event),
+      +    handleCacheHeaders: (event, conditions) => handleCacheHeaders(event, conditions),
+      +  }),
+      +);
+      +app.get("/cached", cached);
+      +```
+      +
+      ````
+    parents: [{ id: n7_withcacheisolation, rel: [names], note: "in the text" }]
+    group: dir_docs_2_utils

@@ -1,0 +1,251 @@
+import { test, expect } from './fixtures'
+import type { Page } from '@playwright/test'
+import { MINIMAL_YAML } from './helpers'
+import { parsePrRef } from '../src/api'
+import { parseGraph } from '../src/parseGraph'
+import { testIds, tourReadingOrder, tourStops } from '../src/tours'
+
+test.describe('Pull requests: references', () => {
+  test('URLs and owner/name#N parse; anything else does not', () => {
+    expect(parsePrRef('https://github.com/honojs/hono/pull/5693')).toEqual({ repo: 'honojs/hono', number: 5693 })
+    expect(parsePrRef('https://github.com/honojs/hono/pull/5693/files#diff-1')).toEqual({ repo: 'honojs/hono', number: 5693 })
+    expect(parsePrRef(' trpc/trpc#8236 ')).toEqual({ repo: 'trpc/trpc', number: 8236 })
+    expect(parsePrRef('https://github.com/honojs/hono/issues/1')).toBeNull()
+    expect(parsePrRef('just words')).toBeNull()
+  })
+})
+
+const PR_YAML = MINIMAL_YAML.replace('E2E Test Graph', 'Add the widget (acme/lib#7)')
+
+// The page as `detangled app` serves it: a token in the page, and the API behind it.
+async function serveApi(page: Page, gh: object = { state: 'ok', login: 'octo' }) {
+  const posted: unknown[] = []
+  await page.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState !== 'interactive') return
+      const meta = document.createElement('meta')
+      meta.name = 'detangled-token'
+      meta.content = 'e2e'
+      document.head.append(meta)
+    })
+  })
+  await page.route('**/api/local/graphs', (r) => r.fulfill({ json: { graphs: [] } }))
+  await page.route('**/api/prs/status', (r) => r.fulfill({ json: gh }))
+  await page.route('**/api/prs?list=review', (r) => r.fulfill({ json: { prs: [] } }))
+  await page.route('**/api/prs?list=mine', (r) => r.fulfill({
+    json: { prs: [{ repo: 'acme/lib', number: 7, title: 'Add the widget', url: 'https://github.com/acme/lib/pull/7' }] },
+  }))
+  await page.route('**/api/prs/graph', async (r) => {
+    expect(r.request().headers()['x-detangled-token']).toBe('e2e')
+    posted.push(r.request().postDataJSON())
+    await r.fulfill({ json: { id: 'pr-acme-lib-7', title: 'Add the widget (acme/lib#7)', yaml: PR_YAML } })
+  })
+  return posted
+}
+
+// A graph already on this device, written before any of the page's scripts run, so the
+// app's own storage writes during load can't race it.
+async function seed(page: Page, id: string, title: string, yaml: string) {
+  await page.addInitScript(({ id, title, yaml }) => {
+    if (sessionStorage.getItem('e2e-seeded')) return
+    sessionStorage.setItem('e2e-seeded', '1')
+    localStorage.setItem(`detangled:g:${id}`, yaml)
+    localStorage.setItem('detangled:local-index', JSON.stringify([{ id, title, updatedAt: 1, createdAt: 1, lastOpenedAt: 1 }]))
+  }, { id, title, yaml })
+}
+
+// A pull request graph as the CLI writes it, with meta.change for the summary.
+const CHANGE_YAML = MINIMAL_YAML
+  .replace('E2E Test Graph', 'Add the widget (acme/lib#7)')
+  .replace('  start: [root]', `  start: [root]
+  change:
+    label: "acme/lib#7"
+    base: "1111111aaaaaaa"
+    head: "2222222bbbbbbb"
+    repo: "acme/lib"
+    number: 7
+    url: "https://evil.example/not-this"
+    dependencies: 1
+    files:
+      - { path: "src/widget.ts", status: added, added: 40, removed: 0, decls: 2, role: source, node: child }
+      - { path: "src/widget.test.ts", status: added, added: 20, removed: 0, decls: 1, role: test }
+      - { path: "README.md", status: modified, added: 3, removed: 1, decls: 0, role: other }`)
+
+test.describe('Pull requests on the map', () => {
+  test('the card links the pull request and sums up its change', async ({ page }) => {
+    await serveApi(page)
+    await seed(page, 'pr-acme-lib-7', 'Add the widget (acme/lib#7)', CHANGE_YAML)
+    await page.goto('/map#g/pr-acme-lib-7')
+    const card = page.locator('.map-place-card')
+    // The reference moves out of the title and into the link.
+    await expect(card.locator('.map-details-title')).toHaveText('Add the widget')
+    // Built from repo and number, whatever the file says the URL is.
+    await expect(card.locator('a.cs-pr')).toHaveAttribute('href', 'https://github.com/acme/lib/pull/7')
+    await expect(card.locator('a.cs-range')).toHaveAttribute('href', 'https://github.com/acme/lib/compare/1111111aaaaaaa...2222222bbbbbbb')
+    await expect(card.locator('.cs-totals')).toContainText('+63')
+    await expect(card.locator('.cs-totals')).toContainText('3 files')
+    await expect(card.locator('.cs-mix-legend')).toContainText('Source 63%')
+    // Largest first; a file with a node opens it.
+    await expect(card.locator('.cs-file').first()).toContainText('widget.ts')
+    await card.locator('button.cs-file').first().click()
+    await expect(page).toHaveURL(/#g\/pr-acme-lib-7\/child$/)
+  })
+
+  test('a URL pasted into the search box opens that PR on the map', async ({ page }) => {
+    const posted = await serveApi(page)
+    await page.goto('/map')
+    await page.getByRole('combobox', { name: 'Search graphs' }).fill('https://github.com/acme/lib/pull/7/files')
+    await page.getByRole('option', { name: /Open acme\/lib#7/ }).click()
+
+    await expect(page).toHaveURL(/\/map#g\/pr-acme-lib-7$/)
+    await expect(page.locator('.map-details-title')).toHaveText('Add the widget (acme/lib#7)')
+    await expect(page.locator('.map-blob', { hasText: 'Add the widget' })).toBeVisible()
+    expect(posted).toEqual([{ repo: 'acme/lib', number: 7 }])
+    // Saved on this device like any graph, so it is still there next time.
+    expect(await page.evaluate(() => localStorage.getItem('detangled:g:pr-acme-lib-7'))).toContain('acme/lib#7')
+  })
+
+  test('the drawer lists your pull requests, and picking one opens it', async ({ page }) => {
+    const posted = await serveApi(page)
+    await page.goto('/map')
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await page.getByRole('button', { name: /Add the widget/ }).click()
+    await expect(page).toHaveURL(/\/map#g\/pr-acme-lib-7$/)
+    expect(posted).toEqual([{ repo: 'acme/lib', number: 7 }])
+  })
+
+  test('without a gh login the drawer says how to get one', async ({ page }) => {
+    await serveApi(page, { state: 'logged-out' })
+    await page.goto('/map')
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await expect(page.locator('.map-menu').getByText('gh auth login')).toBeVisible()
+  })
+
+  test('without the local server a PR URL is just a search', async ({ page }) => {
+    await page.goto('/map')
+    await page.getByRole('combobox', { name: 'Search graphs' }).fill('acme/lib#7')
+    await expect(page.getByRole('option', { name: /Open acme\/lib#7/ })).toHaveCount(0)
+  })
+
+  test('launching the app keeps the ranges an earlier --open put on the map', async ({ page }) => {
+    await serveApi(page)
+    await seed(page, 'detangled-earlier', 'Earlier', MINIMAL_YAML)
+    await page.goto('/map') // the app asks for the served graphs, and gets none
+    await expect(page.locator('.map-blob', { hasText: 'Earlier' })).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('detangled:g:detangled-earlier'))).not.toBeNull()
+  })
+
+  test('an old explorer link lands on the same graph on the map', async ({ page }) => {
+    await serveApi(page)
+    await seed(page, 'pr-acme-lib-7', 'Add the widget (acme/lib#7)', PR_YAML)
+    await page.goto('/map#saved/pr-acme-lib-7')
+    await expect(page).toHaveURL(/\/map#g\/pr-acme-lib-7$/)
+    await expect(page.locator('.map-details-title')).toHaveText('Add the widget (acme/lib#7)')
+  })
+
+})
+
+// A change with a test in it, as the CLI writes one: the order has the test beside the
+// code it exercises, and the summary marks its file group as a test file.
+const TESTS_YAML = `meta:
+  title: "Tests in the order (acme/lib#8)"
+  tours:
+    - title: "Bottom up"
+      nodes: [make, check, use]
+  change:
+    label: "acme/lib#8"
+    base: "1111111aaaaaaa"
+    head: "2222222bbbbbbb"
+    repo: "acme/lib"
+    number: 8
+    dependencies: 2
+    files:
+      - { path: "src/make.ts", status: added, added: 9, removed: 0, decls: 2, role: source, node: src_file }
+      - { path: "test/make.test.ts", status: added, added: 5, removed: 0, decls: 1, role: test, node: test_file }
+nodes:
+  src_file: { title: "src/make.ts", kind: group }
+  test_file: { title: "test/make.test.ts", kind: group }
+  make: { title: "function make", group: src_file, content: "Makes it." }
+  check: { title: "describe(make)", group: test_file, parents: [make], content: "Checks it." }
+  use: { title: "function use", group: src_file, parents: [make], content: "Uses it." }
+`
+
+test.describe('Pull requests: where the tests go', () => {
+  const titles = (page: Page) => page.locator('.map-details-scroll .node-title').allTextContents()
+
+  test('tests are read last until the reader puts them beside their code, and that sticks', async ({ page }) => {
+    await serveApi(page)
+    await seed(page, 'pr-acme-lib-8', 'Tests in the order (acme/lib#8)', TESTS_YAML)
+    await page.goto('/map#g/pr-acme-lib-8')
+    const pill = page.locator('.map-place-card .map-place-tests')
+    await expect(pill).toHaveText('Tests last')
+    await expect.poll(() => titles(page)).toEqual(['function make', 'function use', 'describe(make)'])
+
+    await pill.click()
+    await expect(pill).toHaveText('Tests inline')
+    await expect.poll(() => titles(page)).toEqual(['function make', 'describe(make)', 'function use'])
+
+    // A preference of the reader's, so it is still how the next graph opens.
+    await page.reload()
+    await expect(page.locator('.map-place-card .map-place-tests')).toHaveText('Tests inline')
+    await expect.poll(() => titles(page)).toEqual(['function make', 'describe(make)', 'function use'])
+  })
+
+  // The transport walks the column's order, so it moves the tests with it.
+  test('the column and the transport put the tests in the same place', () => {
+    const g = parseGraph(TESTS_YAML)
+    expect([...testIds(g)]).toEqual(['check'])
+    for (const testsLast of [true, false]) {
+      expect(tourStops(g, 'custom:0', { testsLast })).toEqual(tourReadingOrder(g, 'custom:0', { testsLast }))
+    }
+    expect(tourStops(g, 'custom:0', { testsLast: true })).toEqual(['make', 'use', 'check'])
+  })
+
+  test('a graph that does not say which nodes are tests offers no choice', async ({ page }) => {
+    await serveApi(page)
+    await seed(page, 'pr-acme-lib-7', 'Add the widget (acme/lib#7)', PR_YAML)
+    await page.goto('/map#g/pr-acme-lib-7')
+    await expect(page.locator('.map-place-card .map-place-toolbar')).toBeVisible()
+    await expect(page.locator('.map-place-tests')).toHaveCount(0)
+  })
+})
+
+test.describe('Pull requests: links by name', () => {
+  // A doc comment that names a changed function, as the CLI writes it.
+  test('a "by name" edge parses with its note', () => {
+    const g = parseGraph(`nodes:
+  make: { title: "function make", content: x }
+  client: { title: "function client", content: x, parents: [{ id: make, rel: [names], note: "in a comment" }] }
+`)
+    expect(g.nodes.client.parents).toEqual(['make'])
+    expect(g.nodes.client.parentRels).toEqual({ make: ['names'] })
+    expect(g.nodes.client.parentNotes).toEqual({ make: 'in a comment' })
+  })
+})
+
+test.describe('Pull requests: the width of the column', () => {
+  // A diff line of 80 columns, the limit most code is formatted to, reads whole beside the
+  // map on a laptop-sized screen, without a scrollbar.
+  test('an 80-column diff line fits without scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const line = `+${'x'.repeat(80)}`
+    const yaml = `meta:
+  title: "Wide lines (acme/lib#9)"
+nodes:
+  wide:
+    title: function wide
+    content: |
+      \`\`\`diff src/wide.ts
+      @@ -0,0 +1,1 @@ src/wide.ts
+      ${line}
+      \`\`\`
+`
+    await serveApi(page)
+    await seed(page, 'pr-acme-lib-9', 'Wide lines (acme/lib#9)', yaml)
+    await page.goto('/map#g/pr-acme-lib-9')
+    const pre = page.locator('.map-details-scroll pre.code-block--diff')
+    await expect(pre).toContainText('x'.repeat(80))
+    const { scroll, client } = await pre.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }))
+    expect(scroll).toBeLessThanOrEqual(client)
+  })
+})

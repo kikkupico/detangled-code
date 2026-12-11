@@ -1,0 +1,720 @@
+meta:
+  version: 2
+  title: "perf(query-core): simplify infinite fetch setup (TanStack/query#12770)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+
+    1 dependency cycle: edges that would close a cycle are listed in the node text rather than drawn.
+  change:
+    label: "TanStack/query#12770"
+    base: "c1572a4bc92b58ef5843c54bc9fd098f5041f423"
+    head: "e53daf70ffece32a9d0b4ab27483da22e8312714"
+    repo: "TanStack/query"
+    number: 12770
+    url: "https://github.com/TanStack/query/pull/12770"
+    dependencies: 21
+    files:
+      - { path: ".changeset/infinite-fetch-setup.md", status: added, added: 5, removed: 0, decls: 0, role: other, node: n17_infinite_fetch_setup_md }
+      - { path: "packages/query-core/src/__tests__/hydration.test.tsx", status: modified, added: 1, removed: 1, decls: 2, role: test, node: file_packages_query_core_src_tests_hydration_test_tsx }
+      - { path: "packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx", status: modified, added: 6, removed: 6, decls: 2, role: test, node: file_packages_query_core_src_tests_infinitequerybehavior_test_tsx }
+      - { path: "packages/query-core/src/__tests__/query.test-d.tsx", status: modified, added: 2, removed: 64, decls: 5, role: test, node: file_packages_query_core_src_tests_query_test_d_tsx }
+      - { path: "packages/query-core/src/infiniteQueryBehavior.ts", status: modified, added: 105, removed: 97, decls: 3, role: source, node: file_packages_query_core_src_infinitequerybehavior_ts }
+      - { path: "packages/query-core/src/query.ts", status: modified, added: 25, removed: 47, decls: 4, role: source, node: file_packages_query_core_src_query_ts }
+  start: [n1_fetchcontext, n2_infinitequerybehavior, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n11_should_declare_exactly_its_own_k, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a, n17_infinite_fetch_setup_md]
+  tours:
+    - title: "Top down"
+      nodes: [n6_imports, n7_imports, n2_infinitequerybehavior, n3_createinfinitefetch, n15_imports, n10_should_surface_the_abort_reason_, n4_querybehavior, n16_imports, n5_query_fetch, n1_fetchcontext, n12_querybehavior, n17_infinite_fetch_setup_md, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n11_should_declare_exactly_its_own_k, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a]
+    - title: "Bottom up"
+      nodes: [n1_fetchcontext, n2_infinitequerybehavior, n3_createinfinitefetch, n15_imports, n10_should_surface_the_abort_reason_, n4_querybehavior, n16_imports, n5_query_fetch, n12_querybehavior, n6_imports, n7_imports, n17_infinite_fetch_setup_md, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n11_should_declare_exactly_its_own_k, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a]
+    - title: "File order"
+      nodes: [n17_infinite_fetch_setup_md, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n15_imports, n10_should_surface_the_abort_reason_, n16_imports, n11_should_declare_exactly_its_own_k, n12_querybehavior, n13_should_type_its_signal_and_clien, n14_should_type_its_fetchfn_signal_a, n6_imports, n2_infinitequerybehavior, n3_createinfinitefetch, n7_imports, n1_fetchcontext, n4_querybehavior, n5_query_fetch]
+    - title: "Smallest first"
+      nodes: [n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n13_should_type_its_signal_and_clien, n16_imports, n7_imports, n15_imports, n14_should_type_its_fetchfn_signal_a, n17_infinite_fetch_setup_md, n1_fetchcontext, n6_imports, n11_should_declare_exactly_its_own_k, n10_should_surface_the_abort_reason_, n4_querybehavior, n5_query_fetch, n12_querybehavior, n2_infinitequerybehavior, n3_createinfinitefetch]
+    - title: "Largest first"
+      nodes: [n3_createinfinitefetch, n2_infinitequerybehavior, n12_querybehavior, n5_query_fetch, n4_querybehavior, n10_should_surface_the_abort_reason_, n1_fetchcontext, n6_imports, n11_should_declare_exactly_its_own_k, n17_infinite_fetch_setup_md, n14_should_type_its_fetchfn_signal_a, n7_imports, n15_imports, n8_should_attach_infinitequerybehav, n9_should_fetch_pages_after_hydrati, n13_should_type_its_signal_and_clien, n16_imports]
+nodes:
+  dir_packages_query_core_src:
+    title: "packages/query-core/src/"
+    short_title: "query-core/src/"
+    emoji: "📁"
+    kind: group
+    content: |
+      7 changes in 2 files: `query.ts`, `infiniteQueryBehavior.ts`.
+    parents: []
+  dir_packages_query_core_src_tests:
+    title: "packages/query-core/src/__tests__/"
+    short_title: "src/__tests__/"
+    emoji: "📁"
+    kind: group
+    content: |
+      9 changes in 3 files: `hydration.test.tsx`, `infiniteQueryBehavior.test.tsx`, `query.test-d.tsx`.
+    parents: []
+  dir_changeset:
+    title: ".changeset/"
+    short_title: ".changeset/"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `infinite-fetch-setup.md`.
+    parents: []
+  file_packages_query_core_src_query_ts:
+    title: "packages/query-core/src/query.ts"
+    short_title: "query.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/query-core/src/query.ts`: 4 changed declarations, +25 −45.
+    parents: []
+    group: dir_packages_query_core_src
+  file_packages_query_core_src_infinitequerybehavior_ts:
+    title: "packages/query-core/src/infiniteQueryBehavior.ts"
+    short_title: "infiniteQueryBehavior.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/query-core/src/infiniteQueryBehavior.ts`: 3 changed declarations, +104 −97.
+    parents: []
+    group: dir_packages_query_core_src
+  file_packages_query_core_src_tests_hydration_test_tsx:
+    title: "packages/query-core/src/__tests__/hydration.test.tsx"
+    short_title: "hydration.test.tsx"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/query-core/src/__tests__/hydration.test.tsx`: 2 changed declarations, +1 −1.
+    parents: []
+    group: dir_packages_query_core_src_tests
+  file_packages_query_core_src_tests_infinitequerybehavior_test_tsx:
+    title: "packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx"
+    short_title: "infiniteQueryBehavior.test.tsx"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx`: 2 changed declarations, +6 −6.
+    parents: []
+    group: dir_packages_query_core_src_tests
+  file_packages_query_core_src_tests_query_test_d_tsx:
+    title: "packages/query-core/src/__tests__/query.test-d.tsx"
+    short_title: "query.test-d.tsx"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/query-core/src/__tests__/query.test-d.tsx`: 5 changed declarations, +2 −59.
+    parents: []
+    group: dir_packages_query_core_src_tests
+  n1_fetchcontext:
+    title: "interface FetchContext"
+    short_title: "FetchContext"
+    emoji: "🧩"
+    content: |
+      `packages/query-core/src/query.ts:114-148` · +2 −6
+
+      ```diff packages/query-core/src/query.ts
+      @@ -115,2 +115,2 @@ packages/query-core/src/query.ts
+      - * The context passed to a {@link QueryBehavior}'s `onFetch`, which can replace `fetchFn` to change
+      - * how the query fetches (e.g. to fetch pages for an infinite query).
+      + * The query state and options needed to set up a fetch of infinite query pages.
+      + * @internal
+      @@ -124,4 +123,0 @@ packages/query-core/src/query.ts
+      -  /**
+      -   * The function that runs the fetch. By default it calls `queryFn`; `onFetch` can replace it.
+      -   */
+      -  fetchFn: () => unknown | Promise<unknown>
+      ```
+    parents: []
+    group: file_packages_query_core_src_query_ts
+  n2_infinitequerybehavior:
+    title: "function infiniteQueryBehavior"
+    short_title: "infiniteQueryBehavior"
+    emoji: "⚙️"
+    content: |
+      `packages/query-core/src/infiniteQueryBehavior.ts:11-121 (removed)` · +0 −95
+
+      In dependency cycle 1.
+
+      Also uses (not drawn: it would close a dependency cycle): [QueryBehavior](node:n4_querybehavior).
+
+      ```diff packages/query-core/src/infiniteQueryBehavior.ts
+      @@ -12,6 +15,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      - * Creates the behavior that fetches the pages of an infinite query: the next or previous page for
+      - * `fetchNextPage`/`fetchPreviousPage`, or all pages again from the start on a refetch.
+      - * @param pages - The number of pages to fetch from the start when all pages are fetched again,
+      - * e.g. from the `pages` option of `queryClient.infiniteQuery`. Defaults to the number of cached
+      - * pages.
+      - * @returns The query behavior to set on an infinite query.
+      @@ -19,1 +22,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -export function infiniteQueryBehavior<TQueryFnData, TError, TData, TPageParam>(
+      @@ -21,9 +31,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -): QueryBehavior<TQueryFnData, TError, InfiniteData<TData, TPageParam>> {
+      -  return {
+      -    onFetch: (context, query) => {
+      -      const options = context.options as InfiniteQueryPageParamsOptions<TData>
+      -      const direction = context.fetchOptions?.meta?.fetchMore?.direction
+      -      const oldPages = context.state.data?.pages || []
+      -      const oldPageParams = context.state.data?.pageParams || []
+      -      let result: InfiniteData<unknown> = { pages: [], pageParams: [] }
+      -      let currentPage = 0
+      @@ -31,4 +40,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -      const fetchFn = async () => {
+      -        let cancelled = false
+      -        const signalContext: FetchSignalContext = context
+      -        const queryFn = ensureQueryFn(context.options, context.fetchOptions)
+      @@ -36,9 +45,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -        // Create function to fetch a page
+      -        const fetchPage = async (
+      -          data: InfiniteData<unknown>,
+      -          param: unknown,
+      -          previous?: boolean,
+      -        ): Promise<InfiniteData<unknown>> => {
+      -          if (cancelled) {
+      -            return Promise.reject(context.signal.reason)
+      -          }
+      @@ -46,3 +55,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -          if (param == null && data.pages.length) {
+      -            return Promise.resolve(data)
+      -          }
+      @@ -50,11 +59,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -          const queryFnContext = addConsumeAwareSignal(
+      -            {
+      -              client: context.client,
+      -              queryKey: context.queryKey,
+      -              pageParam: param,
+      -              meta: context.options.meta,
+      -            },
+      -            () => context.signal,
+      -            () => (cancelled = true),
+      -            signalContext[fetchSignal],
+      -          )
+      @@ -62,1 +71,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -          const page = await queryFn(queryFnContext)
+      @@ -64,6 +73,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -          const { maxPages } = context.options
+      -          return {
+      -            pages: addToArray(data.pages, page, maxPages, previous),
+      -            pageParams: addToArray(data.pageParams, param, maxPages, previous),
+      -          }
+      -        }
+      @@ -71,9 +80,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -        // fetch next / previous page?
+      -        if (direction && oldPages.length) {
+      -          const previous = direction === 'backward'
+      -          const pageParamFn = previous ? getPreviousPageParam : getNextPageParam
+      -          const oldData = {
+      -            pages: oldPages,
+      -            pageParams: oldPageParams,
+      -          }
+      -          const param = pageParamFn(options, oldData)
+      @@ -81,3 +90,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -          result = await fetchPage(oldData, param, previous)
+      -        } else {
+      -          const remainingPages = pages ?? oldPages.length
+      @@ -85,14 +94,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -          // Fetch all pages
+      -          do {
+      -            const param =
+      -              currentPage === 0
+      -                ? oldPageParams[0] === undefined
+      -                  ? options.initialPageParam
+      -                  : oldPageParams[0]
+      -                : getNextPageParam(options, result)
+      -            if (currentPage > 0 && param == null) {
+      -              break
+      -            }
+      -            result = await fetchPage(result, param)
+      -            currentPage++
+      -          } while (currentPage < remainingPages)
+      @@ -101,19 +110,0 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -        return result
+      -      }
+      -      if (context.options.persister) {
+      -        context.fetchFn = () => {
+      -          return context.options.persister?.(
+      -            fetchFn as any,
+      -            {
+      -              client: context.client,
+      -              queryKey: context.queryKey,
+      -              meta: context.options.meta,
+      -              signal: context.signal,
+      -            },
+      -            query,
+      -          )
+      -        }
+      -      } else {
+      -        context.fetchFn = fetchFn
+      -      }
+      -    },
+      ```
+    parents: []
+    group: file_packages_query_core_src_infinitequerybehavior_ts
+  n3_createinfinitefetch:
+    title: "function createInfiniteFetch"
+    short_title: "createInfiniteFetch"
+    emoji: "⚙️"
+    content: |
+      `packages/query-core/src/infiniteQueryBehavior.ts:15-129` · +98 −0
+
+      In dependency cycle 1.
+
+      Also uses (not drawn: it would close a dependency cycle): [Query.fetch](node:n5_query_fetch).
+
+      ```diff packages/query-core/src/infiniteQueryBehavior.ts
+      @@ -17,0 +16,6 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      + * Creates the fetch function for an infinite query. It fetches the next or previous page for
+      + * `fetchNextPage` or `fetchPreviousPage`. Otherwise it starts from the first page.
+      + * @param context - The query state, fetch options, and cancellation signal.
+      + * @param query - The query passed to the persister, if configured.
+      + * @param pages - The number of pages to fetch from the start. Defaults to the cached page count.
+      + * @returns The function that fetches the pages.
+      @@ -19,0 +23,8 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +export function createInfiniteFetch<
+      +  TQueryFnData,
+      +  TError,
+      +  TData,
+      +  TQueryKey extends QueryKey,
+      +>(
+      +  context: FetchContext<TQueryFnData, TError, TData, TQueryKey>,
+      +  query: Query,
+      @@ -29,0 +32,8 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +): () => unknown {
+      +  const options = context.options as InfiniteQueryPageParamsOptions<unknown>
+      +  const direction = context.fetchOptions?.meta?.fetchMore?.direction
+      +  const data = context.state.data as InfiniteData<unknown> | undefined
+      +  const oldPages = data?.pages || []
+      +  const oldPageParams = data?.pageParams || []
+      +  let result: InfiniteData<unknown> = { pages: [], pageParams: [] }
+      +  let currentPage = 0
+      @@ -34,0 +41,4 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +  const fetchFn = async () => {
+      +    let cancelled = false
+      +    const signalContext: FetchSignalContext = context
+      +    const queryFn = ensureQueryFn(context.options, context.fetchOptions)
+      @@ -44,0 +46,9 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +    // Create function to fetch a page
+      +    const fetchPage = async (
+      +      data: InfiniteData<unknown>,
+      +      param: unknown,
+      +      previous?: boolean,
+      +    ): Promise<InfiniteData<unknown>> => {
+      +      if (cancelled) {
+      +        return Promise.reject(context.signal.reason)
+      +      }
+      @@ -48,0 +56,3 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +      if (param == null && data.pages.length) {
+      +        return Promise.resolve(data)
+      +      }
+      @@ -60,0 +60,11 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +      const queryFnContext = addConsumeAwareSignal(
+      +        {
+      +          client: context.client,
+      +          queryKey: context.queryKey,
+      +          pageParam: param,
+      +          meta: context.options.meta,
+      +        },
+      +        () => context.signal,
+      +        () => (cancelled = true),
+      +        signalContext[fetchSignal],
+      +      )
+      @@ -62,0 +72,1 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +      const page = await queryFn(queryFnContext)
+      @@ -69,0 +74,6 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +      const { maxPages } = context.options
+      +      return {
+      +        pages: addToArray(data.pages, page, maxPages, previous),
+      +        pageParams: addToArray(data.pageParams, param, maxPages, previous),
+      +      }
+      +    }
+      @@ -79,0 +81,9 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +    // fetch next / previous page?
+      +    if (direction && oldPages.length) {
+      +      const previous = direction === 'backward'
+      +      const pageParamFn = previous ? getPreviousPageParam : getNextPageParam
+      +      const oldData = {
+      +        pages: oldPages,
+      +        pageParams: oldPageParams,
+      +      }
+      +      const param = pageParamFn(options, oldData)
+      @@ -83,0 +91,3 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +      result = await fetchPage(oldData, param, previous)
+      +    } else {
+      +      const remainingPages = pages ?? oldPages.length
+      @@ -98,0 +95,10 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +      // Fetch all pages
+      +      do {
+      +        const param =
+      +          currentPage === 0
+      +            ? oldPageParams[0] === undefined
+      +              ? options.initialPageParam
+      +              : oldPageParams[0]
+      +            : getNextPageParam(options, result)
+      +        if (currentPage > 0 && param == null) {
+      +          break
+      @@ -99,0 +106,4 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +        result = await fetchPage(result, param)
+      +        currentPage++
+      +      } while (currentPage < remainingPages)
+      +    }
+      @@ -119,0 +111,1 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +    return result
+      @@ -120,0 +113,16 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      +  if (context.options.persister) {
+      +    return () => {
+      +      return context.options.persister?.(
+      +        fetchFn as any,
+      +        {
+      +          client: context.client,
+      +          queryKey: context.queryKey,
+      +          meta: context.options.meta,
+      +          signal: context.signal,
+      +        },
+      +        query,
+      +      )
+      +    }
+      +  }
+      +
+      +  return fetchFn
+      ```
+    parents: [{ id: n1_fetchcontext, rel: [uses-type] }]
+    group: file_packages_query_core_src_infinitequerybehavior_ts
+  n4_querybehavior:
+    title: "interface QueryBehavior"
+    short_title: "QueryBehavior"
+    emoji: "🧩"
+    content: |
+      `packages/query-core/src/query.ts:154-170 (removed)` · +0 −17
+
+      In dependency cycle 1.
+
+      Also uses (not drawn: it would close a dependency cycle): [Query.fetch](node:n5_query_fetch).
+
+      ```diff packages/query-core/src/query.ts
+      @@ -154,18 +149,0 @@ packages/query-core/src/query.ts
+      -/**
+      - * Customizes how a query fetches, e.g. the behavior that fetches the pages of an infinite query.
+      - */
+      -export interface QueryBehavior<
+      -  TQueryFnData = unknown,
+      -  TError = DefaultError,
+      -  TData = TQueryFnData,
+      -  TQueryKey extends QueryKey = QueryKey,
+      -> {
+      -  /**
+      -   * Called before each fetch of the query, e.g. to replace `fetchFn` in the context.
+      -   */
+      -  onFetch: (
+      -    context: FetchContext<TQueryFnData, TError, TData, TQueryKey>,
+      -    query: Query,
+      -  ) => void
+      -}
+      -
+      ```
+    parents: [{ id: n1_fetchcontext, rel: [uses-type] }]
+    group: file_packages_query_core_src_query_ts
+  n5_query_fetch:
+    title: "method Query.fetch"
+    short_title: "Query.fetch"
+    emoji: "⚙️"
+    content: |
+      `packages/query-core/src/query.ts:668-900` · +22 −21
+
+      In dependency cycle 1.
+
+      ```diff packages/query-core/src/query.ts
+      @@ -769,1 +747,1 @@ packages/query-core/src/query.ts
+      -    const fetchFn = () => {
+      +    let fetchFn: () => unknown = () => {
+      @@ -791,11 +769,2 @@ packages/query-core/src/query.ts
+      -    // Trigger behavior hook
+      -    const context = {
+      -      fetchOptions,
+      -      options: this.options,
+      -      queryKey: this.queryKey,
+      -      client: this.#client,
+      -      state: this.state,
+      -      fetchFn,
+      -    }
+      -    addSignalProperty(context)
+      -
+      +    // Observer notifications can change the options before the retryer is created.
+      +    const queryOptions = this.options
+      @@ -803,4 +772,13 @@ packages/query-core/src/query.ts
+      -      const behavior = infiniteQueryBehavior(
+      -        (this.options as { pages?: number }).pages,
+      -      ) as QueryBehavior<TQueryFnData, TError, TData, TQueryKey>
+      -      behavior.onFetch(context, this as unknown as Query)
+      +      const context = {
+      +        fetchOptions,
+      +        options: queryOptions,
+      +        queryKey: this.queryKey,
+      +        client: this.#client,
+      +        state: this.state,
+      +      }
+      +      addSignalProperty(context)
+      +      fetchFn = createInfiniteFetch(
+      +        context,
+      +        this as unknown as Query,
+      +        (queryOptions as { pages?: number }).pages,
+      +      )
+      @@ -815,1 +793,1 @@ packages/query-core/src/query.ts
+      -      this.state.fetchMeta !== context.fetchOptions?.meta
+      +      this.state.fetchMeta !== fetchOptions?.meta
+      @@ -817,1 +795,1 @@ packages/query-core/src/query.ts
+      -      this.#dispatch({ type: 'fetch', meta: context.fetchOptions?.meta })
+      +      this.#dispatch({ type: 'fetch', meta: fetchOptions?.meta })
+      @@ -825,1 +803,1 @@ packages/query-core/src/query.ts
+      -      fn: context.fetchFn as () => Promise<TData>,
+      +      fn: fetchFn as () => Promise<TData>,
+      @@ -844,3 +822,3 @@ packages/query-core/src/query.ts
+      -      retry: context.options.retry,
+      -      retryDelay: context.options.retryDelay,
+      -      networkMode: context.options.networkMode,
+      +      retry: queryOptions.retry,
+      +      retryDelay: queryOptions.retryDelay,
+      +      networkMode: queryOptions.networkMode,
+      ```
+    parents: [{ id: n2_infinitequerybehavior, rel: [calls] }, { id: n3_createinfinitefetch, rel: [calls] }, { id: n4_querybehavior, rel: [uses-type] }]
+    group: file_packages_query_core_src_query_ts
+  n6_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `packages/query-core/src/infiniteQueryBehavior.ts:7-12` · +6 −2
+
+      ```diff packages/query-core/src/infiniteQueryBehavior.ts
+      @@ -7,2 +7,6 @@ packages/query-core/src/infiniteQueryBehavior.ts
+      -import type { QueryBehavior } from './query'
+      -import type { InfiniteData, InfiniteQueryPageParamsOptions } from './types'
+      +import type { FetchContext, Query } from './query'
+      +import type {
+      +  InfiniteData,
+      +  InfiniteQueryPageParamsOptions,
+      +  QueryKey,
+      +} from './types'
+      ```
+    parents: [{ id: n1_fetchcontext, rel: [imports] }, { id: n4_querybehavior, rel: [imports] }, { id: n5_query_fetch, rel: [imports] }]
+    group: file_packages_query_core_src_infinitequerybehavior_ts
+  n7_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `packages/query-core/src/query.ts:1` · +1 −1
+
+      ```diff packages/query-core/src/query.ts
+      @@ -1,1 +1,1 @@ packages/query-core/src/query.ts
+      -import { infiniteQueryBehavior } from './infiniteQueryBehavior'
+      +import { createInfiniteFetch } from './infiniteQueryBehavior'
+      ```
+    parents: [{ id: n2_infinitequerybehavior, rel: [imports] }, { id: n3_createinfinitefetch, rel: [imports] }]
+    group: file_packages_query_core_src_query_ts
+  n8_should_attach_infinitequerybehav:
+    title: "describe(\"dehydration and rehydration\") › it(\"should attach infiniteQueryBehavior during hydrat…\")"
+    short_title: "should attach infiniteQueryBehavior during hydrat…"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/hydration.test.tsx:1578-1621 (removed)` · +0 −1
+
+      ```diff packages/query-core/src/__tests__/hydration.test.tsx
+      @@ -1578,1 +1577,0 @@ packages/query-core/src/__tests__/hydration.test.tsx
+      -  it('should attach infiniteQueryBehavior during hydration', async () => {
+      ```
+    parents: []
+    group: file_packages_query_core_src_tests_hydration_test_tsx
+  n9_should_fetch_pages_after_hydrati:
+    title: "describe(\"dehydration and rehydration\") › it(\"should fetch pages after hydrating an infinite qu…\")"
+    short_title: "should fetch pages after hydrating an infinite qu…"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/hydration.test.tsx:1578-1621` · +1 −0
+
+      ```diff packages/query-core/src/__tests__/hydration.test.tsx
+      @@ -1578,0 +1578,1 @@ packages/query-core/src/__tests__/hydration.test.tsx
+      +  it('should fetch pages after hydrating an infinite query', async () => {
+      ```
+    parents: []
+    group: file_packages_query_core_src_tests_hydration_test_tsx
+  n10_should_surface_the_abort_reason_:
+    title: "describe(\"InfiniteQueryBehavior\") › it(\"should surface the abort reason when cancellation…\")"
+    short_title: "should surface the abort reason when cancellation…"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx:339-379` · +5 −5
+
+      ```diff packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      @@ -343,1 +343,1 @@ packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      -      .fn<QueryFunction<number, QueryKey, number>>()
+      +      .fn<QueryFunction>()
+      @@ -354,1 +354,1 @@ packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      -    const behavior = infiniteQueryBehavior<number, Error, number, number>()
+      +    const query = queryCache.build<unknown>(queryClient, { queryKey: key })
+      @@ -365,0 +366,1 @@ packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      +        ...query.state,
+      @@ -371,1 +371,0 @@ packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      -      fetchFn: () => Promise.resolve(),
+      @@ -375,1 +375,1 @@ packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      -    behavior.onFetch(context as any, {} as any)
+      +    const fetch = createInfiniteFetch(context, query)
+      @@ -377,1 +377,1 @@ packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      -    await expect(context.fetchFn()).rejects.toBe(abortController.signal.reason)
+      +    await expect(fetch()).rejects.toBe(abortController.signal.reason)
+      ```
+    parents: [{ id: n2_infinitequerybehavior, rel: [tests, calls] }, { id: n3_createinfinitefetch, rel: [tests, calls] }]
+    group: file_packages_query_core_src_tests_infinitequerybehavior_test_tsx
+  n11_should_declare_exactly_its_own_k:
+    title: "describe(\"query\") › describe(\"FetchContext\") › it(\"should declare exactly its own keys\")"
+    short_title: "should declare exactly its own keys"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/query.test-d.tsx:108-119` · +1 −7
+
+      ```diff packages/query-core/src/__tests__/query.test-d.tsx
+      @@ -170,7 +117,1 @@ packages/query-core/src/__tests__/query.test-d.tsx
+      -        | 'fetchFn'
+      -        | 'fetchOptions'
+      -        | 'signal'
+      -        | 'options'
+      -        | 'client'
+      -        | 'queryKey'
+      -        | 'state'
+      +        'fetchOptions' | 'signal' | 'options' | 'client' | 'queryKey' | 'state'
+      ```
+    parents: []
+    group: file_packages_query_core_src_tests_query_test_d_tsx
+  n12_querybehavior:
+    title: "describe(\"query\") › describe(\"QueryBehavior\")"
+    short_title: "QueryBehavior"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/query.test-d.tsx:108-158 (removed)` · +0 −47
+
+      ```diff packages/query-core/src/__tests__/query.test-d.tsx
+      @@ -108,52 +106,0 @@ packages/query-core/src/__tests__/query.test-d.tsx
+      -  describe('QueryBehavior', () => {
+      -    it('should type the fetch context given to onFetch', () => {
+      -      const behavior: QueryBehavior<
+      -        { value: string },
+      -        CustomError,
+      -        { value: string },
+      -        readonly ['a', 1]
+      -      > = {
+      -        onFetch: (context, query) => {
+      -          expectTypeOf(context).toEqualTypeOf<
+      -            FetchContext<
+      -              { value: string },
+      -              CustomError,
+      -              { value: string },
+      -              readonly ['a', 1]
+      -            >
+      -          >()
+      -          expectTypeOf(query).toEqualTypeOf<Query>()
+      -        },
+      -      }
+      -
+      -      expectTypeOf(behavior.onFetch).returns.toEqualTypeOf<void>()
+      -    })
+      -
+      -    it('should declare onFetch as its only, required member', () => {
+      -      expectTypeOf<keyof QueryBehavior>().toEqualTypeOf<'onFetch'>()
+      -      expectTypeOf<QueryBehavior>().toEqualTypeOf<{
+      -        onFetch: (
+      -          context: FetchContext<unknown, DefaultError, unknown, QueryKey>,
+      -          query: Query,
+      -        ) => void
+      -      }>()
+      -    })
+      -
+      -    it('should default its type parameters', () => {
+      -      expectTypeOf<QueryBehavior>().toEqualTypeOf<
+      -        QueryBehavior<unknown, DefaultError, unknown, QueryKey>
+      -      >()
+      -    })
+      -
+      -    it('should default its data type to its query fn data type', () => {
+      -      expectTypeOf<QueryBehavior<{ value: string }>>().toEqualTypeOf<
+      -        QueryBehavior<
+      -          { value: string },
+      -          DefaultError,
+      -          { value: string },
+      -          QueryKey
+      -        >
+      -      >()
+      -    })
+      -  })
+      -
+      ```
+    parents: [{ id: n1_fetchcontext, rel: [tests, uses-type] }, { id: n4_querybehavior, rel: [tests, uses-type] }, { id: n5_query_fetch, rel: [tests, uses-type] }]
+    group: file_packages_query_core_src_tests_query_test_d_tsx
+  n13_should_type_its_signal_and_clien:
+    title: "describe(\"query\") › describe(\"FetchContext\") › it(\"should type its signal and client\")"
+    short_title: "should type its signal and client"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/query.test-d.tsx:121-131` · +1 −0
+
+      ```diff packages/query-core/src/__tests__/query.test-d.tsx
+      @@ -180,0 +121,1 @@ packages/query-core/src/__tests__/query.test-d.tsx
+      +    it('should type its signal and client', () => {
+      ```
+    parents: []
+    group: file_packages_query_core_src_tests_query_test_d_tsx
+  n14_should_type_its_fetchfn_signal_a:
+    title: "describe(\"query\") › describe(\"FetchContext\") › it(\"should type its fetchFn, signal and client\")"
+    short_title: "should type its fetchFn, signal and client"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/query.test-d.tsx:180-193 (removed)` · +0 −4
+
+      ```diff packages/query-core/src/__tests__/query.test-d.tsx
+      @@ -180,1 +120,0 @@ packages/query-core/src/__tests__/query.test-d.tsx
+      -    it('should type its fetchFn, signal and client', () => {
+      @@ -188,3 +128,0 @@ packages/query-core/src/__tests__/query.test-d.tsx
+      -      expectTypeOf<TestFetchContext['fetchFn']>().toEqualTypeOf<
+      -        () => unknown | Promise<unknown>
+      -      >()
+      ```
+    parents: []
+    group: file_packages_query_core_src_tests_query_test_d_tsx
+  n15_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx:9` · +1 −1
+
+      ```diff packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      @@ -9,1 +9,1 @@ packages/query-core/src/__tests__/infiniteQueryBehavior.test.tsx
+      -import { infiniteQueryBehavior } from '../infiniteQueryBehavior'
+      +import { createInfiniteFetch } from '../infiniteQueryBehavior'
+      ```
+    parents: [{ id: n2_infinitequerybehavior, rel: [tests, imports] }, { id: n3_createinfinitefetch, rel: [tests, imports] }]
+    group: file_packages_query_core_src_tests_infinitequerybehavior_test_tsx
+  n16_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/query.test-d.tsx:19 (removed)` · +0 −1
+
+      ```diff packages/query-core/src/__tests__/query.test-d.tsx
+      @@ -19,1 +18,0 @@ packages/query-core/src/__tests__/query.test-d.tsx
+      -  QueryBehavior,
+      ```
+    parents: [{ id: n4_querybehavior, rel: [tests, imports] }]
+    group: file_packages_query_core_src_tests_query_test_d_tsx
+  n17_infinite_fetch_setup_md:
+    title: ".changeset/infinite-fetch-setup.md"
+    short_title: "infinite-fetch-setup.md"
+    emoji: "📄"
+    content: |
+      `.changeset/infinite-fetch-setup.md` · +5 −0
+
+      ```diff .changeset/infinite-fetch-setup.md
+      @@ -0,0 +1,5 @@ .changeset/infinite-fetch-setup.md
+      +---
+      +'@tanstack/query-core': patch
+      +---
+      +
+      +Set up the infinite-query fetch directly. Regular queries skip creating the context used to fetch pages.
+      ```
+    parents: []
+    group: dir_changeset

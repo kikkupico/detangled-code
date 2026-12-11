@@ -1,0 +1,14 @@
+/* contain: content makes the host the containing block for the shadow tree,
+   so widget CSS like position: fixed cannot overlay the app UI. */
+.widget-block {
+  contain: content;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0.9em 0;
+}
+
+.widget-block-error {
+  color: #999;
+  font-size: 0.85em;
+  font-style: italic;
+}

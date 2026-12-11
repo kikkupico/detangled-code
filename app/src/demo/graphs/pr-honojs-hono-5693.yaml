@@ -1,0 +1,1215 @@
+meta:
+  version: 2
+  title: "feat(handler): add `hono/handler` and `composeHandlers()` (honojs/hono#5693)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "honojs/hono#5693"
+    base: "9283c1559bad01fb71e68516029b264e0bcc6c8b"
+    head: "08c35ced5ae85062782c77228053bf3e7b587c23"
+    repo: "honojs/hono"
+    number: 5693
+    url: "https://github.com/honojs/hono/pull/5693"
+    dependencies: 52
+    files:
+      - { path: "jsr.json", status: modified, added: 1, removed: 0, decls: 0, role: other, node: n37_jsr_json }
+      - { path: "package.json", status: modified, added: 4, removed: 0, decls: 0, role: other, node: n38_package_json }
+      - { path: "src/context.ts", status: modified, added: 13, removed: 0, decls: 4, role: source, node: file_src_context_ts }
+      - { path: "src/helper/factory/index.ts", status: modified, added: 4, removed: 28, decls: 3, role: source, node: file_src_helper_factory_index_ts }
+      - { path: "src/helper/handler/compose-handlers.test.ts", status: added, added: 194, removed: 0, decls: 2, role: test, node: file_src_helper_handler_compose_handlers_test_ts }
+      - { path: "src/helper/handler/compose-handlers.ts", status: added, added: 92, removed: 0, decls: 6, role: source, node: file_src_helper_handler_compose_handlers_ts }
+      - { path: "src/helper/handler/define-handler.test.ts", status: renamed, added: 96, removed: 1, decls: 5, role: test, node: file_src_helper_handler_define_handler_test_ts }
+      - { path: "src/helper/handler/define-handler.ts", status: renamed, added: 20, removed: 50, decls: 6, role: source, node: file_src_helper_handler_define_handler_ts }
+      - { path: "src/helper/handler/define-middleware.ts", status: added, added: 25, removed: 0, decls: 2, role: source, node: file_src_helper_handler_define_middleware_ts }
+      - { path: "src/helper/handler/index.test.ts", status: added, added: 24, removed: 0, decls: 2, role: test, node: file_src_helper_handler_index_test_ts }
+      - { path: "src/helper/handler/index.ts", status: added, added: 14, removed: 0, decls: 1, role: source, node: file_src_helper_handler_index_ts }
+      - { path: "src/hono-base.ts", status: modified, added: 19, removed: 3, decls: 4, role: source, node: file_src_hono_base_ts }
+      - { path: "src/utils/constants.ts", status: modified, added: 6, removed: 0, decls: 1, role: source, node: file_src_utils_constants_ts }
+  start: [n1_contextoptions, n2_anymiddleware, n4_createmiddleware, n5_context_errorhandler, n8_handler_parts, n10_hono_dispatch, n11_imports, n12_anymiddleware, n14_middlewareinput, n20_definemiddleware, n24_imports, n25_imports, n34_definemiddleware, n37_jsr_json, n38_package_json]
+  tours:
+    - title: "Top down"
+      nodes: [n4_createmiddleware, n34_definemiddleware, n19_definehandler, n31_should_work_when_it_is_called_wi, n30_should_keep_validations_on_the_h, n29_should_keep_validations_readable, n18_withrespond, n16_composehandlers, n15_composehandlers, n13_middlewareenvs, n12_anymiddleware, n14_middlewareinput, n17_compose, n20_definemiddleware, n36_imports, n35_imports, n32_hono_handler, n7_hono_route, n6_context_constructor, n5_context_errorhandler, n33_imports, n28_errors, n27_composehandlers, n9_hono_addroute, n8_handler_parts, n10_hono_dispatch, n11_imports, n21_imports, n22_imports, n23_imports, n24_imports, n25_imports, n26_imports, n1_contextoptions, n3_middlewareenvs, n2_anymiddleware, n37_jsr_json, n38_package_json]
+    - title: "Bottom up"
+      nodes: [n1_contextoptions, n2_anymiddleware, n3_middlewareenvs, n4_createmiddleware, n5_context_errorhandler, n6_context_constructor, n7_hono_route, n8_handler_parts, n9_hono_addroute, n10_hono_dispatch, n11_imports, n12_anymiddleware, n13_middlewareenvs, n14_middlewareinput, n15_composehandlers, n16_composehandlers, n17_compose, n18_withrespond, n19_definehandler, n31_should_work_when_it_is_called_wi, n30_should_keep_validations_on_the_h, n29_should_keep_validations_readable, n20_definemiddleware, n36_imports, n33_imports, n32_hono_handler, n28_errors, n27_composehandlers, n21_imports, n22_imports, n23_imports, n24_imports, n25_imports, n26_imports, n34_definemiddleware, n35_imports, n37_jsr_json, n38_package_json]
+    - title: "File order"
+      nodes: [n37_jsr_json, n38_package_json, n11_imports, n1_contextoptions, n5_context_errorhandler, n6_context_constructor, n21_imports, n4_createmiddleware, n34_definemiddleware, n33_imports, n27_composehandlers, n22_imports, n12_anymiddleware, n13_middlewareenvs, n14_middlewareinput, n15_composehandlers, n16_composehandlers, n35_imports, n28_errors, n29_should_keep_validations_readable, n30_should_keep_validations_on_the_h, n31_should_work_when_it_is_called_wi, n23_imports, n2_anymiddleware, n3_middlewareenvs, n19_definehandler, n18_withrespond, n17_compose, n24_imports, n20_definemiddleware, n36_imports, n32_hono_handler, n25_imports, n26_imports, n7_hono_route, n9_hono_addroute, n10_hono_dispatch, n8_handler_parts]
+    - title: "Smallest first"
+      nodes: [n2_anymiddleware, n6_context_constructor, n10_hono_dispatch, n11_imports, n12_anymiddleware, n24_imports, n37_jsr_json, n26_imports, n4_createmiddleware, n23_imports, n35_imports, n36_imports, n1_contextoptions, n3_middlewareenvs, n13_middlewareenvs, n14_middlewareinput, n38_package_json, n8_handler_parts, n31_should_work_when_it_is_called_wi, n9_hono_addroute, n5_context_errorhandler, n21_imports, n33_imports, n25_imports, n29_should_keep_validations_readable, n30_should_keep_validations_on_the_h, n7_hono_route, n22_imports, n18_withrespond, n19_definehandler, n15_composehandlers, n32_hono_handler, n34_definemiddleware, n20_definemiddleware, n17_compose, n16_composehandlers, n28_errors, n27_composehandlers]
+    - title: "Largest first"
+      nodes: [n27_composehandlers, n28_errors, n16_composehandlers, n17_compose, n20_definemiddleware, n34_definemiddleware, n15_composehandlers, n32_hono_handler, n19_definehandler, n18_withrespond, n7_hono_route, n22_imports, n29_should_keep_validations_readable, n30_should_keep_validations_on_the_h, n25_imports, n33_imports, n5_context_errorhandler, n21_imports, n9_hono_addroute, n8_handler_parts, n31_should_work_when_it_is_called_wi, n1_contextoptions, n3_middlewareenvs, n13_middlewareenvs, n14_middlewareinput, n38_package_json, n4_createmiddleware, n23_imports, n35_imports, n36_imports, n26_imports, n2_anymiddleware, n6_context_constructor, n10_hono_dispatch, n11_imports, n12_anymiddleware, n24_imports, n37_jsr_json]
+nodes:
+  dir_src:
+    title: "src/"
+    short_title: "src/"
+    emoji: "📁"
+    kind: group
+    content: |
+      8 changes in 2 files: `context.ts`, `hono-base.ts`.
+    parents: []
+  dir_src_helper_handler:
+    title: "src/helper/handler/"
+    short_title: "helper/handler/"
+    emoji: "📁"
+    kind: group
+    content: |
+      24 changes in 7 files: `define-handler.ts`, `compose-handlers.ts`, `define-middleware.ts`, `index.ts`, `compose-handlers.test.ts`, `define-handler.test.ts`, `index.test.ts`.
+    parents: []
+  dir_root:
+    title: "Repository root"
+    short_title: "root"
+    emoji: "📁"
+    kind: group
+    content: |
+      2 changes in 2 files: `jsr.json`, `package.json`.
+    parents: []
+  file_src_context_ts:
+    title: "src/context.ts"
+    short_title: "context.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/context.ts`: 4 changed declarations, +13 −0.
+    parents: []
+    group: dir_src
+  file_src_helper_handler_define_handler_ts:
+    title: "src/helper/handler/define-handler.ts"
+    short_title: "define-handler.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/helper/handler/define-handler.ts`: 6 changed declarations, +20 −45.
+    parents: []
+    group: dir_src_helper_handler
+  file_src_helper_factory_index_ts:
+    title: "src/helper/factory/index.ts"
+    short_title: "factory/index.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/helper/factory/index.ts`: 3 changed declarations, +4 −26.
+    parents: []
+  file_src_hono_base_ts:
+    title: "src/hono-base.ts"
+    short_title: "hono-base.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/hono-base.ts`: 4 changed declarations, +19 −3.
+    parents: []
+    group: dir_src
+  file_src_utils_constants_ts:
+    title: "src/utils/constants.ts"
+    short_title: "utils/constants.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/utils/constants.ts`: 1 changed declaration, +5 −0.
+    parents: []
+  file_src_helper_handler_compose_handlers_ts:
+    title: "src/helper/handler/compose-handlers.ts"
+    short_title: "compose-handlers.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/helper/handler/compose-handlers.ts`: 6 changed declarations, +84 −0.
+    parents: []
+    group: dir_src_helper_handler
+  file_src_helper_handler_define_middleware_ts:
+    title: "src/helper/handler/define-middleware.ts"
+    short_title: "define-middleware.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/helper/handler/define-middleware.ts`: 2 changed declarations, +24 −0.
+    parents: []
+    group: dir_src_helper_handler
+  file_src_helper_handler_index_ts:
+    title: "src/helper/handler/index.ts"
+    short_title: "index.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/helper/handler/index.ts`: 1 changed declaration, +9 −0.
+    parents: []
+    group: dir_src_helper_handler
+  file_src_helper_handler_compose_handlers_test_ts:
+    title: "src/helper/handler/compose-handlers.test.ts"
+    short_title: "compose-handlers.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/helper/handler/compose-handlers.test.ts`: 2 changed declarations, +173 −0.
+    parents: []
+    group: dir_src_helper_handler
+  file_src_helper_handler_define_handler_test_ts:
+    title: "src/helper/handler/define-handler.test.ts"
+    short_title: "define-handler.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/helper/handler/define-handler.test.ts`: 5 changed declarations, +88 −1.
+    parents: []
+    group: dir_src_helper_handler
+  file_src_helper_handler_index_test_ts:
+    title: "src/helper/handler/index.test.ts"
+    short_title: "index.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/helper/handler/index.test.ts`: 2 changed declarations, +22 −0.
+    parents: []
+    group: dir_src_helper_handler
+  n1_contextoptions:
+    title: "type ContextOptions"
+    short_title: "ContextOptions"
+    emoji: "🔷"
+    content: |
+      `src/context.ts:273-297` · +4 −0
+
+      ```diff src/context.ts
+      @@ -289,0 +291,4 @@ src/context.ts
+      +  /**
+      +   * Handler for errors.
+      +   */
+      +  errorHandler?: ErrorHandler<E>
+      ```
+    parents: []
+    group: file_src_context_ts
+  n2_anymiddleware:
+    title: "type AnyMiddleware"
+    short_title: "AnyMiddleware"
+    emoji: "🔷"
+    content: |
+      `src/helper/handler/define-handler.ts:110 (removed)` · +0 −1
+
+      ```diff src/helper/handler/define-handler.ts
+      @@ -109,2 +109,0 @@ src/helper/handler/define-handler.ts
+      -// eslint-disable-next-line @typescript-eslint/no-explicit-any
+      -type AnyMiddleware = MiddlewareHandler<any, any, any>
+      ```
+    parents: []
+    group: file_src_helper_handler_define_handler_ts
+  n3_middlewareenvs:
+    title: "type MiddlewareEnvs"
+    short_title: "MiddlewareEnvs"
+    emoji: "🔷"
+    content: |
+      `src/helper/handler/define-handler.ts:113-116 (removed)` · +0 −4
+
+      ```diff src/helper/handler/define-handler.ts
+      @@ -111,7 +109,0 @@ src/helper/handler/define-handler.ts
+      -
+      -// The Env of each middleware, e.g. `Variables` set by `c.set()`
+      -type MiddlewareEnvs<M extends AnyMiddleware[]> = {
+      -  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      -  [K in keyof M]: M[K] extends MiddlewareHandler<infer ME, any, any> ? ME : never
+      -}
+      -
+      ```
+    parents: [{ id: n2_anymiddleware, rel: [uses-type] }]
+    group: file_src_helper_handler_define_handler_ts
+  n4_createmiddleware:
+    title: "variable createMiddleware"
+    short_title: "createMiddleware"
+    emoji: "📦"
+    content: |
+      `src/helper/factory/index.ts:383-386` · +1 −2
+
+      ```diff src/helper/factory/index.ts
+      @@ -406,3 +384,1 @@ src/helper/factory/index.ts
+      -
+      -/**
+      - * @deprecated Use `defineMiddleware()` instead. It will be removed in the next major version.
+      + * @deprecated Use `defineMiddleware()` in `hono/handler` instead. It will be removed in the next major version.
+      ```
+    parents: []
+    group: file_src_helper_factory_index_ts
+  n5_context_errorhandler:
+    title: "property Context.errorHandler"
+    short_title: "Context.errorHandler"
+    emoji: "🏷️"
+    content: |
+      `src/context.ts:347-353` · +7 −0
+
+      ```diff src/context.ts
+      @@ -341,0 +347,7 @@ src/context.ts
+      +  /**
+      +   * The error handler of the app that handles the current route.
+      +   * A handler called without the app, such as one made by `composeHandlers()`, uses it.
+      +   *
+      +   * @internal
+      +   */
+      +  readonly errorHandler: ErrorHandler<E> | undefined
+      ```
+    parents: []
+    group: file_src_context_ts
+  n6_context_constructor:
+    title: "constructor Context.constructor"
+    short_title: "Context.constructor"
+    emoji: "🏗️"
+    content: |
+      `src/context.ts:398-414` · +1 −0
+
+      ```diff src/context.ts
+      @@ -397,0 +410,1 @@ src/context.ts
+      +      this.errorHandler = options.errorHandler
+      ```
+    parents: [{ id: n5_context_errorhandler, rel: [uses] }]
+    group: file_src_context_ts
+  n7_hono_route:
+    title: "method Hono.route"
+    short_title: "Hono.route"
+    emoji: "⚙️"
+    content: |
+      `src/hono-base.ts:184-235` · +11 −2
+
+      ```diff src/hono-base.ts
+      @@ -218,2 +218,11 @@ src/hono-base.ts
+      -        handler = async (c: Context, next: Next) =>
+      -          (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res
+      +        handler = async (c: Context, next: Next) => {
+      +          // `c.errorHandler` is read-only for users
+      +          const writable = c as { errorHandler: ErrorHandler | undefined }
+      +          const outer = c.errorHandler
+      +          writable.errorHandler = app.errorHandler as ErrorHandler
+      +          try {
+      +            return (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res
+      +          } finally {
+      +            writable.errorHandler = outer
+      +          }
+      +        }
+      ```
+    parents: [{ id: n5_context_errorhandler, rel: [uses-type] }, { id: n6_context_constructor, rel: [uses-type] }]
+    group: file_src_hono_base_ts
+  n8_handler_parts:
+    title: "variable HANDLER_PARTS"
+    short_title: "HANDLER_PARTS"
+    emoji: "📦"
+    content: |
+      `src/utils/constants.ts:6-10` · +5 −0
+
+      ```diff src/utils/constants.ts
+      @@ -4,0 +5,6 @@ src/utils/constants.ts
+      +
+      +/**
+      + * Constant used to mark a handler that the app registers as two or more handlers.
+      + */
+      +// `Symbol.for()`, so it is the same one even if two copies of hono are loaded
+      +export const HANDLER_PARTS: unique symbol = Symbol.for('hono.handlerParts')
+      ```
+    parents: []
+    group: file_src_utils_constants_ts
+  n9_hono_addroute:
+    title: "method Hono.#addRoute"
+    short_title: "Hono.#addRoute"
+    emoji: "⚙️"
+    content: |
+      `src/hono-base.ts:301-318` · +6 −0
+
+      ```diff src/hono-base.ts
+      @@ -292,0 +302,6 @@ src/hono-base.ts
+      +    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      +    const parts: H[] | undefined = (handler as any)[HANDLER_PARTS]
+      +    if (parts) {
+      +      parts.forEach((part) => this.#addRoute(method, path, part, baseRoutePath))
+      +      return
+      +    }
+      ```
+    parents: [{ id: n8_handler_parts, rel: [uses] }]
+    group: file_src_hono_base_ts
+  n10_hono_dispatch:
+    title: "method Hono.#dispatch"
+    short_title: "Hono.#dispatch"
+    emoji: "⚙️"
+    content: |
+      `src/hono-base.ts:326-387` · +1 −0
+
+      ```diff src/hono-base.ts
+      @@ -331,0 +347,1 @@ src/hono-base.ts
+      +      errorHandler: this.errorHandler,
+      ```
+    parents: []
+    group: file_src_hono_base_ts
+  n11_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/context.ts:5` · +1 −0
+
+      ```diff src/context.ts
+      @@ -4,0 +5,1 @@ src/context.ts
+      +  ErrorHandler,
+      ```
+    parents: []
+    group: file_src_context_ts
+  n12_anymiddleware:
+    title: "type AnyMiddleware"
+    short_title: "AnyMiddleware"
+    emoji: "🔷"
+    content: |
+      `src/helper/handler/compose-handlers.ts:16` · +1 −0
+
+      ```diff src/helper/handler/compose-handlers.ts
+      @@ -0,0 +14,3 @@ src/helper/handler/compose-handlers.ts
+      +
+      +// eslint-disable-next-line @typescript-eslint/no-explicit-any
+      +export type AnyMiddleware = MiddlewareHandler<any, any, any>
+      ```
+    parents: []
+    group: file_src_helper_handler_compose_handlers_ts
+  n13_middlewareenvs:
+    title: "type MiddlewareEnvs"
+    short_title: "MiddlewareEnvs"
+    emoji: "🔷"
+    content: |
+      `src/helper/handler/compose-handlers.ts:19-22` · +4 −0
+
+      ```diff src/helper/handler/compose-handlers.ts
+      @@ -0,0 +17,6 @@ src/helper/handler/compose-handlers.ts
+      +
+      +// The Env of each middleware, e.g. `Variables` set by `c.set()`
+      +export type MiddlewareEnvs<M extends AnyMiddleware[]> = {
+      +  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      +  [K in keyof M]: M[K] extends MiddlewareHandler<infer ME, any, any> ? ME : never
+      +}
+      ```
+    parents: [{ id: n12_anymiddleware, rel: [uses-type] }]
+    group: file_src_helper_handler_compose_handlers_ts
+  n14_middlewareinput:
+    title: "type MiddlewareInput"
+    short_title: "MiddlewareInput"
+    emoji: "🔷"
+    content: |
+      `src/helper/handler/compose-handlers.ts:25-28` · +4 −0
+
+      ```diff src/helper/handler/compose-handlers.ts
+      @@ -0,0 +23,6 @@ src/helper/handler/compose-handlers.ts
+      +
+      +// The Input of the middleware, e.g. the one a validator adds
+      +type MiddlewareInput<M extends unknown[]> = M extends [infer First, ...infer Rest]
+      +  ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      +    (First extends MiddlewareHandler<any, any, infer I> ? I : {}) & MiddlewareInput<Rest>
+      +  : {}
+      ```
+    parents: []
+    group: file_src_helper_handler_compose_handlers_ts
+  n15_composehandlers:
+    title: "interface ComposeHandlers"
+    short_title: "ComposeHandlers"
+    emoji: "🧩"
+    content: |
+      `src/helper/handler/compose-handlers.ts:30-48` · +19 −0
+
+      ```diff src/helper/handler/compose-handlers.ts
+      @@ -0,0 +29,20 @@ src/helper/handler/compose-handlers.ts
+      +
+      +export interface ComposeHandlers<E extends Env, P extends string> {
+      +  <
+      +    E2 extends Env = E,
+      +    P2 extends string = P,
+      +    M extends AnyMiddleware[] = [],
+      +    I extends Input = MiddlewareInput<M>,
+      +    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      +    R extends HandlerResponse<any> = any,
+      +  >(
+      +    ...handlers: [
+      +      ...middleware: M,
+      +      handler: H<IntersectNonAnyTypes<[E2, ...MiddlewareEnvs<M>]>, P2, I, R>,
+      +    ]
+      +  ): Handler<E2, P2, I, R>
+      +  // Only middleware
+      +  <M extends AnyMiddleware[]>(
+      +    ...middleware: M
+      +  ): MiddlewareHandler<IntersectNonAnyTypes<MiddlewareEnvs<M>>, P, MiddlewareInput<M>>
+      +}
+      ```
+    parents: [{ id: n12_anymiddleware, rel: [uses-type] }, { id: n13_middlewareenvs, rel: [uses-type] }, { id: n14_middlewareinput, rel: [uses-type] }]
+    group: file_src_helper_handler_compose_handlers_ts
+  n16_composehandlers:
+    title: "function composeHandlers"
+    short_title: "composeHandlers"
+    emoji: "⚙️"
+    content: |
+      `src/helper/handler/compose-handlers.ts:50-92` · +43 −0
+
+      ````diff src/helper/handler/compose-handlers.ts
+      @@ -0,0 +49,44 @@ src/helper/handler/compose-handlers.ts
+      +
+      +/**
+      + * `composeHandlers()` makes one handler from middleware and a handler.
+      + * The app registers them one by one, so they run in the same way as `app.get(path, ...handlers)`.
+      + *
+      + * @experimental
+      + *
+      + * @example
+      + * ```ts
+      + * const handler = composeHandlers(auth, logger(), (c) => c.json({ user: c.var.user }))
+      + * app.get('/me', handler)
+      + * ```
+      + */
+      +// eslint-disable-next-line @typescript-eslint/no-explicit-any
+      +export const composeHandlers: ComposeHandlers<any, any> = (...handlers: H[]): any => {
+      +  if (handlers.length === 1) {
+      +    return handlers[0]
+      +  }
+      +  // Used only when it is called without the app.
+      +  // It handles an error as the app does, so the code after `await next()` runs
+      +  const composed = async (c: Context, next?: Next): Promise<Response> => {
+      +    const dispatch = async (i: number): Promise<void> => {
+      +      if (i === handlers.length) {
+      +        return next?.()
+      +      }
+      +      let res
+      +      try {
+      +        res = await handlers[i](c, () => dispatch(i + 1))
+      +      } catch (err) {
+      +        if (!c.errorHandler) {
+      +          throw err
+      +        }
+      +        c.error = toError(err)
+      +        res = await c.errorHandler(c.error, c)
+      +      }
+      +      if (res) {
+      +        c.res = res
+      +      }
+      +    }
+      +    await dispatch(0)
+      +    return c.res
+      +  }
+      +  return Object.assign(composed, { [HANDLER_PARTS]: handlers })
+      +}
+      ````
+    parents: [{ id: n5_context_errorhandler, rel: [uses-type] }, { id: n6_context_constructor, rel: [uses-type] }, { id: n8_handler_parts, rel: [uses] }, { id: n15_composehandlers, rel: [uses-type] }]
+    group: file_src_helper_handler_compose_handlers_ts
+  n17_compose:
+    title: "function compose"
+    short_title: "compose"
+    emoji: "⚙️"
+    content: |
+      `src/helper/handler/define-handler.ts:454-481 (removed)` · +0 −28
+
+      ```diff src/helper/handler/define-handler.ts
+      @@ -453,29 +451,0 @@ src/helper/handler/define-handler.ts
+      -
+      -/**
+      - * Runs the middleware (all but the last argument) around `run`,
+      - * so code after `await next()` runs after the handler.
+      - */
+      -const compose = (
+      -  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      -  args: any[],
+      -  run: (c: Context) => Promise<Response>
+      -): ((c: Context) => Promise<Response>) => {
+      -  const middleware: MiddlewareHandler[] = args.slice(0, -1)
+      -  if (!middleware.length) {
+      -    return run
+      -  }
+      -  return async (c) => {
+      -    const dispatch = async (i: number): Promise<void> => {
+      -      if (i === middleware.length) {
+      -        c.res = await run(c)
+      -        return
+      -      }
+      -      const res = await middleware[i](c, () => dispatch(i + 1))
+      -      if (res) {
+      -        c.res = res
+      -      }
+      -    }
+      -    await dispatch(0)
+      -    return c.res
+      -  }
+      -}
+      ```
+    parents: [{ id: n5_context_errorhandler, rel: [uses-type] }, { id: n6_context_constructor, rel: [uses-type] }]
+    group: file_src_helper_handler_define_handler_ts
+  n18_withrespond:
+    title: "function withRespond"
+    short_title: "withRespond"
+    emoji: "⚙️"
+    content: |
+      `src/helper/handler/define-handler.ts:433-451` · +12 −2
+
+      ```diff src/helper/handler/define-handler.ts
+      @@ -448,1 +437,4 @@ src/helper/handler/define-handler.ts
+      -  defaultRespond: Respond
+      +  defaultRespond: Respond,
+      +  // Readable from `app.routes`, e.g. by an OpenAPI generator.
+      +  // With middleware, the app registers the last part, so it has them too
+      +  validations?: { validations: unknown }
+      @@ -450,1 +442,8 @@ src/helper/handler/define-handler.ts
+      -  const build = (respond: Respond) => compose(args, async (c) => run(c, respond))
+      +  const build = (respond: Respond) =>
+      +    Object.assign(
+      +      composeHandlers(
+      +        ...args.slice(0, -1),
+      +        Object.assign(async (c: Context) => run(c, respond), validations)
+      +      ),
+      +      validations
+      +    )
+      ```
+    parents: [{ id: n5_context_errorhandler, rel: [uses-type] }, { id: n6_context_constructor, rel: [uses-type] }, { id: n16_composehandlers, rel: [calls] }, { id: n17_compose, rel: [calls] }]
+    group: file_src_helper_handler_define_handler_ts
+  n19_definehandler:
+    title: "variable defineHandler"
+    short_title: "defineHandler"
+    emoji: "📦"
+    content: |
+      `src/helper/handler/define-handler.ts:272-429` · +6 −9
+
+      ```diff src/helper/handler/define-handler.ts
+      @@ -427,9 +419,6 @@ src/helper/handler/define-handler.ts
+      -    // Readable from `app.routes`, e.g. by an OpenAPI generator
+      -    return Object.assign(
+      -      withRespond(
+      -        args,
+      -        run,
+      -        response
+      -          ? (c, value) => (value instanceof Response ? value : c.json(value as never))
+      -          : toResponse
+      -      ),
+      +    return withRespond(
+      +      args,
+      +      run,
+      +      response
+      +        ? (c, value) => (value instanceof Response ? value : c.json(value as never))
+      +        : toResponse,
+      ```
+    parents: [{ id: n18_withrespond, rel: [calls] }]
+    group: file_src_helper_handler_define_handler_ts
+  n20_definemiddleware:
+    title: "function defineMiddleware"
+    short_title: "defineMiddleware"
+    emoji: "⚙️"
+    content: |
+      `src/helper/handler/define-middleware.ts:3-25` · +23 −0
+
+      ````diff src/helper/handler/define-middleware.ts
+      @@ -0,0 +2,24 @@ src/helper/handler/define-middleware.ts
+      +
+      +/**
+      + * `defineMiddleware()` defines a middleware with the types.
+      + *
+      + * @see {@link https://hono.dev/docs/helpers/factory#definemiddleware}
+      + *
+      + * @example
+      + * ```ts
+      + * const auth = defineMiddleware<{ Variables: { user: User } }>(async (c, next) => {
+      + *   c.set('user', await getUser(c))
+      + *   await next()
+      + * })
+      + * ```
+      + */
+      +export const defineMiddleware = <
+      +  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      +  E extends Env = any,
+      +  P extends string = string,
+      +  I extends Input = {},
+      +  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      +  R extends HandlerResponse<any> | void = void,
+      +>(
+      +  middleware: MiddlewareHandler<E, P, I, R extends void ? Response : R>
+      +): MiddlewareHandler<E, P, I, R extends void ? Response : R> => middleware
+      ````
+    parents: []
+    group: file_src_helper_handler_define_middleware_ts
+  n21_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/helper/factory/index.ts:17-19` · +3 −4
+
+      ```diff src/helper/factory/index.ts
+      @@ -17,5 +17,3 @@ src/helper/factory/index.ts
+      -import { defineHandler } from './define-handler'
+      -import type { DefineHandler } from './define-handler'
+      -
+      -export { defineHandler }
+      -export type { StandardSchema, ValidationIssue, ValidationFailure } from './define-handler'
+      +import { defineHandler } from '../handler/define-handler'
+      +import type { DefineHandler } from '../handler/define-handler'
+      +import { defineMiddleware } from '../handler/define-middleware'
+      ```
+    parents: [{ id: n19_definehandler, rel: [imports, re-exports] }, { id: n20_definemiddleware, rel: [imports] }]
+    group: file_src_helper_factory_index_ts
+  n22_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/helper/handler/compose-handlers.ts:1-13` · +13 −0
+
+      ```diff src/helper/handler/compose-handlers.ts
+      @@ -0,0 +1,13 @@ src/helper/handler/compose-handlers.ts
+      +import { toError } from '../../compose'
+      +import type { Context } from '../../context'
+      +import type {
+      +  Env,
+      +  H,
+      +  Handler,
+      +  HandlerResponse,
+      +  Input,
+      +  IntersectNonAnyTypes,
+      +  MiddlewareHandler,
+      +  Next,
+      +} from '../../types'
+      +import { HANDLER_PARTS } from '../../utils/constants'
+      ```
+    parents: [{ id: n5_context_errorhandler, rel: [imports] }, { id: n6_context_constructor, rel: [imports] }, { id: n8_handler_parts, rel: [imports] }]
+    group: file_src_helper_handler_compose_handlers_ts
+  n23_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/helper/handler/define-handler.ts:17-18` · +2 −1
+
+      ```diff src/helper/handler/define-handler.ts
+      @@ -9,1 +8,0 @@ src/helper/handler/define-handler.ts
+      -  MiddlewareHandler,
+      @@ -17,0 +17,2 @@ src/helper/handler/define-handler.ts
+      +import { composeHandlers } from './compose-handlers'
+      +import type { AnyMiddleware, MiddlewareEnvs } from './compose-handlers'
+      ```
+    parents: [{ id: n12_anymiddleware, rel: [imports] }, { id: n13_middlewareenvs, rel: [imports] }, { id: n16_composehandlers, rel: [imports] }]
+    group: file_src_helper_handler_define_handler_ts
+  n24_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/helper/handler/define-middleware.ts:1` · +1 −0
+
+      ```diff src/helper/handler/define-middleware.ts
+      @@ -0,0 +1,1 @@ src/helper/handler/define-middleware.ts
+      +import type { Env, HandlerResponse, Input, MiddlewareHandler } from '../../types'
+      ```
+    parents: []
+    group: file_src_helper_handler_define_middleware_ts
+  n25_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/helper/handler/index.ts:6-14` · +9 −0
+
+      ```diff src/helper/handler/index.ts
+      @@ -0,0 +1,14 @@ src/helper/handler/index.ts
+      +/**
+      + * @module
+      + * Handler Helper for Hono.
+      + */
+      +
+      +export { defineHandler } from './define-handler'
+      +export { defineMiddleware } from './define-middleware'
+      +export { composeHandlers } from './compose-handlers'
+      +export type {
+      +  DefineHandler,
+      +  StandardSchema,
+      +  ValidationIssue,
+      +  ValidationFailure,
+      +} from './define-handler'
+      ```
+    parents: []
+    group: file_src_helper_handler_index_ts
+  n26_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `src/hono-base.ts:28` · +1 −1
+
+      ```diff src/hono-base.ts
+      @@ -28,1 +28,1 @@ src/hono-base.ts
+      -import { COMPOSED_HANDLER } from './utils/constants'
+      +import { COMPOSED_HANDLER, HANDLER_PARTS } from './utils/constants'
+      ```
+    parents: [{ id: n8_handler_parts, rel: [imports] }]
+    group: file_src_hono_base_ts
+  n27_composehandlers:
+    title: "describe(\"composeHandlers\")"
+    short_title: "composeHandlers"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/compose-handlers.test.ts:10-194` · +165 −0
+
+      ```diff src/helper/handler/compose-handlers.test.ts
+      @@ -0,0 +9,186 @@ src/helper/handler/compose-handlers.test.ts
+      +
+      +describe('composeHandlers', () => {
+      +  const order: string[] = []
+      +  const auth = defineMiddleware<{ Variables: { user: string } }>(async (c, next) => {
+      +    order.push('auth:before')
+      +    c.set('user', 'u1')
+      +    await next()
+      +    order.push(`auth:after:${c.res.status}`)
+      +    c.header('X-After', 'yes')
+      +  })
+      +  const count = defineMiddleware<{ Variables: { count: number } }>(async (c, next) => {
+      +    order.push('count')
+      +    c.set('count', 1)
+      +    await next()
+      +  })
+      +  beforeEach(() => {
+      +    order.length = 0
+      +  })
+      +
+      +  it('Should run the middleware and the handler in order', async () => {
+      +    const handler = composeHandlers(auth, count, (c) => {
+      +      expectTypeOf(c.var.user).toEqualTypeOf<string>()
+      +      expectTypeOf(c.var.count).toEqualTypeOf<number>()
+      +      order.push('handler')
+      +      return c.json({ user: c.var.user, count: c.var.count })
+      +    })
+      +    const app = new Hono().get('/', handler)
+      +    const res = await app.request('/')
+      +    expect(await res.json()).toEqual({ user: 'u1', count: 1 })
+      +    expect(res.headers.get('X-After')).toBe('yes')
+      +    expect(order).toEqual(['auth:before', 'count', 'handler', 'auth:after:200'])
+      +  })
+      +
+      +  it('Should be registered one by one', () => {
+      +    const handler = (c: { text: (s: string) => Response }) => c.text('hi')
+      +    const app = new Hono().get('/', composeHandlers(auth, count, handler))
+      +    expect(app.routes.map((r) => r.handler)).toEqual([auth, count, handler])
+      +  })
+      +
+      +  it('Should return the handler as it is when it is the only one', () => {
+      +    const handler = () => new Response('hi')
+      +    expect(composeHandlers(handler)).toBe(handler)
+      +  })
+      +
+      +  it('Should run the code after next() when the handler throws', async () => {
+      +    const app = new Hono().get(
+      +      '/',
+      +      composeHandlers(auth, () => {
+      +        throw new Error('boom')
+      +      })
+      +    )
+      +    app.onError((_e, c) => c.text('handled', 500))
+      +    const res = await app.request('/')
+      +    expect(await res.text()).toBe('handled')
+      +    expect(res.headers.get('X-After')).toBe('yes')
+      +    expect(order).toEqual(['auth:before', 'auth:after:500'])
+      +  })
+      +
+      +  it('Should compose only middleware', async () => {
+      +    const both = composeHandlers(auth, count)
+      +    const app = new Hono().use(both).get('/', (c) => c.text('hi'))
+      +    const res = await app.request('/')
+      +    expect(await res.text()).toBe('hi')
+      +    expect(order).toEqual(['auth:before', 'count', 'auth:after:200'])
+      +  })
+      +
+      +  it('Should work when it is called without an app', async () => {
+      +    const handler = composeHandlers(auth, (c) => c.text(c.var.user))
+      +    const app = new Hono().get('/', (c, next) => handler(c as never, next))
+      +    const res = await app.request('/')
+      +    expect(await res.text()).toBe('u1')
+      +    expect(res.headers.get('X-After')).toBe('yes')
+      +  })
+      +
+      +  it('Should call the next handler when only middleware are called without an app', async () => {
+      +    const both = composeHandlers(auth, count)
+      +    const app = new Hono()
+      +      .use((c, next) => both(c as never, next))
+      +      .get('/', (c) => {
+      +        order.push('handler')
+      +        return c.text('ok')
+      +      })
+      +    const res = await app.request('/')
+      +    expect(res.status).toBe(200)
+      +    expect(await res.text()).toBe('ok')
+      +    expect(res.headers.get('X-After')).toBe('yes')
+      +    expect(order).toEqual(['auth:before', 'count', 'handler', 'auth:after:200'])
+      +  })
+      +
+      +  describe('Error handling when it is called without an app', () => {
+      +    const boom = composeHandlers(auth, () => {
+      +      throw new Error('boom')
+      +    })
+      +
+      +    it('Should run the code after next() when the handler throws', async () => {
+      +      const app = new Hono().get('/', (c, next) => boom(c as never, next))
+      +      app.onError((e, c) => c.text(`root: ${e.message}`, 500))
+      +      const res = await app.request('/')
+      +      expect(res.status).toBe(500)
+      +      expect(await res.text()).toBe('root: boom')
+      +      expect(res.headers.get('X-After')).toBe('yes')
+      +      expect(order).toEqual(['auth:before', 'auth:after:500'])
+      +    })
+      +
+      +    it('Should throw when the Context does not have the error handler', async () => {
+      +      const c = new Context(new Request('http://localhost/'))
+      +      await expect(boom(c as never, async () => {})).rejects.toThrow('boom')
+      +      expect(order).toEqual(['auth:before'])
+      +    })
+      +
+      +    it('Should use the error handler of the sub app', async () => {
+      +      const sub = new Hono().get('/', (c, next) => boom(c as never, next))
+      +      sub.onError((e, c) => c.text(`sub: ${e.message}`, 500))
+      +      const app = new Hono()
+      +      app.onError((e, c) => c.text(`root: ${e.message}`, 500))
+      +      app.route('/sub', sub)
+      +      app.get('/', (c, next) => boom(c as never, next))
+      +
+      +      let res = await app.request('/sub')
+      +      expect(await res.text()).toBe('sub: boom')
+      +      expect(res.headers.get('X-After')).toBe('yes')
+      +
+      +      res = await app.request('/')
+      +      expect(await res.text()).toBe('root: boom')
+      +    })
+      +
+      +    it('Should use the error handler of the nested sub app', async () => {
+      +      const inner = new Hono().get('/', (c, next) => boom(c as never, next))
+      +      inner.onError((e, c) => c.text(`inner: ${e.message}`, 500))
+      +      const sub = new Hono()
+      +      sub.onError((e, c) => c.text(`sub: ${e.message}`, 500))
+      +      sub.route('/inner', inner)
+      +      const app = new Hono().route('/sub', sub)
+      +
+      +      const res = await app.request('/sub/inner')
+      +      expect(await res.text()).toBe('inner: boom')
+      +    })
+      +
+      +    it('Should use the error handler of the sub app whose middleware is around it', async () => {
+      +      const sub = new Hono().use(async (_c, next) => {
+      +        await next()
+      +      })
+      +      sub.onError((e, c) => c.text(`sub: ${e.message}`, 500))
+      +      const app = new Hono()
+      +      app.onError((e, c) => c.text(`root: ${e.message}`, 500))
+      +      app.route('/', sub)
+      +      app.get('/', (c, next) => boom(c as never, next))
+      +
+      +      const res = await app.request('/')
+      +      expect(await res.text()).toBe('sub: boom')
+      +    })
+      +
+      +    it('Should not use the error handler of the sub app that it has left', async () => {
+      +      const inner = new Hono().get('/', (c) => c.text('inner'))
+      +      inner.onError((e, c) => c.text(`inner: ${e.message}`, 500))
+      +      const sub = new Hono().use(async (c, next) => {
+      +        await next()
+      +        return boom(c as never, next)
+      +      })
+      +      sub.onError((e, c) => c.text(`sub: ${e.message}`, 500))
+      +      const app = new Hono()
+      +      app.onError((e, c) => c.text(`root: ${e.message}`, 500))
+      +      app.route('/', sub)
+      +      app.route('/', inner)
+      +
+      +      const res = await app.request('/')
+      +      expect(await res.text()).toBe('sub: boom')
+      +    })
+      +  })
+      +
+      +  it('Should keep the types for the client', () => {
+      +    const query = validator('query', () => ({ page: '1' }))
+      +    const handler = composeHandlers(auth, query, (c) =>
+      +      c.json({ page: c.req.valid('query').page, user: c.var.user })
+      +    )
+      +    const app = new Hono().get('/posts', handler)
+      +    const client = hc<typeof app>('http://localhost')
+      +    expectTypeOf<Parameters<typeof client.posts.$get>[0]>().toEqualTypeOf<{
+      +      query: { page: string | string[] }
+      +    }>()
+      +    expectTypeOf<InferResponseType<typeof client.posts.$get>>().toEqualTypeOf<{
+      +      page: string
+      +      user: string
+      +    }>()
+      +  })
+      +})
+      ```
+    parents: [{ id: n5_context_errorhandler, rel: [tests, calls] }, { id: n6_context_constructor, rel: [tests, calls] }, { id: n16_composehandlers, rel: [tests, calls] }, { id: n20_definemiddleware, rel: [tests, calls] }]
+    group: file_src_helper_handler_compose_handlers_test_ts
+  n28_errors:
+    title: "describe(\"defineHandler\") › describe(\"middleware\") › describe(\"errors\")"
+    short_title: "errors"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/define-handler.test.ts:662-724` · +59 −0
+
+      ```diff src/helper/handler/define-handler.test.ts
+      @@ -659,0 +661,64 @@ src/helper/handler/define-handler.test.ts
+      +
+      +    describe('errors', () => {
+      +      const seen: { status: number; error: string | undefined }[] = []
+      +      const after = defineMiddleware(async (c, next) => {
+      +        await next()
+      +        seen.push({ status: c.res.status, error: c.error?.message })
+      +        c.header('X-After', 'yes')
+      +      })
+      +      const boom = () => {
+      +        throw new Error('boom')
+      +      }
+      +      beforeEach(() => {
+      +        seen.length = 0
+      +      })
+      +
+      +      it('Should run the code after next() when the handler throws, as app.get() does', async () => {
+      +        for (const app of [
+      +          new Hono().get('/', after, boom),
+      +          new Hono().get('/', defineHandler(after, boom)),
+      +          new Hono().get('/', defineHandler({})(after, boom)),
+      +        ]) {
+      +          const onError = vi.fn((_e: Error, c: Context) => c.text('handled', 500))
+      +          app.onError(onError)
+      +          seen.length = 0
+      +          const res = await app.request('/')
+      +          expect(res.status).toBe(500)
+      +          expect(await res.text()).toBe('handled')
+      +          expect(res.headers.get('X-After')).toBe('yes')
+      +          expect(seen).toEqual([{ status: 500, error: 'boom' }])
+      +          expect(onError).toHaveBeenCalledTimes(1)
+      +        }
+      +      })
+      +
+      +      it('Should run it when the request validation fails', async () => {
+      +        const app = new Hono().get(
+      +          '/',
+      +          defineHandler({ query: z.object({ n: z.string() }) })(after, () => ({ ok: true }))
+      +        )
+      +        const res = await app.request('/')
+      +        expect(res.status).toBe(400)
+      +        expect(res.headers.get('X-After')).toBe('yes')
+      +        expect(seen).toEqual([{ status: 400, error: expect.any(String) }])
+      +      })
+      +
+      +      it('Should run it when a middleware after it throws', async () => {
+      +        const deny = defineMiddleware(async () => {
+      +          throw new Error('deny')
+      +        })
+      +        const app = new Hono().get('/', defineHandler(after, deny, boom))
+      +        const res = await app.request('/')
+      +        expect(res.status).toBe(500)
+      +        expect(seen).toEqual([{ status: 500, error: 'deny' }])
+      +      })
+      +
+      +      it('Should use onError of a sub app', async () => {
+      +        const sub = new Hono().get('/', defineHandler(after, boom))
+      +        sub.onError((_e, c) => c.text('sub', 500))
+      +        const app = new Hono().route('/sub', sub)
+      +        app.onError((_e, c) => c.text('root', 500))
+      +        const res = await app.request('/sub')
+      +        expect(await res.text()).toBe('sub')
+      +        expect(res.headers.get('X-After')).toBe('yes')
+      +      })
+      +    })
+      ```
+    parents: [{ id: n5_context_errorhandler, rel: [tests, uses-type] }, { id: n6_context_constructor, rel: [tests, uses-type] }, { id: n19_definehandler, rel: [tests, calls] }, { id: n20_definemiddleware, rel: [tests, calls] }]
+    group: file_src_helper_handler_define_handler_test_ts
+  n29_should_keep_validations_readable:
+    title: "describe(\"defineHandler\") › describe(\"middleware\") › it(\"Should keep `validations` readable from app.routes\")"
+    short_title: "Should keep `validations` readable from app.routes"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/define-handler.test.ts:726-736` · +11 −0
+
+      ```diff src/helper/handler/define-handler.test.ts
+      @@ -659,0 +725,12 @@ src/helper/handler/define-handler.test.ts
+      +
+      +    it('Should keep `validations` readable from app.routes', () => {
+      +      const options = { query: z.object({ n: z.string() }) }
+      +      const app = new Hono().get(
+      +        '/',
+      +        defineHandler(options)(requireAuth, () => ({ ok: true }))
+      +      )
+      +      expect(app.routes.map((r) => (r.handler as { validations?: unknown }).validations)).toEqual([
+      +        undefined,
+      +        options,
+      +      ])
+      +    })
+      ```
+    parents: [{ id: n19_definehandler, rel: [tests, calls] }]
+    group: file_src_helper_handler_define_handler_test_ts
+  n30_should_keep_validations_on_the_h:
+    title: "describe(\"defineHandler\") › describe(\"middleware\") › it(\"Should keep `validations` on the handler from `re…\")"
+    short_title: "Should keep `validations` on the handler from `re…"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/define-handler.test.ts:738-748` · +11 −0
+
+      ```diff src/helper/handler/define-handler.test.ts
+      @@ -659,0 +737,12 @@ src/helper/handler/define-handler.test.ts
+      +
+      +    it('Should keep `validations` on the handler from `respondWith()`', () => {
+      +      const options = { query: z.object({ n: z.string() }) }
+      +      const loader = defineHandler(options)(requireAuth, () => ({ ok: true }))
+      +      const page = loader.respondWith((c, value) => c.json(value))
+      +      expect((page as { validations?: unknown }).validations).toBe(options)
+      +      const app = new Hono().get('/', page)
+      +      expect(app.routes.map((r) => (r.handler as { validations?: unknown }).validations)).toEqual([
+      +        undefined,
+      +        options,
+      +      ])
+      +    })
+      ```
+    parents: [{ id: n19_definehandler, rel: [tests, calls] }]
+    group: file_src_helper_handler_define_handler_test_ts
+  n31_should_work_when_it_is_called_wi:
+    title: "describe(\"defineHandler\") › describe(\"middleware\") › it(\"Should work when it is called without an app\")"
+    short_title: "Should work when it is called without an app"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/define-handler.test.ts:750-754` · +5 −0
+
+      ```diff src/helper/handler/define-handler.test.ts
+      @@ -659,0 +749,6 @@ src/helper/handler/define-handler.test.ts
+      +
+      +    it('Should work when it is called without an app', async () => {
+      +      const handler = defineHandler(requireAuth, (c) => ({ id: c.get('userId') }))
+      +      const app = new Hono().get('/', (c, next) => handler(c as never, next))
+      +      expect(await (await app.request('/')).json()).toEqual({ id: 'u1' })
+      +    })
+      ```
+    parents: [{ id: n19_definehandler, rel: [tests, calls] }]
+    group: file_src_helper_handler_define_handler_test_ts
+  n32_hono_handler:
+    title: "describe(\"hono/handler\")"
+    short_title: "hono/handler"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/index.test.ts:5-24` · +19 −0
+
+      ```diff src/helper/handler/index.test.ts
+      @@ -0,0 +4,21 @@ src/helper/handler/index.test.ts
+      +
+      +describe('hono/handler', () => {
+      +  it('Should define a handler with middleware', async () => {
+      +    const auth = defineMiddleware<{ Variables: { user: string } }>(async (c, next) => {
+      +      c.set('user', 'u1')
+      +      await next()
+      +    })
+      +    const app = new Hono().get(
+      +      '/',
+      +      composeHandlers(
+      +        auth,
+      +        defineHandler((c) => ({ user: c.var.user }))
+      +      )
+      +    )
+      +    expect(await (await app.request('/')).json()).toEqual({ user: 'u1' })
+      +  })
+      +
+      +  it('Should not be exported from hono/factory', () => {
+      +    expect(Object.keys(factory).sort()).toEqual(['Factory', 'createFactory', 'createMiddleware'])
+      +  })
+      +})
+      ```
+    parents: [{ id: n16_composehandlers, rel: [tests, calls] }, { id: n19_definehandler, rel: [tests, calls] }, { id: n20_definemiddleware, rel: [tests, calls] }]
+    group: file_src_helper_handler_index_test_ts
+  n33_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/compose-handlers.test.ts:1-8` · +8 −0
+
+      ```diff src/helper/handler/compose-handlers.test.ts
+      @@ -0,0 +1,8 @@ src/helper/handler/compose-handlers.test.ts
+      +import { expectTypeOf } from 'vitest'
+      +import { hc } from '../../client'
+      +import type { InferResponseType } from '../../client'
+      +import { Context } from '../../context'
+      +import { Hono } from '../../hono'
+      +import { validator } from '../../validator'
+      +import { composeHandlers } from './compose-handlers'
+      +import { defineMiddleware } from './define-middleware'
+      ```
+    parents: [{ id: n5_context_errorhandler, rel: [tests, imports] }, { id: n6_context_constructor, rel: [tests, imports] }, { id: n16_composehandlers, rel: [tests, imports] }, { id: n20_definemiddleware, rel: [tests, imports] }]
+    group: file_src_helper_handler_compose_handlers_test_ts
+  n34_definemiddleware:
+    title: "function defineMiddleware"
+    short_title: "defineMiddleware"
+    emoji: "⚙️"
+    content: |
+      `src/helper/factory/index.ts:385-405 (removed)` · +0 −20
+
+      ````diff src/helper/factory/index.ts
+      @@ -386,20 +383,0 @@ src/helper/factory/index.ts
+      - * `defineMiddleware()` defines a middleware with the types.
+      - *
+      - * @see {@link https://hono.dev/docs/helpers/factory#definemiddleware}
+      - *
+      - * @example
+      - * ```ts
+      - * const auth = defineMiddleware<{ Variables: { user: User } }>(async (c, next) => {
+      - *   c.set('user', await getUser(c))
+      - *   await next()
+      - * })
+      - * ```
+      - */
+      -export const defineMiddleware = <
+      -  E extends Env = any,
+      -  P extends string = string,
+      -  I extends Input = {},
+      -  R extends HandlerResponse<any> | void = void,
+      ->(
+      -  middleware: MiddlewareHandler<E, P, I, R extends void ? Response : R>
+      -): MiddlewareHandler<E, P, I, R extends void ? Response : R> => middleware
+      ````
+    parents: []
+    group: file_src_helper_factory_index_ts
+  n35_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/define-handler.test.ts:9-13` · +2 −1
+
+      ```diff src/helper/handler/define-handler.test.ts
+      @@ -3,1 +2,0 @@ src/helper/handler/define-handler.test.ts
+      -import { createFactory, defineMiddleware } from '.'
+      @@ -9,0 +9,1 @@ src/helper/handler/define-handler.test.ts
+      +import { createFactory } from '../factory'
+      @@ -12,0 +13,1 @@ src/helper/handler/define-handler.test.ts
+      +import { defineMiddleware } from './define-middleware'
+      ```
+    parents: [{ id: n20_definemiddleware, rel: [tests, imports] }, { id: n34_definemiddleware, rel: [tests, imports] }]
+    group: file_src_helper_handler_define_handler_test_ts
+  n36_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "🧪"
+    content: |
+      `src/helper/handler/index.test.ts:1-3` · +3 −0
+
+      ```diff src/helper/handler/index.test.ts
+      @@ -0,0 +1,3 @@ src/helper/handler/index.test.ts
+      +import { composeHandlers, defineHandler, defineMiddleware } from '.'
+      +import { Hono } from '../../hono'
+      +import * as factory from '../factory'
+      ```
+    parents: [{ id: n16_composehandlers, rel: [tests, imports] }, { id: n19_definehandler, rel: [tests, imports] }, { id: n20_definemiddleware, rel: [tests, imports] }]
+    group: file_src_helper_handler_index_test_ts
+  n37_jsr_json:
+    title: "jsr.json"
+    short_title: "jsr.json"
+    emoji: "📄"
+    content: |
+      `jsr.json` · +1 −0
+
+      ```diff jsr.json
+      @@ -69,0 +70,1 @@ jsr.json
+      +    "./handler": "./src/helper/handler/index.ts",
+      ```
+    parents: []
+    group: dir_root
+  n38_package_json:
+    title: "package.json"
+    short_title: "package.json"
+    emoji: "📄"
+    content: |
+      `package.json` · +4 −0
+
+      ```diff package.json
+      @@ -291,0 +292,4 @@ package.json
+      +    "./handler": {
+      +      "types": "./dist/helper/handler/index.d.ts",
+      +      "default": "./dist/helper/handler/index.js"
+      +    },
+      ```
+    parents: []
+    group: dir_root

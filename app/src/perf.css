@@ -1,0 +1,88 @@
+/* What the cheap tier takes away (see perf.ts).
+ *
+ * Every rule here is ornament with a per-frame cost, and every one of them is paid on the
+ * compositor or the GPU on exactly the devices that have least of both:
+ *
+ *   - backdrop-filter is the single most expensive thing the app asks for. Each blurred
+ *     surface makes the browser sample what is behind it and re-blur on every frame that
+ *     anything underneath moves — and on the map, something underneath is ALWAYS moving.
+ *     The panels keep their translucency; they just stop blurring what shows through.
+ *   - drop-shadow() on an SVG node is a filter region per node, rasterised per frame while
+ *     the camera moves. The selected node keeps its heavy black ring, which is what
+ *     actually marks it; only the soft shadow behind it goes.
+ *   - opacity/fill-opacity transitions on map geometry mean a compositor animation per
+ *     path, hundreds at a time, at the exact moment the main thread is busiest.
+ *
+ * Nothing here hides content or disables an interaction. Turned on by `perf-lite` on
+ * <html>, which perf.ts sets before the first paint. */
+
+/* Panels, sheets, bars, dialog scrims — the whole blurred set, in one place, because the
+ * property is the cost and it does not matter which surface asks for it. */
+html.perf-lite * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* The tour transport dock is the one exception. It is small (a band roughly 300x60 across
+ * the card's bottom edge — see the phone size ladder in MapDetails.css) and only ever on
+ * screen for a few seconds — while a tour plays or the reader is mid-scroll (see
+ * `condensed`/`scrolling` in MapDetails.tsx) — so its blur is a brief compositor cost
+ * rather than a continuous one the way the map's own chrome would be. It also has more
+ * riding on the frost than the others: it is a bare capsule sitting directly on top of
+ * scrolling prose, and without the blur there is nothing telling "control" apart from
+ * "text going past underneath it". */
+html.perf-lite .map-transport {
+  backdrop-filter: blur(11px) !important;
+  -webkit-backdrop-filter: blur(11px) !important;
+}
+
+/* Softer surfaces need to stay legible now that nothing behind them is blurred out: an
+ * 80%-opaque bar over a blur reads as frosted glass, and over sharp terrain it reads as a
+ * smear. These push the app's translucent chrome to nearly solid. */
+html.perf-lite .map-topbar,
+html.perf-lite .map-controls,
+html.perf-lite .gv-toolbar,
+html.perf-lite .gv-legend {
+  background: var(--surface-1, #fff);
+}
+
+/* Node elevation. The ring stays; the shadow goes. */
+html.perf-lite .map-node-core,
+html.perf-lite .gv-node-core,
+html.perf-lite .map-node--selected .map-node-core,
+html.perf-lite .gv-node.selected .gv-node-core,
+html.perf-lite .gv-node.current .gv-node-core,
+html.perf-lite [class*="amb-elevation"] {
+  filter: none !important;
+}
+
+/* Per-path animation on the map's geometry and labels. The values still change — a region
+ * still fades as its nodes arrive — they just arrive at the new value on the frame the
+ * camera decided it, instead of each path running its own 250ms tween. */
+html.perf-lite .map-blob *,
+html.perf-lite .map-labels *,
+html.perf-lite .map-node,
+html.perf-lite .map-edge,
+html.perf-lite .map-group-blob {
+  transition: none !important;
+}
+
+/* The map's second grid pitch is pure texture — deliberately at the floor of visibility,
+ * by its own comment — and it is a second full-viewport pattern fill on every frame. The
+ * minor pitch alone still reads as ground. */
+html.perf-lite .map-ground--major {
+  display: none;
+}
+
+/* SVG text rendering: let the browser skip the sub-pixel work on labels that are moving
+ * under a camera anyway. */
+html.perf-lite .map-labels text {
+  text-rendering: optimizeSpeed;
+}
+
+/* The grid is two viewport-sized rectangles filled with a rotated pattern, re-tiled by the
+ * rasteriser on every frame the camera moves. Anti-aliasing a hairline at 4% opacity buys
+ * nothing you can see, and it is being paid for the whole screen, every frame. */
+html.perf-lite .map-grid-line {
+  shape-rendering: optimizeSpeed;
+}

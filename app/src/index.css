@@ -1,0 +1,157 @@
+:root {
+  --bg-color: #f4f4f5;
+  --panel-bg: #ffffff;
+  /* Unified chrome surface (sidebar, header, pane margins). */
+  --chrome-bg: #fafafa;
+  --text-primary: #18181b;
+  --text-muted: #71717a;
+  --border-color: #e4e4e7;
+  --border-med: #d4d4d8;
+  --accent-color: #a1a1aa;
+  --brand-color: #000000;
+  /* Reading accent — the one hue in an otherwise greyscale product. Carries node
+     links, list marks and the reading column's position marks. */
+  --accent-ink: #3e4c6d;
+  --accent-ink-soft: rgba(62, 76, 109, 0.25);
+
+  /* One sans for all text; headlines differ by weight and tracking, not by face. */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", monospace;
+  
+  --transition-fast: 0.15s ease;
+  --transition-med: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Spacing scale (4px base grid) */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+
+  /* Type scale */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.5rem;     /* 24px */
+  --text-2xl: 2rem;      /* 32px */
+  --text-3xl: 2.5rem;    /* 40px */
+  --text-4xl: 3rem;      /* 48px */
+
+  /* Border radii */
+  --radius-sm: 0.375rem; /* 6px */
+  --radius-md: 0.5rem;   /* 8px */
+  --radius-lg: 0.75rem;  /* 12px */
+  --radius-xl: 1rem;     /* 16px */
+  --radius-2xl: 1.5rem;  /* 24px */
+  --radius-full: 9999px;
+
+
+  /* Ambient CSS Lighting: light-y at the top */
+  --amb-light-x: 0;
+  --amb-light-y: -1;
+  --amb-fill-light-intensity: 0.8;
+}
+
+/* Light direction: top */
+.amb-light-t,
+.amb-light-top {
+  --amb-light-x: 0;
+  --amb-light-y: -1;
+}
+
+/* Ambient elevation aliases and shadow rules */
+.elevation-0, .amb-elevation-0 {
+  --amb-elevation: 0;
+  box-shadow: none;
+}
+
+.elevation-1, .amb-elevation-1 {
+  --amb-elevation: 1;
+}
+
+.elevation-2, .amb-elevation-2 {
+  --amb-elevation: 2;
+}
+
+.elevation-3, .amb-elevation-3 {
+  --amb-elevation: 3;
+}
+
+/* Ambient shadow mapping: any element using ambient elevation classes */
+.elevation-1,
+.elevation-2,
+.elevation-3,
+.amb-elevation-1,
+.amb-elevation-2,
+.amb-elevation-3 {
+  box-shadow: hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 0% / calc((var(--amb-key-light-intensity, 0.9) - var(--amb-fill-light-intensity, 0.7))))
+    calc(var(--amb-light-x, 0) * var(--amb-elevation) * -8px)
+    calc(var(--amb-light-y, -1) * var(--amb-elevation) * -8px)
+    calc(var(--amb-elevation) * 8px)
+    calc(var(--amb-elevation) * -4px),
+  /* ambientcss's own chamfer bands, restated so `.amb-chamfer` still does something
+     here. Those bands live inside `.ambient`'s box-shadow, and box-shadow is a single
+     property — the cast shadow above replaces that whole list for anything also carrying
+     an elevation class, which is every ambient surface in the app, so the bands were
+     being dropped on the floor. Their alpha is gated on `--amb-chamfer`, which is 0
+     everywhere ambientcss hasn't been asked for the treatment: for every surface but a
+     `.amb-chamfer` one these two layers compute to fully transparent and the shadow
+     looks exactly as it did. Every variable carries a fallback (`.ambient` is what
+     defines `--_amb-chamfer-w`, and not every elevated element has it) because one
+     missing custom property would invalidate the whole declaration, cast shadow
+     included. The numbers are the package's, not ours — keep them in step with it. */
+    inset calc(var(--amb-light-x, 0) * var(--_amb-chamfer-w, 0) * -1px)
+    calc(var(--amb-light-y, -1) * var(--_amb-chamfer-w, 0) * -1px) 0 0
+    hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 100% / calc(var(--amb-chamfer, 0) * max(0, min(var(--amb-thickness, 0), 1)) * (var(--amb-key-light-intensity, 0.9) * 1.57 + var(--amb-fill-light-intensity, 0.7) * 0.85 - 1.03))),
+    inset calc(var(--amb-light-x, 0) * var(--_amb-chamfer-w, 0) * 1px)
+    calc(var(--amb-light-y, -1) * var(--_amb-chamfer-w, 0) * 1px) 0 0
+    hsl(var(--amb-light-hue, 234) var(--amb-light-saturation, 15%) 0% / calc(var(--amb-chamfer, 0) * max(0, min(var(--amb-thickness, 0), 1)) * ((var(--amb-key-light-intensity, 0.9) - var(--amb-fill-light-intensity, 0.7)) * 0.19 + 0.24)));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root,
+.amb-light-t,
+.amb-light-top {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  font-weight: 400;
+  color: var(--text-primary);
+  background-color: var(--bg-color);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  background-image: radial-gradient(circle at 50% 0%, #ffffff 0%, #f4f4f5 100%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--text-primary);
+  color: #fff;
+}
+
+.header-btn:disabled {
+  opacity: 0.15;
+  cursor: not-allowed;
+}

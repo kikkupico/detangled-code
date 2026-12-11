@@ -1,0 +1,513 @@
+.details-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--chrome-bg);
+  width: 100%;
+  position: relative;
+  scroll-behavior: smooth;
+}
+
+/* ── The reading column ────────────────────────────────────────────────────────
+   The text view is set as an essay: the node's emoji leads its title, so nothing
+   but air separates one section from the next. */
+
+/* Parent / child rows. Behind a word — "From" above the section, "Leads to" below. */
+.node-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  font-family: var(--font-sans);
+}
+
+.node-nav-label {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.node-nav--down {
+  margin-top: var(--space-6);
+}
+
+.node-link {
+  background: none;
+  border: none;
+  padding: 0 0 1px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--accent-ink);
+  border-bottom: 1px solid var(--accent-ink-soft);
+  white-space: nowrap;
+  transition: border-color var(--transition-fast);
+}
+
+.node-link:hover {
+  border-bottom-color: var(--accent-ink);
+}
+
+.node-link--off-tour {
+  opacity: 0.5;
+  font-style: italic;
+}
+
+.node-link--off-tour:hover {
+  opacity: 1;
+}
+
+.node-section {
+  width: 100%;
+  /* Wide enough that a diff line of 80 columns fits without scrolling (see PANEL_MAX in
+     MapView.tsx). */
+  max-width: 800px;
+  padding: var(--space-12) var(--space-6) 0;
+}
+
+.node-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.node-body {
+  min-width: 0;
+}
+
+/* Which group this section sits in — left-aligned with the rest of the column. */
+.node-eyebrow {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Each ancestor is a link to its own section, so the breadcrumb navigates as well as
+   locates. Kept at the eyebrow's weight — this is a label that happens to be clickable,
+   not a row of buttons. */
+.node-crumb-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.node-crumb {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.node-crumb:hover {
+  color: var(--accent-ink);
+}
+
+/* Outer groups that didn't fit. Wider tap target than the glyph, since it is the one
+   crumb whose label gives no clue what it leads to (its title attribute does). */
+.node-crumb--more {
+  padding: 0 2px;
+  letter-spacing: 0;
+}
+
+.node-crumb-sep {
+  color: var(--accent-ink-soft);
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+/* Room below the last section so it can still scroll to the top of the column. It is a
+   sibling, not padding on the section: the reading position is decided by which section
+   covers the most of the viewport, and half a screen of padding would make the last one
+   win that contest from halfway up the page. */
+.details-tail {
+  flex: 0 0 50dvh;
+  width: 100%;
+}
+
+.node-title {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: clamp(26px, 4.5cqw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.14;
+  text-wrap: balance;
+  transition: font-size var(--transition-med);
+}
+
+.node-emoji {
+  margin-right: var(--space-3);
+  display: inline-block;
+  transform-origin: center;
+  transition: transform var(--transition-med);
+}
+
+.node-section:hover .node-title .node-emoji {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* Prose. At a real reading size, and in --text-primary: the
+   sentences are the thing being read, so they are not the palest thing on screen. */
+.node-content {
+  width: 100%;
+  flex-shrink: 0;
+  margin-top: var(--space-5);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: clamp(var(--text-lg), 2.5cqw, 19.5px);
+  line-height: 1.62;
+  text-wrap: pretty;
+  transition: font-size var(--transition-med);
+  font-weight: 400;
+}
+
+.node-content :where(p, ul, ol, blockquote, pre, h1, h2, h3) {
+  margin: 0;
+}
+
+.node-content > * + * {
+  margin-top: 1.05em;
+}
+
+/* A node's content usually opens with its own heading, which used to land directly
+   under the title as a second, competing headline. As a standfirst it reads as the
+   section's opening breath instead. Later headings stay headings. */
+.node-content > :is(h1, h2, h3):first-child {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.05em;
+  line-height: 1.45;
+  color: var(--text-muted);
+  margin-bottom: 1.05em;
+}
+
+.node-content :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin-top: 1.6em;
+}
+
+.node-content h1 { font-size: 1.35em; }
+.node-content h2 { font-size: 1.2em; }
+.node-content h3 { font-size: 1.08em; }
+
+.node-content ul,
+.node-content ol {
+  padding-left: 1.3em;
+}
+
+.node-content ul {
+  list-style: none;
+}
+
+.node-content li {
+  position: relative;
+  padding-left: 0.15em;
+}
+
+.node-content li + li {
+  margin-top: 0.42em;
+}
+
+.node-content ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.1em;
+  top: 0.82em;
+  width: 6px;
+  height: 1px;
+  background: var(--accent-ink-soft);
+}
+
+.node-content ol > li::marker {
+  color: var(--accent-ink);
+  font-size: 0.85em;
+}
+
+.node-content code {
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  background: var(--bg-color);
+  padding: 0.14em 0.38em;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.node-content pre {
+  background: var(--bg-color);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  overflow-x: auto;
+}
+
+.node-content pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  /* Fixed rather than a share of the prose, which grows with the column: the column is
+     as wide as it is so that 80 columns of code fit (see PANEL_MAX in MapView.tsx), and
+     code that grew with it would never fit. 14.4px is what 0.8em always came to below
+     the widest columns. */
+  font-size: 14.4px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.node-content blockquote {
+  padding-left: 1.2em;
+  border-left: 1px solid var(--accent-ink-soft);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.node-content strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.node-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+.node-content hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: var(--space-8) 0;
+}
+
+/* In-content links to other nodes (rendered as buttons by NodePane) */
+.node-content a,
+.node-content-link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-ink-soft);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.node-content-link {
+  /* reset the underlying <button> so it reads as inline text */
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  display: inline;
+}
+
+.node-content a:hover,
+.node-content-link:hover {
+  text-decoration-color: var(--accent-ink);
+}
+
+.node-content-link--broken {
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* ── Editor mode: inline editing affordances (editable=true only) ──────────────── */
+
+/* Subtle-but-always-visible pencil (no hover-only affordances — must work on touch). */
+.node-edit-pencil {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-color);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  opacity: 0.65;
+  vertical-align: middle;
+}
+.node-edit-pencil:hover { opacity: 1; color: var(--accent-color); border-color: var(--accent-color); }
+.node-content-pencil { display: inline-flex; align-items: center; gap: 4px; margin: 8px 0 0; font-size: var(--text-sm); }
+
+/* Title + emoji inline editor. */
+.node-title-edit { display: inline-flex; gap: 6px; align-items: center; margin: var(--node-title-margin, 0.3em 0); width: 100%; }
+.node-title-emoji-input {
+  width: 48px;
+  text-align: center;
+  padding: 6px;
+  font-size: var(--text-lg);
+  border: 1px solid var(--border-med);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+}
+.node-title-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  font-family: var(--font-sans);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  border: 1px solid var(--border-med);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+}
+.node-title-emoji-input:focus, .node-title-input:focus, .node-content-edit:focus { outline: none; border-color: var(--accent-color); }
+
+/* Content markdown-source editor. */
+.node-content-edit {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--border-med);
+  border-radius: var(--radius-md);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.node-content-empty { color: var(--text-muted); font-size: var(--text-sm); cursor: pointer; margin: 4px 0 0; }
+.node-content-empty:hover { color: var(--accent-color); }
+
+/* Unlink (×) affordance on parent/child chips. */
+.node-link-wrap { display: inline-flex; align-items: baseline; gap: 4px; }
+
+/* Typed-edge annotation beside a parent/child link: the relationship name in the edge's
+   own colour (the same hue the canvas draws it in), then the author's one-clause reason.
+   Kept small and quiet — it annotates the link, it doesn't compete with it. */
+.node-link-rel {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.node-link-rel-kind {
+  flex: 0 0 auto;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--rel-color, var(--text-muted));
+}
+
+.node-link-rel-note {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.node-link-rel-note::before {
+  content: "· ";
+}
+.node-link-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.node-link-x:hover { color: #fff; background: #e25b6a; }
+
+/* Inline "add parent/child" control. */
+.node-add-inline {
+  padding: 3px 10px;
+  border: 1px dashed var(--border-med);
+  border-radius: var(--radius-full, 999px);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.node-add-inline:hover { color: var(--accent-color); border-color: var(--accent-color); }
+.node-add-inline-form { display: inline-flex; gap: 4px; }
+.node-add-emoji { width: 44px; text-align: center; padding: 5px; border: 1px solid var(--border-med); border-radius: var(--radius-md); background: var(--bg-color); color: var(--text-primary); }
+.node-add-title { padding: 5px 10px; border: 1px solid var(--border-med); border-radius: var(--radius-md); background: var(--bg-color); color: var(--text-primary); font-size: var(--text-sm); }
+.node-add-emoji:focus, .node-add-title:focus { outline: none; border-color: var(--accent-color); }
+
+.node-add-inline-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.node-add-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  background: var(--chrome-bg, #1a1a1a);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  z-index: 100;
+  max-height: 200px;
+  overflow-y: auto;
+  width: max-content;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.node-add-suggestion {
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  text-align: left;
+  width: 100%;
+}
+
+.node-add-suggestion:hover,
+.node-add-suggestion.focused {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.1));
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────────────── */
+@media (max-width: 859px) {
+  .node-section {
+    padding: var(--space-10) var(--space-5) 0;
+  }
+}

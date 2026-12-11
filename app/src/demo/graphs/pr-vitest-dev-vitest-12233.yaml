@@ -1,0 +1,723 @@
+meta:
+  version: 2
+  title: "perf(pool): prewarm test file imports while the worker starts (vitest-dev/vitest#12233)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "vitest-dev/vitest#12233"
+    base: "1c01d047866344df755e7d0f870e6e7600936d41"
+    head: "7e312f7fcc2bf8b1e4bc4b54a6f3e13919b917fc"
+    repo: "vitest-dev/vitest"
+    number: 12233
+    url: "https://github.com/vitest-dev/vitest/pull/12233"
+    dependencies: 14
+    files:
+      - { path: "packages/vitest/src/node/pools/pool.ts", status: modified, added: 2, removed: 0, decls: 1, role: source, node: file_packages_vitest_src_node_pools_pool_ts }
+      - { path: "packages/vitest/src/node/pools/poolRunner.ts", status: modified, added: 33, removed: 1, decls: 5, role: source, node: file_packages_vitest_src_node_pools_poolrunner_ts }
+      - { path: "packages/vitest/src/node/pools/rpc.ts", status: modified, added: 185, removed: 148, decls: 7, role: source, node: file_packages_vitest_src_node_pools_rpc_ts }
+      - { path: "test/e2e/test/prewarm-worker-start.test.ts", status: added, added: 91, removed: 0, decls: 2, role: test, node: file_test_e2e_test_prewarm_worker_start_test_ts }
+  start: [n1_pool_schedule, n2_poolrunner_prewarming, n4_builtinviteenvironments, n5_modulefetcher, n7_normalizeddistdir, n10_methodsoptions, n13_imports, n14_runprewarmtest]
+  tours:
+    - title: "Top down"
+      nodes: [n1_pool_schedule, n3_poolrunner_constructor, n9_poolrunner_prewarm, n4_builtinviteenvironments, n2_poolrunner_prewarming, n11_createmethodsrpc, n10_methodsoptions, n6_createmodulefetcher, n5_modulefetcher, n8_prewarmmodulegraph, n7_normalizeddistdir, n12_imports, n13_imports, n14_runprewarmtest, n15_imports]
+    - title: "Bottom up"
+      nodes: [n1_pool_schedule, n2_poolrunner_prewarming, n3_poolrunner_constructor, n4_builtinviteenvironments, n5_modulefetcher, n6_createmodulefetcher, n7_normalizeddistdir, n8_prewarmmodulegraph, n9_poolrunner_prewarm, n10_methodsoptions, n11_createmethodsrpc, n12_imports, n13_imports, n14_runprewarmtest, n15_imports]
+    - title: "File order"
+      nodes: [n1_pool_schedule, n12_imports, n4_builtinviteenvironments, n2_poolrunner_prewarming, n3_poolrunner_constructor, n9_poolrunner_prewarm, n13_imports, n10_methodsoptions, n5_modulefetcher, n7_normalizeddistdir, n6_createmodulefetcher, n11_createmethodsrpc, n8_prewarmmodulegraph, n15_imports, n14_runprewarmtest]
+    - title: "Smallest first"
+      nodes: [n1_pool_schedule, n2_poolrunner_prewarming, n3_poolrunner_constructor, n7_normalizeddistdir, n10_methodsoptions, n12_imports, n13_imports, n4_builtinviteenvironments, n5_modulefetcher, n6_createmodulefetcher, n9_poolrunner_prewarm, n15_imports, n14_runprewarmtest, n8_prewarmmodulegraph, n11_createmethodsrpc]
+    - title: "Largest first"
+      nodes: [n11_createmethodsrpc, n8_prewarmmodulegraph, n14_runprewarmtest, n15_imports, n9_poolrunner_prewarm, n6_createmodulefetcher, n5_modulefetcher, n4_builtinviteenvironments, n12_imports, n13_imports, n1_pool_schedule, n2_poolrunner_prewarming, n3_poolrunner_constructor, n7_normalizeddistdir, n10_methodsoptions]
+nodes:
+  dir_packages_vitest_src_node_pools:
+    title: "packages/vitest/src/node/pools/"
+    short_title: "node/pools/"
+    emoji: "📁"
+    kind: group
+    content: |
+      13 changes in 3 files: `pool.ts`, `poolRunner.ts`, `rpc.ts`.
+    parents: []
+  file_packages_vitest_src_node_pools_pool_ts:
+    title: "packages/vitest/src/node/pools/pool.ts"
+    short_title: "pool.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/vitest/src/node/pools/pool.ts`: 1 changed declaration, +1 −0.
+    parents: []
+    group: dir_packages_vitest_src_node_pools
+  file_packages_vitest_src_node_pools_poolrunner_ts:
+    title: "packages/vitest/src/node/pools/poolRunner.ts"
+    short_title: "poolRunner.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/vitest/src/node/pools/poolRunner.ts`: 5 changed declarations, +30 −1.
+    parents: []
+    group: dir_packages_vitest_src_node_pools
+  file_packages_vitest_src_node_pools_rpc_ts:
+    title: "packages/vitest/src/node/pools/rpc.ts"
+    short_title: "rpc.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/vitest/src/node/pools/rpc.ts`: 7 changed declarations, +170 −138.
+    parents: []
+    group: dir_packages_vitest_src_node_pools
+  file_test_e2e_test_prewarm_worker_start_test_ts:
+    title: "test/e2e/test/prewarm-worker-start.test.ts"
+    short_title: "test/prewarm-worker-start.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `test/e2e/test/prewarm-worker-start.test.ts`: 2 changed declarations, +82 −0.
+    parents: []
+  n1_pool_schedule:
+    title: "method Pool.schedule"
+    short_title: "Pool.schedule"
+    emoji: "⚙️"
+    content: |
+      `packages/vitest/src/node/pools/pool.ts:73-212` · +1 −0
+
+      ```diff packages/vitest/src/node/pools/pool.ts
+      @@ -128,0 +129,2 @@ packages/vitest/src/node/pools/pool.ts
+      +        runner.prewarm(task.context.files.map((file) => file.filepath))
+      +
+      ```
+    parents: []
+    group: file_packages_vitest_src_node_pools_pool_ts
+  n2_poolrunner_prewarming:
+    title: "property PoolRunner._prewarming"
+    short_title: "PoolRunner._prewarming"
+    emoji: "🏷️"
+    content: |
+      `packages/vitest/src/node/pools/poolRunner.ts:65` · +1 −0
+
+      ```diff packages/vitest/src/node/pools/poolRunner.ts
+      @@ -56,0 +65,1 @@ packages/vitest/src/node/pools/poolRunner.ts
+      +  private _prewarming: Promise<void> | undefined
+      ```
+    parents: []
+    group: file_packages_vitest_src_node_pools_poolrunner_ts
+  n3_poolrunner_constructor:
+    title: "constructor PoolRunner.constructor"
+    short_title: "PoolRunner.constructor"
+    emoji: "🏗️"
+    content: |
+      `packages/vitest/src/node/pools/poolRunner.ts:94-137` · +1 −0
+
+      ```diff packages/vitest/src/node/pools/poolRunner.ts
+      @@ -112,0 +122,1 @@ packages/vitest/src/node/pools/poolRunner.ts
+      +        prewarming: () => this._prewarming,
+      ```
+    parents: [{ id: n2_poolrunner_prewarming, rel: [uses] }]
+    group: file_packages_vitest_src_node_pools_poolrunner_ts
+  n4_builtinviteenvironments:
+    title: "variable builtinViteEnvironments"
+    short_title: "builtinViteEnvironments"
+    emoji: "📦"
+    content: |
+      `packages/vitest/src/node/pools/poolRunner.ts:49-54` · +6 −0
+
+      ```diff packages/vitest/src/node/pools/poolRunner.ts
+      @@ -47,0 +48,8 @@ packages/vitest/src/node/pools/poolRunner.ts
+      +// the Vite environments of the builtin test environments, custom ones are only known in the worker
+      +const builtinViteEnvironments: Record<string, string> = {
+      +  node: 'ssr',
+      +  'edge-runtime': 'ssr',
+      +  jsdom: 'client',
+      +  'happy-dom': 'client',
+      +}
+      +
+      ```
+    parents: []
+    group: file_packages_vitest_src_node_pools_poolrunner_ts
+  n5_modulefetcher:
+    title: "type ModuleFetcher"
+    short_title: "ModuleFetcher"
+    emoji: "🔷"
+    content: |
+      `packages/vitest/src/node/pools/rpc.ts:38-45` · +8 −0
+
+      ```diff packages/vitest/src/node/pools/rpc.ts
+      @@ -40,0 +38,8 @@ packages/vitest/src/node/pools/rpc.ts
+      +type ModuleFetcher = (
+      +  url: string,
+      +  importer: string | undefined,
+      +  environment: DevEnvironment,
+      +  options?: FetchFunctionOptions,
+      +  otelCarrier?: OTELCarrier,
+      +  accountModuleDuration?: boolean,
+      +) => Promise<FetchResult | FetchCachedFileSystemResult>
+      ```
+    parents: []
+    group: file_packages_vitest_src_node_pools_rpc_ts
+  n6_createmodulefetcher:
+    title: "function createModuleFetcher"
+    short_title: "createModuleFetcher"
+    emoji: "⚙️"
+    content: |
+      `packages/vitest/src/node/pools/rpc.ts:49-91` · +11 −0
+
+      ```diff packages/vitest/src/node/pools/rpc.ts
+      @@ -40,0 +48,2 @@ packages/vitest/src/node/pools/rpc.ts
+      +
+      +export function createModuleFetcher(project: TestProject, cacheFs: boolean): ModuleFetcher {
+      @@ -61,0 +54,8 @@ packages/vitest/src/node/pools/rpc.ts
+      +  return async function fetchModule(
+      +    url,
+      +    importer,
+      +    environment,
+      +    options,
+      +    otelCarrier,
+      +    // the prewarm's concurrent fetches inflate durations. The vm pools skip
+      +    // them since their worker fetches the modules again
+      @@ -63,0 +63,1 @@ packages/vitest/src/node/pools/rpc.ts
+      +  ) {
+      @@ -90,0 +91,1 @@ packages/vitest/src/node/pools/rpc.ts
+      +}
+      ```
+    parents: [{ id: n5_modulefetcher, rel: [uses-type] }]
+    group: file_packages_vitest_src_node_pools_rpc_ts
+  n7_normalizeddistdir:
+    title: "variable normalizedDistDir"
+    short_title: "normalizedDistDir"
+    emoji: "📦"
+    content: |
+      `packages/vitest/src/node/pools/rpc.ts:47` · +1 −0
+
+      ```diff packages/vitest/src/node/pools/rpc.ts
+      @@ -40,0 +46,2 @@ packages/vitest/src/node/pools/rpc.ts
+      +
+      +const normalizedDistDir = normalize(distDir)
+      ```
+    parents: []
+    group: file_packages_vitest_src_node_pools_rpc_ts
+  n8_prewarmmodulegraph:
+    title: "function prewarmModuleGraph"
+    short_title: "prewarmModuleGraph"
+    emoji: "⚙️"
+    content: |
+      `packages/vitest/src/node/pools/rpc.ts:327-463` · +128 −0
+
+      ```diff packages/vitest/src/node/pools/rpc.ts
+      @@ -426,0 +326,138 @@ packages/vitest/src/node/pools/rpc.ts
+      +
+      +/**
+      + * Transforms the import graphs of the test files (and the setup files) ahead
+      + * of the worker, skipping what the worker won't request: mocked modules and
+      + * dynamic-only imports.
+      + */
+      +export async function prewarmModuleGraph(
+      +  project: TestProject,
+      +  environment: DevEnvironment,
+      +  files: string[],
+      +  fetchModule: (
+      +    url: string,
+      +    importer: string | undefined,
+      +  ) => Promise<FetchResult | FetchCachedFileSystemResult>,
+      +): Promise<void> {
+      +  const moduleGraph = environment.moduleGraph
+      +
+      +  function getNodeMocks(node: EnvironmentModuleNode) {
+      +    return getStaticMocks(environment, node.id!, node.transformResult)
+      +  }
+      +
+      +  const resolvedMocks = new Map<string, Promise<StaticMockedModules>>()
+      +  function resolveNodeMocks(node: EnvironmentModuleNode): Promise<StaticMockedModules> {
+      +    let mocks = resolvedMocks.get(node.id!)
+      +    if (!mocks) {
+      +      mocks = resolveStaticMocks(environment, project.config, node.id!, getNodeMocks(node))
+      +      resolvedMocks.set(node.id!, mocks)
+      +    }
+      +    return mocks
+      +  }
+      +
+      +  // `import()` targets load on demand; a hoisted file's imports are all
+      +  // rewritten to `import()`, so none of them count
+      +  function getDynamicOnlyIds(node: EnvironmentModuleNode): Set<string> | undefined {
+      +    const result = node.transformResult
+      +    if (!result?.dynamicDeps?.length || getNodeMocks(node)) {
+      +      return undefined
+      +    }
+      +    const staticDeps = new Set(result.deps)
+      +    const dynamicOnly = new Set(result.dynamicDeps.filter((dep) => !staticDeps.has(dep)))
+      +    if (!dynamicOnly.size) {
+      +      return undefined
+      +    }
+      +    const ids = new Set<string>()
+      +    for (const child of node.importedModules) {
+      +      if (child.id != null && dynamicOnly.has(child.url)) {
+      +        ids.add(child.id)
+      +      }
+      +    }
+      +    return ids
+      +  }
+      +
+      +  async function load(
+      +    url: string,
+      +    importer: string | undefined,
+      +  ): Promise<EnvironmentModuleNode | undefined> {
+      +    try {
+      +      const fetchResult = await fetchModule(url, importer)
+      +      if ('id' in fetchResult) {
+      +        return moduleGraph.getModuleById(fetchResult.id)
+      +      }
+      +    } catch {
+      +      // the worker's own fetch will surface the error with the proper import context
+      +    }
+      +    return undefined
+      +  }
+      +
+      +  async function walkNode(node: EnvironmentModuleNode, skip: Set<string>): Promise<void> {
+      +    const dynamicOnly = getDynamicOnlyIds(node)
+      +    const children: Promise<void>[] = []
+      +    for (const child of node.importedModules) {
+      +      if (
+      +        child.id == null ||
+      +        skip.has(child.id) ||
+      +        dynamicOnly?.has(child.id) ||
+      +        // the worker imports Vitest natively. Mostly matters in the Vitest
+      +        // monorepo and its CI, where vitest isn't inside node_modules
+      +        child.id.startsWith(normalizedDistDir)
+      +      ) {
+      +        continue
+      +      }
+      +      skip.add(child.id)
+      +      if (child.transformResult) {
+      +        children.push(walkNode(child, skip))
+      +      } else {
+      +        children.push(
+      +          load(child.url, node.id ?? undefined).then((loaded) => loaded && walkNode(loaded, skip)),
+      +        )
+      +      }
+      +    }
+      +    if (children.length) {
+      +      await Promise.all(children)
+      +    }
+      +  }
+      +
+      +  async function walkRoot(root: EnvironmentModuleNode, setupMocks: Set<string>): Promise<void> {
+      +    const { replaced, redirects } = await resolveNodeMocks(root)
+      +    const skip = new Set([...setupMocks, ...replaced, root.id!])
+      +    await Promise.all([
+      +      walkNode(root, skip),
+      +      ...redirects.map(async (redirect) => {
+      +        const loaded = await load(redirect, root.id ?? undefined)
+      +        if (loaded && !skip.has(loaded.id!)) {
+      +          skip.add(loaded.id!)
+      +          await walkNode(loaded, skip)
+      +        }
+      +      }),
+      +    ])
+      +  }
+      +
+      +  async function loadRoots(file: string): Promise<EnvironmentModuleNode[]> {
+      +    const nodes = moduleGraph.getModulesByFile(file)
+      +    if (nodes?.size) {
+      +      return Promise.all(
+      +        Array.from(nodes, async (node) =>
+      +          node.transformResult ? node : load(node.url, undefined),
+      +        ),
+      +      ).then((roots) => roots.filter((root) => root != null))
+      +    }
+      +    const root = await load(normalizeResolvedIdToUrl(environment, file), undefined)
+      +    return root ? [root] : []
+      +  }
+      +
+      +  const setupRoots = await Promise.all(project.config.setupFiles.map(loadRoots))
+      +  // mocks from setup files apply to every test file of the project
+      +  const setupMocks = new Set<string>()
+      +  for (const root of setupRoots.flat()) {
+      +    ;(await resolveNodeMocks(root)).replaced.forEach((id) => setupMocks.add(id))
+      +  }
+      +
+      +  await Promise.all([
+      +    ...setupRoots.flat().map((root) => walkRoot(root, new Set())),
+      +    ...files.map(async (file) => {
+      +      const roots = await loadRoots(file)
+      +      await Promise.all(roots.map((root) => walkRoot(root, setupMocks)))
+      +    }),
+      +  ])
+      +}
+      ```
+    parents: [{ id: n7_normalizeddistdir, rel: [uses] }]
+    group: file_packages_vitest_src_node_pools_rpc_ts
+  n9_poolrunner_prewarm:
+    title: "method PoolRunner.prewarm"
+    short_title: "PoolRunner.prewarm"
+    emoji: "⚙️"
+    content: |
+      `packages/vitest/src/node/pools/poolRunner.ts:171-191` · +21 −0
+
+      ```diff packages/vitest/src/node/pools/poolRunner.ts
+      @@ -160,0 +171,22 @@ packages/vitest/src/node/pools/poolRunner.ts
+      +  /**
+      +   * Transforms the import graph of the test files while the worker starts.
+      +   * The vm pools do it from the worker.
+      +   */
+      +  prewarm(files: string[]): void {
+      +    const viteEnvironment = builtinViteEnvironments[this.environment.name]
+      +    const environment = viteEnvironment && this.project.vite.environments[viteEnvironment]
+      +    if (
+      +      !environment ||
+      +      (this.worker.name !== 'forks' && this.worker.name !== 'threads') ||
+      +      this.project.config.experimental.viteModuleRunner === false ||
+      +      // a single non-isolated worker receives all test files in one task
+      +      (this.project.config.isolate === false && this.project.config.maxWorkers === 1)
+      +    ) {
+      +      return
+      +    }
+      +    const fetchModule = createModuleFetcher(this.project, this.worker.cacheFs ?? false)
+      +    this._prewarming = prewarmModuleGraph(this.project, environment, files, (url, importer) =>
+      +      fetchModule(url, importer, environment),
+      +    ).catch(() => {})
+      +  }
+      +
+      ```
+    parents: [{ id: n2_poolrunner_prewarming, rel: [uses] }, { id: n4_builtinviteenvironments, rel: [uses] }, { id: n6_createmodulefetcher, rel: [calls] }, { id: n8_prewarmmodulegraph, rel: [calls] }]
+    group: file_packages_vitest_src_node_pools_poolrunner_ts
+  n10_methodsoptions:
+    title: "interface MethodsOptions"
+    short_title: "MethodsOptions"
+    emoji: "🧩"
+    content: |
+      `packages/vitest/src/node/pools/rpc.ts:18-23` · +1 −0
+
+      ```diff packages/vitest/src/node/pools/rpc.ts
+      @@ -19,0 +22,1 @@ packages/vitest/src/node/pools/rpc.ts
+      +  prewarming?: () => Promise<void> | undefined
+      ```
+    parents: []
+    group: file_packages_vitest_src_node_pools_rpc_ts
+  n11_createmethodsrpc:
+    title: "function createMethodsRPC"
+    short_title: "createMethodsRPC"
+    emoji: "⚙️"
+    content: |
+      `packages/vitest/src/node/pools/rpc.ts:93-325` · +19 −138
+
+      ```diff packages/vitest/src/node/pools/rpc.ts
+      @@ -35,6 +37,0 @@ packages/vitest/src/node/pools/rpc.ts
+      -export function createMethodsRPC(
+      -  project: TestProject,
+      -  methodsOptions: MethodsOptions = {},
+      -): RuntimeRPC {
+      -  const vitest = project.vitest
+      -  const cacheFs = methodsOptions.cacheFs ?? false
+      @@ -45,17 +53,0 @@ packages/vitest/src/node/pools/rpc.ts
+      -  function getEnvironment(environmentName: string): DevEnvironment {
+      -    const environment = project.vite.environments[environmentName]
+      -    if (!environment) {
+      -      throw new Error(`The environment ${environmentName} was not defined in the Vite config.`)
+      -    }
+      -    return environment
+      -  }
+      -
+      -  async function fetchModule(
+      -    url: string,
+      -    importer: string | undefined,
+      -    environment: DevEnvironment,
+      -    options?: FetchFunctionOptions,
+      -    otelCarrier?: OTELCarrier,
+      -    // per-module durations are only recorded for direct worker fetches: the
+      -    // graph prewarm fetches whole levels concurrently, so its per-module wall
+      -    // times measure the queue position, not the module's own transform cost
+      @@ -63,1 +62,0 @@ packages/vitest/src/node/pools/rpc.ts
+      -  ): Promise<FetchResult | FetchCachedFileSystemResult> {
+      @@ -90,0 +92,15 @@ packages/vitest/src/node/pools/rpc.ts
+      +
+      +export function createMethodsRPC(
+      +  project: TestProject,
+      +  methodsOptions: MethodsOptions = {},
+      +): RuntimeRPC {
+      +  const vitest = project.vitest
+      +  const fetchModule = createModuleFetcher(project, methodsOptions.cacheFs ?? false)
+      +
+      +  function getEnvironment(environmentName: string): DevEnvironment {
+      +    const environment = project.vite.environments[environmentName]
+      +    if (!environment) {
+      +      throw new Error(`The environment ${environmentName} was not defined in the Vite config.`)
+      +    }
+      +    return environment
+      +  }
+      @@ -101,0 +118,4 @@ packages/vitest/src/node/pools/rpc.ts
+      +      // a snapshot taken mid-prewarm would leave the worker fetching most
+      +      // modules one by one, so serve it once the whole graph is ready
+      +      await methodsOptions.prewarming?.()
+      +
+      @@ -163,124 +183,3 @@ packages/vitest/src/node/pools/rpc.ts
+      -      const moduleGraph = environment.moduleGraph
+      -
+      -      function getNodeMocks(node: EnvironmentModuleNode) {
+      -        return getStaticMocks(environment, node.id!, node.transformResult)
+      -      }
+      -
+      -      const resolvedMocks = new Map<string, Promise<StaticMockedModules>>()
+      -      function resolveNodeMocks(node: EnvironmentModuleNode): Promise<StaticMockedModules> {
+      -        let mocks = resolvedMocks.get(node.id!)
+      -        if (!mocks) {
+      -          mocks = resolveStaticMocks(environment, project.config, node.id!, getNodeMocks(node))
+      -          resolvedMocks.set(node.id!, mocks)
+      -        }
+      -        return mocks
+      -      }
+      -
+      -      // `import()` targets load on demand; a hoisted file's imports are all
+      -      // rewritten to `import()`, so none of them count
+      -      function getDynamicOnlyIds(node: EnvironmentModuleNode): Set<string> | undefined {
+      -        const result = node.transformResult
+      -        if (!result?.dynamicDeps?.length || getNodeMocks(node)) {
+      -          return undefined
+      -        }
+      -        const staticDeps = new Set(result.deps)
+      -        const dynamicOnly = new Set(result.dynamicDeps.filter((dep) => !staticDeps.has(dep)))
+      -        if (!dynamicOnly.size) {
+      -          return undefined
+      -        }
+      -        const ids = new Set<string>()
+      -        for (const child of node.importedModules) {
+      -          if (child.id != null && dynamicOnly.has(child.url)) {
+      -            ids.add(child.id)
+      -          }
+      -        }
+      -        return ids
+      -      }
+      -
+      -      async function load(
+      -        url: string,
+      -        importer: string | undefined,
+      -      ): Promise<EnvironmentModuleNode | undefined> {
+      -        try {
+      -          const fetchResult = await fetchModule(
+      -            url,
+      -            importer,
+      -            environment,
+      -            undefined,
+      -            undefined,
+      -            false,
+      -          )
+      -          if ('id' in fetchResult) {
+      -            return moduleGraph.getModuleById(fetchResult.id)
+      -          }
+      -        } catch {
+      -          // the worker's own fetch will surface the error with the proper import context
+      -        }
+      -        return undefined
+      -      }
+      -
+      -      async function walkNode(node: EnvironmentModuleNode, skip: Set<string>): Promise<void> {
+      -        const dynamicOnly = getDynamicOnlyIds(node)
+      -        const children: Promise<void>[] = []
+      -        for (const child of node.importedModules) {
+      -          if (child.id == null || skip.has(child.id) || dynamicOnly?.has(child.id)) {
+      -            continue
+      -          }
+      -          skip.add(child.id)
+      -          if (child.transformResult) {
+      -            children.push(walkNode(child, skip))
+      -          } else {
+      -            children.push(
+      -              load(child.url, node.id ?? undefined).then(
+      -                (loaded) => loaded && walkNode(loaded, skip),
+      -              ),
+      -            )
+      -          }
+      -        }
+      -        if (children.length) {
+      -          await Promise.all(children)
+      -        }
+      -      }
+      -
+      -      async function walkRoot(root: EnvironmentModuleNode, setupMocks: Set<string>): Promise<void> {
+      -        const { replaced, redirects } = await resolveNodeMocks(root)
+      -        const skip = new Set([...setupMocks, ...replaced, root.id!])
+      -        await Promise.all([
+      -          walkNode(root, skip),
+      -          ...redirects.map(async (redirect) => {
+      -            const loaded = await load(redirect, root.id ?? undefined)
+      -            if (loaded && !skip.has(loaded.id!)) {
+      -              skip.add(loaded.id!)
+      -              await walkNode(loaded, skip)
+      -            }
+      -          }),
+      -        ])
+      -      }
+      -
+      -      async function loadRoots(file: string): Promise<EnvironmentModuleNode[]> {
+      -        const nodes = moduleGraph.getModulesByFile(file)
+      -        if (nodes?.size) {
+      -          return Promise.all(
+      -            Array.from(nodes, async (node) =>
+      -              node.transformResult ? node : load(node.url, undefined),
+      -            ),
+      -          ).then((roots) => roots.filter((root) => root != null))
+      -        }
+      -        const root = await load(normalizeResolvedIdToUrl(environment, file), undefined)
+      -        return root ? [root] : []
+      -      }
+      -
+      -      const setupRoots = await Promise.all(project.config.setupFiles.map(loadRoots))
+      -      // mocks from setup files apply to every test file of the project
+      -      const setupMocks = new Set<string>()
+      -      for (const root of setupRoots.flat()) {
+      -        ;(await resolveNodeMocks(root)).replaced.forEach((id) => setupMocks.add(id))
+      -      }
+      -
+      -      await Promise.all([
+      -        ...setupRoots.flat().map((root) => walkRoot(root, new Set())),
+      -        ...files.map(async (file) => {
+      -          const roots = await loadRoots(file)
+      -          await Promise.all(roots.map((root) => walkRoot(root, setupMocks)))
+      -        }),
+      -      ])
+      +      await prewarmModuleGraph(project, environment, files, (url, importer) =>
+      +        fetchModule(url, importer, environment, undefined, undefined, false),
+      +      )
+      ```
+    parents: [{ id: n6_createmodulefetcher, rel: [calls] }, { id: n8_prewarmmodulegraph, rel: [calls] }, { id: n10_methodsoptions, rel: [uses-type] }]
+    group: file_packages_vitest_src_node_pools_rpc_ts
+  n12_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `packages/vitest/src/node/pools/poolRunner.ts:19` · +1 −1
+
+      ```diff packages/vitest/src/node/pools/poolRunner.ts
+      @@ -19,1 +19,1 @@ packages/vitest/src/node/pools/poolRunner.ts
+      -import { createMethodsRPC } from './rpc'
+      +import { createMethodsRPC, createModuleFetcher, prewarmModuleGraph } from './rpc'
+      ```
+    parents: [{ id: n6_createmodulefetcher, rel: [imports] }, { id: n8_prewarmmodulegraph, rel: [imports] }, { id: n11_createmethodsrpc, rel: [imports] }]
+    group: file_packages_vitest_src_node_pools_poolrunner_ts
+  n13_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "📥"
+    content: |
+      `packages/vitest/src/node/pools/rpc.ts:11-12` · +2 −0
+
+      ```diff packages/vitest/src/node/pools/rpc.ts
+      @@ -10,0 +11,2 @@ packages/vitest/src/node/pools/rpc.ts
+      +import { normalize } from 'pathe'
+      +import { distDir } from '../../paths'
+      ```
+    parents: []
+    group: file_packages_vitest_src_node_pools_rpc_ts
+  n14_runprewarmtest:
+    title: "function runPrewarmTest"
+    short_title: "runPrewarmTest"
+    emoji: "🧪"
+    content: |
+      `test/e2e/test/prewarm-worker-start.test.ts:6-54` · +47 −0
+
+      ```diff test/e2e/test/prewarm-worker-start.test.ts
+      @@ -0,0 +3,52 @@ test/e2e/test/prewarm-worker-start.test.ts
+      +
+      +// the preload keeps the worker from starting until the server transformed `dep.js`,
+      +// which only happens before the worker requests it if the server prewarms the graph
+      +function runPrewarmTest(options: {
+      +  pool: string
+      +  prewarmed: boolean
+      +  timeout: number
+      +  test?: string
+      +}) {
+      +  return runInlineTests({
+      +    'wait.mjs': `
+      +      import { existsSync } from 'node:fs'
+      +      const marker = new URL('./transformed', import.meta.url)
+      +      const sleep = new Int32Array(new SharedArrayBuffer(4))
+      +      const deadline = Date.now() + ${options.timeout}
+      +      while (!existsSync(marker) && Date.now() < deadline) {
+      +        Atomics.wait(sleep, 0, 0, 10)
+      +      }
+      +      process.env.PREWARMED = String(existsSync(marker))
+      +    `,
+      +    'vitest.config.js': `
+      +      import { writeFileSync } from 'node:fs'
+      +      import { defineConfig } from 'vitest/config'
+      +
+      +      export default defineConfig({
+      +        plugins: [{
+      +          name: 'marker',
+      +          transform(_, id) {
+      +            if (id.endsWith('/dep.js')) {
+      +              writeFileSync(new URL('./transformed', import.meta.url), '')
+      +            }
+      +          },
+      +        }],
+      +        test: {
+      +          pool: '${options.pool}',
+      +          execArgv: ['--import', new URL('./wait.mjs', import.meta.url).href],
+      +          ${options.test ?? ''}
+      +        },
+      +      })
+      +    `,
+      +    'dep.js': `export const dep = 'dep'`,
+      +    'basic.test.js': `
+      +      import { expect, test } from 'vitest'
+      +      import { dep } from './dep.js'
+      +
+      +      test('prewarmed', () => {
+      +        expect(dep).toBe('dep')
+      +        expect(process.env.PREWARMED).toBe('${options.prewarmed}')
+      +      })
+      +    `,
+      +  })
+      +}
+      ```
+    parents: []
+    group: file_test_e2e_test_prewarm_worker_start_test_ts
+  n15_imports:
+    title: "module-level"
+    short_title: "imports"
+    emoji: "🧪"
+    content: |
+      `test/e2e/test/prewarm-worker-start.test.ts:1-91` · +35 −0
+
+      ```diff test/e2e/test/prewarm-worker-start.test.ts
+      @@ -0,0 +1,2 @@ test/e2e/test/prewarm-worker-start.test.ts
+      +import { expect, test } from 'vitest'
+      +import { runInlineTests } from '../../test-utils'
+      @@ -0,0 +55,37 @@ test/e2e/test/prewarm-worker-start.test.ts
+      +
+      +test.for(['forks', 'threads'] as const)(
+      +  '%s pool transforms the test file imports while the worker starts',
+      +  async (pool) => {
+      +    const { stderr, testTree } = await runPrewarmTest({ pool, prewarmed: true, timeout: 5000 })
+      +
+      +    expect(stderr).toBe('')
+      +    expect(testTree()).toMatchInlineSnapshot(`
+      +      {
+      +        "basic.test.js": {
+      +          "prewarmed": "passed",
+      +        },
+      +      }
+      +    `)
+      +  },
+      +)
+      +
+      +test.for(['forks', 'threads'] as const)(
+      +  '%s pool does not prewarm when a single non-isolated worker runs all files',
+      +  async (pool) => {
+      +    const { stderr, testTree } = await runPrewarmTest({
+      +      pool,
+      +      prewarmed: false,
+      +      timeout: 500,
+      +      test: 'isolate: false, maxWorkers: 1,',
+      +    })
+      +
+      +    expect(stderr).toBe('')
+      +    expect(testTree()).toMatchInlineSnapshot(`
+      +      {
+      +        "basic.test.js": {
+      +          "prewarmed": "passed",
+      +        },
+      +      }
+      +    `)
+      +  },
+      +)
+      ```
+    parents: [{ id: n14_runprewarmtest, rel: [tests, calls] }]
+    group: file_test_e2e_test_prewarm_worker_start_test_ts

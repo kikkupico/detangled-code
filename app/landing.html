@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>detangled: review a pull request in dependency order</title>
+    <meta name="description" content="detangled breaks a diff into the declarations it changes, links each one to what it uses, and orders them so you read what a change depends on before what depends on it. A CLI and a graph viewer for TypeScript, JavaScript and Python." />
+    <meta property="og:title" content="detangled: review a pull request in dependency order" />
+    <meta property="og:description" content="Changed declarations as a dependency graph, read in topological order. TypeScript, JavaScript and Python." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script type="module" src="/src/landing/landing.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a href="/" class="brand"><img src="/logo.png" alt="detangled" width="600" height="191" /></a>
+      <nav>
+        <a href="/map">Demo</a>
+        <a href="#install">Install</a>
+        <a href="%REPO_URL%">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Review a pull request in dependency order.</h1>
+        <p class="lede">
+          A diff lists files alphabetically. A change doesn't happen that way. <b>detangled</b>
+          breaks a pull request into the declarations it changes, links each one to what it
+          uses, and orders them so you meet a type before the function that takes it, and a
+          helper beside its caller.
+        </p>
+        <div class="actions">
+          <a class="button button--primary" href="/map">Explore the demo</a>
+          <a class="button" href="#install">Install the CLI</a>
+        </div>
+        <p class="fine">Open source, MIT licensed. Runs on your machine; your code never leaves it.</p>
+      </section>
+
+      <section class="terminal" aria-label="Example output">
+        <div class="terminal-bar"><span></span><span></span><span></span></div>
+<pre><code><span class="dim">$</span> detangled bf6e60a~1..bf6e60a     <span class="dim"># in a clone of pmndrs/zustand; output trimmed</span>
+<b>detangled</b>  bf6e60a~1..bf6e60a · 25 changes in 3 files · 23 dependencies
+
+   1  type Join                  <span class="dim">src/middleware/devtools.ts:83-85</span>    <span class="add">+3</span>
+   2  type NextPrefix            <span class="dim">src/middleware/devtools.ts:87-89</span>    <span class="add">+3</span>
+   3  type FunctionPaths         <span class="dim">src/middleware/devtools.ts:91-101</span>   <span class="add">+11</span>  <span class="dep">← 1 Join; 2 NextPrefix</span>
+   4  type ActionCreators        <span class="dim">src/middleware/devtools.ts:103-110</span>  <span class="add">+8</span>   <span class="dep">← 3 FunctionPaths</span>
+   7  interface DevtoolsOptions  <span class="dim">src/middleware/devtools.ts:126-134</span>  <span class="add">+4</span> <span class="del">-1</span> <span class="dep">← 4 ActionCreators</span>
+   8  type Devtools              <span class="dim">src/middleware/devtools.ts:136-144</span>  <span class="add">+1</span> <span class="del">-1</span> <span class="dep">← 7 DevtoolsOptions</span>
+  <span class="dim">...</span>
+  20  function devtoolsImpl      <span class="dim">src/middleware/devtools.ts:237-561</span>  <span class="add">+118</span> <span class="del">-43</span>
+  21  it("rehydrates persist…    <span class="dim">tests/devtools.test.tsx:248-267</span>     <span class="add">+19</span>
+
+<span class="dim">graph: 25 nodes · 23 edges · 6 isolated · longest chain 6</span></code></pre>
+      </section>
+
+      <section class="points">
+        <div>
+          <h2>Declarations, not files</h2>
+          <p>
+            Every changed function, class, member, type, variable and test block becomes one
+            node holding its own slice of the diff.
+          </p>
+        </div>
+        <div>
+          <h2>Dependencies, followed</h2>
+          <p>
+            A node depends on another when its changed lines use a name the other declares,
+            resolved through imports, re-exports, <code>tsconfig</code> paths and Python
+            packages.
+          </p>
+        </div>
+        <div>
+          <h2>An order, and a map</h2>
+          <p>
+            Read it top down in the terminal, as one self-contained HTML page, or as a map
+            you can search, tour and zoom from a whole PR down to a single hunk.
+          </p>
+        </div>
+      </section>
+
+      <section class="showcase" id="demo">
+        <div class="section-head">
+          <h2>Pull requests to explore</h2>
+          <p>
+            Merged pull requests from open-source projects, analysed by detangled. Each one
+            opens as a place on the demo map, with every change ready to read.
+          </p>
+        </div>
+        <ul class="prs"><!--showcase--></ul>
+      </section>
+
+      <section class="install" id="install">
+        <div class="section-head">
+          <h2>Install</h2>
+          <p>Node.js 20 or later. Run it in any git clone.</p>
+        </div>
+<pre class="commands"><code><span class="dim">$</span> npm install -g detangled
+
+<span class="dim">$</span> detangled                   <span class="dim"># this branch against its merge-base with main</span>
+<span class="dim">$</span> detangled main..feature     <span class="dim"># any range; -w for uncommitted changes</span>
+<span class="dim">$</span> detangled -p | less -R      <span class="dim"># the diff itself, sliced per declaration, in order</span>
+<span class="dim">$</span> detangled -f html > pr.html <span class="dim"># one self-contained page</span>
+<span class="dim">$</span> detangled --open            <span class="dim"># explore it in the graph viewer</span>
+<span class="dim">$</span> detangled app               <span class="dim"># the viewer on its own: open any GitHub PR by URL</span></code></pre>
+        <p>
+          <code>detangled app</code> lists your own pull requests and those waiting for your
+          review through the GitHub CLI (<code>gh</code>), and opens any other by its URL,
+          private repositories included.
+        </p>
+      </section>
+
+      <section class="details">
+        <div>
+          <h2>Private by design</h2>
+          <p>
+            The viewer runs on <code>127.0.0.1</code> and fetches nothing from any other host:
+            fonts, the highlighter and its grammars are all bundled. Graphs stay in your
+            browser's storage. The demo on this site works the same way, with public pull
+            requests analysed ahead of time.
+          </p>
+        </div>
+        <div>
+          <h2>Languages</h2>
+          <p>
+            TypeScript and JavaScript (<code>.ts .tsx .js .jsx .mts .cts</code>), parsed with
+            the TypeScript compiler API. Python (<code>.py .pyi</code>), parsed with
+            tree-sitter. Other files are listed, unordered, at the end.
+          </p>
+        </div>
+        <div>
+          <h2>What it can't see</h2>
+          <p>
+            Edges are syntactic, found without a type checker: calls through object
+            properties, dependency injection and dynamic dispatch are invisible. The
+            <a href="%REPO_URL%/tree/main/packages/detangled#known-limits">README</a> lists the
+            limits.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>detangled · MIT License</span>
+      <nav>
+        <a href="/map">Demo</a>
+        <a href="%REPO_URL%">Source</a>
+        <a href="%REPO_URL%/issues">Issues</a>
+      </nav>
+    </footer>
+  </body>
+</html>

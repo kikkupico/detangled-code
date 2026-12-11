@@ -1,0 +1,192 @@
+/* The place card at the head of the map's details panel.
+   
+   Read down the card: name, what it is, what you can do, then the facts. Nothing here is
+   a glyph you have to hover to identify — every action carries its word, which is the
+   single biggest difference between this and the strip of icons it replaces. */
+
+.map-place-card {
+  position: relative;
+  padding: 0 var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--panel-bg);
+}
+
+.map-place-card--editing {
+  border-bottom: none;
+  padding-bottom: var(--space-2);
+}
+
+/* ── Name ─────────────────────────────────────────────────────────────────── */
+
+.map-place-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  /* Clears the bar laid over the top of the column (.map-details-topbar), so a card that
+     has just opened isn't sitting under its own close control. */
+  padding-top: 42px;
+}
+
+.map-place-card .map-details-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--text-primary);
+}
+
+@container (max-width: 480px) {
+  .map-place-card .map-details-title {
+    font-size: 23px;
+  }
+}
+
+/* ── What it is ───────────────────────────────────────────────────────────── */
+
+.map-place-subtitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.map-place-stats {
+  font-variant-numeric: tabular-nums;
+}
+
+.map-place-desc {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+/* Markdown's own block spacing, not the div's — a description is almost always one
+   paragraph, and without this it would carry a stray top/bottom margin nothing else here
+   accounts for. */
+.map-place-desc > :first-child { margin-top: 0; }
+.map-place-desc > :last-child { margin-bottom: 0; }
+.map-place-desc p + p { margin-top: var(--space-2); }
+
+.map-place-about {
+  margin-top: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.map-place-about > summary {
+  width: fit-content;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.map-place-about > summary:hover { color: var(--text-primary); }
+.map-place-about .map-place-desc { font-size: 14px; color: var(--text-muted); }
+
+/* ── Controls ─────────────────────────────────────────────────────────────────
+   One row of pills: Tether, the reading order, the detail level, links. They wrap onto a
+   second line on a narrow column rather than scrolling sideways, because a scroller
+   clips the menus that hang below its buttons. */
+
+.map-place-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.map-place-menu-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+/* Every control on the row is this shape, whatever it does. The reading-order button
+   also answers to .header-tour-selector-btn, whose small-caps styling is undone here. */
+.map-place-pill,
+.map-place-pill.header-tour-selector-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-med);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.map-place-pill:hover,
+.map-place-pill.header-tour-selector-btn:hover {
+  background: var(--bg-color);
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.map-place-pill-icon {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+
+.map-place-pill-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.map-place-pill .header-tour-selector-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tether switched on: filled, the one treatment on the row that reads as a state. */
+.map-place-pill--on,
+.map-place-pill--on:hover {
+  background: var(--brand-color);
+  border-color: var(--brand-color);
+  color: #fff;
+}
+
+.map-place-pill--on .map-place-pill-icon { color: #fff; }
+
+/* The menus hang from their pill's left edge. */
+.map-place-toolbar .header-menu,
+.map-place-toolbar .header-menu.header-menu--selector {
+  top: calc(100% + 6px);
+  left: 0;
+  right: auto;
+  transform: none;
+  min-width: 200px;
+}
+
+@media (max-width: 768px) {
+  .map-place-card {
+    padding: 0 var(--space-4) var(--space-3);
+  }
+
+  .map-place-head {
+    padding-top: 40px;
+  }
+
+  .map-place-toolbar {
+    margin-top: var(--space-3);
+  }
+}

@@ -1,0 +1,20 @@
+import { diff, type Range, type Repo } from './git.js';
+import { analyzeDiff, type Analysis, type Side } from './graph.js';
+import { Resolver } from './resolve.js';
+
+/** Analyses one range of a repository: the diff, with both sides readable for resolving. */
+export function analyzeRange(repo: Repo, range: Range): Analysis {
+  const side = (rev: string | null): Side => {
+    const read = (p: string) => repo.read(rev, p);
+    return { read, resolver: new Resolver(repo.listFiles(rev), read) };
+  };
+  return analyzeDiff(diff(repo, range), side(range.base), side(range.head));
+}
+
+/** The head commit's subject when the range is one commit, else the range itself. */
+export function titleOf(repo: Repo, range: Range): string {
+  if (range.head === null) return `Uncommitted changes vs ${range.label}`;
+  const count = Number(repo.tryRun(['rev-list', '--count', `${range.base}..${range.head}`])?.trim() ?? 0);
+  if (count === 1) return repo.tryRun(['log', '-1', '--format=%s', range.head])?.trim() || range.label;
+  return `${range.label} (${count} commits)`;
+}

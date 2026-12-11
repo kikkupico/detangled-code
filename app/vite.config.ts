@@ -1,0 +1,81 @@
+import { defineConfig, type Plugin, type UserConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { SHOWCASE, type ShowcasePr } from './src/demo/showcase'
+
+/** Where the landing page points for the source, the README and issues. */
+const REPO_URL = 'https://github.com/kikkupico/detangled-code'
+
+// Two builds of one app.
+//
+// The viewer (the default): a static SPA served by `detangled --open` and `detangled app`
+// (packages/detangled/src/serve.ts), which finds it at app/dist. No server of its own, and
+// nothing fetched from anywhere but the origin it was served from.
+//
+// The website (`--mode site`, which is what `cf build --mode site` and
+// `cf deploy --mode site` run): the landing page at / and, at /map, the viewer with the
+// showcase pull requests bundled in (src/demoSource.ts). It deploys as an assets-only
+// Worker through the Cloudflare Vite plugin; see cloudflare.config.ts.
+export default defineConfig(async ({ mode }): Promise<UserConfig> => {
+  if (mode !== 'site') {
+    return {
+      plugins: [react()],
+      base: '/',
+      appType: 'spa',
+      build: { outDir: 'dist', emptyOutDir: true },
+    }
+  }
+  // Loaded only here, so the CLI's viewer builds without any Cloudflare tooling.
+  const { cloudflare } = await import('@cloudflare/vite-plugin')
+  return {
+    plugins: [react(), cloudflare(), siteLayout()],
+    base: '/',
+    appType: 'mpa',
+    build: {
+      emptyOutDir: true,
+      rollupOptions: { input: { landing: 'landing.html', map: 'index.html', notFound: '404.html' } },
+    },
+  }
+})
+
+/** The website serves the landing page at / and the viewer at /map (which App.tsx insists
+ *  on), so the two pages swap names on the way out: landing.html becomes index.html, and
+ *  the viewer's index.html becomes map.html, which static assets serve at /map with no
+ *  redirect. The landing page's showcase list is written into its HTML here, from the
+ *  same list the demo map loads, so it needs no script to show. */
+function siteLayout(): Plugin {
+  const rename: Record<string, string> = { 'index.html': 'map.html', 'landing.html': 'index.html' }
+  return {
+    name: 'detangled-site-layout',
+    enforce: 'post',
+    transformIndexHtml(html) {
+      return html.replaceAll('%REPO_URL%', REPO_URL).replace('<!--showcase-->', SHOWCASE.map(showcaseCard).join(''))
+    },
+    generateBundle(_options, bundle) {
+      const moved = Object.entries(rename).flatMap(([from, to]) => {
+        const file = bundle[from]
+        if (!file) return []
+        delete bundle[from]
+        file.fileName = to
+        return [file]
+      })
+      for (const file of moved) bundle[file.fileName] = file
+    },
+  }
+}
+
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+
+/** One pull request on the landing page: the card opens it on the demo map. */
+function showcaseCard(pr: ShowcasePr): string {
+  const title = escapeHtml(pr.title).replace(/`([^`]+)`/g, '<code>$1</code>')
+  const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+  return `
+          <li>
+            <a class="pr" href="/map#g/${encodeURIComponent(pr.id)}">
+              <span class="pr-repo">${escapeHtml(pr.repo)}#${pr.number}</span>
+              <span class="pr-title">${title}</span>
+              <span class="pr-stats">${count(pr.changes, 'change')} · ${count(pr.files, 'file')} · ${count(pr.dependencies, 'dependency', 'dependencies')}</span>
+            </a>
+            <a class="pr-source" href="${escapeHtml(pr.url)}">On GitHub</a>
+          </li>`
+}
