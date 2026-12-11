@@ -1144,12 +1144,13 @@ export default function MapView({
   const stopTourRef = useRef(stopTour);
   useEffect(() => { stopTourRef.current = stopTour; });
 
+  // [ ] always shows the whole pull request: the open graph, or with none open the one
+  // last opened. Only the camera moves. The reader is still on the node they were reading,
+  // and the column stays on it, so a glance at the whole map costs them nothing.
   const fitToScreen = useCallback(() => {
     const targetEntryId = selection?.entryId || recentId || (entries.length > 0 ? entries[0].id : null);
-    if (targetEntryId) {
-      focusEntity(targetEntryId, selection?.nodeId ?? null);
-    }
-  }, [selection, recentId, entries, focusEntity]);
+    if (targetEntryId) frameEntity(targetEntryId, null);
+  }, [selection, recentId, entries, frameEntity]);
 
   /** Back up to the whole library — the view the map opened on, and until now the one
    *  view it could never be asked for again. Clears the selection on the way: "show me
@@ -1538,7 +1539,7 @@ export default function MapView({
           </svg>
         </button>
         <div className="map-control-divider" />
-        <button className="map-control-btn" onClick={fitToScreen} title="Fit to screen" aria-label="Fit to screen">
+        <button className="map-control-btn" onClick={fitToScreen} title="Show the whole pull request" aria-label="Fit to screen">
           <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 7V3h4" />
             <path d="M17 7V3h-4" />

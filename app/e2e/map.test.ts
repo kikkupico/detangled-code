@@ -1166,6 +1166,17 @@ test.describe('Map: fit to screen control', () => {
       const t = await camera(page)
       return t === framedWithPanelTransform
     }).toBe(true)
+
+    // With a node selected it still shows the whole graph, not the node, and leaves the
+    // node selected: only the camera moves.
+    const node = page.locator('.map-svg .map-node').first()
+    const nodeId = await node.getAttribute('data-node-id')
+    await node.click()
+    await settle(page)
+    expect(await camera(page)).not.toBe(framedWithPanelTransform)
+    await fitBtn.click()
+    await expect.poll(async () => (await camera(page)) === framedWithPanelTransform).toBe(true)
+    await expect(page.locator('.map-svg .map-node--selected')).toHaveAttribute('data-node-id', nodeId!)
   })
 })
 
