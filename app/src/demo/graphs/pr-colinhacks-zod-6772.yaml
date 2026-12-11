@@ -79,7 +79,8 @@ nodes:
       `packages/zod/src/v4/core/schemas.ts:2496` · +1 −0
 
       ```diff packages/zod/src/v4/core/schemas.ts
-      @@ -2485,0 +2496,1 @@ packages/zod/src/v4/core/schemas.ts
+      @@ -2485,1 +2495,2 @@ packages/zod/src/v4/core/schemas.ts
+       
       +type IssueBucket = errors.$ZodIssue[] | Record<string, errors.$ZodIssue[]>;
       ```
     parents: []
@@ -106,7 +107,7 @@ nodes:
       `packages/zod/src/v4/core/schemas.ts:2482-2494` · +13 −0
 
       ```diff packages/zod/src/v4/core/schemas.ts
-      @@ -2484,0 +2481,14 @@ packages/zod/src/v4/core/schemas.ts
+      @@ -2485,1 +2481,15 @@ packages/zod/src/v4/core/schemas.ts
       +// structural equality, capped in depth since an issue can carry its input
       +function sameIssue(x: any, y: any, depth = 16): boolean {
       +  if (x === y) return true;
@@ -121,6 +122,7 @@ nodes:
       +  for (const k of keys) if (!sameIssue(x[k], y[k], depth - 1)) return false;
       +  return true;
       +}
+       
       ```
     parents: []
     group: file_packages_zod_src_v4_core_schemas_ts
@@ -150,7 +152,7 @@ nodes:
       `packages/zod/src/v4/core/schemas.ts:2507-2542` · +34 −0
 
       ```diff packages/zod/src/v4/core/schemas.ts
-      @@ -2485,0 +2505,36 @@ packages/zod/src/v4/core/schemas.ts
+      @@ -2486,3 +2505,39 @@ packages/zod/src/v4/core/schemas.ts
       +
       +// an issue every option reports is reported once, beside the union, so options sharing a child don't each carry its errors; if an option is left with nothing else, it is the closest match and the shared issues alone explain the failure
       +function pushUnionIssues(
@@ -187,6 +189,9 @@ nodes:
       +  if (own.every((list) => list.length))
       +    final.issues.push({ code: "invalid_union", input: final.value, inst, errors: own });
       +  final.issues.push(...shared);
+         return final;
+       }
+       
       ```
     parents: [{ id: n1_issuebucket, rel: [uses-type] }, { id: n2_pathkey, rel: [calls] }, { id: n4_findissue, rel: [calls] }]
     group: file_packages_zod_src_v4_core_schemas_ts
@@ -198,12 +203,15 @@ nodes:
       `packages/zod/src/v4/core/schemas.ts:2460-2479` · +2 −6
 
       ```diff packages/zod/src/v4/core/schemas.ts
-      @@ -2478,2 +2478,2 @@ packages/zod/src/v4/core/schemas.ts
+      @@ -2475,10 +2475,6 @@ packages/zod/src/v4/core/schemas.ts
+           return matched[0];
+         }
+       
       -  final.issues.push({
       -    code: "invalid_union",
       +  return pushUnionIssues(results, final, inst, ctx);
       +}
-      @@ -2481,4 +2480,0 @@ packages/zod/src/v4/core/schemas.ts
+       
       -    input: final.value,
       -    inst,
       -    errors: results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
@@ -219,7 +227,10 @@ nodes:
       `packages/zod/src/v4/core/schemas.ts:2607-2639` · +1 −6
 
       ```diff packages/zod/src/v4/core/schemas.ts
-      @@ -2570,6 +2625,1 @@ packages/zod/src/v4/core/schemas.ts
+      @@ -2567,12 +2622,7 @@ packages/zod/src/v4/core/schemas.ts
+       
+         if (matches.length === 0) {
+           // No matches - same as regular union
       -    final.issues.push({
       -      code: "invalid_union",
       -      input: final.value,
@@ -227,6 +238,9 @@ nodes:
       -      errors: results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
       -    });
       +    pushUnionIssues(results, final, inst, ctx);
+         } else {
+           // Multiple matches - exclusive union failure
+           final.issues.push({
       ```
     parents: [{ id: n5_pushunionissues, rel: [calls] }]
     group: file_packages_zod_src_v4_core_schemas_ts
@@ -238,7 +252,10 @@ nodes:
       `packages/zod/src/v4/classic/tests/cyclic-data.test.ts:1251-1299` · +6 −3
 
       ```diff packages/zod/src/v4/classic/tests/cyclic-data.test.ts
-      @@ -1273,3 +1273,6 @@ packages/zod/src/v4/classic/tests/cyclic-data.test.ts
+      @@ -1270,9 +1270,12 @@ packages/zod/src/v4/classic/tests/cyclic-data.test.ts
+           { code: "custom", path: ["child", "x"], message: "short" },
+         ]);
+       
       -  const [{ errors }] = U.safeParse({ kind: "a", x: "q", child: { kind: "b", y: "no" } }).error!.issues as any;
       -  expect(errors[1].at(-1)).toEqual(errors[0].at(-1));
       -  expect(errors[0].at(-1).errors.map((o: any) => o.map((iss: any) => iss.path))).toEqual([[["kind"], ["x"]], [["y"]]]);
@@ -248,6 +265,9 @@ nodes:
       +  expect(paths(own)).toEqual([[["x"]], [["kind"], ["y"]]]);
       +  expect(child.path).toEqual(["child"]);
       +  expect(paths(child)).toEqual([[["kind"], ["x"]], [["y"]]]);
+       
+         // an issue with no path yet stays without one, though the first visit's copy has gained one since
+         const X: any = z.strictObject({
       ```
     parents: []
     group: file_packages_zod_src_v4_classic_tests_cyclic_data_test_ts
@@ -259,7 +279,10 @@ nodes:
       `packages/zod/src/v4/classic/tests/union.test.ts:360-389` · +28 −0
 
       ```diff packages/zod/src/v4/classic/tests/union.test.ts
-      @@ -358,0 +359,31 @@ packages/zod/src/v4/classic/tests/union.test.ts
+      @@ -356,3 +356,34 @@ packages/zod/src/v4/classic/tests/union.test.ts
+           expect((obj.error.issues[0] as any).options).toEqual([]);
+         }
+       });
       +
       +test("an issue every option reports is reported once, beside the union", () => {
       +  const schema = z.union([
@@ -336,10 +359,16 @@ nodes:
     content: |
       `packages/docs/content/api.mdx` · +2 −0
 
-      ```diff packages/docs/content/api.mdx
-      @@ -1647,0 +1648,2 @@ packages/docs/content/api.mdx
+      ````diff packages/docs/content/api.mdx
+      @@ -1645,6 +1645,8 @@ packages/docs/content/api.mdx
+       </Tab>
+       </Tabs>
+       
       +Register the memoizer in Zod Mini for a recursive `z.union()` as well, or use `z.discriminatedUnion()`. Otherwise every option parses the same children again, so parse time doubles with each level.
       +
-      ```
+       You can also represent *mutually recursive types*:
+       
+       ```ts
+      ````
     parents: []
     group: dir_packages_docs_content

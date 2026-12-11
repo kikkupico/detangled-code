@@ -139,7 +139,10 @@ nodes:
       `drizzle-orm/src/up-migrations/utils.ts:8-11` · +4 −0
 
       ```diff drizzle-orm/src/up-migrations/utils.ts
-      @@ -6,0 +8,4 @@ drizzle-orm/src/up-migrations/utils.ts
+      @@ -4,3 +5,7 @@ drizzle-orm/src/up-migrations/utils.ts
+       	newDb: boolean;
+       }
+       
       +export interface MigrationRowMatch<TRow> {
       +	row: TRow;
       +	name: string;
@@ -155,7 +158,7 @@ nodes:
       `drizzle-orm/src/up-migrations/utils.ts:13-85` · +69 −0
 
       ```diff drizzle-orm/src/up-migrations/utils.ts
-      @@ -6,0 +12,75 @@ drizzle-orm/src/up-migrations/utils.ts
+      @@ -7,3 +12,78 @@ drizzle-orm/src/up-migrations/utils.ts
       +
       +/**
       + * Gives each row of a migrations table without names the local migration that it records. No local migration goes
@@ -231,6 +234,9 @@ nodes:
       +	return dbRows.map((row) => matches.get(row)!);
       +}
       +
+       export const GET_VERSION_FOR = {
+       	mysql: (columns: string[]): number => {
+       		if (columns.includes('name')) return 1;
       ```
     parents: [{ id: n1_migrationrowmatch, rel: [uses-type] }]
     group: file_drizzle_orm_src_up_migrations_utils_ts
@@ -242,7 +248,10 @@ nodes:
       `drizzle-orm/src/up-migrations/cockroach.ts:6-46` · +8 −54
 
       ```diff drizzle-orm/src/up-migrations/cockroach.ts
-      @@ -9,5 +9,2 @@ drizzle-orm/src/up-migrations/cockroach.ts
+      @@ -6,11 +6,8 @@ drizzle-orm/src/up-migrations/cockroach.ts
+       /**
+        * Upgrade from version 0 to version 1:
+        * 1. Read all existing DB migrations
       - * 2. Sort localMigrations ASC by millis and if the same - sort by name
       - * 3. Match each DB row to a local migration
       - * If multiple migrations share the same second, use hash matching as a tiebreaker
@@ -250,7 +259,13 @@ nodes:
       - * 5. Create extra column and backfill names for matched migrations
       + * 2. Match each DB row to a local migration with `matchMigrationRows`
       + * 3. Create extra column and backfill names for matched migrations
-      @@ -29,51 +26,1 @@ drizzle-orm/src/up-migrations/cockroach.ts
+        */
+       const upToV1 = async (
+       	migrationsSchema: string,
+      @@ -26,59 +23,9 @@ drizzle-orm/src/up-migrations/cockroach.ts
+       		sql`SELECT id, hash, created_at FROM ${table} ORDER BY id ASC`,
+       	);
+       
       -	// 2. Sort ASC by millis and if the same - sort by name
       -	localMigrations.sort((a, b) =>
       -		a.folderMillis !== b.folderMillis ? a.folderMillis - b.folderMillis : (a.name ?? '').localeCompare(b.name ?? '')
@@ -303,19 +318,28 @@ nodes:
       -		);
       -	}
       +	const toApply = matchMigrationRows(dbRows, localMigrations);
-      @@ -81,1 +28,1 @@ drizzle-orm/src/up-migrations/cockroach.ts
+       
       -	// 5. Create extra column and backfill names for matched migrations
       +	// 3. Create extra column and backfill names for matched migrations
-      @@ -91,1 +38,1 @@ drizzle-orm/src/up-migrations/cockroach.ts
+       	await session.transaction(async (tx) => {
+       		// 1. Add new columns
+       		await tx.execute(sql`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${sql.identifier('name')} text`);
+      @@ -88,11 +35,11 @@ drizzle-orm/src/up-migrations/cockroach.ts
+       			} timestamp with time zone DEFAULT now()`,
+       		);
+       
       -		for (const backfillEntry of toApply) {
       +		for (const { row, name } of toApply) {
-      @@ -93,3 +40,3 @@ drizzle-orm/src/up-migrations/cockroach.ts
+       			await tx.execute(
       -				sql`UPDATE ${table} SET ${sql.identifier('name')} = ${backfillEntry.name}, ${
       -					sql.identifier('applied_at')
       -				} = NULL WHERE ${sql.identifier('id')} = ${backfillEntry.id}`,
       +				sql`UPDATE ${table} SET ${sql.identifier('name')} = ${name}, ${sql.identifier('applied_at')} = NULL WHERE ${
       +					sql.identifier('id')
       +				} = ${row.id}`,
+       			);
+       		}
+       	});
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_cockroach_ts
@@ -327,7 +351,10 @@ nodes:
       `drizzle-orm/src/up-migrations/dsql.ts:7-49` · +6 −52
 
       ```diff drizzle-orm/src/up-migrations/dsql.ts
-      @@ -10,5 +10,2 @@ drizzle-orm/src/up-migrations/dsql.ts
+      @@ -7,11 +7,8 @@ drizzle-orm/src/up-migrations/dsql.ts
+       /**
+        * Upgrade from version 0 to version 1:
+        * 1. Read all existing DB migrations
       - * 2. Sort localMigrations ASC by millis and if the same - sort by name
       - * 3. Match each DB row to a local migration
       - * If multiple migrations share the same second, use hash matching as a tiebreaker
@@ -335,7 +362,13 @@ nodes:
       - * 5. Create extra column and backfill names for matched migrations
       + * 2. Match each DB row to a local migration with `matchMigrationRows`
       + * 3. Create extra column and backfill names for matched migrations
-      @@ -32,51 +29,1 @@ drizzle-orm/src/up-migrations/dsql.ts
+        *
+        * DSQL allows only one DDL statement per transaction and doesn't mix DDL with DML, so every statement runs on its own.
+        */
+      @@ -29,70 +26,20 @@ drizzle-orm/src/up-migrations/dsql.ts
+       		sql`SELECT id, hash, created_at FROM ${table} ORDER BY id ASC`,
+       	);
+       
       -	// 2. Sort ASC by millis and if the same - sort by name
       -	localMigrations.sort((a, b) =>
       -		a.folderMillis !== b.folderMillis ? a.folderMillis - b.folderMillis : (a.name ?? '').localeCompare(b.name ?? '')
@@ -388,15 +421,25 @@ nodes:
       -		);
       -	}
       +	const toApply = matchMigrationRows(dbRows, localMigrations);
-      @@ -84,1 +31,1 @@ drizzle-orm/src/up-migrations/dsql.ts
+       
       -	// 5. Create extra column and backfill names for matched migrations
       +	// 3. Create extra column and backfill names for matched migrations
-      @@ -91,1 +38,1 @@ drizzle-orm/src/up-migrations/dsql.ts
+       	const sqls: SQL[] = [
+       		sql`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${sql.identifier('name')} text`,
+       		sql`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${
+       			sql.identifier('applied_at')
+       		} timestamp with time zone DEFAULT now()`,
+       	];
       -	for (const { id, name } of toApply) {
       +	for (const { row, name } of toApply) {
-      @@ -95,1 +42,1 @@ drizzle-orm/src/up-migrations/dsql.ts
+       		sqls.push(
+       			sql`UPDATE ${table} SET ${sql.identifier('name')} = ${name}, ${sql.identifier('applied_at')} = NULL WHERE ${
+       				sql.identifier('id')
       -			} = ${id}`,
       +			} = ${row.id}`,
+       		);
+       	}
+       
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_dsql_ts
@@ -408,7 +451,10 @@ nodes:
       `drizzle-orm/src/up-migrations/mssql.ts:6-42` · +8 −54
 
       ```diff drizzle-orm/src/up-migrations/mssql.ts
-      @@ -9,5 +9,2 @@ drizzle-orm/src/up-migrations/mssql.ts
+      @@ -6,11 +6,8 @@ drizzle-orm/src/up-migrations/mssql.ts
+       /**
+        * Upgrade from version 0 to version 1:
+        * 1. Read all existing DB migrations
       - * 2. Sort localMigrations ASC by millis and if the same - sort by name
       - * 3. Match each DB row to a local migration
       - * If multiple migrations share the same second, use hash matching as a tiebreaker
@@ -416,7 +462,13 @@ nodes:
       - * 5. Create extra column and backfill names for matched migrations
       + * 2. Match each DB row to a local migration with `matchMigrationRows`
       + * 3. Create extra column and backfill names for matched migrations
-      @@ -29,51 +26,1 @@ drizzle-orm/src/up-migrations/mssql.ts
+        */
+       const upToV1 = async (
+       	migrationsSchema: string,
+      @@ -26,69 +23,19 @@ drizzle-orm/src/up-migrations/mssql.ts
+       		sql`SELECT id, hash, created_at FROM ${table} ORDER BY id ASC`,
+       	);
+       
       -	// 2. Sort ASC by millis and if the same - sort by name
       -	localMigrations.sort((a, b) =>
       -		a.folderMillis !== b.folderMillis ? a.folderMillis - b.folderMillis : (a.name ?? '').localeCompare(b.name ?? '')
@@ -469,19 +521,26 @@ nodes:
       -		);
       -	}
       +	const toApply = matchMigrationRows(dbRows.recordset, localMigrations);
-      @@ -81,1 +28,1 @@ drizzle-orm/src/up-migrations/mssql.ts
+       
       -	// 5. Create extra column and backfill names for matched migrations
       +	// 3. Create extra column and backfill names for matched migrations
-      @@ -87,1 +34,1 @@ drizzle-orm/src/up-migrations/mssql.ts
+       	await session.transaction(async (tx) => {
+       		await tx.execute(sql`ALTER TABLE ${table} ADD ${sql.identifier('name')} text`);
+       		await tx.execute(
+       			sql`ALTER TABLE ${table} ADD ${sql.identifier('applied_at')} datetime2 DEFAULT GETUTCDATE()`,
+       		);
       -		for (const backfillEntry of toApply) {
       +		for (const { row, name } of toApply) {
-      @@ -89,3 +36,3 @@ drizzle-orm/src/up-migrations/mssql.ts
+       			await tx.execute(
       -				sql`UPDATE ${table} SET ${sql.identifier('name')} = ${backfillEntry.name}, ${
       -					sql.identifier('applied_at')
       -				} = NULL WHERE ${sql.identifier('id')} = ${backfillEntry.id}`,
       +				sql`UPDATE ${table} SET ${sql.identifier('name')} = ${name}, ${sql.identifier('applied_at')} = NULL WHERE ${
       +					sql.identifier('id')
       +				} = ${row.id}`,
+       			);
+       		}
+       	});
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_mssql_ts
@@ -493,7 +552,10 @@ nodes:
       `drizzle-orm/src/up-migrations/mysql-program.ts:7-42` · +6 −52
 
       ```diff drizzle-orm/src/up-migrations/mysql-program.ts
-      @@ -10,5 +10,2 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+      @@ -7,11 +7,8 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+       /**
+        * Upgrade from version 0 to version 1:
+        * 1. Read all existing DB migrations
       - * 2. Sort localMigrations ASC by millis and if the same - sort by name
       - * 3. Match each DB row to a local migration
       - * If multiple migrations share the same second, use hash matching as a tiebreaker
@@ -501,7 +563,13 @@ nodes:
       - * 5. Create extra column and backfill names for matched migrations
       + * 2. Match each DB row to a local migration with `matchMigrationRows`
       + * 3. Create extra column and backfill names for matched migrations
-      @@ -29,51 +26,1 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+        */
+       function* upToV1(
+       	migrationsTable: string,
+      @@ -26,68 +23,18 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+       		runner.objects(sql`SELECT id, hash, created_at FROM ${table} ORDER BY id ASC`, ['id', 'hash', 'created_at']),
+       	);
+       
       -	// 2. Sort ASC by millis and if the same - sort by name
       -	localMigrations.sort((a, b) =>
       -		a.folderMillis !== b.folderMillis ? a.folderMillis - b.folderMillis : (a.name ?? '').localeCompare(b.name ?? '')
@@ -554,15 +622,23 @@ nodes:
       -		);
       -	}
       +	const toApply = matchMigrationRows(dbRows, localMigrations);
-      @@ -81,1 +28,1 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+       
       -	// 5. Create extra column and backfill names for matched migrations
       +	// 3. Create extra column and backfill names for matched migrations
-      @@ -86,1 +33,1 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+       	const statements: SQL[] = [
+       		sql`ALTER TABLE ${table} ADD ${sql.identifier('name')} text`,
+       		sql`ALTER TABLE ${table} ADD ${sql.identifier('applied_at')} TIMESTAMP DEFAULT CURRENT_TIMESTAMP`,
+       	];
       -	for (const { id, name } of toApply) {
       +	for (const { row, name } of toApply) {
-      @@ -90,1 +37,1 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+       		statements.push(
+       			sql`UPDATE ${table} SET ${sql.identifier('name')} = ${name}, ${sql.identifier('applied_at')} = NULL WHERE ${
+       				sql.identifier('id')
       -			} = ${id}`,
       +			} = ${row.id}`,
+       		);
+       	}
+       
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_mysql_program_ts
@@ -574,7 +650,10 @@ nodes:
       `drizzle-orm/src/up-migrations/pg-program.ts:7-44` · +6 −52
 
       ```diff drizzle-orm/src/up-migrations/pg-program.ts
-      @@ -10,5 +10,2 @@ drizzle-orm/src/up-migrations/pg-program.ts
+      @@ -7,11 +7,8 @@ drizzle-orm/src/up-migrations/pg-program.ts
+       /**
+        * Upgrade from version 0 to version 1:
+        * 1. Read all existing DB migrations
       - * 2. Sort localMigrations ASC by millis and if the same - sort by name
       - * 3. Match each DB row to a local migration
       - * If multiple migrations share the same second, use hash matching as a tiebreaker
@@ -582,7 +661,13 @@ nodes:
       - * 5. Create extra column and backfill names for matched migrations
       + * 2. Match each DB row to a local migration with `matchMigrationRows`
       + * 3. Create extra column and backfill names for matched migrations
-      @@ -29,51 +26,1 @@ drizzle-orm/src/up-migrations/pg-program.ts
+        */
+       function* upToV1(
+       	migrationsSchema: string,
+      @@ -26,70 +23,20 @@ drizzle-orm/src/up-migrations/pg-program.ts
+       		runner.objects(sql`SELECT id, hash, created_at FROM ${table} ORDER BY id ASC`, ['id', 'hash', 'created_at']),
+       	);
+       
       -	// 2. Sort ASC by millis and if the same - sort by name
       -	localMigrations.sort((a, b) =>
       -		a.folderMillis !== b.folderMillis ? a.folderMillis - b.folderMillis : (a.name ?? '').localeCompare(b.name ?? '')
@@ -635,15 +720,25 @@ nodes:
       -		);
       -	}
       +	const toApply = matchMigrationRows(dbRows, localMigrations);
-      @@ -81,1 +28,1 @@ drizzle-orm/src/up-migrations/pg-program.ts
+       
       -	// 5. Create extra column and backfill names for matched migrations
       +	// 3. Create extra column and backfill names for matched migrations
-      @@ -88,1 +35,1 @@ drizzle-orm/src/up-migrations/pg-program.ts
+       	const statements: SQL[] = [
+       		sql`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${sql.identifier('name')} text`,
+       		sql`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${
+       			sql.identifier('applied_at')
+       		} timestamp with time zone DEFAULT now()`,
+       	];
       -	for (const { id, name } of toApply) {
       +	for (const { row, name } of toApply) {
-      @@ -92,1 +39,1 @@ drizzle-orm/src/up-migrations/pg-program.ts
+       		statements.push(
+       			sql`UPDATE ${table} SET ${sql.identifier('name')} = ${name}, ${sql.identifier('applied_at')} = NULL WHERE ${
+       				sql.identifier('id')
       -			} = ${id}`,
       +			} = ${row.id}`,
+       		);
+       	}
+       
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_pg_program_ts
@@ -655,7 +750,10 @@ nodes:
       `drizzle-orm/src/up-migrations/singlestore-program.ts:7-42` · +6 −52
 
       ```diff drizzle-orm/src/up-migrations/singlestore-program.ts
-      @@ -10,5 +10,2 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+      @@ -7,11 +7,8 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+       /**
+        * Upgrade from version 0 to version 1:
+        * 1. Read all existing DB migrations
       - * 2. Sort localMigrations ASC by millis and if the same - sort by name
       - * 3. Match each DB row to a local migration
       - * If multiple migrations share the same second, use hash matching as a tiebreaker
@@ -663,7 +761,13 @@ nodes:
       - * 5. Create extra column and backfill names for matched migrations
       + * 2. Match each DB row to a local migration with `matchMigrationRows`
       + * 3. Create extra column and backfill names for matched migrations
-      @@ -29,51 +26,1 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+        */
+       function* upToV1(
+       	migrationsTable: string,
+      @@ -26,68 +23,18 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+       		runner.objects(sql`SELECT id, hash, created_at FROM ${table} ORDER BY id ASC`, ['id', 'hash', 'created_at']),
+       	);
+       
       -	// 2. Sort ASC by millis and if the same - sort by name
       -	localMigrations.sort((a, b) =>
       -		a.folderMillis !== b.folderMillis ? a.folderMillis - b.folderMillis : (a.name ?? '').localeCompare(b.name ?? '')
@@ -716,15 +820,23 @@ nodes:
       -		);
       -	}
       +	const toApply = matchMigrationRows(dbRows, localMigrations);
-      @@ -81,1 +28,1 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+       
       -	// 5. Create extra column and backfill names for matched migrations
       +	// 3. Create extra column and backfill names for matched migrations
-      @@ -86,1 +33,1 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+       	const statements: SQL[] = [
+       		sql`ALTER TABLE ${table} ADD ${sql.identifier('name')} text`,
+       		sql`ALTER TABLE ${table} ADD ${sql.identifier('applied_at')} TIMESTAMP DEFAULT CURRENT_TIMESTAMP`,
+       	];
       -	for (const { id, name } of toApply) {
       +	for (const { row, name } of toApply) {
-      @@ -90,1 +37,1 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+       		statements.push(
+       			sql`UPDATE ${table} SET ${sql.identifier('name')} = ${name}, ${sql.identifier('applied_at')} = NULL WHERE ${
+       				sql.identifier('id')
       -			} = ${id}`,
       +			} = ${row.id}`,
+       		);
+       	}
+       
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_singlestore_program_ts
@@ -736,7 +848,10 @@ nodes:
       `drizzle-orm/src/up-migrations/sqlite-program.ts:7-52` · +14 −79
 
       ```diff drizzle-orm/src/up-migrations/sqlite-program.ts
-      @@ -10,5 +10,2 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+      @@ -7,11 +7,8 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+       /**
+        * Upgrade from version 0 to version 1:
+        * 1. Read all existing DB migrations
       - * 2. Sort localMigrations ASC by millis and if the same - sort by name
       - * 3. Match each DB row to a local migration
       - * If multiple migrations share the same second, use hash matching as a tiebreaker
@@ -744,7 +859,13 @@ nodes:
       - * 5. Create extra column and backfill names for matched migrations
       + * 2. Match each DB row to a local migration with `matchMigrationRows`
       + * 3. Create extra column and backfill names for matched migrations
-      @@ -30,35 +27,1 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+        */
+       function* upToV1(
+       	migrationsTable: string,
+      @@ -27,96 +24,26 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+       		runner.objects(sql`SELECT id, hash, created_at FROM ${table} ORDER BY id ASC`, ['id', 'hash', 'created_at']),
+       	);
+       
       -	// 2. Sort ASC by millis and if the same - sort by name
       -	localMigrations.sort((a, b) =>
       -		a.folderMillis !== b.folderMillis ? a.folderMillis - b.folderMillis : (a.name ?? '').localeCompare(b.name ?? '')
@@ -781,7 +902,7 @@ nodes:
       -		const millis = Number(stringified.substring(0, stringified.length - 3) + '000');
       -		const candidates = byMillis.get(millis);
       +	const toApply = matchMigrationRows(dbRows, localMigrations);
-      @@ -66,38 +29,1 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+       
       -		let matched: MigrationMeta | undefined;
       -		let matchedBy: 'hash' | 'millis' | null = null;
       -		if (candidates && candidates.length === 1) {
@@ -821,12 +942,17 @@ nodes:
       -
       -	// 5. Create extra column and backfill names for matched migrations
       +	// 3. Create extra column and backfill names for matched migrations
-      @@ -108,2 +34,2 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+       	const statements: SQL[] = [
+       		sql`ALTER TABLE ${table} ADD COLUMN ${sql.identifier('name')} text`,
+       		sql`ALTER TABLE ${table} ADD COLUMN ${sql.identifier('applied_at')} TEXT`,
+       	];
       -	for (const backfillEntry of toApply) {
       -		const updateQuery = sql`UPDATE ${table} SET ${sql.identifier('name')} = ${backfillEntry.name}, ${
       +	for (const { row, name } of toApply) {
       +		const updateQuery = sql`UPDATE ${table} SET ${sql.identifier('name')} = ${name}, ${
-      @@ -113,7 +39,8 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+       			sql.identifier('applied_at')
+       		} = NULL WHERE`;
+       
       -		// id
       -		// created_at
       -		// hash
@@ -842,6 +968,9 @@ nodes:
       +				sql` ${sql.identifier('created_at')} = ${String(row.created_at)} AND ${sql.identifier('hash')} = ${row.hash}`,
       +			);
       +		}
+       
+       		statements.push(updateQuery);
+       	}
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_sqlite_program_ts
@@ -853,9 +982,15 @@ nodes:
       `drizzle-orm/src/up-migrations/cockroach.ts:4` · +1 −1
 
       ```diff drizzle-orm/src/up-migrations/cockroach.ts
-      @@ -4,1 +4,1 @@ drizzle-orm/src/up-migrations/cockroach.ts
+      @@ -1,7 +1,7 @@ drizzle-orm/src/up-migrations/cockroach.ts
+       import type { CockroachSession } from '~/cockroach-core/session.ts';
+       import type { MigrationMeta } from '~/migrator.ts';
+       import { sql } from '~/sql/sql.ts';
       -import { GET_VERSION_FOR, type UpgradeResult } from './utils.ts';
       +import { GET_VERSION_FOR, matchMigrationRows, type UpgradeResult } from './utils.ts';
+       
+       /**
+        * Upgrade from version 0 to version 1:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_cockroach_ts
@@ -867,9 +1002,15 @@ nodes:
       `drizzle-orm/src/up-migrations/dsql.ts:5` · +1 −1
 
       ```diff drizzle-orm/src/up-migrations/dsql.ts
-      @@ -5,1 +5,1 @@ drizzle-orm/src/up-migrations/dsql.ts
+      @@ -2,7 +2,7 @@ drizzle-orm/src/up-migrations/dsql.ts
+       import type { DsqlAsyncDatabase } from '~/pg-core/async/dsql/db.ts';
+       import type { PgQueryResultHKT } from '~/pg-core/session.ts';
+       import { type SQL, sql } from '~/sql/sql.ts';
       -import { GET_VERSION_FOR, type UpgradeResult } from './utils.ts';
       +import { GET_VERSION_FOR, matchMigrationRows, type UpgradeResult } from './utils.ts';
+       
+       /**
+        * Upgrade from version 0 to version 1:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_dsql_ts
@@ -881,9 +1022,15 @@ nodes:
       `drizzle-orm/src/up-migrations/mssql.ts:4` · +1 −1
 
       ```diff drizzle-orm/src/up-migrations/mssql.ts
-      @@ -4,1 +4,1 @@ drizzle-orm/src/up-migrations/mssql.ts
+      @@ -1,7 +1,7 @@ drizzle-orm/src/up-migrations/mssql.ts
+       import type { MigrationMeta } from '~/migrator.ts';
+       import type { MsSqlSession } from '~/mssql-core/session.ts';
+       import { sql } from '~/sql/sql.ts';
       -import { GET_VERSION_FOR, type UpgradeResult } from './utils.ts';
       +import { GET_VERSION_FOR, matchMigrationRows, type UpgradeResult } from './utils.ts';
+       
+       /**
+        * Upgrade from version 0 to version 1:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_mssql_ts
@@ -895,9 +1042,15 @@ nodes:
       `drizzle-orm/src/up-migrations/mysql-program.ts:5` · +1 −1
 
       ```diff drizzle-orm/src/up-migrations/mysql-program.ts
-      @@ -5,1 +5,1 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+      @@ -2,7 +2,7 @@ drizzle-orm/src/up-migrations/mysql-program.ts
+       import { getMigrationsToRun } from '~/migrator.utils.ts';
+       import { perform, type QueryProgram } from '~/runtime/core.ts';
+       import { type SQL, sql } from '~/sql/sql.ts';
       -import { GET_VERSION_FOR, type MigrationRunner, type UpgradeResult } from './utils.ts';
       +import { GET_VERSION_FOR, matchMigrationRows, type MigrationRunner, type UpgradeResult } from './utils.ts';
+       
+       /**
+        * Upgrade from version 0 to version 1:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_mysql_program_ts
@@ -909,9 +1062,15 @@ nodes:
       `drizzle-orm/src/up-migrations/pg-program.ts:5` · +1 −1
 
       ```diff drizzle-orm/src/up-migrations/pg-program.ts
-      @@ -5,1 +5,1 @@ drizzle-orm/src/up-migrations/pg-program.ts
+      @@ -2,7 +2,7 @@ drizzle-orm/src/up-migrations/pg-program.ts
+       import { getMigrationsToRun } from '~/migrator.utils.ts';
+       import { perform, type QueryProgram } from '~/runtime/core.ts';
+       import { type SQL, sql } from '~/sql/sql.ts';
       -import { GET_VERSION_FOR, type MigrationRunner, type UpgradeResult } from './utils.ts';
       +import { GET_VERSION_FOR, matchMigrationRows, type MigrationRunner, type UpgradeResult } from './utils.ts';
+       
+       /**
+        * Upgrade from version 0 to version 1:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_pg_program_ts
@@ -923,9 +1082,15 @@ nodes:
       `drizzle-orm/src/up-migrations/singlestore-program.ts:5` · +1 −1
 
       ```diff drizzle-orm/src/up-migrations/singlestore-program.ts
-      @@ -5,1 +5,1 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+      @@ -2,7 +2,7 @@ drizzle-orm/src/up-migrations/singlestore-program.ts
+       import { getMigrationsToRun } from '~/migrator.utils.ts';
+       import { perform, type QueryProgram } from '~/runtime/core.ts';
+       import { type SQL, sql } from '~/sql/sql.ts';
       -import { GET_VERSION_FOR, type MigrationRunner, type UpgradeResult } from './utils.ts';
       +import { GET_VERSION_FOR, matchMigrationRows, type MigrationRunner, type UpgradeResult } from './utils.ts';
+       
+       /**
+        * Upgrade from version 0 to version 1:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_singlestore_program_ts
@@ -937,9 +1102,15 @@ nodes:
       `drizzle-orm/src/up-migrations/sqlite-program.ts:5` · +1 −1
 
       ```diff drizzle-orm/src/up-migrations/sqlite-program.ts
-      @@ -5,1 +5,1 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+      @@ -2,7 +2,7 @@ drizzle-orm/src/up-migrations/sqlite-program.ts
+       import { getMigrationsToRun } from '~/migrator.utils.ts';
+       import { perform, type QueryProgram } from '~/runtime/core.ts';
+       import { type SQL, sql } from '~/sql/sql.ts';
       -import { GET_VERSION_FOR, type MigrationRunner, type UpgradeResult } from './utils.ts';
       +import { GET_VERSION_FOR, matchMigrationRows, type MigrationRunner, type UpgradeResult } from './utils.ts';
+       
+       /**
+        * Upgrade from version 0 to version 1:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_sqlite_program_ts
@@ -951,8 +1122,11 @@ nodes:
       `drizzle-orm/src/up-migrations/utils.ts:1` · +1 −0
 
       ```diff drizzle-orm/src/up-migrations/utils.ts
-      @@ -0,0 +1,1 @@ drizzle-orm/src/up-migrations/utils.ts
+      @@ -1,3 +1,4 @@ drizzle-orm/src/up-migrations/utils.ts
       +import type { MigrationMeta } from '~/migrator.ts';
+       import type { Query, SQL } from '~/sql/sql.ts';
+       
+       export interface UpgradeResult {
       ```
     parents: []
     group: file_drizzle_orm_src_up_migrations_utils_ts

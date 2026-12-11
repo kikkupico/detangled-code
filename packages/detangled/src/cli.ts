@@ -29,6 +29,7 @@ Options:
   -w, --worktree        compare <base> (default HEAD) with the working tree
   -f, --format <fmt>    list (default), patch, json, dot, mermaid, html, yaml
   -p, --patch           same as --format patch: print the hunks in reading order
+  -U, --context <n>     unchanged lines shown around each change (default 3; 0 for none)
   -o, --open            open the ranges in the graph viewer on 127.0.0.1; one map place per range
       --port <n>        port for --open and app (default 4477)
       --host <addr>     address for --open and app to listen on (default 127.0.0.1). Use
@@ -48,9 +49,9 @@ yaml is a Detangled graph: folders and files as groups, dependencies as edges.
 
 const FORMATS = ['list', 'patch', 'json', 'dot', 'mermaid', 'html', 'yaml'] as const;
 
-function analyze(repo: Repo, spec: string | undefined, worktree: boolean): { range: Range; analysis: Analysis } {
+function analyze(repo: Repo, spec: string | undefined, worktree: boolean, context: number | undefined): { range: Range; analysis: Analysis } {
   const range = resolveRange(repo, spec, worktree);
-  return { range, analysis: analyzeRange(repo, range) };
+  return { range, analysis: analyzeRange(repo, range, { context }) };
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -63,6 +64,7 @@ async function main(argv: string[]): Promise<number> {
       patch: { type: 'boolean', short: 'p' },
       open: { type: 'boolean', short: 'o' },
       port: { type: 'string' },
+      context: { type: 'string', short: 'U' },
       host: { type: 'string' },
       'no-browser': { type: 'boolean' },
       C: { type: 'string', short: 'C' },
@@ -76,6 +78,8 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const port = values.port ? Number(values.port) : undefined;
+  const context = values.context === undefined ? undefined : Number(values.context);
+  if (context !== undefined && !(Number.isInteger(context) && context >= 0)) throw new Error(`bad context: ${values.context}`);
   if (port !== undefined && !(Number.isInteger(port) && port > 0 && port < 65536)) throw new Error(`bad port: ${values.port}`);
   const launch = async (graphs: GraphSource, path: (url: string) => string) => {
     const { url, remoteUrls, pairKey } = await serve(graphs, { port, host: values.host, api: prApi() });
@@ -112,7 +116,7 @@ async function main(argv: string[]): Promise<number> {
   if (values.open) {
     const specs: (string | undefined)[] = positionals.length ? positionals : [undefined];
     const graphs: LocalGraph[] = specs.map((spec) => {
-      const { range, analysis } = analyze(repo, spec, !!values.worktree);
+      const { range, analysis } = analyze(repo, spec, !!values.worktree, context);
       const title = titleOf(repo, range);
       const id = 'detangled-' + createHash('sha1').update(`${repo.root}\0${range.base}\0${range.head ?? 'worktree'}`).digest('hex').slice(0, 12);
       process.stderr.write(`detangled: ${range.label}: ${analysis.stats.nodes} changes, ${analysis.stats.edges} dependencies\n`);
@@ -129,7 +133,7 @@ async function main(argv: string[]): Promise<number> {
   if (positionals.length > 1) throw new Error('expected at most one range argument (several are allowed with --open)');
   const format = values.patch ? 'patch' : (values.format ?? 'list');
   if (!(FORMATS as readonly string[]).includes(format)) throw new Error(`unknown format: ${format} (use ${FORMATS.join(', ')})`);
-  const { range, analysis } = analyze(repo, positionals[0], !!values.worktree);
+  const { range, analysis } = analyze(repo, positionals[0], !!values.worktree, context);
 
   const color = values['no-color'] ? false : values.color ? true : !!process.stdout.isTTY && !process.env.NO_COLOR;
   const s = style(color);

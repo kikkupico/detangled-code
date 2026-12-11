@@ -343,3 +343,40 @@ test('python: a # comment that names another change links to it; a * line is not
   assert.equal(parentsOf('function create_client'), `{ id: ${make}, rel: [names], note: "in a comment" }`);
   assert.equal(parentsOf('function combine'), '', 'a method of the same name on another object is not a mention');
 });
+
+test('patch shows unchanged lines around each change, up to the next change', () => {
+  const body = (y: string, ret: string) => [
+    'export function a() {', '  return 1;', '}', '',
+    'export function b() {', '  const x = a();', `  const y = ${y};`, '  const z = 3;', `  return ${ret};`, '}', '',
+    'export const p = 1;', 'export const q = 2;', 'export const r = 3;', '',
+    'export function c() {', '  return b();', '}', '',
+  ].join('\n');
+  const r = repo({ 'm.ts': body('2', 'x + y + z').replace('= 1;', '= 0;').replace('r = 3', 'r = 0'), 'gone.ts': 'export const old = 1;\n' });
+  execFileSync('git', ['checkout', '-q', '-b', 'feature'], { cwd: r.dir });
+  r.commit({ 'm.ts': body('20', 'x + y + z + 1'), 'gone.ts': null }, 'feature');
+  const patch = (...args: string[]) => execFileSync('node', [CLI, '-p', '--no-color', ...args], { cwd: r.dir, encoding: 'utf8' });
+  const section = (out: string, title: string) => {
+    const s = out.slice(out.indexOf(title));
+    return s.slice(s.indexOf('\n') + 1, s.indexOf('\n\n')).split('\n');
+  };
+
+  const out = patch();
+  // b's two edits are one block: three lines above, the line between, and below them
+  // the two lines before p's change.
+  assert.deepEqual(section(out, 'function b'), [
+    '@@ -4,8 +4,8 @@ m.ts', ' ', ' export function b() {', '   const x = a();',
+    '-  const y = 2;', '+  const y = 20;', '   const z = 3;', '-  return x + y + z;', '+  return x + y + z + 1;',
+    ' }', ' ',
+  ]);
+  // p's context stops at q's line above r, which changed too, and r's at p's line.
+  assert.deepEqual(section(out, 'variable p'), [
+    '@@ -10,4 +10,4 @@ m.ts', ' }', ' ', '-export const p = 0;', '+export const p = 1;', ' export const q = 2;',
+  ]);
+  assert.deepEqual(section(out, 'variable r'), [
+    '@@ -13,5 +13,5 @@ m.ts', ' export const q = 2;', '-export const r = 0;', '+export const r = 3;', ' ', ' export function c() {', '   return b();',
+  ]);
+  // A deleted file has nothing unchanged around it.
+  assert.deepEqual(section(out, 'gone.ts'), ['@@ -1,1 +0,0 @@ gone.ts', '-export const old = 1;']);
+  // --context 0 shows only the changed lines.
+  assert.deepEqual(section(patch('-U', '0'), 'variable p'), ['@@ -12,1 +12,1 @@ m.ts', '-export const p = 0;', '+export const p = 1;']);
+});

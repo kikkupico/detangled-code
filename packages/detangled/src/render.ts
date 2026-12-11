@@ -91,43 +91,83 @@ function runs(idxs: number[]): number[][] {
   return out;
 }
 
-/** A unified-diff header for a slice of a -U0 hunk. */
-function sliceHeader(h: Hunk, run: number[], file: string): string {
-  let o = h.oldStart;
-  let n = h.newStart;
-  let oStart = -1, nStart = -1, oCount = 0, nCount = 0;
-  for (let i = 0; i < h.lines.length; i++) {
-    const c = h.lines[i][0];
-    const inRun = run.includes(i);
-    if (c === '-') { if (inRun) { if (oStart < 0) oStart = o; oCount++; } o++; }
-    else if (c === '+') { if (inRun) { if (nStart < 0) nStart = n; nCount++; } n++; }
-  }
-  // Zero-length sides point at the line before, as git does.
-  if (oStart < 0) oStart = h.oldCount ? h.oldStart + h.oldCount - 1 : h.oldStart;
-  if (nStart < 0) nStart = h.newCount ? h.newStart - 1 : h.newStart;
-  return `@@ -${oStart},${oCount} +${nStart},${nCount} @@ ${file}`;
-}
-
 export interface Slice {
   header: string;
   lines: string[];
 }
 
+/** One run of a hunk's lines being built into a slice: where it starts on each side, and
+ *  whether it reaches the hunk's first and last lines, where its context can go. */
+interface Piece {
+  hunk: number;
+  lines: string[];
+  old: number;
+  new: number;
+  top: boolean;
+  bottom: boolean;
+}
+
+function piece(h: Hunk, run: number[]): Piece {
+  // The next old and new line numbers, walking the hunk; an empty side starts after the
+  // line git names.
+  let o = h.oldCount ? h.oldStart : h.oldStart + 1;
+  let n = h.newCount ? h.newStart : h.newStart + 1;
+  for (let i = 0; i < run[0]; i++) {
+    if (h.lines[i][0] === '-') o++;
+    else if (h.lines[i][0] === '+') n++;
+  }
+  let last = h.lines.length - 1;
+  while (last > 0 && h.lines[last][0] === '\\') last--;
+  return { hunk: h.id, lines: run.map((i) => h.lines[i]), old: o, new: n, top: run[0] === 0, bottom: run[run.length - 1] >= last };
+}
+
+/** A unified-diff header for a slice. An empty side names the line before it, as git does. */
+function sliceHeader(p: Piece, file: string): string {
+  const oCount = p.lines.filter((l) => l[0] === '-' || l[0] === ' ').length;
+  const nCount = p.lines.filter((l) => l[0] === '+' || l[0] === ' ').length;
+  return `@@ -${oCount ? p.old : p.old - 1},${oCount} +${nCount ? p.new : p.new - 1},${nCount} @@ ${file}`;
+}
+
 /**
- * The diff lines of one node, cut into runs with their own @@ headers. A line already
+ * The diff lines of one node, cut into runs with their own @@ headers, each with the
+ * unchanged lines around it where it meets the edge of its hunk. Two runs whose context
+ * would meet are joined into one, with the unchanged lines between them. A line already
  * shown for an earlier node (recorded in `printed`) is not shown again.
  */
 export function slicesOf(a: Analysis, o: Ordered, printed: Set<string>): Slice[] {
-  const out: Slice[] = [];
+  const out: Piece[] = [];
   for (const id of o.node.hunks) {
     const h = a.hunks.get(id)!;
+    const ctx = a.context.get(id);
     const idxs = (o.node.slices.get(id) ?? []).filter((i) => !printed.has(`${id}:${i}`));
     for (const run of runs(idxs)) {
       for (const i of run) printed.add(`${id}:${i}`);
-      out.push({ header: sliceHeader(h, run, o.node.file), lines: run.map((i) => h.lines[i]) });
+      const p = piece(h, run);
+      const prev = out[out.length - 1];
+      const pctx = prev && a.context.get(prev.hunk);
+      // The unchanged lines between the previous run's hunk and this one, when both
+      // runs reach across to them and there are few enough to show whole.
+      if (prev?.bottom && p.top && pctx?.next?.id === id && ctx && pctx.next.gap <= pctx.below.length + ctx.above.length) {
+        const gap = pctx.next.gap;
+        const between = [...pctx.below.slice(0, gap), ...ctx.above.slice(ctx.above.length - Math.max(0, gap - pctx.below.length))].slice(0, gap);
+        prev.lines.push(...between.map((l) => ' ' + l), ...p.lines);
+        prev.hunk = id;
+        prev.bottom = p.bottom;
+        continue;
+      }
+      if (prev?.bottom && pctx) prev.lines.push(...pctx.below.map((l) => ' ' + l));
+      if (p.top && ctx) {
+        p.lines.unshift(...ctx.above.map((l) => ' ' + l));
+        p.old -= ctx.above.length;
+        p.new -= ctx.above.length;
+      }
+      out.push(p);
     }
   }
-  return out;
+  const last = out[out.length - 1];
+  const lctx = last && a.context.get(last.hunk);
+  if (last?.bottom && lctx) last.lines.push(...lctx.below.map((l) => ' ' + l));
+  return out.map((p) => ({ header: sliceHeader(p, o.node.file), lines: p.lines }));
 }
 
 export { label, where };

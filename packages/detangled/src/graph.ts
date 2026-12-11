@@ -55,6 +55,20 @@ export interface FileStat {
   removed: number;
 }
 
+/** The unchanged lines just around a hunk, read from the file, for showing a change in place.
+ *  They stop where a neighbouring hunk starts, so they never stand in for changed code. */
+export interface HunkContext {
+  above: string[];
+  below: string[];
+  /** The next hunk in the same file, and how many unchanged lines lie between the two. */
+  next?: { id: number; gap: number };
+}
+
+export interface AnalyzeOptions {
+  /** Unchanged lines to show above and below each change; 0 for none. Default 3. */
+  context?: number;
+}
+
 export interface Analysis {
   /** Every file in the diff, in diff order, including ones with no declarations. */
   files: FileStat[];
@@ -63,6 +77,8 @@ export interface Analysis {
   /** The same changes read top down: each before what it uses. 1-based indexes into `order`. */
   topDown: number[];
   hunks: Map<number, Hunk>;
+  /** By hunk id; a hunk with no readable file around it has none. */
+  context: Map<number, HunkContext>;
   stats: {
     files: number;
     nodes: number;
@@ -78,7 +94,29 @@ export interface Analysis {
 const TEST_DIR = /(?:^|\/)(?:__tests__|__mocks__|tests?|spec|test-d|e2e)\//;
 const TYPE_KINDS = new Set(['interface', 'type', 'enum']);
 
-export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side): Analysis {
+/** Where a -U0 hunk sits on one side: the first line at or after it, and the first after it.
+ *  An empty side names the line before, as git writes it. */
+const span = (start: number, count: number) => (count ? [start, start + count] : [start + 1, start + 1]);
+
+function hunkContext(hunks: Hunk[], text: string, useNew: boolean, n: number, into: Map<number, HunkContext>): void {
+  const lines = text.split('\n');
+  if (text.endsWith('\n')) lines.pop();
+  const at = (h: Hunk) => (useNew ? span(h.newStart, h.newCount) : span(h.oldStart, h.oldCount));
+  hunks.forEach((h, k) => {
+    const [top, bot] = at(h);
+    const prevBot = k > 0 ? at(hunks[k - 1])[1] : 1;
+    const nextTop = k < hunks.length - 1 ? at(hunks[k + 1])[0] : lines.length + 1;
+    into.set(h.id, {
+      above: lines.slice(Math.max(prevBot, top - n) - 1, top - 1),
+      below: lines.slice(bot - 1, Math.min(nextTop, bot + n) - 1),
+      next: k < hunks.length - 1 ? { id: hunks[k + 1].id, gap: nextTop - bot } : undefined,
+    });
+  });
+}
+
+export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: AnalyzeOptions = {}): Analysis {
+  const contextLines = options.context ?? 3;
+  const context = new Map<number, HunkContext>();
   const nodes = new Map<string, ChangeNode>();
   const byTop = new Map<string, ChangeNode[]>();
   const hunks = new Map<number, Hunk>();
@@ -130,6 +168,11 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side): Analysis
     const hText = code && d.newPath ? head.read(d.newPath) : null;
     const bInfo = bText !== null && d.oldPath ? base.resolver.info(d.oldPath) : null;
     const hInfo = hText !== null && d.newPath ? head.resolver.info(d.newPath) : null;
+    if (contextLines > 0 && !d.binary && d.hunks.length) {
+      // The new file when there is one; a deleted file only has its old side.
+      const text = d.newPath ? hText ?? head.read(d.newPath) : d.oldPath ? bText ?? base.read(d.oldPath) : null;
+      if (text !== null) hunkContext(d.hunks, text, !!d.newPath, contextLines, context);
+    }
 
     if (!code || (!bInfo && !hInfo)) {
       const n = getNode(d.path, fileIdx, null, false, 0);
@@ -254,7 +297,7 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side): Analysis
     for (const h of d.hunks) for (const l of h.lines) if (l[0] === '+') added++; else if (l[0] === '-') removed++;
     return { path: d.path, status: d.status, binary: d.binary, added, removed };
   });
-  return { ...order([...nodes.values()], hunks, diffs.length), files: fileStats };
+  return { ...order([...nodes.values()], hunks, diffs.length), files: fileStats, context };
 }
 
 /**
@@ -449,6 +492,7 @@ function order(all: ChangeNode[], hunks: Map<number, Hunk>, files: number): Anal
   for (const n of nodes) for (const id of n.deps.keys()) users.add(id);
   return {
     files: [], // filled in by analyzeDiff, which has the diff
+    context: new Map(), // likewise
     nodes,
     order: result,
     topDown,

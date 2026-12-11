@@ -28,6 +28,10 @@
 .diff-line--del { background: #ffebe9; }
 .diff-line--del .diff-sign { color: #cf222e; }
 
+/* The unchanged lines around a change place it in its file; they step back so the
+   changed lines still lead. Opacity keeps their highlighting, only quieter. */
+.diff-line--ctx { opacity: 0.6; }
+
 .diff-line--hunk {
   color: #57606a;
   background: #ddf4ff80;

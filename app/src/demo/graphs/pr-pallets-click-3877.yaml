@@ -99,7 +99,10 @@ nodes:
       `src/click/core.py:3837-3841 (removed)` · +0 −1
 
       ```diff src/click/core.py
-      @@ -3838,1 +3931,0 @@ src/click/core.py
+      @@ -3835,4 +3929,3 @@ src/click/core.py
+               super().__init__(param_decls, required=required, help=help, **attrs)
+       
+           @property
       -    def human_readable_name(self) -> str:
       ```
     parents: []
@@ -112,7 +115,7 @@ nodes:
       `src/click/core.py:3931-3942` · +7 −0
 
       ```diff src/click/core.py
-      @@ -3838,0 +3932,8 @@ src/click/core.py
+      @@ -3839,3 +3932,11 @@ src/click/core.py
       +    def spec(self) -> str:
       +        """Returns the argument's metavar, which is how the user reads it in
       +        ``--help``. An argument has no flag to spell, so this is the
@@ -121,6 +124,9 @@ nodes:
       +
       +        .. versionadded:: 8.6.0
       +        """
+               if self.metavar is not None:
+                   return self.metavar
+               return self.name.upper()
       ```
     parents: []
     group: file_src_click_core_py
@@ -132,7 +138,10 @@ nodes:
       `src/click/core.py:3987-3993` · +6 −0
 
       ```diff src/click/core.py
-      @@ -3885,0 +3987,8 @@ src/click/core.py
+      @@ -3883,6 +3984,14 @@ src/click/core.py
+           def get_usage_pieces(self, ctx: Context) -> list[str]:
+               return [self.make_metavar(ctx)]
+       
       +    def get_help_spec(self, ctx: Context) -> str:
       +        """Returns the left column of the argument's help record: its metavar,
       +        like ``FILENAME`` or ``[FILENAME]``.
@@ -141,6 +150,9 @@ nodes:
       +        """
       +        return self.make_metavar(ctx)
       +
+           def get_help_record(self, ctx: Context) -> tuple[str, str]:
+               """Returns the argument's help row: its metavar and its help text.
+       
       ```
     parents: []
     group: file_src_click_core_py
@@ -152,9 +164,15 @@ nodes:
       `src/click/core.py:3995-4006` · +1 −1
 
       ```diff src/click/core.py
-      @@ -3897,1 +4006,1 @@ src/click/core.py
+      @@ -3894,7 +4003,7 @@ src/click/core.py
+                   Always returns a tuple. It used to return ``None`` when ``help`` was
+                   not set.
+               """
       -        return self.make_metavar(ctx), self.help or ""
       +        return self.get_help_spec(ctx), self.help or ""
+       
+           def get_error_hint(self, ctx: Context | None) -> str:
+               if ctx is not None:
       ```
     parents: [{ id: n3_argument_get_help_spec, rel: [calls] }]
     group: file_src_click_core_py
@@ -166,11 +184,17 @@ nodes:
       `src/click/core.py:4008-4011` · +2 −2
 
       ```diff src/click/core.py
-      @@ -3901,2 +4010,2 @@ src/click/core.py
+      @@ -3898,8 +4007,8 @@ src/click/core.py
+       
+           def get_error_hint(self, ctx: Context | None) -> str:
+               if ctx is not None:
       -            return f"'{self.make_metavar(ctx)}'"
       -        return f"'{self.human_readable_name}'"
       +            return f"'{self.get_help_spec(ctx)}'"
       +        return f"'{self.spec}'"
+       
+           def add_to_parser(self, parser: _OptionParser, ctx: Context) -> None:
+               parser.add_argument(dest=self.name, nargs=self.nargs, obj=self)
       ```
     parents: [{ id: n1_argument_human_readable_name, rel: [uses] }, { id: n2_argument_spec, rel: [uses] }, { id: n3_argument_get_help_spec, rel: [calls] }]
     group: file_src_click_core_py
@@ -182,7 +206,10 @@ nodes:
       `tests/test_arguments.py:865-881` · +17 −0
 
       ```diff tests/test_arguments.py
-      @@ -864,0 +865,17 @@ tests/test_arguments.py
+      @@ -862,3 +862,20 @@ tests/test_arguments.py
+           assert "(DEPRECATED)" in result.output
+       
+       
       +@pytest.mark.parametrize(
       +    ("kwargs", "expected_spec", "expected_help_spec"),
       +    [
@@ -211,7 +238,7 @@ nodes:
       `tests/test_arguments.py:884-892` · +9 −0
 
       ```diff tests/test_arguments.py
-      @@ -864,0 +882,13 @@ tests/test_arguments.py
+      @@ -865,3 +882,16 @@ tests/test_arguments.py
       +
       +
       +@pytest.mark.parametrize("help_text", [None, "path to the file"])
@@ -225,6 +252,9 @@ nodes:
       +    assert arg.get_help_record(ctx)[0] == arg.get_help_spec(ctx)
       +
       +
+       @pytest.mark.parametrize(
+           ("deprecated", "expected"),
+           [(True, "(DEPRECATED)"), ("USE B INSTEAD", "(DEPRECATED: USE B INSTEAD)")],
       ```
     parents: [{ id: n1_argument_human_readable_name, rel: [tests, calls] }, { id: n2_argument_spec, rel: [tests, calls] }, { id: n3_argument_get_help_spec, rel: [tests, calls] }, { id: n4_argument_get_help_record, rel: [tests, calls] }, { id: n5_argument_get_error_hint, rel: [tests, calls] }]
     group: file_tests_test_arguments_py
@@ -236,7 +266,10 @@ nodes:
       `tests/test_deprecations.py:71-83` · +12 −0
 
       ```diff tests/test_deprecations.py
-      @@ -70,0 +71,13 @@ tests/test_deprecations.py
+      @@ -68,3 +68,16 @@ tests/test_deprecations.py
+               assert ctx.protected_args == []
+       
+       
       +@pytest.mark.parametrize(
       +    ("param", "expected"),
       +    [
@@ -261,7 +294,10 @@ nodes:
       `src/click/core.py:2241-3054` · +28 −0
 
       ```diff src/click/core.py
-      @@ -2244,0 +2249,11 @@ src/click/core.py
+      @@ -2242,6 +2246,17 @@ src/click/core.py
+       
+           Some settings are supported by both options and arguments.
+       
       +    Three distinct strings designate a parameter, each with its own audience:
       +
       +    ``decls``
@@ -273,7 +309,13 @@ nodes:
       +        What Click uses internally to identify the parameter and to pass its
       +        value to the command callback. See :attr:`name`.
       +
-      @@ -2336,0 +2352,7 @@ src/click/core.py
+           :param param_decls: the parameter declarations for this option or
+                               argument.  This is a list of flags or argument
+                               names.
+      @@ -2334,8 +2349,29 @@ src/click/core.py
+           param_type_name = "parameter"
+       
+           name: str
       +    """What Click uses internally to identify the parameter, and the Python
       +    argument name it passes to the command callback. Click derives it from the
       +    declarations, lower cased and with dashes replaced by underscores. An
@@ -281,7 +323,7 @@ nodes:
       +    ``"-t", "--times"`` names ``times``, while an :class:`Argument` takes its
       +    single declaration.
       +    """
-      @@ -2337,0 +2360,10 @@ src/click/core.py
+           opts: list[str]
       +    """Every command-line spelling that designates this parameter.
       +
       +    For an :class:`Option` these are the prefixed declarations the parser
@@ -292,11 +334,14 @@ nodes:
       +    wrote, ``["filename"]``. The parser never reads it: it binds the value by
       +    :attr:`name`. The string the user reads is :attr:`spec`, ``FILENAME``.
       +    """
-      @@ -2338,0 +2371,4 @@ src/click/core.py
+           secondary_opts: list[str]
       +    """The spellings that set a boolean :class:`Option` to ``False``, taken from
       +    the right side of a ``--color/--no-color`` declaration. Always empty for an
       +    :class:`Argument`.
       +    """
+           # `Parameter.type` is annotated in `__init__` to avoid confusing mypy
+           required: bool
+           callback: t.Callable[[Context, Parameter, t.Any], t.Any] | None
       ```
     parents: []
     group: file_src_click_core_py
@@ -308,17 +353,30 @@ nodes:
       `src/click/core.py:108-129` · +5 −2
 
       ```diff src/click/core.py
-      @@ -108,1 +108,1 @@ src/click/core.py
+      @@ -105,9 +105,13 @@ src/click/core.py
+           echo(_("Aborted!"), file=sys.stderr)
+       
+       
       -def _outside_click_stacklevel() -> int:
       +def _outside_click_stacklevel(skip: cabc.Container[str] = ()) -> int:
-      @@ -110,0 +111,4 @@ src/click/core.py
+           """Depth of the first stack frame outside Click.
+       
       +    :param skip: Other module names to walk past. ``abc`` is one: it sits
       +        between ``__init_subclass__`` and the ``class`` statement that the
       +        warning must point at.
       +
-      @@ -119,1 +123,1 @@ src/click/core.py
+           .. versionadded:: 8.6.0
+           """
+           frame: FrameType | None = sys._getframe(1)
+      @@ -116,7 +120,7 @@ src/click/core.py
+           while frame is not None:
+               module = frame.f_globals.get("__name__", "")
+       
       -        if module != "click" and not module.startswith("click."):
       +        if module != "click" and not module.startswith("click.") and module not in skip:
+                   return level
+       
+               frame = frame.f_back
       ```
     parents: []
     group: file_src_click_core_py
@@ -330,7 +388,10 @@ nodes:
       `src/click/core.py:2392-2404` · +11 −0
 
       ```diff src/click/core.py
-      @@ -2355,0 +2392,14 @@ src/click/core.py
+      @@ -2353,6 +2389,20 @@ src/click/core.py
+           deprecated: bool | str
+           help: str | None
+       
       +    def __init_subclass__(cls, **kwargs: t.Any) -> None:
       +        super().__init_subclass__(**kwargs)
       +
@@ -345,6 +406,9 @@ nodes:
       +                stacklevel=_outside_click_stacklevel(skip=("abc",)),
       +            )
       +
+           def __init__(
+               self,
+               param_decls: cabc.Sequence[str] | None = None,
       ```
     parents: [{ id: n10_outside_click_stacklevel, rel: [calls] }]
     group: file_src_click_core_py
@@ -356,7 +420,10 @@ nodes:
       `src/click/core.py:2569-2583` · +12 −0
 
       ```diff src/click/core.py
-      @@ -2518,0 +2569,16 @@ src/click/core.py
+      @@ -2516,5 +2566,21 @@ src/click/core.py
+                   stacklevel=_outside_click_stacklevel(),
+               )
+       
       +    @property
       +    def spec(self) -> str:
       +        """Returns how the user spells this parameter on the command line.
@@ -373,6 +440,8 @@ nodes:
       +
       +        return max(self.opts, key=lambda opt: len(_split_opt(opt)[0]))
       +
+           @property
+           def human_readable_name(self) -> str:
       ```
     parents: []
     group: file_src_click_core_py
@@ -384,7 +453,9 @@ nodes:
       `src/click/core.py:2585-2603` · +14 −3
 
       ```diff src/click/core.py
-      @@ -2521,2 +2587,7 @@ src/click/core.py
+      @@ -2519,6 +2585,19 @@ src/click/core.py
+           @property
+           def human_readable_name(self) -> str:
       -        """Returns the human readable name of this parameter.  This is the
       -        same as the name for options, but the metavar for arguments.
       +        """Returns how the user spells this parameter on the command line.
@@ -394,7 +465,7 @@ nodes:
       +            option this returned the internal :attr:`name`, so the value
       +            changes from ``times`` to ``--times``. Click no longer reads this
       +            property, so an override in a subclass has no effect.
-      @@ -2524,1 +2595,9 @@ src/click/core.py
+               """
       -        return self.name
       +        import warnings
       +
@@ -416,9 +487,15 @@ nodes:
       `src/click/core.py:2406-2488` · +1 −1
 
       ```diff src/click/core.py
-      @@ -2435,1 +2485,1 @@ src/click/core.py
+      @@ -2432,7 +2482,7 @@ src/click/core.py
+       
+                   if required and deprecated:
+                       raise ValueError(
       -                    f"The {self.param_type_name} '{self.human_readable_name}' "
       +                    f"The {self.param_type_name} '{self.spec}' "
+                           "is deprecated and still required. A deprecated "
+                           f"{self.param_type_name} cannot be required."
+                       )
       ```
     parents: [{ id: n12_parameter_spec, rel: [uses] }, { id: n13_parameter_human_readable_name, rel: [uses] }]
     group: file_src_click_core_py
@@ -430,7 +507,7 @@ nodes:
       `src/click/core.py:2605-2618` · +11 −0
 
       ```diff src/click/core.py
-      @@ -2524,0 +2604,15 @@ src/click/core.py
+      @@ -2525,3 +2604,18 @@ src/click/core.py
       +
       +    def get_help_spec(self, ctx: Context) -> str:
       +        """Returns the left column of this parameter's help record.
@@ -446,6 +523,9 @@ nodes:
       +        .. versionadded:: 8.6.0
       +        """
       +        return self.spec
+       
+           def make_metavar(self, ctx: Context) -> str:
+               if self.metavar is not None:
       ```
     parents: [{ id: n12_parameter_spec, rel: [uses] }]
     group: file_src_click_core_py
@@ -457,9 +537,15 @@ nodes:
       `src/click/core.py:2929-3015` · +1 −1
 
       ```diff src/click/core.py
-      @@ -2876,1 +2970,1 @@ src/click/core.py
+      @@ -2873,7 +2967,7 @@ src/click/core.py
+                           "{extra_message}"
+                       ).format(
+                           param_type=self.param_type_name,
       -                    name=self.human_readable_name,
       +                    name=self.spec,
+                           extra_message=_format_deprecated_suffix(self.deprecated),
+                       )
+                       echo(style(message, fg="red"), err=True)
       ```
     parents: [{ id: n12_parameter_spec, rel: [uses] }, { id: n13_parameter_human_readable_name, rel: [uses] }]
     group: file_src_click_core_py
@@ -471,9 +557,15 @@ nodes:
       `src/click/core.py:3023-3031` · +1 −1
 
       ```diff src/click/core.py
-      @@ -2936,1 +3030,1 @@ src/click/core.py
+      @@ -2933,7 +3027,7 @@ src/click/core.py
+               .. versionchanged:: 8.4.0
+                   ``ctx`` can be ``None``.
+               """
       -        hint_list = self.opts or [self.human_readable_name]
       +        hint_list = self.opts or [self.spec]
+               return " / ".join(f"'{x}'" for x in hint_list)
+       
+           def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
       ```
     parents: [{ id: n12_parameter_spec, rel: [uses] }, { id: n13_parameter_human_readable_name, rel: [uses] }]
     group: file_src_click_core_py
@@ -508,7 +600,7 @@ nodes:
       `tests/test_deprecations.py:97-104` · +7 −0
 
       ```diff tests/test_deprecations.py
-      @@ -70,0 +95,12 @@ tests/test_deprecations.py
+      @@ -71,3 +95,15 @@ tests/test_deprecations.py
       +
       +
       +@pytest.mark.parametrize("base", [click.Parameter, click.Option, click.Argument])
@@ -521,6 +613,9 @@ nodes:
       +            pass
       +
       +
+       def test_isolated_filesystem_deprecated(runner):
+           with pytest.warns(DeprecationWarning, match="isolated_filesystem"):
+               with runner.isolated_filesystem():
       ```
     parents: [{ id: n1_argument_human_readable_name, rel: [tests, uses] }, { id: n2_argument_spec, rel: [tests, uses] }, { id: n3_argument_get_help_spec, rel: [tests, uses] }, { id: n4_argument_get_help_record, rel: [tests, uses] }, { id: n5_argument_get_error_hint, rel: [tests, uses] }, { id: n9_parameter, rel: [tests, uses] }, { id: n11_parameter_init_subclass, rel: [tests, uses] }, { id: n12_parameter_spec, rel: [tests, uses] }, { id: n13_parameter_human_readable_name, rel: [tests, uses] }, { id: n14_parameter_init, rel: [tests, uses] }, { id: n15_parameter_get_help_spec, rel: [tests, uses] }, { id: n16_parameter_handle_parse_result, rel: [tests, uses] }, { id: n17_parameter_get_error_hint, rel: [tests, uses] }]
     group: file_tests_test_deprecations_py
@@ -532,7 +627,10 @@ nodes:
       `tests/test_options.py:102-120` · +19 −0
 
       ```diff tests/test_options.py
-      @@ -100,0 +102,19 @@ tests/test_options.py
+      @@ -98,3 +99,22 @@ tests/test_options.py
+               assert opt.get_help_record(ctx)[0] == expected
+       
+       
       +@pytest.mark.parametrize(
       +    ("param_decls", "expected_spec", "expected_name"),
       +    [
@@ -563,7 +661,7 @@ nodes:
       `tests/test_options.py:123-127` · +5 −0
 
       ```diff tests/test_options.py
-      @@ -100,0 +121,9 @@ tests/test_options.py
+      @@ -101,3 +121,12 @@ tests/test_options.py
       +
       +
       +def test_spec_with_explicit_name():
@@ -573,6 +671,9 @@ nodes:
       +    assert opt.name == "repeat_count"
       +
       +
+       @pytest.mark.parametrize("deprecated", [True, "USE B INSTEAD"])
+       def test_deprecated_warning(runner, deprecated):
+           @click.command()
       ```
     parents: []
     group: file_tests_test_options_py
@@ -584,9 +685,15 @@ nodes:
       `tests/test_options.py:130-149` · +1 −1
 
       ```diff tests/test_options.py
-      @@ -117,1 +146,1 @@ tests/test_options.py
+      @@ -114,7 +143,7 @@ tests/test_options.py
+       
+           result = runner.invoke(cli, ["--my-option", "hello"])
+           assert result.exit_code == 0, result.output
       -    assert "option 'my_option' is deprecated" in result.output
       +    assert "option '--my-option' is deprecated" in result.output
+       
+           if isinstance(deprecated, str):
+               assert deprecated in result.output
       ```
     parents: []
     group: file_tests_test_options_py
@@ -598,8 +705,14 @@ nodes:
       `tests/test_options.py:20` · +1 −0
 
       ```diff tests/test_options.py
-      @@ -19,0 +20,1 @@ tests/test_options.py
+      @@ -17,6 +17,7 @@ tests/test_options.py
+       from click import Option
+       from click import UNPROCESSED
+       from click._utils import UNSET
       +from click.parser import _split_opt
+       from click.testing import CliRunner
+       
+       
       ```
     parents: []
     group: file_tests_test_options_py
@@ -611,7 +724,10 @@ nodes:
       `CHANGES.md` · +13 −0
 
       ```diff CHANGES.md
-      @@ -8,0 +9,13 @@ CHANGES.md
+      @@ -6,6 +6,19 @@ CHANGES.md
+         keyword, is deprecated and raises `TypeError` in Click 9.0. {pr}`3866`
+       - An {class}`Option` name written as a Python identifier is deprecated when it
+         is not already lower-cased. {pr}`3866`
       +- Add {attr}`Parameter.spec`, which returns how the user spells the parameter on
       +  the command line: `--times` for an option declared as `-t`, `--times`, and
       +  `FILENAME` for an argument declared as `filename`. {pr}`3877`
@@ -625,6 +741,9 @@ nodes:
       +  for options, so its value changes from `my_option` to `--my-option`. Click no
       +  longer reads it, and a subclass that overrides it gets a warning when the class
       +  is defined. {pr}`3877`
+       
+       ## Version 8.5.1
+       
       ```
     parents: [{ id: n9_parameter, rel: [names], note: "in the text" }]
     group: dir_root
@@ -635,13 +754,16 @@ nodes:
     content: |
       `docs/parameters.md` · +34 −12
 
-      ```diff docs/parameters.md
-      @@ -34,3 +34,1 @@ docs/parameters.md
+      ````diff docs/parameters.md
+      @@ -31,25 +31,47 @@ docs/parameters.md
+       
+       ## Parameter Names
+       
       -Parameters (options and arguments) have a name that will be used as
       -the Python argument name when calling the decorated function with
       -values.
       +Three distinct strings designate a parameter, and each one has its own audience:
-      @@ -38,2 +36,5 @@ docs/parameters.md
+       
       -In the example, the argument's name is `filename`. The name must match the python arg name. To provide a different name for use in help text, see {ref}`doc-meta-variables`.
       -The option's names are `-t` and `--times`. More names are available for options and are covered in {ref}`options`.
       +- `decls` are the declarations you pass to the decorator. Click parses them to derive every other string in this section.
@@ -649,7 +771,11 @@ nodes:
       +- `name` is what Click uses internally to identify the parameter. It is used as a Python argument and is passed to the decorated function. Read it from {attr}`Parameter.name`.
       +
       +Click also keeps the parsed declarations on the parameter. {attr}`Parameter.opts` holds every spelling an option answers to, and {attr}`Parameter.secondary_opts` the ones that set a boolean flag to false.
-      @@ -45,6 +46,11 @@ docs/parameters.md
+       
+       ```{eval-rst}
+       .. click:example::
+       
+           @click.command()
       -    @click.argument('filename')
       -    @click.option('-t', '--times', type=int)
       -    def multi_echo(filename, times):
@@ -667,10 +793,12 @@ nodes:
       +
       +    invoke(bake, ['--gluten-free', 'brioche'], prog_name='bake')
       +
-      @@ -54,1 +60,1 @@ docs/parameters.md
+       
+       .. click:run::
+       
       -    invoke(multi_echo, ['--times=3', 'index.txt'], prog_name='multi_echo')
       +    invoke(bake, ['--help'], prog_name='bake')
-      @@ -55,0 +62,16 @@ docs/parameters.md
+       ```
       +
       +The example holds one argument and one option. The table lists all five strings for each of them:
       +
@@ -687,7 +815,7 @@ nodes:
       +An argument has a single declaration. It becomes the only entry in `opts`, and `name` is that declaration lowercased, with dashes replaced by underscores. The `spec` is the name in upper case. `secondary_opts` stays empty, since the parser binds an argument by name and never matches a spelling. To choose the spec an argument shows in help text, see {ref}`doc-meta-variables`.
       +
       +The help page above shows each `spec` where the user reads it: `RECIPE` in the usage line, and `-g, --gluten-free / --no-gluten-free` in the left column of the options list, which is the longer form {meth}`Parameter.get_help_spec` returns.
-      ```
+      ````
     parents: [{ id: n9_parameter, rel: [names], note: "in the text" }]
     group: dir_docs
   n26_upgrade_guides_md:
@@ -698,11 +826,23 @@ nodes:
       `docs/upgrade-guides.md` · +2 −1
 
       ```diff docs/upgrade-guides.md
-      @@ -18,0 +19,1 @@ docs/upgrade-guides.md
+      @@ -16,6 +16,7 @@ docs/upgrade-guides.md
+       - A parameter name that is not a valid Python identifier, or that is a [Python keyword](https://docs.python.org/3/reference/lexical_analysis.html#keywords), is deprecated and raises `TypeError` in 9.0. [`str.isidentifier()`](https://docs.python.org/3/library/stdtypes.html#str.isidentifier) decides the first case, so `click.argument("0foo")` fails it. It accepts a keyword, so `click.option("--from")` names a parameter `from`, which no callback can declare. [Soft keywords](https://docs.python.org/3/reference/lexical_analysis.html#soft-keywords) such as `match` and `type` are contextual and unaffected, and `--True` and `--None` lower case out of the keyword set. To migrate, pass an explicit name (`click.option("--from", "source")`, `click.option("--0-file", "zero_file")`). An argument takes one declaration and has no explicit-name channel, so rename it and pass `metavar` to keep its old display (`click.argument("zero_file", metavar="0-FILE")`). See [#3827](https://github.com/pallets/click/pull/3827) and [#3866](https://github.com/pallets/click/pull/3866).
+       - An option name written as a Python identifier is deprecated when it is not already lower cased: `click.option("--x", "Foo_Bar")` names `foo_bar` rather than `Foo_Bar`. To migrate, spell the name the way the callback declares it. See [#3827](https://github.com/pallets/click/pull/3827).
+       - `CliRunner.isolated_filesystem()` is deprecated and will be removed in Click 9.0. The helper predates Python 3 and modern pytest, and it relies on `os.chdir`, which mutates process-global state and is therefore not thread-safe. Replace it with a temporary directory (`tempfile.TemporaryDirectory`, or pytest's `tmp_path` fixture) and pass absolute paths to the command instead of relying on the current working directory. To run commands in parallel, use process-based isolation (such as `pytest-xdist`) rather than threads, since `CliRunner.invoke()` also redirects the process-global standard streams and other interpreter-wide state. See [#3700](https://github.com/pallets/click/issues/3700), [#3501](https://github.com/pallets/click/issues/3501) and the [testing guide](testing.md#running-tests-in-parallel).
       +- `Parameter.human_readable_name` is deprecated and will be removed in Click 9.0. Use `Parameter.spec` instead, which returns how the user spells the parameter on the command line. For an argument the two agree, since both return the metavar. For an option the old property returned the internal `name`, so the value changes from `my_option` to `--my-option`. Click no longer reads the property, so an override in a subclass has no effect: override `Parameter.spec` instead. Defining a subclass that still overrides `human_readable_name` emits a `DeprecationWarning`. See the [parameter names](parameters.md#parameter-names) section for the three strings that designate a parameter.
-      @@ -32,1 +33,1 @@ docs/upgrade-guides.md
+       
+       ### Removals with prior deprecation
+       
+      @@ -29,7 +30,7 @@ docs/upgrade-guides.md
+       
+       ### Changes
+       
       -- TBD
       +- Error messages and deprecation warnings name an option by its spec rather than its internal name, so `The option 'my_option' is deprecated.` now reads `The option '--my-option' is deprecated.` Tests asserting on the old wording need updating.
+       
+       ### Fixes
+       
       ```
     parents: [{ id: n9_parameter, rel: [names], note: "in the text" }]
     group: dir_docs

@@ -80,9 +80,15 @@ nodes:
       `packages/vitest/src/node/pools/pool.ts:73-212` · +1 −0
 
       ```diff packages/vitest/src/node/pools/pool.ts
-      @@ -128,0 +129,2 @@ packages/vitest/src/node/pools/pool.ts
+      @@ -126,6 +126,8 @@ packages/vitest/src/node/pools/pool.ts
+             runner.on('error', onTaskError)
+       
+             if (!runner.isStarted) {
       +        runner.prewarm(task.context.files.map((file) => file.filepath))
       +
+               const id = setTimeout(
+                 () =>
+                   resolver.reject(new Error(`[vitest-pool]: Timeout starting ${task.worker} runner.`)),
       ```
     parents: []
     group: file_packages_vitest_src_node_pools_pool_ts
@@ -94,8 +100,14 @@ nodes:
       `packages/vitest/src/node/pools/poolRunner.ts:65` · +1 −0
 
       ```diff packages/vitest/src/node/pools/poolRunner.ts
-      @@ -56,0 +65,1 @@ packages/vitest/src/node/pools/poolRunner.ts
+      @@ -54,6 +62,7 @@ packages/vitest/src/node/pools/poolRunner.ts
+         public environment: ContextTestEnvironment
+       
+         private _lastTestFiles: string[]
       +  private _prewarming: Promise<void> | undefined
+         private _state: RunnerState = RunnerState.IDLE
+         private _operationLock: DeferPromise<void> | null = null
+         private _terminatePromise: DeferPromise<void> = createDefer()
       ```
     parents: []
     group: file_packages_vitest_src_node_pools_poolrunner_ts
@@ -107,8 +119,14 @@ nodes:
       `packages/vitest/src/node/pools/poolRunner.ts:94-137` · +1 −0
 
       ```diff packages/vitest/src/node/pools/poolRunner.ts
-      @@ -112,0 +122,1 @@ packages/vitest/src/node/pools/poolRunner.ts
+      @@ -110,6 +119,7 @@ packages/vitest/src/node/pools/poolRunner.ts
+             createMethodsRPC(this.project, {
+               collect: options.method === 'collect',
+               cacheFs: worker.cacheFs,
       +        prewarming: () => this._prewarming,
+             }),
+             {
+               eventNames: ['onCancel'],
       ```
     parents: [{ id: n2_poolrunner_prewarming, rel: [uses] }]
     group: file_packages_vitest_src_node_pools_poolrunner_ts
@@ -120,7 +138,10 @@ nodes:
       `packages/vitest/src/node/pools/poolRunner.ts:49-54` · +6 −0
 
       ```diff packages/vitest/src/node/pools/poolRunner.ts
-      @@ -47,0 +48,8 @@ packages/vitest/src/node/pools/poolRunner.ts
+      @@ -45,6 +45,14 @@ packages/vitest/src/node/pools/poolRunner.ts
+       const START_TIMEOUT = 60_000
+       const STOP_TIMEOUT = 60_000
+       
       +// the Vite environments of the builtin test environments, custom ones are only known in the worker
       +const builtinViteEnvironments: Record<string, string> = {
       +  node: 'ssr',
@@ -129,6 +150,9 @@ nodes:
       +  'happy-dom': 'client',
       +}
       +
+       /** @experimental */
+       export class PoolRunner {
+         /** Exposed to test runner as `VITEST_POOL_ID`. Value is between 1-`maxWorkers`. */
       ```
     parents: []
     group: file_packages_vitest_src_node_pools_poolrunner_ts
@@ -160,10 +184,13 @@ nodes:
       `packages/vitest/src/node/pools/rpc.ts:49-91` · +11 −0
 
       ```diff packages/vitest/src/node/pools/rpc.ts
-      @@ -40,0 +48,2 @@ packages/vitest/src/node/pools/rpc.ts
+      @@ -41,3 +48,5 @@ packages/vitest/src/node/pools/rpc.ts
       +
       +export function createModuleFetcher(project: TestProject, cacheFs: boolean): ModuleFetcher {
-      @@ -61,0 +54,8 @@ packages/vitest/src/node/pools/rpc.ts
+         project.vitest.state.metadata[project.name] ??= {
+           duration: {},
+         }
+      @@ -62,1 +54,9 @@ packages/vitest/src/node/pools/rpc.ts
       +  return async function fetchModule(
       +    url,
       +    importer,
@@ -172,9 +199,16 @@ nodes:
       +    otelCarrier,
       +    // the prewarm's concurrent fetches inflate durations. The vm pools skip
       +    // them since their worker fetches the modules again
-      @@ -63,0 +63,1 @@ packages/vitest/src/node/pools/rpc.ts
+           accountModuleDuration = true,
+      @@ -64,3 +63,4 @@ packages/vitest/src/node/pools/rpc.ts
       +  ) {
-      @@ -90,0 +91,1 @@ packages/vitest/src/node/pools/rpc.ts
+           const state = project.vitest.state
+           const start = performance.now()
+       
+      @@ -88,3 +88,4 @@ packages/vitest/src/node/pools/rpc.ts
+               return result
+             })
+         }
       +}
       ```
     parents: [{ id: n5_modulefetcher, rel: [uses-type] }]
@@ -201,7 +235,10 @@ nodes:
       `packages/vitest/src/node/pools/rpc.ts:327-463` · +128 −0
 
       ```diff packages/vitest/src/node/pools/rpc.ts
-      @@ -426,0 +326,138 @@ packages/vitest/src/node/pools/rpc.ts
+      @@ -424,3 +323,141 @@ packages/vitest/src/node/pools/rpc.ts
+           },
+         }
+       }
       +
       +/**
       + * Transforms the import graphs of the test files (and the setup files) ahead
@@ -351,7 +388,10 @@ nodes:
       `packages/vitest/src/node/pools/poolRunner.ts:171-191` · +21 −0
 
       ```diff packages/vitest/src/node/pools/poolRunner.ts
-      @@ -160,0 +171,22 @@ packages/vitest/src/node/pools/poolRunner.ts
+      @@ -158,6 +168,28 @@ packages/vitest/src/node/pools/poolRunner.ts
+           return span
+         }
+       
       +  /**
       +   * Transforms the import graph of the test files while the worker starts.
       +   * The vm pools do it from the worker.
@@ -374,6 +414,9 @@ nodes:
       +    ).catch(() => {})
       +  }
       +
+         request(method: 'run' | 'collect', context: WorkerExecuteContext): void {
+           this._lastTestFiles = context.files.map((f) => f.filepath)
+           this._otel?.files.push(...this._lastTestFiles)
       ```
     parents: [{ id: n2_poolrunner_prewarming, rel: [uses] }, { id: n4_builtinviteenvironments, rel: [uses] }, { id: n6_createmodulefetcher, rel: [calls] }, { id: n8_prewarmmodulegraph, rel: [calls] }]
     group: file_packages_vitest_src_node_pools_poolrunner_ts
@@ -385,8 +428,14 @@ nodes:
       `packages/vitest/src/node/pools/rpc.ts:18-23` · +1 −0
 
       ```diff packages/vitest/src/node/pools/rpc.ts
-      @@ -19,0 +22,1 @@ packages/vitest/src/node/pools/rpc.ts
+      @@ -17,6 +19,7 @@ packages/vitest/src/node/pools/rpc.ts
+         cacheFs?: boolean
+         // do not report files
+         collect?: boolean
       +  prewarming?: () => Promise<void> | undefined
+       }
+       
+       // externalize verdicts served during this session, shared with fresh workers
       ```
     parents: []
     group: file_packages_vitest_src_node_pools_rpc_ts
@@ -398,14 +447,20 @@ nodes:
       `packages/vitest/src/node/pools/rpc.ts:93-325` · +19 −138
 
       ```diff packages/vitest/src/node/pools/rpc.ts
-      @@ -35,6 +37,0 @@ packages/vitest/src/node/pools/rpc.ts
+      @@ -32,9 +35,3 @@ packages/vitest/src/node/pools/rpc.ts
+       // drops the verdicts on a server restart, since environments are recreated.
+       const warmExternals = new WeakMap<DevEnvironment, Record<string, FetchResult>>()
+       
       -export function createMethodsRPC(
       -  project: TestProject,
       -  methodsOptions: MethodsOptions = {},
       -): RuntimeRPC {
       -  const vitest = project.vitest
       -  const cacheFs = methodsOptions.cacheFs ?? false
-      @@ -45,17 +53,0 @@ packages/vitest/src/node/pools/rpc.ts
+      @@ -42,20 +51,3 @@ packages/vitest/src/node/pools/rpc.ts
+           duration: {},
+         }
+       
       -  function getEnvironment(environmentName: string): DevEnvironment {
       -    const environment = project.vite.environments[environmentName]
       -    if (!environment) {
@@ -423,9 +478,10 @@ nodes:
       -    // per-module durations are only recorded for direct worker fetches: the
       -    // graph prewarm fetches whole levels concurrently, so its per-module wall
       -    // times measure the queue position, not the module's own transform cost
-      @@ -63,1 +62,0 @@ packages/vitest/src/node/pools/rpc.ts
+      @@ -62,2 +62,1 @@ packages/vitest/src/node/pools/rpc.ts
+           accountModuleDuration = true,
       -  ): Promise<FetchResult | FetchCachedFileSystemResult> {
-      @@ -90,0 +92,15 @@ packages/vitest/src/node/pools/rpc.ts
+      @@ -91,3 +92,18 @@ packages/vitest/src/node/pools/rpc.ts
       +
       +export function createMethodsRPC(
       +  project: TestProject,
@@ -441,12 +497,24 @@ nodes:
       +    }
       +    return environment
       +  }
-      @@ -101,0 +118,4 @@ packages/vitest/src/node/pools/rpc.ts
+       
+         return {
+           async fetch(url, importer, environmentName, options, otelCarrier) {
+      @@ -99,6 +115,10 @@ packages/vitest/src/node/pools/rpc.ts
+               throw new Error(`The environment ${environmentName} was not defined in the Vite config.`)
+             }
+       
       +      // a snapshot taken mid-prewarm would leave the worker fetching most
       +      // modules one by one, so serve it once the whole graph is ready
       +      await methodsOptions.prewarming?.()
       +
-      @@ -163,124 +183,3 @@ packages/vitest/src/node/pools/rpc.ts
+             const warm: Record<string, FetchResult | FetchCachedFileSystemResult> = Object.create(null)
+       
+             // walk the import graphs of the requested files instead of dumping the
+      @@ -160,130 +180,9 @@ packages/vitest/src/node/pools/rpc.ts
+           },
+           async prewarmModuleGraph(environmentName, files) {
+             const environment = getEnvironment(environmentName)
       -      const moduleGraph = environment.moduleGraph
       -
       -      function getNodeMocks(node: EnvironmentModuleNode) {
@@ -574,6 +642,9 @@ nodes:
       +      await prewarmModuleGraph(project, environment, files, (url, importer) =>
       +        fetchModule(url, importer, environment, undefined, undefined, false),
       +      )
+           },
+           async resolve(id, importer, environmentName) {
+             const environment = project.vite.environments[environmentName]
       ```
     parents: [{ id: n6_createmodulefetcher, rel: [calls] }, { id: n8_prewarmmodulegraph, rel: [calls] }, { id: n10_methodsoptions, rel: [uses-type] }]
     group: file_packages_vitest_src_node_pools_rpc_ts
@@ -585,9 +656,15 @@ nodes:
       `packages/vitest/src/node/pools/poolRunner.ts:19` · +1 −1
 
       ```diff packages/vitest/src/node/pools/poolRunner.ts
-      @@ -19,1 +19,1 @@ packages/vitest/src/node/pools/poolRunner.ts
+      @@ -16,7 +16,7 @@ packages/vitest/src/node/pools/poolRunner.ts
+       import { EventEmitter } from 'node:events'
+       import { createDefer } from '@vitest/utils/helpers'
+       import { createBirpc } from 'birpc'
       -import { createMethodsRPC } from './rpc'
       +import { createMethodsRPC, createModuleFetcher, prewarmModuleGraph } from './rpc'
+       
+       enum RunnerState {
+         IDLE = 'idle',
       ```
     parents: [{ id: n6_createmodulefetcher, rel: [imports] }, { id: n8_prewarmmodulegraph, rel: [imports] }, { id: n11_createmethodsrpc, rel: [imports] }]
     group: file_packages_vitest_src_node_pools_poolrunner_ts
@@ -599,9 +676,15 @@ nodes:
       `packages/vitest/src/node/pools/rpc.ts:11-12` · +2 −0
 
       ```diff packages/vitest/src/node/pools/rpc.ts
-      @@ -10,0 +11,2 @@ packages/vitest/src/node/pools/rpc.ts
+      @@ -8,6 +8,8 @@ packages/vitest/src/node/pools/rpc.ts
+       import type { ResolveSnapshotPathHandlerContext } from '../types/config'
+       import { fileURLToPath } from 'node:url'
+       import { cleanUrl } from '@vitest/utils/helpers'
       +import { normalize } from 'pathe'
       +import { distDir } from '../../paths'
+       import { isBuiltin, toBuiltin } from '../../utils/modules'
+       import { normalizeResolvedIdToUrl } from '../environments/normalizeUrl'
+       import { getStaticMocks, resolveStaticMocks } from '../environments/staticMocks'
       ```
     parents: []
     group: file_packages_vitest_src_node_pools_rpc_ts

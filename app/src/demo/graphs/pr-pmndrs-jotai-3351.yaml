@@ -316,12 +316,15 @@ nodes:
       `src/react/useAtomValue.ts:52-54` · +1 −3
 
       ```diff src/react/useAtomValue.ts
-      @@ -105,4 +52,1 @@ src/react/useAtomValue.ts
+      @@ -105,7 +52,4 @@ src/react/useAtomValue.ts
       -
       -type Options = Parameters<typeof useStore>[0] & {
       -  /** @deprecated delay option is deprecated and will be removed in v3. https://github.com/pmndrs/jotai/pull/3264 */
       -  delay?: number
       +type Options = Parameters<typeof useAtomValueRaw>[1] & {
+         unstable_promiseStatus?: boolean
+       }
+       
       ```
     parents: [{ id: n6_useatomvalueraw, rel: [uses-type] }]
     group: file_src_react_useatomvalue_ts
@@ -333,9 +336,14 @@ nodes:
       `src/react.ts:5-6` · +2 −0
 
       ```diff src/react.ts
-      @@ -4,0 +5,2 @@ src/react.ts
+      @@ -2,5 +2,7 @@ src/react.ts
+       
+       export { Provider, useStore } from './react/Provider.js'
+       export { useAtomValue } from './react/useAtomValue.js'
       +export { useAtomValueRaw } from './react/useAtomValueRaw.js'
       +export { useAtomValueRawSync } from './react/useAtomValueRawSync.js'
+       export { useSetAtom } from './react/useSetAtom.js'
+       export { useAtom } from './react/useAtom.js'
       ```
     parents: []
     group: file_src_react_ts
@@ -361,15 +369,20 @@ nodes:
       `src/react/useAtomValue.ts:3-6` · +3 −3
 
       ```diff src/react/useAtomValue.ts
-      @@ -3,2 +3,1 @@ src/react/useAtomValue.ts
+      @@ -1,6 +1,4 @@ src/react/useAtomValue.ts
+       'use client'
+       
       -import React, { useDebugValue, useEffect, useReducer } from 'react'
       -import { INTERNAL_getBuildingBlocksRev3 as INTERNAL_getBuildingBlocks } from '../vanilla/internals.js'
       +import React from 'react'
-      @@ -6,1 +4,0 @@ src/react/useAtomValue.ts
+       import type { Atom, ExtractAtomValue } from '../vanilla.js'
       -import { useStore } from './Provider.js'
-      @@ -11,0 +5,2 @@ src/react/useAtomValue.ts
+      @@ -12,3 +5,5 @@ src/react/useAtomValue.ts
       +import { isPromiseLike } from './continuablePromise.js'
       +import { useAtomValueRaw } from './useAtomValueRaw.js'
+       
+       const attachPromiseStatus = <T>(
+         promise: PromiseLike<T> & {
       ```
     parents: [{ id: n3_ispromiselike, rel: [imports] }, { id: n6_useatomvalueraw, rel: [imports] }]
     group: file_src_react_useatomvalue_ts
@@ -423,9 +436,12 @@ nodes:
       `tests/react/async2.test.tsx:16-56` · +2 −0
 
       ```diff tests/react/async2.test.tsx
-      @@ -17,0 +16,2 @@ tests/react/async2.test.tsx
+      @@ -18,3 +16,5 @@ tests/react/async2.test.tsx
       +describe('suspend', () => {
       +  it('suspend for Promise.resolve', async () => {
+           const countAtom = atom(0)
+           const asyncAtom = atom((get) => {
+             const count = get(countAtom)
       ```
     parents: []
     group: file_tests_react_async2_test_tsx
@@ -466,7 +482,10 @@ nodes:
       `src/react/useAtomValue.ts:57-60 (removed)` · +0 −4
 
       ```diff src/react/useAtomValue.ts
-      @@ -57,4 +51,0 @@ src/react/useAtomValue.ts
+      @@ -54,7 +49,3 @@ src/react/useAtomValue.ts
+           }
+         })
+       
       -const continuablePromiseMap = new WeakMap<
       -  PromiseLike<unknown>,
       -  Promise<unknown>
@@ -538,7 +557,10 @@ nodes:
       `src/react/useAtomValue.ts:66-76` · +4 −73
 
       ```diff src/react/useAtomValue.ts
-      @@ -123,75 +67,2 @@ src/react/useAtomValue.ts
+      @@ -120,89 +64,13 @@ src/react/useAtomValue.ts
+       ): Awaited<ExtractAtomValue<AtomType>>
+       
+       export function useAtomValue<Value>(atom: Atom<Value>, options?: Options) {
       -  const { delay, unstable_promiseStatus: promiseStatus = !React.use } =
       -    options || {}
       -  const store = useStore(options)
@@ -616,16 +638,19 @@ nodes:
       -  useDebugValue(value)
       +  const { unstable_promiseStatus: promiseStatus = !React.use } = options || {}
       +  const value = useAtomValueRaw(atom, options)
-      @@ -199,3 +69,0 @@ src/react/useAtomValue.ts
+         if (isPromiseLike(value)) {
       -    const promise = createContinuablePromise(store, value, () =>
       -      store.get(atom),
       -    )
-      @@ -203,1 +71,1 @@ src/react/useAtomValue.ts
+           if (promiseStatus) {
       -      attachPromiseStatus(promise)
       +      attachPromiseStatus(value)
-      @@ -205,1 +73,1 @@ src/react/useAtomValue.ts
+           }
       -    return use(promise)
       +    return use(value)
+         }
+         return value as Awaited<Value>
+       }
       ```
     parents: [{ id: n6_useatomvalueraw, rel: [calls] }, { id: n14_store, rel: [uses-type] }, { id: n15_ispromiselike, rel: [calls] }, { id: n17_createcontinuablepromise, rel: [calls] }]
     group: file_src_react_useatomvalue_ts
@@ -637,10 +662,16 @@ nodes:
       `tests/react/async2.test.tsx:16-94 (removed)` · +0 −34
 
       ```diff tests/react/async2.test.tsx
-      @@ -16,2 +15,0 @@ tests/react/async2.test.tsx
+      @@ -13,5 +13,3 @@ tests/react/async2.test.tsx
+         vi.useRealTimers()
+       })
+       
       -describe('useAtom delay option test', () => {
       -  it('suspend for Promise.resolve without delay option', async () => {
-      @@ -56,38 +55,0 @@ tests/react/async2.test.tsx
+      @@ -53,44 +53,6 @@ tests/react/async2.test.tsx
+           await act(() => vi.advanceTimersByTimeAsync(0))
+           expect(screen.getByText('count: 1')).toBeInTheDocument()
+         })
       -
       -  it('do not suspend for Promise.resolve with delay option', async () => {
       -    const countAtom = atom(0)
@@ -679,6 +710,9 @@ nodes:
       -    await act(() => vi.advanceTimersByTimeAsync(0))
       -    expect(screen.getByText('count: 1')).toBeInTheDocument()
       -  })
+       })
+       
+       describe('timing issue', () => {
       ```
     parents: [{ id: n18_useatomvalue, rel: [tests, calls] }]
     group: file_tests_react_async2_test_tsx
@@ -747,10 +781,16 @@ nodes:
       `tests/react/basic.test.tsx:490-524` · +2 −1
 
       ```diff tests/react/basic.test.tsx
-      @@ -505,1 +505,2 @@ tests/react/basic.test.tsx
+      @@ -502,7 +502,8 @@ tests/react/basic.test.tsx
+         }
+       
+         const Counter = () => {
       -    const [count, setCount] = useAtom(countAtom)
       +    const count = useAtomValueRawSync(countAtom)
       +    const setCount = useSetAtom(countAtom)
+           return (
+             <div>
+               count: {count}
       ```
     parents: [{ id: n21_useatomvaluerawsync, rel: [tests, calls] }]
     group: file_tests_react_basic_test_tsx
@@ -762,11 +802,17 @@ nodes:
       `tests/react/basic.test.tsx:912-938` · +2 −2
 
       ```diff tests/react/basic.test.tsx
-      @@ -922,2 +923,2 @@ tests/react/basic.test.tsx
+      @@ -919,8 +920,8 @@ tests/react/basic.test.tsx
+         }))
+       
+         const Counter = () => {
       -    const [, setCount] = useAtom(countAtom)
       -    const [{ count }] = useAtom(derivedObjectAtom)
       +    const setCount = useSetAtom(countAtom)
       +    const { count } = useAtomValueRawSync(derivedObjectAtom)
+           useEffect(() => {
+             setCount(1)
+           }, [setCount])
       ```
     parents: [{ id: n21_useatomvaluerawsync, rel: [tests, calls] }]
     group: file_tests_react_basic_test_tsx
@@ -1207,9 +1253,15 @@ nodes:
       `tests/react/basic.test.tsx:4` · +1 −1
 
       ```diff tests/react/basic.test.tsx
-      @@ -4,1 +4,1 @@ tests/react/basic.test.tsx
+      @@ -1,7 +1,7 @@ tests/react/basic.test.tsx
+       import { StrictMode, Suspense, useEffect, useMemo, useState } from 'react'
+       import { act, fireEvent, render, screen } from '@testing-library/react'
+       import { afterEach, beforeEach, expect, it, vi } from 'vitest'
       -import { useAtom } from 'jotai/react'
       +import { useAtom, useAtomValueRawSync, useSetAtom } from 'jotai/react'
+       import { atom } from 'jotai/vanilla'
+       import type { PrimitiveAtom } from 'jotai/vanilla'
+       import { sleep, useCommitCount } from '../test-utils.js'
       ```
     parents: [{ id: n21_useatomvaluerawsync, rel: [tests, imports] }]
     group: file_tests_react_basic_test_tsx
@@ -1272,7 +1324,10 @@ nodes:
       `docs/core/use-atom.mdx` · +30 −0
 
       ````diff docs/core/use-atom.mdx
-      @@ -121,0 +122,30 @@ docs/core/use-atom.mdx
+      @@ -119,6 +119,36 @@ docs/core/use-atom.mdx
+       
+       Similar to the `useSetAtom` hook, `useAtomValue` allows you to access a read-only atom. Nonetheless, it can also be used to access read-write atom's values.
+       
       +## useAtomValueRaw
       +
       +⚠️ This hook is only available since Jotai v3, and it's intended for advanced users.
@@ -1303,6 +1358,9 @@ nodes:
       +
       +`useAtomValueRawSync` has the same signature as `useAtomValueRaw` and doesn't resolve promises either, but it's implemented with `useSyncExternalStore`. It avoids tearing and picks up values written during mount. As a trade-off, updates are always rendered synchronously without taking advantage of concurrent rendering features.
       +
+       ## useSetAtom
+       
+       ```jsx
       ````
     parents: [{ id: n6_useatomvalueraw, rel: [names], note: "in the text" }, { id: n18_useatomvalue, rel: [names], note: "in the text" }, { id: n21_useatomvaluerawsync, rel: [names], note: "in the text" }]
     group: dir_docs_core

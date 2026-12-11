@@ -302,7 +302,10 @@ nodes:
       `src/utils/cache.ts:89-145` · +57 −0
 
       ```diff src/utils/cache.ts
-      @@ -81,0 +88,58 @@ src/utils/cache.ts
+      @@ -79,3 +85,61 @@ src/utils/cache.ts
+       
+         return false;
+       }
       +
       +/**
       + * Wrap a cached handler so headers staged on `event.res` before it runs (for example by global middleware) never enter its cache entry.
@@ -372,9 +375,15 @@ nodes:
       `src/rules/cache.ts:68-137` · +1 −1
 
       ```diff src/rules/cache.ts
-      @@ -80,1 +79,1 @@ src/rules/cache.ts
+      @@ -77,7 +76,7 @@ src/rules/cache.ts
+        * an undeclared `Vary` name is not cacheable, and keying by origin instead
+        * would give every origin its own copy of the same body.
+        *
       - * With `routeRules()` as global middleware {@link detachStagedHeaders} already
       + * With `routeRules()` as global middleware {@link withCacheIsolation} already
+        * keeps the rule's headers out; as route middleware the `cors` rule runs again
+        * inside the cached dispatch and stages them where `toResponse` sees them.
+        */
       ```
     parents: [{ id: n7_withcacheisolation, rel: [names], note: "in a comment" }]
     group: file_src_rules_cache_ts
@@ -386,7 +395,10 @@ nodes:
       `src/rules/cache.ts:141 (removed)` · +0 −1
 
       ```diff src/rules/cache.ts
-      @@ -140,2 +138,0 @@ src/rules/cache.ts
+      @@ -137,5 +136,3 @@ src/rules/cache.ts
+         return res;
+       }
+       
       -// Matches a `*` entry of a comma-separated `Vary` list.
       -const RE_VARY_WILDCARD = /(?:^|,)\s*\*\s*(?:,|$)/;
       ```
@@ -533,7 +545,7 @@ nodes:
       `src/rules/cache.ts:228-236 (removed)` · +0 −9
 
       ```diff src/rules/cache.ts
-      @@ -227,11 +138,0 @@ src/rules/cache.ts
+      @@ -227,14 +139,3 @@ src/rules/cache.ts
       -
       -/** Put detached headers back under whatever was staged since, for h3 to render. */
       -function reattachStagedHeaders(event: H3Event, staged: Headers): void {
@@ -545,6 +557,9 @@ nodes:
       -  res[kEventResHeaders] = staged;
       -}
       -
+       /**
+        * Requests ocache never reads or writes an entry for (`isBypassedMethod`): it
+        * runs the handler live and returns, so the rule has nothing to contribute and
       ```
     parents: [{ id: n12_mergestagedheaders, rel: [calls] }]
     group: file_src_rules_cache_ts
@@ -556,9 +571,18 @@ nodes:
       `src/rules/cache.ts:286-355` · +2 −17
 
       ```diff src/rules/cache.ts
-      @@ -434,0 +336,1 @@ src/rules/cache.ts
+      @@ -432,6 +333,7 @@ src/rules/cache.ts
+                 }),
+               },
+             );
       +      const isolatedHandler = withCacheIsolation(ocacheHandler);
-      @@ -442,17 +344,1 @@ src/rules/cache.ts
+             return defineHandler(async (event) => {
+               if (restore.length > 0) {
+                 savedHeaders.set(
+      @@ -439,23 +341,7 @@ src/rules/cache.ts
+                   restore.map((name) => event.req.headers.get(name)),
+                 );
+               }
       -        const staged = detachStagedHeaders(event);
       -        let res: unknown;
       -        if (staged) {
@@ -577,6 +601,9 @@ nodes:
       -          res = await ocacheHandler(event);
       -        }
       +        const res = await isolatedHandler(event);
+               // Rebuild through h3 so final response headers reach 304s (RFC 9110 §15.4.5).
+               if (res instanceof Response && res.status === 304) {
+                 return new HTTPResponse(null, { status: 304, headers: res.headers });
       ```
     parents: [{ id: n7_withcacheisolation, rel: [calls] }, { id: n10_detachstagedheaders, rel: [calls] }, { id: n13_withstagedheaders, rel: [calls] }, { id: n14_reattachstagedheaders, rel: [calls] }]
     group: file_src_rules_cache_ts
@@ -588,9 +615,15 @@ nodes:
       `src/index.ts:180` · +1 −1
 
       ```diff src/index.ts
-      @@ -180,1 +180,1 @@ src/index.ts
+      @@ -177,7 +177,7 @@ src/index.ts
+       
+       // Cache
+       
       -export { type CacheConditions, handleCacheHeaders } from "./utils/cache.ts";
       +export { type CacheConditions, handleCacheHeaders, withCacheIsolation } from "./utils/cache.ts";
+       
+       // Path
+       
       ```
     parents: []
     group: file_src_index_ts
@@ -602,10 +635,16 @@ nodes:
       `src/rules/cache.ts:4` · +1 −2
 
       ```diff src/rules/cache.ts
-      @@ -4,2 +4,1 @@ src/rules/cache.ts
+      @@ -1,8 +1,7 @@ src/rules/cache.ts
+       import { defineHandler } from "../handler.ts";
+       import { HTTPError } from "../error.ts";
+       import { HTTPResponse, toResponse } from "../response.ts";
       -import { handleCacheHeaders } from "../utils/cache.ts";
       -import { kEventRes, kEventResHeaders } from "../event.ts";
       +import { handleCacheHeaders, withCacheIsolation } from "../utils/cache.ts";
+       import type { H3Event } from "../event.ts";
+       import type { EventHandler } from "../types/handler.ts";
+       import type { ServerRequest } from "srvx";
       ```
     parents: [{ id: n7_withcacheisolation, rel: [imports] }]
     group: file_src_rules_cache_ts
@@ -617,13 +656,18 @@ nodes:
       `src/utils/cache.ts:3-8` · +6 −0
 
       ```diff src/utils/cache.ts
-      @@ -2,0 +3,6 @@ src/utils/cache.ts
+      @@ -1,5 +1,11 @@ src/utils/cache.ts
+       import type { H3Event } from "../event.ts";
+       import { isCacheMatch } from "./internal/cache.ts";
       +import {
       +  detachStagedHeaders,
       +  getStagedHeader,
       +  reattachStagedHeaders,
       +  withStagedHeaders,
       +} from "./internal/staged-headers.ts";
+       
+       export interface CacheConditions {
+         modifiedTime?: string | Date;
       ```
     parents: [{ id: n1_getstagedheader, rel: [imports] }, { id: n2_detachstagedheaders, rel: [imports] }, { id: n5_withstagedheaders, rel: [imports] }, { id: n6_reattachstagedheaders, rel: [imports] }]
     group: file_src_utils_cache_ts
@@ -877,7 +921,10 @@ nodes:
       `test/rules/cache.test.ts:756-776` · +20 −0
 
       ```diff test/rules/cache.test.ts
-      @@ -755,0 +756,22 @@ test/rules/cache.test.ts
+      @@ -753,6 +753,28 @@ test/rules/cache.test.ts
+           }
+         });
+       
       +  it("never stores a response behind middleware staging a non-`origin` `Vary`", async () => {
       +    // Middleware that picks the rendered language from a request header the
       +    // rule isn't keyed on must keep the cache from storing one language for all.
@@ -900,6 +947,9 @@ nodes:
       +    expect(fr.headers.get("vary")).toMatch(/accept-language/i);
       +  });
       +
+         it("never stores a response middleware staged as `private`", async () => {
+           // An auth middleware marks a personalized response private. Detaching that
+           // `cache-control` with the other staged headers would store Alice's body
       ```
     parents: []
     group: file_test_rules_cache_test_ts
@@ -911,8 +961,14 @@ nodes:
       `test/unit/package.test.ts:4-159` · +1 −0
 
       ```diff test/unit/package.test.ts
-      @@ -153,0 +154,1 @@ test/unit/package.test.ts
+      @@ -151,6 +151,7 @@ test/unit/package.test.ts
+               "useBase",
+               "useSession",
+               "withBase",
       +        "withCacheIsolation",
+               "withServerTiming",
+               "writeEarlyHints",
+             ]
       ```
     parents: []
     group: file_test_unit_package_test_ts
@@ -946,9 +1002,15 @@ nodes:
       `AGENTS.md` · +1 −1
 
       ```diff AGENTS.md
-      @@ -85,1 +85,1 @@ AGENTS.md
+      @@ -82,7 +82,7 @@ AGENTS.md
+       │   ├── json-rpc.ts       # defineJsonRpcHandler, defineJsonRpcWebSocketHandler
+       │   ├── event-stream.ts   # createEventStream (SSE)
+       │   ├── static.ts         # serveStatic
       -│   ├── cache.ts          # handleCacheHeaders
       +│   ├── cache.ts          # handleCacheHeaders, withCacheIsolation
+       │   ├── middleware.ts      # onRequest, onResponse, onError, bodyLimit
+       │   ├── route.ts          # defineRoute
+       │   ├── base.ts           # withBase
       ```
     parents: [{ id: n7_withcacheisolation, rel: [names], note: "in the text" }]
     group: dir_root
@@ -960,7 +1022,10 @@ nodes:
       `docs/2.utils/1.request.md` · +27 −0
 
       ````diff docs/2.utils/1.request.md
-      @@ -164,0 +165,27 @@ docs/2.utils/1.request.md
+      @@ -162,6 +162,33 @@ docs/2.utils/1.request.md
+       
+       Note: `public` is added by default, but never alongside a caller-supplied `private`/`no-store` directive, so passing `cacheControls: ["private"]` no longer produces a contradictory `public, private`.
+       
       +### `withCacheIsolation(handler)`
       +
       +Wrap a cached handler so headers staged on `event.res` before it runs (for example by global middleware) never enter its cache entry.
@@ -988,6 +1053,9 @@ nodes:
       +app.get("/cached", cached);
       +```
       +
+       <!-- /automd -->
+       
+       ## More Request Utils
       ````
     parents: [{ id: n7_withcacheisolation, rel: [names], note: "in the text" }]
     group: dir_docs_2_utils

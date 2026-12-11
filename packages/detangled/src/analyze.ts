@@ -1,14 +1,14 @@
 import { diff, type Range, type Repo } from './git.js';
-import { analyzeDiff, type Analysis, type Side } from './graph.js';
+import { analyzeDiff, type Analysis, type AnalyzeOptions, type Side } from './graph.js';
 import { Resolver } from './resolve.js';
 
 /** Analyses one range of a repository: the diff, with both sides readable for resolving. */
-export function analyzeRange(repo: Repo, range: Range): Analysis {
+export function analyzeRange(repo: Repo, range: Range, options: AnalyzeOptions = {}): Analysis {
   const side = (rev: string | null): Side => {
     const read = (p: string) => repo.read(rev, p);
     return { read, resolver: new Resolver(repo.listFiles(rev), read) };
   };
-  return analyzeDiff(diff(repo, range), side(range.base), side(range.head));
+  return analyzeDiff(diff(repo, range), side(range.base), side(range.head), options);
 }
 
 /** The head commit's subject when the range is one commit, else the range itself. */
