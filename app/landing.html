@@ -32,9 +32,9 @@
           <h1>Review a pull request in dependency order.</h1>
           <p class="lede">
             A diff lists files A to Z. <b>detangled</b> breaks a pull request into the
-            declarations it changes, links each one to what it uses, and walks you through
-            them in order: a type before the function that takes it, a helper beside its
-            caller, the tests last.
+            declarations it changes, links each one to what it uses, and lays them out as one
+            page to read top to bottom: a type before the function that takes it, a helper
+            beside its caller, the tests last.
           </p>
           <div class="actions">
             <a class="button button--primary" href="/map">Explore the demo</a>
@@ -138,8 +138,9 @@
             and files as regions and each declaration as a point inside them.
           </p>
           <ul class="checks">
+            <li>The whole change on one scrolling page, and a map that follows your place</li>
             <li>Five reading orders: bottom up (the default), top down, by file, smallest or largest first</li>
-            <li>Guided tours that step through the order one change at a time</li>
+            <li>Tests after the code, or each test beside the code it exercises</li>
             <li>Every diff syntax-highlighted, sliced to the declaration it belongs to</li>
           </ul>
         </div>
@@ -161,13 +162,13 @@
           <ul class="checks">
             <li>Search across every graph and every declaration</li>
             <li>Your PRs and review requests, through the GitHub CLI</li>
-            <li>Graphs stay in your browser; nothing is uploaded</li>
+            <li>Graphs stay on your machine; nothing is uploaded</li>
           </ul>
         </div>
         <a class="shot" href="/map" aria-label="Open the demo map">
           <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
           <img src="%SHOT_map%" width="2880" height="1800" loading="lazy"
-            alt="The demo map with ten pull requests as labelled places: jotai, flask, drizzle-orm, h3, zod, tRPC, TanStack Query, click and hono." />
+            alt="The demo map with ten pull requests as labelled places: jotai, flask, drizzle-orm, h3, zod, tRPC, TanStack Query, vitest, click and hono." />
         </a>
       </section>
 
