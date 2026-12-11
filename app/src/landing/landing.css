@@ -79,25 +79,43 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
 
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 .hero { margin-top: 3.5rem; }
-/* "No AI": the first thing in the hero, since it's the first question a code tool gets. */
-.badge {
-  display: table;
-  text-decoration: none;
-  margin: 0 0 1.25rem;
-  padding: 0.3rem 0.85rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--muted);
-  font-size: 0.9rem;
+/* "No AI", as the seal on a product's packet ("no GMO", "zero sugar"): a green starburst
+   with the claim in the middle and what it rests on around the rim. Beside the buttons,
+   tilted like a sticker that was pressed on. */
+.seal {
+  display: block;
+  flex: none;
+  margin-left: 0.5rem;
+  transform: rotate(-12deg);
+  transition: transform 0.2s ease;
+  filter: drop-shadow(0 2px 3px rgba(21, 128, 61, 0.25));
 }
-.badge b { color: var(--text); font-weight: 650; }
-.badge:hover { border-color: var(--muted); }
+.seal:hover { transform: rotate(-4deg) scale(1.04); }
+.seal svg { display: block; }
+.seal-edge { fill: #15803d; }
+.seal-face { fill: #ffffff; }
+.seal-core { fill: #15803d; }
+.seal-ring {
+  fill: #15803d;
+  font: 700 8.6px var(--sans);
+  letter-spacing: 0.04em;
+}
+.seal-no, .seal-ai {
+  fill: #ffffff;
+  font-family: "Outfit Wordmark", sans-serif;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.seal-no { font-size: 15px; letter-spacing: 0.08em; }
+.seal-ai { font-size: 25px; letter-spacing: 0.02em; }
+@media (prefers-reduced-motion: reduce) { .seal { transition: none; } }
+@media (max-width: 480px) { .seal svg { width: 88px; height: 88px; } }
 .hero-text { max-width: 46rem; }
 .hero--short { margin-block: 6rem; max-width: 46rem; }
 .lede { margin: 0; font-size: 1.2rem; color: var(--muted); }
 .lede b { color: var(--text); font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.hero .actions { align-items: center; }
 .button {
   display: inline-block;
   padding: 0.7rem 1.25rem;
