@@ -258,6 +258,18 @@
   color: var(--text-muted);
 }
 
+/* `path:lines` +added −removed, the first line of each change. The counts wear the
+   path's face and size, and the green and red of the diffs (CodeBlock.css) and of the
+   pull request's summary (ChangeSummary.css). */
+.node-where-counts {
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  margin-left: 0.2em;
+  white-space: nowrap;
+}
+.node-where-add { color: #1a7f37; }
+.node-where-del { color: #cf222e; }
+
 .node-content pre {
   background: var(--bg-color);
   padding: var(--space-4) var(--space-5);

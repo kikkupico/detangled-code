@@ -195,6 +195,28 @@ function NodeContent({
           </a>
         );
       },
+      // The line the CLI opens each change with: `path:lines` · +added −removed. The counts
+      // are set like the path (same face and size) and in the diff's green and red, rather
+      // than as body text trailing a code chip.
+      p({ node, children, ...rest }) {
+        const kids = node?.children ?? [];
+        const [first, second] = kids;
+        const counts = kids.length === 2 && first.type === "element" && first.tagName === "code"
+          && second.type === "text" ? /^ · \+(\d+) −(\d+)$/.exec(second.value) : null;
+        if (counts) {
+          const head = Array.isArray(children) ? children[0] : children;
+          return (
+            <p className="node-where" {...rest}>
+              {head}{" "}
+              <span className="node-where-counts">
+                <span className="node-where-add">+{counts[1]}</span>{" "}
+                <span className="node-where-del">−{counts[2]}</span>
+              </span>
+            </p>
+          );
+        }
+        return <p {...rest}>{children}</p>;
+      },
       // Fences arrive as <pre><code class="language-x">raw source</code></pre>.
       // ```widget fences route to the sanitized inline or sandboxed widget
       // renderer. Overriding `pre` (not `code`) avoids invalid div-in-pre nesting. A block
