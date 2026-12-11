@@ -75,6 +75,17 @@ const CHANGE_YAML = MINIMAL_YAML
       - { path: "src/widget.test.ts", status: added, added: 20, removed: 0, decls: 1, role: test }
       - { path: "README.md", status: modified, added: 3, removed: 1, decls: 0, role: other }`)
 
+// The same graph with what the CLI writes at the top of each change, and two orders.
+const ORDERED_YAML = CHANGE_YAML
+  .replace('      This is the root node of a test graph.', '      `src/widget.ts:1-4` · +4 −0')
+  .replace('      This node depends on root.', '      `src/widget.ts:6-20` · +15 −1')
+  .replace('  start: [root]', `  start: [root]
+  tours:
+    - title: "Bottom up"
+      nodes: [root, child]
+    - title: "Top down"
+      nodes: [child, root]`)
+
 test.describe('Pull requests on the map', () => {
   test('the card links the pull request and sums up its change', async ({ page }) => {
     await serveApi(page)
@@ -89,9 +100,34 @@ test.describe('Pull requests on the map', () => {
     await expect(card.locator('.cs-totals')).toContainText('+63')
     await expect(card.locator('.cs-totals')).toContainText('3 files')
     await expect(card.locator('.cs-mix-legend')).toContainText('Source 63%')
-    // Largest first; a file with a node opens it.
+    // Its changes don't say where they are, so it lists files: largest first, and a
+    // file with a node opens it.
     await expect(card.locator('.cs-file').first()).toContainText('widget.ts')
     await card.locator('button.cs-file').first().click()
+    await expect(page).toHaveURL(/#g\/pr-acme-lib-7\/child$/)
+  })
+
+  // The summary lists the changes themselves, in the order the column below reads them,
+  // and follows that order when the reader picks another.
+  test('the card lists the changes in the reading order', async ({ page }) => {
+    await serveApi(page)
+    await seed(page, 'pr-acme-lib-7', 'Add the widget (acme/lib#7)', ORDERED_YAML)
+    await page.goto('/map#g/pr-acme-lib-7')
+    const rows = page.locator('.map-place-card .cs-changes .cs-file')
+    await expect(rows).toHaveCount(2)
+    // Counted as the list counts: changes, and no file count beside them.
+    await expect(page.locator('.map-place-card .cs-totals')).toContainText('2 changes')
+    await expect(page.locator('.map-place-card .cs-totals')).not.toContainText('file')
+    await expect(rows.nth(0)).toContainText('Root Node')
+    await expect(rows.nth(0)).toContainText('widget.ts:1-4')
+    await expect(rows.nth(0)).toContainText('+4')
+    await expect(rows.nth(1)).toContainText('Child Node')
+
+    await page.locator('.map-place-card').getByTitle('Choose a reading order').click()
+    await page.getByRole('button', { name: 'Top down' }).click()
+    await expect(rows.nth(0)).toContainText('Child Node')
+
+    await rows.nth(0).click()
     await expect(page).toHaveURL(/#g\/pr-acme-lib-7\/child$/)
   })
 

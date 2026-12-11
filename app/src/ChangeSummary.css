@@ -140,6 +140,12 @@ a.cs-range:hover { color: var(--text-primary); text-decoration: underline; }
   text-align: left;
 }
 
+/* A change's icon sits where a file's status mark does. */
+.cs-emoji { font-size: 13px; line-height: 1; text-align: center; }
+/* The file and lines, after the name: the name is what the row is. */
+.cs-where { margin-left: 0.6em; font-family: var(--font-mono); font-size: 12px; }
+.cs-changes .cs-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cs-changes .cs-where { flex: 0 0 auto; }
 button.cs-file { cursor: pointer; }
 button.cs-file:hover { background: var(--bg-color); }
 button.cs-file:hover .cs-name { text-decoration: underline; }

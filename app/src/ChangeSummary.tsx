@@ -3,6 +3,7 @@
 // Drawn from meta.change, which the `detangled` CLI writes; a graph without it has none.
 import { useMemo, useState } from "react";
 import type { ChangeFile, ChangeInfo } from "./types";
+import type { ChangeRow } from "./changeRows";
 import { isSha } from "./parseGraph";
 import "./ChangeSummary.css";
 
@@ -21,6 +22,9 @@ const STATUS_MARK: Record<ChangeFile["status"], { mark: string; label: string }>
 };
 /** Rows shown before "Show all": enough to see where most of a change is. */
 const FILES_SHOWN = 6;
+/** Changes shown before "Show all": the start of the reading order. */
+const CHANGES_SHOWN = 8;
+
 
 const plural = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
 const short = (sha: string) => sha.slice(0, 7);
@@ -47,8 +51,17 @@ function GitHubMark() {
   );
 }
 
-export default function ChangeSummary({ change, onOpenNode }: { change: ChangeInfo; onOpenNode?: (nodeId: string) => void }) {
+export default function ChangeSummary({ change, onOpenNode, changes }: {
+  change: ChangeInfo;
+  onOpenNode?: (nodeId: string) => void;
+  /** The changes in reading order. When there are any, they are listed instead of the
+   *  files: the summary then previews the path the column below takes. */
+  changes?: ChangeRow[];
+}) {
   const [allFiles, setAllFiles] = useState(false);
+  const [allChanges, setAllChanges] = useState(false);
+  const listsChanges = changes !== undefined && changes.length > 0;
+  const big = useMemo(() => Math.max(1, ...(changes ?? []).map((c) => c.added + c.removed)), [changes]);
 
   const totals = useMemo(() => {
     let added = 0, removed = 0, decls = 0;
@@ -103,8 +116,16 @@ export default function ChangeSummary({ change, onOpenNode }: { change: ChangeIn
           <span className="cs-del">−{totals.removed.toLocaleString()}</span>
           <DiffBlocks added={totals.added} removed={totals.removed} />
         </span>
-        <span className="cs-fact">{plural(change.files.length, "file")}</span>
-        <span className="cs-fact">{plural(totals.decls, "declaration")}</span>
+        {/* Counted as the list below counts them: changes when it lists changes, and
+            files and declarations when it can only list files. */}
+        {listsChanges ? (
+          <span className="cs-fact">{plural(changes.length, "change")}</span>
+        ) : (
+          <>
+            <span className="cs-fact">{plural(change.files.length, "file")}</span>
+            <span className="cs-fact">{plural(totals.decls, "declaration")}</span>
+          </>
+        )}
         {change.dependencies !== undefined && <span className="cs-fact">{change.dependencies.toLocaleString()} {change.dependencies === 1 ? "dependency" : "dependencies"}</span>}
       </div>
 
@@ -131,49 +152,96 @@ export default function ChangeSummary({ change, onOpenNode }: { change: ChangeIn
         </div>
       )}
 
-      <ul className="cs-files">
-        {shown.map((f) => {
-          const slash = f.path.lastIndexOf("/");
-          const dir = slash >= 0 ? f.path.slice(0, slash + 1) : "";
-          const name = f.path.slice(slash + 1);
-          const status = STATUS_MARK[f.status];
-          const row = (
-            <>
-              <span className={`cs-status cs-status--${f.status}`} title={status.label} aria-label={status.label}>{status.mark}</span>
-              <span className="cs-path" title={f.path}>
-                <span className="cs-dir">{dir}</span>
-                <span className="cs-name">{name}</span>
-                {f.role === "test" && <span className="cs-tag">test</span>}
-              </span>
-              <span className="cs-bar" aria-hidden="true">
-                <span className="cs-bar-add" style={{ width: `${(f.added / largest) * 100}%` }} />
-                <span className="cs-bar-del" style={{ width: `${(f.removed / largest) * 100}%` }} />
-              </span>
-              <span className="cs-count">
-                {f.binary ? <span className="cs-bin">binary</span> : (
-                  <>
-                    <span className="cs-add">+{f.added}</span>
-                    <span className="cs-del">−{f.removed}</span>
-                  </>
+      {/* A graph whose changes don't say where they are (one written before they did)
+          has nothing to list here, and keeps the list of files instead. */}
+      {listsChanges ? (
+        <>
+          <ul className="cs-files cs-changes" aria-label="Changes, in reading order">
+            {(allChanges ? changes : changes.slice(0, CHANGES_SHOWN)).map((c) => {
+              const slash = c.where.lastIndexOf("/");
+              // A change that is a whole file (a doc, say) is named by its path already.
+              const where = c.where.replace(/:\d.*$/, "") === c.title ? "" : c.where.slice(slash + 1);
+              const row = (
+                <>
+                  <span className="cs-emoji" aria-hidden="true">{c.emoji}</span>
+                  <span className="cs-path" title={`${c.title}, ${c.where}`}>
+                    <span className="cs-name">{c.title}</span>
+                    {where && <span className="cs-dir cs-where">{where}</span>}
+                  </span>
+                  <span className="cs-bar" aria-hidden="true">
+                    <span className="cs-bar-add" style={{ width: `${(c.added / big) * 100}%` }} />
+                    <span className="cs-bar-del" style={{ width: `${(c.removed / big) * 100}%` }} />
+                  </span>
+                  <span className="cs-count">
+                    <span className="cs-add">+{c.added}</span>
+                    <span className="cs-del">−{c.removed}</span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={c.id}>
+                  {onOpenNode ? (
+                    <button type="button" className="cs-file" onClick={() => onOpenNode(c.id)} title={`Open ${c.title}`}>{row}</button>
+                  ) : (
+                    <div className="cs-file cs-file--static">{row}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {changes.length > CHANGES_SHOWN && (
+            <button type="button" className="cs-more" onClick={() => setAllChanges((v) => !v)} aria-expanded={allChanges}>
+              {allChanges ? "Show fewer changes" : `Show all ${changes.length} changes`}
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+        <ul className="cs-files">
+          {shown.map((f) => {
+            const slash = f.path.lastIndexOf("/");
+            const dir = slash >= 0 ? f.path.slice(0, slash + 1) : "";
+            const name = f.path.slice(slash + 1);
+            const status = STATUS_MARK[f.status];
+            const row = (
+              <>
+                <span className={`cs-status cs-status--${f.status}`} title={status.label} aria-label={status.label}>{status.mark}</span>
+                <span className="cs-path" title={f.path}>
+                  <span className="cs-dir">{dir}</span>
+                  <span className="cs-name">{name}</span>
+                  {f.role === "test" && <span className="cs-tag">test</span>}
+                </span>
+                <span className="cs-bar" aria-hidden="true">
+                  <span className="cs-bar-add" style={{ width: `${(f.added / largest) * 100}%` }} />
+                  <span className="cs-bar-del" style={{ width: `${(f.removed / largest) * 100}%` }} />
+                </span>
+                <span className="cs-count">
+                  {f.binary ? <span className="cs-bin">binary</span> : (
+                    <>
+                      <span className="cs-add">+{f.added}</span>
+                      <span className="cs-del">−{f.removed}</span>
+                    </>
+                  )}
+                </span>
+              </>
+            );
+            return (
+              <li key={f.path}>
+                {f.node && onOpenNode ? (
+                  <button type="button" className="cs-file" onClick={() => onOpenNode(f.node!)} title={`Open ${f.path}`}>{row}</button>
+                ) : (
+                  <div className="cs-file cs-file--static">{row}</div>
                 )}
-              </span>
-            </>
-          );
-          return (
-            <li key={f.path}>
-              {f.node && onOpenNode ? (
-                <button type="button" className="cs-file" onClick={() => onOpenNode(f.node!)} title={`Open ${f.path}`}>{row}</button>
-              ) : (
-                <div className="cs-file cs-file--static">{row}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {files.length > FILES_SHOWN && (
-        <button type="button" className="cs-more" onClick={() => setAllFiles((v) => !v)} aria-expanded={allFiles}>
-          {allFiles ? "Show fewer files" : `Show all ${files.length} files`}
-        </button>
+              </li>
+            );
+          })}
+        </ul>
+        {files.length > FILES_SHOWN && (
+          <button type="button" className="cs-more" onClick={() => setAllFiles((v) => !v)} aria-expanded={allFiles}>
+            {allFiles ? "Show fewer files" : `Show all ${files.length} files`}
+          </button>
+        )}
+        </>
       )}
     </section>
   );

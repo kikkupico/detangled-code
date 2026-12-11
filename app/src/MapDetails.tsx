@@ -703,6 +703,7 @@ export default function MapDetails({
             fallbackTitle={entry.title}
             nodeCount={entry.nodeCount}
             onOpenNode={onSelectNode}
+            order={order}
             {...controlsProps}
             // On the card, where the rest of the graph's actions are. The bar's pill
             // still exists for once the card has scrolled away — but the pill only

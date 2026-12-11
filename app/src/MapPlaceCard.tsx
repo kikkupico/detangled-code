@@ -19,10 +19,11 @@ import Markdown from "react-markdown";
 // condensed bar above the column reopens the same controls in a dropdown (see
 // MapDetails), and that dropdown renders this exact component rather than a second copy
 // of it — one set of menus, open in two places.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Graph, CustomTour, GraphLink } from "./types";
 import "./TourMenu.css";
 import ChangeSummary from "./ChangeSummary";
+import { changeRows } from "./changeRows";
 import "./MapPlaceCard.css";
 
 export interface PlaceCardControlsProps {
@@ -53,8 +54,10 @@ interface Props extends PlaceCardControlsProps {
   fallbackTitle: string;
   nodeCount: number;
   editing?: boolean;
-  /** Opens a node of this graph: a file in the change summary is a way in. */
+  /** Opens a node of this graph: a change in the summary is a way in. */
   onOpenNode?: (nodeId: string) => void;
+  /** The column's reading order, which the summary lists the changes in. */
+  order?: string[];
 }
 
 const caret = (
@@ -207,13 +210,15 @@ export function PlaceCardControls({
   );
 }
 
-export default function MapPlaceCard({ graph, fallbackTitle, nodeCount, editing, onOpenNode, ...controls }: Props) {
+export default function MapPlaceCard({ graph, fallbackTitle, nodeCount, editing, onOpenNode, order, ...controls }: Props) {
   const change = graph?.meta.change;
   const fullTitle = graph?.meta.title || fallbackTitle;
   // A pull request's title ends with its reference, which the summary below links: said
   // once there rather than twice.
   const title = change?.pr ? fullTitle.replace(` (${change.pr.repo}#${change.pr.number})`, "") : fullTitle;
   const description = graph?.meta.description ?? "";
+  // Rebuilt only when the order changes (another tour, tests moved), not on every render.
+  const changes = useMemo(() => (graph && order ? changeRows(graph, order) : undefined), [graph, order]);
   const groupCount = graph
     ? Object.values(graph.nodes).filter((n) => n.isGroup && n.members.length > 0).length
     : 0;
@@ -233,7 +238,7 @@ export default function MapPlaceCard({ graph, fallbackTitle, nodeCount, editing,
       </div>
 
       {change ? (
-        <ChangeSummary change={change} onOpenNode={onOpenNode} />
+        <ChangeSummary change={change} onOpenNode={onOpenNode} changes={changes} />
       ) : (
         <p className="map-place-subtitle">
           {stats && <span className="map-place-stats">{stats}</span>}
