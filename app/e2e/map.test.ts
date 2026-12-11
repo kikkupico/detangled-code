@@ -1020,18 +1020,20 @@ nodes:
     await page.locator('.map-blob').first().click()
     await expect.poll(async () => (await page.locator('.map-details').boundingBox())?.x).toBe(0)
 
-    // Switched on from the CARD, with nothing scrolled yet. The bar's own pill only
-    // appears once the card is out of reach, so if the card carried no Tether the only
-    // way to reach the toggle would be to scroll past everything it applies to.
-    await expect(page.getByLabel('Tether the map to the text')).toHaveCount(0)
-    await page.getByRole('button', { name: 'Tether', exact: true }).click()
+    // On from the start, and shown as on by the CARD, with nothing scrolled yet. The bar's
+    // own pill only appears once the card is out of reach, so if the card carried no
+    // Tether the only way to reach the toggle would be to scroll past everything it
+    // applies to.
+    await expect(page.getByLabel('Untether the map from the text')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Tethered', exact: true })).toHaveAttribute('aria-pressed', 'true')
 
+    // Scrolled the way a reader scrolls: the tether follows the reader's own scrolling, and
+    // not the scrolls the app makes for a selection.
     const scroller = page.locator('.map-details-scroll')
-    const max = await scroller.evaluate((el) => {
-      const to = el.scrollHeight - el.clientHeight
-      el.scrollTop = to
-      return to
-    })
+    const max = await scroller.evaluate((el) => el.scrollHeight - el.clientHeight)
+    await scroller.hover()
+    await page.mouse.wheel(0, max + 2000)
+    await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBe(max)
 
     // The terrain and the column agree on where the reader now is.
     await expect(page.locator('.map-svg .map-node--selected')).toHaveAttribute('data-node-id', 'beta')
@@ -1650,13 +1652,33 @@ nodes:
     await page.goto('/map')
     await page.locator('.map-blob').first().click()
     await expect.poll(async () => (await page.locator('.map-details').boundingBox())?.x).toBe(0)
-    await page.getByRole('button', { name: 'Tether', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Tethered', exact: true })).toBeVisible()
 
     const scroller = page.locator('.map-details-scroll')
-    await scroller.evaluate((el) => { el.scrollTop = el.scrollHeight - el.clientHeight })
+    await scroller.hover()
+    await page.mouse.wheel(0, 20000)
 
     await expect(page.locator('.map-svg .map-node--selected')).toHaveAttribute('data-node-id', 'last')
     await expect(page.locator('.map-details-section--current')).toHaveAttribute('data-node-id', 'last')
+  })
+})
+
+test.describe('Map: the tether is on by default', () => {
+  // Easy to miss behind a toggle, and the column's most useful habit, so it starts on. A
+  // reader who turns it off has said so, and it stays off: across graphs and reloads.
+  test('starts on, and a reader who turns it off finds it off next time', async ({ page }) => {
+    await createGraph(page, MAP_TOUR_YAML)
+    await page.goto('/map')
+    await page.locator('.map-blob').first().click()
+    const on = page.getByRole('button', { name: 'Tethered', exact: true })
+    await expect(on).toHaveAttribute('aria-pressed', 'true')
+    await on.click()
+    const off = page.getByRole('button', { name: 'Tether', exact: true })
+    await expect(off).toHaveAttribute('aria-pressed', 'false')
+
+    await page.reload()
+    await page.locator('.map-blob').first().click()
+    await expect(page.getByRole('button', { name: 'Tether', exact: true })).toHaveAttribute('aria-pressed', 'false')
   })
 })
 

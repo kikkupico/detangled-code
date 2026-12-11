@@ -87,6 +87,17 @@ interface Props {
  *  only ever count if there is (1 - this) of a screen below it to scroll it up through. */
 const TETHER_TRIGGER = 0.3;
 
+const TETHERED_KEY = "detangled-tethered";
+
+/** The tether's on/off, as the reader last left it; on for someone who never has. */
+function readTethered(): boolean {
+  try {
+    return localStorage.getItem(TETHERED_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+
 /** See the note at the call site. */
 const LONG_COLUMN = 40;
 
@@ -421,7 +432,22 @@ export default function MapDetails({
   // only while the map is actually on screen alongside the column (see `tetherAvailable`
   // at the call site) — full height, or the column collapsed, leaves nothing for a tether
   // to move.
-  const [tethered, setTethered] = useState(false);
+  //
+  // On unless the reader has turned it off: it's the column's most useful habit and the
+  // easiest to miss behind a toggle. Their choice is remembered across graphs and visits.
+  const [tethered, setTetheredState] = useState(readTethered);
+  // Set when the reader switches the tether on, so it can report where they already are
+  // straight away. Opening a graph with the tether already on reports nothing: the
+  // selection that opened it stands until the reader scrolls.
+  const tetherJustOnRef = useRef(false);
+  const setTethered = useCallback((update: (t: boolean) => boolean) => {
+    setTetheredState((t) => {
+      const next = update(t);
+      if (next && !t) tetherJustOnRef.current = true;
+      try { localStorage.setItem(TETHERED_KEY, String(next)); } catch { /* not saved, still applied */ }
+      return next;
+    });
+  }, []);
   const onTetherNodeRef = useRef(onTetherNode);
   useEffect(() => { onTetherNodeRef.current = onTetherNode; });
   useEffect(() => {
@@ -468,7 +494,24 @@ export default function MapDetails({
     // `undefined` as the initial value, since `null` is itself a real position (the card).
     let emitted: string | null | undefined = undefined;
 
-    const recompute = () => {
+    // Only the reader's own scrolling moves the selection. The column also scrolls when
+    // the app moves it — a node picked on the map, a search result, a tour step, a link in
+    // the column — and following those would replace the selection that caused the scroll
+    // with whatever section passed the line on the way. So a scroll counts only inside a
+    // gesture: wheel, touch, a scroll key, or a drag on the scrollbar, plus the momentum
+    // that carries on after it. Pressing anything else, in the column or out of it, ends
+    // the gesture, since what it starts is the app's scroll, not the reader's.
+    let gestureUntil = 0;
+    const now = () => performance.now();
+    const inGesture = () => now() < gestureUntil;
+    const beginGesture = () => { gestureUntil = now() + 1000; };
+    const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+    const onKey = (e: KeyboardEvent) => { if (SCROLL_KEYS.has(e.key)) beginGesture(); else gestureUntil = 0; };
+    // The scrollbar is the scroller itself; anything inside it is content, and a press on
+    // content is a click that may scroll the column for the app.
+    const onPointer = (e: PointerEvent) => { if (e.target === root) beginGesture(); else gestureUntil = 0; };
+
+    const recompute = (report = inGesture()) => {
       const rootRect = root.getBoundingClientRect();
       const triggerY = rootRect.top + rootRect.height * TETHER_TRIGGER;
       for (const el of visible) {
@@ -490,7 +533,7 @@ export default function MapDetails({
         if (r.top > triggerY || r.bottom <= rootRect.top) continue;
         if (!best || r.top > best.top) best = { id, top: r.top };
       }
-      if (!best || best.id === emitted) return;
+      if (!best || best.id === emitted || !report) return;
       emitted = best.id;
       tetherEmittedRef.current = { entryId: entry.id, id: best.id };
       onTetherNodeRef.current?.(best.id);
@@ -508,22 +551,39 @@ export default function MapDetails({
       }
       recompute();
     }, { root, threshold: [0, 0.25, 0.5, 0.75, 1] });
+    const onScroll = () => {
+      // Momentum after a wheel or a fling keeps the gesture alive for as long as it runs.
+      if (inGesture()) gestureUntil = Math.max(gestureUntil, now() + 250);
+      recompute();
+    };
     for (const el of targets.keys()) observer.observe(el);
     // The observer speaks only at threshold crossings; the scroll listener is what keeps
     // the visible elements' positions honest in between — and, on a column short enough
     // that scrolling it end to end crosses no threshold at all, is the only thing that
     // says anything. Passive, and the work it does is one rect per on-screen section.
-    root.addEventListener("scroll", recompute, { passive: true });
+    root.addEventListener("scroll", onScroll, { passive: true });
+    root.addEventListener("wheel", beginGesture, { passive: true });
+    root.addEventListener("touchstart", beginGesture, { passive: true });
+    root.addEventListener("touchmove", beginGesture, { passive: true });
+    root.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer, true);
     // The scroller's own geometry moves the trigger line without any scrolling: the sheet
     // going from peek to full, or a window resize.
     const resize = new ResizeObserver(() => recompute());
     resize.observe(root);
-    // Once, now, so switching the tether ON reports where the reader already is rather
-    // than waiting for them to move first.
-    recompute();
+    // Once, now: switching the tether ON reports where the reader already is rather than
+    // waiting for them to move first. Opening a graph with it on measures, but reports
+    // nothing until the reader scrolls.
+    recompute(tetherJustOnRef.current);
+    tetherJustOnRef.current = false;
     return () => {
       tetherEmittedRef.current = null;
-      root.removeEventListener("scroll", recompute);
+      root.removeEventListener("scroll", onScroll);
+      root.removeEventListener("wheel", beginGesture);
+      root.removeEventListener("touchstart", beginGesture);
+      root.removeEventListener("touchmove", beginGesture);
+      root.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer, true);
       resize.disconnect();
       observer.disconnect();
     };
