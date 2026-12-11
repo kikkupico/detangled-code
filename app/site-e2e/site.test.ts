@@ -46,8 +46,12 @@ test('the landing page stays light when the system is dark', async ({ page }) =>
 
 test('the demo map opens with the showcase on it and no server behind it', async ({ page, baseURL }) => {
   const offsite = offsiteRequests(page, baseURL!)
+  const data = page.waitForResponse((r) => new URL(r.url()).pathname === '/demo/graphs.json')
   await page.goto('/map')
+  expect((await data).status()).toBe(200)
   await expect(page.getByText(`${SHOWCASE.length} graphs`)).toBeVisible()
+  // Held in memory: the browser keeps nothing.
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
   await page.getByRole('button', { name: 'Open your library' }).click()
   await expect(page.getByText('A demo: these pull requests were analysed ahead of time')).toBeVisible()
   await page.waitForLoadState('networkidle')

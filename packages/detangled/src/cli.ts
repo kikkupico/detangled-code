@@ -7,7 +7,8 @@ import { analyzeRange, titleOf } from './analyze.js';
 import { renderDetangled } from './detangled.js';
 import { renderHtml } from './html.js';
 import { renderDot, renderJson, renderList, renderMermaid, renderPatch, style } from './render.js';
-import { openBrowser, serve, withKey, type LocalGraph } from './serve.js';
+import { openBrowser, serve, withKey, type GraphSource, type LocalGraph } from './serve.js';
+import { listGraphs, removeGraphs, saveGraph } from './library.js';
 import { prApi } from './api.js';
 import { prGraph, prGraphId } from './github.js';
 import { SHOWCASE } from './showcase.js';
@@ -29,7 +30,7 @@ Options:
   -f, --format <fmt>    list (default), patch, json, dot, mermaid, html, yaml
   -p, --patch           same as --format patch: print the hunks in reading order
   -o, --open            open the ranges in the graph viewer on 127.0.0.1; one map place per range
-      --port <n>        port for --open and app (default 4477); the viewer's storage is per port
+      --port <n>        port for --open and app (default 4477)
       --host <addr>     address for --open and app to listen on (default 127.0.0.1). Use
                         0.0.0.0 to reach it from other devices: it prints links carrying a
                         pairing key, and refuses any browser that hasn't opened one
@@ -76,8 +77,8 @@ async function main(argv: string[]): Promise<number> {
   }
   const port = values.port ? Number(values.port) : undefined;
   if (port !== undefined && !(Number.isInteger(port) && port > 0 && port < 65536)) throw new Error(`bad port: ${values.port}`);
-  const launch = async (graphs: LocalGraph[], replace: boolean, path: (url: string) => string) => {
-    const { url, remoteUrls, pairKey } = await serve(graphs, { port, host: values.host, api: prApi(), replace });
+  const launch = async (graphs: GraphSource, path: (url: string) => string) => {
+    const { url, remoteUrls, pairKey } = await serve(graphs, { port, host: values.host, api: prApi() });
     const target = withKey(path(url), pairKey);
     process.stderr.write(`detangled: viewing at ${target} (Ctrl-C to stop)\n`);
     if (pairKey) {
@@ -101,7 +102,9 @@ async function main(argv: string[]): Promise<number> {
       else process.stderr.write(`detangled: skipping ${SHOWCASE[i].repo}#${SHOWCASE[i].number}: ${r.reason instanceof Error ? r.reason.message : r.reason}\n`);
     });
     const first = graphs[0]?.id ?? prGraphId(SHOWCASE[0]);
-    return launch(graphs, false, (url) => (graphs.length ? `${url}/map#g/${encodeURIComponent(first)}` : `${url}/map`));
+    // The library (everything opened before), then whichever showcase PRs it doesn't hold.
+    const all = () => { const lib = listGraphs(); const have = new Set(lib.map((g) => g.id)); return [...lib, ...graphs.filter((g) => !have.has(g.id))]; };
+    return launch(all, (url) => (graphs.length ? `${url}/map#g/${encodeURIComponent(first)}` : `${url}/map`));
   }
 
   const repo = Repo.open(values.C ?? process.cwd());
@@ -115,7 +118,12 @@ async function main(argv: string[]): Promise<number> {
       process.stderr.write(`detangled: ${range.label}: ${analysis.stats.nodes} changes, ${analysis.stats.edges} dependencies\n`);
       return { id, title, yaml: renderDetangled(analysis, range, title) };
     });
-    return launch(graphs, true, (url) => (graphs.length === 1 ? `${url}/map#g/${encodeURIComponent(graphs[0].id)}` : `${url}/map`));
+    // These ranges are what this run is about: earlier runs' ranges leave the library,
+    // and the pull requests opened before stay.
+    const ids = new Set(graphs.map((g) => g.id));
+    removeGraphs((id) => id.startsWith('detangled-') && !ids.has(id));
+    for (const g of graphs) saveGraph(g);
+    return launch(() => listGraphs(), (url) => (graphs.length === 1 ? `${url}/map#g/${encodeURIComponent(graphs[0].id)}` : `${url}/map`));
   }
 
   if (positionals.length > 1) throw new Error('expected at most one range argument (several are allowed with --open)');

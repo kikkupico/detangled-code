@@ -1625,8 +1625,9 @@ nodes:
 
 test.describe('Map: the tether is on by default', () => {
   // Easy to miss behind a toggle, and the column's most useful habit, so it starts on. A
-  // reader who turns it off has said so, and it stays off: across graphs and reloads.
-  test('starts on, and a reader who turns it off finds it off next time', async ({ page }) => {
+  // reader who turns it off has said so for this page: it stays off when the panel closes
+  // and reopens. Nothing is stored, so a reload starts on again.
+  test('starts on, stays off once turned off, and a reload starts on', async ({ page }) => {
     await createGraph(page, MAP_TOUR_YAML)
     await page.goto('/map')
     await page.locator('.map-blob').first().click()
@@ -1636,9 +1637,15 @@ test.describe('Map: the tether is on by default', () => {
     const off = page.getByRole('button', { name: 'Tether', exact: true })
     await expect(off).toHaveAttribute('aria-pressed', 'false')
 
-    await page.reload()
+    // Closed and reopened: still off.
+    await page.getByRole('button', { name: 'Show all graphs' }).click()
+    await expect(page.locator('.map-details')).toHaveCount(0)
     await page.locator('.map-blob').first().click()
     await expect(page.getByRole('button', { name: 'Tether', exact: true })).toHaveAttribute('aria-pressed', 'false')
+
+    await page.reload()
+    await page.locator('.map-blob').first().click()
+    await expect(page.getByRole('button', { name: 'Tethered', exact: true })).toHaveAttribute('aria-pressed', 'true')
   })
 })
 

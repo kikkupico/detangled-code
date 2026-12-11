@@ -76,7 +76,7 @@ test('serve: a busy port is an error, not a move to another origin', async () =>
 test('serve: the API answers only the page it served', async () => {
   const root = mkdtempSync(join(tmpdir(), 'detangled-viewer-'));
   writeFileSync(join(root, 'index.html'), '<!doctype html><html><head><title>v</title></head></html>');
-  const server = await serve([], { port: 4802, root, api: prApi({ cache: join(root, 'cache') }) });
+  const server = await serve([], { port: 4802, root, api: prApi({ cache: join(root, 'cache'), library: join(root, 'library') }) });
   const auth = { 'X-Detangled-Token': server.token };
   try {
     // The token is in the page, however the page is asked for.

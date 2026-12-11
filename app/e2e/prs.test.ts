@@ -17,9 +17,17 @@ test.describe('Pull requests: references', () => {
 
 const PR_YAML = MINIMAL_YAML.replace('E2E Test Graph', 'Add the widget (acme/lib#7)')
 
+interface Graph { id: string; title: string; yaml: string }
+
+// The CLI's library for each page: what /api/local/graphs serves, newest first. Opening
+// a pull request adds to it, as the CLI saves it to disk (packages/detangled/src/library.ts).
+const libraries = new WeakMap<Page, Graph[]>()
+
 // The page as `detangled app` serves it: a token in the page, and the API behind it.
 async function serveApi(page: Page, gh: object = { state: 'ok', login: 'octo' }) {
   const posted: unknown[] = []
+  const library: Graph[] = []
+  libraries.set(page, library)
   await page.addInitScript(() => {
     document.addEventListener('readystatechange', () => {
       if (document.readyState !== 'interactive') return
@@ -29,7 +37,7 @@ async function serveApi(page: Page, gh: object = { state: 'ok', login: 'octo' })
       document.head.append(meta)
     })
   })
-  await page.route('**/api/local/graphs', (r) => r.fulfill({ json: { graphs: [] } }))
+  await page.route('**/api/local/graphs', (r) => r.fulfill({ json: { graphs: library } }))
   await page.route('**/api/prs/status', (r) => r.fulfill({ json: gh }))
   await page.route('**/api/prs?list=review', (r) => r.fulfill({ json: { prs: [] } }))
   await page.route('**/api/prs?list=mine', (r) => r.fulfill({
@@ -38,20 +46,16 @@ async function serveApi(page: Page, gh: object = { state: 'ok', login: 'octo' })
   await page.route('**/api/prs/graph', async (r) => {
     expect(r.request().headers()['x-detangled-token']).toBe('e2e')
     posted.push(r.request().postDataJSON())
-    await r.fulfill({ json: { id: 'pr-acme-lib-7', title: 'Add the widget (acme/lib#7)', yaml: PR_YAML } })
+    const graph = { id: 'pr-acme-lib-7', title: 'Add the widget (acme/lib#7)', yaml: PR_YAML }
+    library.splice(0, library.length, graph, ...library.filter((g) => g.id !== graph.id))
+    await r.fulfill({ json: graph })
   })
   return posted
 }
 
-// A graph already on this device, written before any of the page's scripts run, so the
-// app's own storage writes during load can't race it.
+// A graph already in the CLI's library. After serveApi, which makes the library.
 async function seed(page: Page, id: string, title: string, yaml: string) {
-  await page.addInitScript(({ id, title, yaml }) => {
-    if (sessionStorage.getItem('e2e-seeded')) return
-    sessionStorage.setItem('e2e-seeded', '1')
-    localStorage.setItem(`detangled:g:${id}`, yaml)
-    localStorage.setItem('detangled:local-index', JSON.stringify([{ id, title, updatedAt: 1, createdAt: 1, lastOpenedAt: 1 }]))
-  }, { id, title, yaml })
+  libraries.get(page)!.push({ id, title, yaml })
 }
 
 // A pull request graph as the CLI writes it, with meta.change for the summary.
@@ -101,8 +105,11 @@ test.describe('Pull requests on the map', () => {
     await expect(page.locator('.map-details-title')).toHaveText('Add the widget (acme/lib#7)')
     await expect(page.locator('.map-blob', { hasText: 'Add the widget' })).toBeVisible()
     expect(posted).toEqual([{ repo: 'acme/lib', number: 7 }])
-    // Saved on this device like any graph, so it is still there next time.
-    expect(await page.evaluate(() => localStorage.getItem('detangled:g:pr-acme-lib-7'))).toContain('acme/lib#7')
+    // The CLI saved it to its library, so the next load has it again. The browser holds
+    // nothing of its own.
+    await page.reload()
+    await expect(page.locator('.map-details-title')).toHaveText('Add the widget (acme/lib#7)')
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
   })
 
   test('the drawer lists your pull requests, and picking one opens it', async ({ page }) => {
@@ -127,12 +134,12 @@ test.describe('Pull requests on the map', () => {
     await expect(page.getByRole('option', { name: /Open acme\/lib#7/ })).toHaveCount(0)
   })
 
-  test('launching the app keeps the ranges an earlier --open put on the map', async ({ page }) => {
+  test('the map is the CLI\'s library, ranges from an earlier --open included', async ({ page }) => {
     await serveApi(page)
     await seed(page, 'detangled-earlier', 'Earlier', MINIMAL_YAML)
-    await page.goto('/map') // the app asks for the served graphs, and gets none
+    await page.goto('/map')
     await expect(page.locator('.map-blob', { hasText: 'Earlier' })).toBeVisible()
-    expect(await page.evaluate(() => localStorage.getItem('detangled:g:detangled-earlier'))).not.toBeNull()
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
   })
 
   test('an old explorer link lands on the same graph on the map', async ({ page }) => {
@@ -173,7 +180,7 @@ nodes:
 test.describe('Pull requests: where the tests go', () => {
   const titles = (page: Page) => page.locator('.map-details-scroll .node-title').allTextContents()
 
-  test('tests are read last until the reader puts them beside their code, and that sticks', async ({ page }) => {
+  test('tests are read last until the reader puts them beside their code; a reload starts over', async ({ page }) => {
     await serveApi(page)
     await seed(page, 'pr-acme-lib-8', 'Tests in the order (acme/lib#8)', TESTS_YAML)
     await page.goto('/map#g/pr-acme-lib-8')
@@ -185,10 +192,9 @@ test.describe('Pull requests: where the tests go', () => {
     await expect(pill).toHaveText('Tests inline')
     await expect.poll(() => titles(page)).toEqual(['function make', 'describe(make)', 'function use'])
 
-    // A preference of the reader's, so it is still how the next graph opens.
+    // Nothing is stored in the browser, so a reload is back to the default.
     await page.reload()
-    await expect(page.locator('.map-place-card .map-place-tests')).toHaveText('Tests inline')
-    await expect.poll(() => titles(page)).toEqual(['function make', 'describe(make)', 'function use'])
+    await expect(page.locator('.map-place-card .map-place-tests')).toHaveText('Tests last')
   })
 
   // The transport walks the column's order, so it moves the tests with it.

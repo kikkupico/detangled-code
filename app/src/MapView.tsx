@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadPriorityMapEntries, loadRemainingMapEntries, localMapEntry, type MapEntry } from "./mapData";
 import { api, ApiError, hasApi, parsePrRef } from "./api";
-import { saveLocalGraph, StorageQuotaError } from "./storage";
+import { saveLocalGraph } from "./storage";
 import { getDetail, requestDetail, requestNodeIndex, getNodeIndex, nodeIndexSettled, clearDetail, type IndexedNode } from "./graphDetail";
 import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
@@ -108,18 +108,6 @@ function readSplit(): { state: MapSplit } {
   return { state: "split" };
 }
 
-// Where tests go in a reading order: after everything else, or each beside the code it
-// exercises. A preference of the reader's rather than of any one graph, so it outlives
-// the session; tests last unless they have said otherwise.
-const TESTS_LAST_KEY = "detangled-tests-last";
-
-function readTestsLast(): boolean {
-  try {
-    return localStorage.getItem(TESTS_LAST_KEY) !== "false";
-  } catch {
-    return true;
-  }
-}
 
 function readCamera(): Transform | null {
   try {
@@ -245,7 +233,9 @@ export default function MapView({
   // search result inside a graph whose interior hasn't been loaded yet.
   const [pendingFocus, setPendingFocus] = useState<MapSelection | null>(null);
   const [tour, setTour] = useState<ActiveTour | null>(null);
-  const [testsLast, setTestsLast] = useState(readTestsLast);
+  // Where tests go in a reading order: after everything else, or each beside the code it
+  // exercises. Tests last unless the reader switches, for this page; nothing is stored.
+  const [testsLast, setTestsLast] = useState(true);
   // Which panes are on screen, and how the width is split between them. The divider owns
   // both, the way it does on the explore route.
   // Read ONCE and split into the two pieces of state: they are one saved fact, and two
@@ -1206,7 +1196,8 @@ export default function MapView({
   }, [openColumn]);
 
   // A pull request, from the search box or the drawer: the local server fetches and
-  // analyses it, the graph is saved on this device like any other, and the map goes to it.
+  // analyses it and saves it to its library, it joins the graphs in memory, and the map
+  // goes to it.
   const [prStatus, setPrStatus] = useState<{ text: string; error?: boolean } | null>(null);
   const openPr = useCallback(async (ref: { repo: string; number: number }) => {
     const label = `${ref.repo}#${ref.number}`;
@@ -1227,9 +1218,7 @@ export default function MapView({
       setPrStatus(null);
       pickResult({ kind: "graph", entryId: g.id, nodeId: null, title: g.title, source: entry.source });
     } catch (e) {
-      const text = e instanceof StorageQuotaError
-        ? "This browser is out of room for graphs."
-        : e instanceof ApiError && e.code === "logged-out"
+      const text = e instanceof ApiError && e.code === "logged-out"
           ? "gh is not logged in: run `gh auth login`, then try again."
           : `${label}: ${e instanceof Error ? e.message : String(e)}`;
       setPrStatus({ text, error: true });
@@ -1257,7 +1246,6 @@ export default function MapView({
   const toggleTestsLast = useCallback(() => {
     const next = !testsLast;
     setTestsLast(next);
-    try { localStorage.setItem(TESTS_LAST_KEY, String(next)); } catch { /* not saved, still applied */ }
     setTour((t) => {
       const detail = t?.tourId ? getDetail(t.entryId) : null;
       if (!t || !t.tourId || !detail) return t;

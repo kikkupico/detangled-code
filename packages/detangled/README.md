@@ -64,11 +64,15 @@ declarations as nodes, dependencies as edges, each node holding its slice of the
 syntax-highlighted, readable in five orders: bottom up (the default, as the terminal prints it), top down, by file,
 smallest change first and largest first) and serves the viewer from `app/dist` on `127.0.0.1` until you press
 Ctrl-C. The server answers only to its own host name, and the page fetches nothing from
-anywhere else: fonts, the highlighter and its grammars are all bundled. It always uses
-port 4477, because the viewer keeps graphs in the browser's storage for that one origin;
-if the port is taken it stops rather than moving to another. `--port` picks a different
-port (with its own, separate storage), `--no-browser` prints the URL instead of opening it, and
-`DETANGLED_VIEWER` points at a viewer build somewhere else.
+anywhere else: fonts, the highlighter and its grammars are all bundled. The browser keeps
+nothing: every graph opened (ranges from `--open`, pull requests opened in the viewer) is
+saved in the CLI's library, `$XDG_DATA_HOME/detangled/library` (by default
+`~/.local/share/detangled/library`, or `DETANGLED_LIBRARY`), and the viewer reads the whole
+library on each load, so `detangled app` shows everything opened before. Each `--open` run
+replaces the ranges an earlier one saved; pull requests stay until you delete their files.
+It uses port 4477, so its URL stays the same; if the port is taken it stops rather than
+moving to another. `--port` picks a different port, `--no-browser` prints the URL instead
+of opening it, and `DETANGLED_VIEWER` points at a viewer build somewhere else.
 
 ### Pull requests
 

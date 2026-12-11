@@ -78,16 +78,8 @@ interface Props {
  *  only ever count if there is (1 - this) of a screen below it to scroll it up through. */
 const TETHER_TRIGGER = 0.3;
 
-const TETHERED_KEY = "detangled-tethered";
-
-/** The tether's on/off, as the reader last left it; on for someone who never has. */
-function readTethered(): boolean {
-  try {
-    return localStorage.getItem(TETHERED_KEY) !== "false";
-  } catch {
-    return true;
-  }
-}
+/** The tether's on/off for this page (see `tethered`). */
+let tetherPref = true;
 
 /** See the note at the call site. */
 const LONG_COLUMN = 40;
@@ -359,9 +351,10 @@ export default function MapDetails({
   // at the call site) — full height, or the column collapsed, leaves nothing for a tether
   // to move.
   //
-  // On unless the reader has turned it off: it's the column's most useful habit and the
-  // easiest to miss behind a toggle. Their choice is remembered across graphs and visits.
-  const [tethered, setTetheredState] = useState(readTethered);
+  // On unless the reader turns it off: it's the column's most useful habit and the
+  // easiest to miss behind a toggle. Their choice holds for this page, across graphs and
+  // the panel closing; nothing is stored.
+  const [tethered, setTetheredState] = useState(() => tetherPref);
   // Set when the reader switches the tether on, so it can report where they already are
   // straight away. Opening a graph with the tether already on reports nothing: the
   // selection that opened it stands until the reader scrolls.
@@ -370,7 +363,7 @@ export default function MapDetails({
     setTetheredState((t) => {
       const next = update(t);
       if (next && !t) tetherJustOnRef.current = true;
-      try { localStorage.setItem(TETHERED_KEY, String(next)); } catch { /* not saved, still applied */ }
+      tetherPref = next;
       return next;
     });
   }, []);

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin, type UserConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { SHOWCASE, type ShowcasePr } from './src/demo/showcase'
@@ -14,7 +15,7 @@ const REPO_URL = 'https://github.com/kikkupico/detangled-code'
 //
 // The website (`--mode site`, which is what `cf build --mode site` and
 // `cf deploy --mode site` run): the landing page at / and, at /map, the viewer with the
-// showcase pull requests bundled in (src/demoSource.ts). It deploys as an assets-only
+// showcase pull requests as one data file, /demo/graphs.json (see demoData below). It deploys as an assets-only
 // Worker through the Cloudflare Vite plugin; see cloudflare.config.ts.
 export default defineConfig(async ({ mode }): Promise<UserConfig> => {
   if (mode !== 'site') {
@@ -28,7 +29,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
   // Loaded only here, so the CLI's viewer builds without any Cloudflare tooling.
   const { cloudflare } = await import('@cloudflare/vite-plugin')
   return {
-    plugins: [react(), cloudflare(), siteLayout()],
+    plugins: [react(), cloudflare(), siteLayout(), demoData()],
     base: '/',
     appType: 'mpa',
     build: {
@@ -43,6 +44,31 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
  *  the viewer's index.html becomes map.html, which static assets serve at /map with no
  *  redirect. The landing page's showcase list is written into its HTML here, from the
  *  same list the demo map loads, so it needs no script to show. */
+/** The showcase as one JSON data file the demo fetches at startup (src/demoSource.ts):
+ *  `[{ id, title, yaml }]` in showcase order, built from src/demo/graphs/*.yaml. Served
+ *  from memory in dev, emitted as an asset in the build. */
+const DEMO_DATA = 'demo/graphs.json'
+
+function demoData(): Plugin {
+  const json = () => JSON.stringify(SHOWCASE.map((pr) => ({
+    id: pr.id,
+    title: pr.graphTitle,
+    yaml: readFileSync(new URL(`./src/demo/graphs/${pr.id}.yaml`, import.meta.url), 'utf8'),
+  })))
+  return {
+    name: 'detangled-demo-data',
+    configureServer(server) {
+      server.middlewares.use(`/${DEMO_DATA}`, (_req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        res.end(json())
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: DEMO_DATA, source: json() })
+    },
+  }
+}
+
 function siteLayout(): Plugin {
   const rename: Record<string, string> = { 'index.html': 'map.html', 'landing.html': 'index.html' }
   return {

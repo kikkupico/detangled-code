@@ -13,8 +13,8 @@ import { loadLocalGraphs } from './localSource'
 
 initPerfTier()
 
-// The routes resolve synchronously from device storage, so the graphs go in first: the
-// CLI's, or on the website (`vite build --mode site`) the bundled showcase.
+// The routes resolve synchronously from the graphs in memory, so they are loaded first:
+// the CLI's library, or on the website (`vite build --mode site`) the showcase data file.
 const seeded = import.meta.env.MODE === 'site'
   ? import('./demoSource').then((m) => m.loadDemoGraphs())
   : loadLocalGraphs()

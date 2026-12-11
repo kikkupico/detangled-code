@@ -55,7 +55,8 @@ and its known limits.
 ## Private by design
 
 The viewer runs on `127.0.0.1` and fetches nothing from any other host: fonts, the syntax
-highlighter and its grammars are all bundled, and graphs stay in your browser's storage.
+highlighter and its grammars are all bundled. Graphs stay on your machine in the CLI's
+library (`~/.local/share/detangled/library`), and the browser keeps nothing.
 The server answers only the page it served. Its token is minted per launch and written
 into that page.
 

@@ -45,10 +45,10 @@ export function viewerDir(): string {
  * this address are refused, so a web page elsewhere cannot read the code through DNS
  * rebinding. Resolves with the base URL once listening.
  *
- * The port is fixed, never searched for: the viewer keeps its graphs in localStorage,
- * which belongs to one origin, and a run on another port would start from an empty store.
- * For the same reason `localhost` is redirected to 127.0.0.1 rather than served as a
- * second origin.
+ * The port is fixed, never searched for, so the viewer's URL stays the same from run to
+ * run. `localhost` is redirected to 127.0.0.1 rather than served as a second origin.
+ * The viewer keeps nothing in the browser: its graphs come from here on every load
+ * (library.ts).
  *
  * With `host` set beyond loopback the server answers other devices too, but only after
  * they have paired with the key it prints (`?key=` once, then a cookie).
@@ -66,7 +66,6 @@ export interface ServeOptions {
   root?: string;
   api?: ApiHandler;
   token?: string;
-  replace?: boolean;
 }
 
 export interface Served {
@@ -108,13 +107,17 @@ function localAddresses(bound: string): string[] {
   return out;
 }
 
-export function serve(graphs: LocalGraph[], opts: ServeOptions = {}): Promise<Served> {
+/** The graphs the viewer shows: a fixed list, or a function read on every request so a
+ *  graph saved while the server runs (a pull request opened from the viewer) is there on
+ *  the next load. */
+export type GraphSource = LocalGraph[] | (() => LocalGraph[]);
+
+export function serve(graphs: GraphSource, opts: ServeOptions = {}): Promise<Served> {
   const root = opts.root ?? viewerDir();
   const indexFile = join(root, 'index.html');
   readFileSync(indexFile); // fail at startup, not on the first request, if there's no viewer
-  // `replace`: these graphs are the whole set this run is about (`--open`), so the viewer
-  // drops the ones an earlier run served. `detangled app` serves none and replaces nothing.
-  const body = Buffer.from(JSON.stringify({ graphs, replace: opts.replace ?? false }));
+  // The viewer keeps nothing in the browser: this is its whole library, every load.
+  const body = () => Buffer.from(JSON.stringify({ graphs: typeof graphs === 'function' ? graphs() : graphs }));
   const token = opts.token ?? randomBytes(24).toString('hex');
   const page = () => readFileSync(indexFile, 'utf8')
     .replace('</head>', `<meta name="detangled-token" content="${token}"></head>`);
@@ -202,7 +205,7 @@ export function serve(graphs: LocalGraph[], opts: ServeOptions = {}): Promise<Se
     }
 
     if (path === '/api/local/graphs' && req.method === 'GET') {
-      res.writeHead(200, { ...headers, 'Content-Type': TYPES['.json'] }).end(body);
+      res.writeHead(200, { ...headers, 'Content-Type': TYPES['.json'] }).end(body());
       return;
     }
     try {
@@ -219,7 +222,7 @@ export function serve(graphs: LocalGraph[], opts: ServeOptions = {}): Promise<Se
     const server = createServer(handle);
     server.once('error', (e: NodeJS.ErrnoException) => {
       fail(e.code === 'EADDRINUSE'
-        ? new Error(`port ${port} is in use (is another \`detangled --open\` running?). Stop it, or pass --port; graphs viewed on another port are stored separately`)
+        ? new Error(`port ${port} is in use (is another \`detangled --open\` running?). Stop it, or pass --port`)
         : e);
     });
     server.listen(port, bind, () => {

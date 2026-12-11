@@ -21,28 +21,18 @@
 export type PerfTier = "full" | "lite";
 
 /** A deliberate choice, for the reader who wants the cheap map on a capable device (or
- *  the rich one on a phone that can just about hold it). Survives reloads; "auto" hands
- *  the decision back to the heuristics below. */
-const OVERRIDE_KEY = "detangled:perf-tier";
-
+ *  the rich one on a phone that can just about hold it): `?perf=lite|full` in the URL, or
+ *  setPerfOverride for this page. Nothing is stored; "auto" hands the decision back to
+ *  the heuristics below. The URL parameter is also how the e2e suite exercises both tiers. */
 function readOverride(): PerfTier | "auto" {
-  // A URL parameter beats storage, and is how the e2e suite exercises both tiers.
   try {
     const q = new URLSearchParams(window.location.search).get("perf");
     if (q === "lite" || q === "full" || q === "auto") return q;
-  } catch { /* no URL to read (SSR, a sandbox) — fall through to storage */ }
-  try {
-    const v = localStorage.getItem(OVERRIDE_KEY);
-    if (v === "lite" || v === "full") return v;
-  } catch { /* a blocked store is not a reason to fail */ }
+  } catch { /* no URL to read (SSR, a sandbox) */ }
   return "auto";
 }
 
 export function setPerfOverride(v: PerfTier | "auto"): void {
-  try {
-    if (v === "auto") localStorage.removeItem(OVERRIDE_KEY);
-    else localStorage.setItem(OVERRIDE_KEY, v);
-  } catch { /* ignore */ }
   overridden = v !== "auto";
   applyTier(v === "auto" ? detect() : v);
 }
