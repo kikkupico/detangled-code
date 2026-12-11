@@ -9,8 +9,8 @@ import type { CloudflareConfig } from "cf/config";
 
 export default {
   worker: {
-    // Not "detangled": that name is the Worker serving the current detangled site, with
-    // its own storage, auth and billing. Deploying this config under it would replace it.
+    // Not "detangled": that name is the old product's Worker, kept (off the domain) with
+    // its storage, auth and billing. Deploying this config under it would replace it.
     name: "detangled-site",
     compatibilityDate: "2026-12-08",
     observability: { enabled: true },
@@ -20,9 +20,6 @@ export default {
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "404-page",
     },
-    // Cutover: when this replaces the current site, add its domain here, e.g.
-    //   domains: ["detangled.com"],
-    // and deploy. A custom domain moves to the Worker that claims it, so the old Worker
-    // stops serving that domain then, and not before.
+    domains: ["detangled.dev"],
   },
 } satisfies CloudflareConfig;

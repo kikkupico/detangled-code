@@ -11,7 +11,7 @@ Read the order in the terminal, as one self-contained HTML page, or in the graph
 map of your pull requests that you can search, tour and zoom from a whole PR down to a
 single hunk.
 
-**[Try the demo](https://detangled.com/map)**: ten merged pull requests from hono, jotai,
+**[Try the demo](https://detangled.dev/map)**: ten merged pull requests from hono, jotai,
 tRPC, h3, TanStack Query, Vitest, Drizzle, Zod, Flask and Click, analysed ahead of time.
 
 ```
