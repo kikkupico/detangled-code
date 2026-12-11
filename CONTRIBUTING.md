@@ -46,13 +46,14 @@ CI runs all of these on every pull request.
 ## The website and its demo
 
 The website (landing page at `/`, demo viewer at `/map`) is `app` built with
-`--mode site`. It deploys as a Cloudflare Worker with static assets through the `cf` CLI:
+`--mode site`. It's built with the `cf` CLI and hosted on Cloudflare Pages
+(project `detangled`):
 
 ```sh
 cd app
 npm run preview:site      # build, then serve it locally in the Workers runtime
 npm run build:site        # cf build --mode site: no credentials needed
-npm run deploy:site       # cf deploy --mode site: needs `cf auth login` or CLOUDFLARE_API_TOKEN
+npm run deploy:pages      # build, then upload to Pages: needs `npx wrangler login` or CLOUDFLARE_API_TOKEN
 ```
 
 The demo's pull requests come from `packages/detangled/src/showcase.ts`. After changing

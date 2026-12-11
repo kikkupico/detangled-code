@@ -37,13 +37,15 @@ The same app builds the public site in `--mode site` (`vite.config.ts`):
   and the drawer points visitors to the CLI.
 - `404.html` is served for anything else.
 
-It deploys as an assets-only Cloudflare Worker with the `cf` CLI (`cloudflare.config.ts`).
-Always pass `--mode site`, because without it Vite builds the CLI's viewer:
+It's hosted on Cloudflare Pages, in the project `detangled` (https://detangled.pages.dev).
+`cf build` makes it (`cloudflare.config.ts`). `cf` can't upload to Pages yet, so Wrangler
+does that through `npx`. Always pass `--mode site`, because without it Vite builds the
+CLI's viewer:
 
 ```sh
 npm run preview:site    # build and serve locally in the Workers runtime
 npm run build:site      # cf build --mode site → .cloudflare/output
-npm run deploy:site     # cf deploy --mode site
+npm run deploy:pages    # build, then wrangler pages deploy to detangled.pages.dev
 npm run test:e2e:site   # Playwright against the built site
 ```
 

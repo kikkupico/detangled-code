@@ -13,7 +13,7 @@
     "build:site": "tsc -b && cf build --mode site",
     "preview:site": "vite build --mode site && vite preview --mode site",
     "test:e2e:site": "playwright test -c playwright.site.config.ts",
-    "deploy:site": "tsc -b && cf deploy --mode site"
+    "deploy:pages": "tsc -b && cf build --mode site && npx wrangler@4 pages deploy .cloudflare/output/v1/workers/default/assets --project-name detangled --branch main"
   },
   "dependencies": {
     "@ambientcss/css": "^3.1.0",
