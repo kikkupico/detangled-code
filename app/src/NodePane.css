@@ -14,7 +14,7 @@
    The text view is set as an essay: the node's emoji leads its title, so nothing
    but air separates one section from the next. */
 
-/* Parent / child rows. Behind a word — "From" above the section, "Leads to" below. */
+/* Parent / child rows. Behind a word: "Uses" above the section, "Used by" below. */
 .node-nav {
   display: flex;
   flex-wrap: wrap;

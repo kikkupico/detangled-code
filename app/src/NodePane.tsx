@@ -1,6 +1,6 @@
 import { useMemo, forwardRef, lazy, Suspense } from "react";
 import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
-import type { Graph, GraphNode } from "./types";
+import type { EdgeRel, Graph, GraphNode } from "./types";
 import { REL_STYLES } from "./edgeRelStyles";
 import "./NodePane.css";
 
@@ -17,9 +17,25 @@ function nodeUrlTransform(url: string) {
   return url.startsWith(NODE_HREF_PREFIX) ? url : defaultUrlTransform(url);
 }
 
-// A node's in- or out-links as a row of chips behind a word — "From" for parents,
-// "Leads to" for children. The label says what the row is on sight, and the map beside
-// the prose already shows the shape of the neighborhood.
+// A node's in- or out-links as a row of chips behind a word: "Uses" for parents, "Used by"
+// for children. The label says what the row is on sight, and the map beside the prose
+// already shows the shape of the neighborhood.
+//
+// A typed edge says how the child refers to the parent, so each chip reads as a sentence
+// with the right subject. In "Uses" this node is the subject and the verb comes first
+// ("uses type RetryFn"); in "Used by" the other node is, and the verb follows ("createClient
+// names it"). A plain "uses" goes unsaid in the "Uses" row, which already says it.
+const USED_BY: Record<EdgeRel, string> = {
+  tests: "tests it",
+  extends: "extends it",
+  calls: "calls it",
+  uses: "uses it",
+  "uses-type": "uses it as a type",
+  imports: "imports it",
+  "re-exports": "re-exports it",
+  names: "names it",
+};
+
 function NavRow({
   nodes,
   direction,
@@ -41,7 +57,7 @@ function NavRow({
 
   return (
     <div className={`node-nav node-nav--${direction}`}>
-      <span className="node-nav-label">{direction === "up" ? "From" : "Leads to"}</span>
+      <span className="node-nav-label">{direction === "up" ? "Uses" : "Used by"}</span>
       {nodes.map((n) => {
         const src = relSource(n);
         const key = relKey(n);
@@ -54,19 +70,31 @@ function NavRow({
             {n.emoji && <span>{n.emoji}</span>} {n.shortTitle}
           </button>
         );
+        if (!rel) return <span key={n.id}>{chip}</span>;
         // How one change refers to the other, and where a name was found, reads beside the
         // link: the column says what the map's edges only draw.
-        if (!rel) return <span key={n.id}>{chip}</span>;
+        const style = { "--rel-color": REL_STYLES[rel].color } as React.CSSProperties;
+        const title = rels!.length > 1 ? rels!.map((r) => REL_STYLES[r].label).join(", ") : undefined;
+        const noteEl = note && <span className="node-link-rel-note">{note}</span>;
+        if (direction === "up") {
+          return (
+            <span key={n.id} className="node-link-wrap">
+              {rel !== "uses" && (
+                <span className="node-link-rel" style={style} title={title}>
+                  <span className="node-link-rel-kind">{REL_STYLES[rel].label}</span>
+                </span>
+              )}
+              {chip}
+              {noteEl && <span className="node-link-rel">{noteEl}</span>}
+            </span>
+          );
+        }
         return (
           <span key={n.id} className="node-link-wrap">
             {chip}
-            <span
-              className="node-link-rel"
-              style={{ "--rel-color": REL_STYLES[rel].color } as React.CSSProperties}
-              title={rels!.length > 1 ? rels!.map((r) => REL_STYLES[r].label).join(", ") : undefined}
-            >
-              <span className="node-link-rel-kind">{REL_STYLES[rel].label}</span>
-              {note && <span className="node-link-rel-note">{note}</span>}
+            <span className="node-link-rel" style={style} title={title}>
+              <span className="node-link-rel-kind">{USED_BY[rel]}</span>
+              {noteEl}
             </span>
           </span>
         );

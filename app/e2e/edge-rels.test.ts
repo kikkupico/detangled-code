@@ -112,8 +112,23 @@ test.describe('Edge kinds: in the column', () => {
     await createGraph(page, REL_YAML)
     await page.goto('/map')
     await page.locator('.map-blob').first().click()
-    const rel = page.locator('.map-details-section', { hasText: 'Calls it' }).locator('.node-link-rel')
+    const rel = page.locator('.map-details-section', { hasText: 'Calls it, and names its type.' }).locator('.node-nav--up .node-link-rel')
     await expect(rel.locator('.node-link-rel-kind')).toHaveText('calls')
     await expect(rel).toHaveAttribute('title', 'calls, uses type')
+  })
+
+  test('"Uses" puts the verb before the link; "Used by" after it, about this node', async ({ page }) => {
+    await createGraph(page, REL_YAML)
+    await page.goto('/map')
+    await page.locator('.map-blob').first().click()
+    // function user: it calls make, so the verb reads first, with user as its subject.
+    const up = page.locator('.map-details-section', { hasText: 'Calls it, and names its type.' }).locator('.node-nav--up')
+    await expect(up.locator('.node-nav-label')).toHaveText('Uses')
+    await expect(up.locator('.node-link-wrap')).toHaveText(/^calls\s*function make$/)
+    // function make: the others refer to it, so each link comes first and the verb says "it".
+    const down = page.locator('.map-details-section', { hasText: 'Makes it.' }).locator('.node-nav--down')
+    await expect(down.locator('.node-nav-label')).toHaveText('Used by')
+    await expect(down.locator('.node-link-wrap', { hasText: 'function user' })).toHaveText(/function user\s*calls it$/)
+    await expect(down.locator('.node-link-wrap', { hasText: 'describe(make)' })).toHaveText(/describe\(make\)\s*tests it$/)
   })
 })
