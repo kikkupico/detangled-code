@@ -138,7 +138,7 @@ export default function MapMenu({
       >
         <div className="map-menu-head">
           <a href="/" className="map-menu-brand" aria-label="All graphs">
-            <img src="/logo.png" alt="detangled" className="map-menu-brand-img" />
+            <img src="/logo.svg" alt="detangled" className="map-menu-brand-img" />
           </a>
           <button type="button" className="map-menu-close" onClick={onClose} title="Close" aria-label="Close the library">
             <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">

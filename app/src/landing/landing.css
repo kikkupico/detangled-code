@@ -55,7 +55,7 @@ p code, li code {
   gap: 1rem;
   padding-block: 1.25rem;
 }
-.brand img { display: block; height: 2.4rem; width: auto; }
+.brand img { display: block; height: 1.75rem; width: auto; }
 .top nav, footer nav { display: flex; gap: 1.5rem; }
 .top nav a, footer nav a {
   color: var(--muted);

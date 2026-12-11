@@ -1,4 +1,4 @@
-<p align="center"><img src="app/public/logo.png" alt="detangled" width="360" /></p>
+<p align="center"><img src="app/public/logo.svg" alt="detangled" width="320" /></p>
 
 <p align="center"><b>Review a pull request in dependency order.</b></p>
 
