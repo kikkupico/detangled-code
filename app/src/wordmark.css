@@ -24,24 +24,33 @@
   color: #18181b;
 }
 
-/* Each dot is placed from its own letter's origin and baseline, in em, so it scales with
- * the text. The figures are measured from the glyph outlines: the bowl's centre (--x
- * along, --y above the baseline) and a dot just under half the bowl's inner radius (--r).
- * An inline box's content area runs from the font's ascent to its descent, and Outfit
- * gives the same 1em / 0.26em on every platform, so the baseline sits 0.26em above the
- * span's bottom edge. */
-.wordmark-dot {
-  position: relative;
-}
-.wordmark-dot::after {
+/* Each dot is an inline-block drawn just before its letter, with negative margins so it
+ * takes no room. An inline-block with no text sits on the baseline by its bottom margin
+ * edge, so the browser lines the dot up with the same baseline it draws the glyph on:
+ * nothing here depends on how an engine sizes the inline box around the text, which
+ * differs (WebKit put a box-anchored dot a pixel low at every size).
+ *
+ * The figures are measured from the glyph outlines, in em: the counter's centre (--x
+ * along from the letter's origin, --y above the baseline) and a dot just under half the
+ * counter's inscribed radius (--r). Size and offsets are rounded to whole device pixels:
+ * a 3.4px disc at a fractional offset smears unevenly over five pixels and reads as a
+ * lump, one on the grid stays round. */
+.wordmark { --px: 1px; }
+@media (min-resolution: 2dppx) { .wordmark { --px: 0.5px; } }
+@media (min-resolution: 3dppx) { .wordmark { --px: calc(1px / 3); } }
+
+.wordmark-dot::before {
+  --d: round(calc(var(--r) * 2), var(--px));
   content: "";
-  position: absolute;
-  width: calc(var(--r) * 2);
-  height: calc(var(--r) * 2);
-  left: calc(var(--x) - var(--r));
-  bottom: calc(0.26em + var(--y) - var(--r));
+  display: inline-block;
+  vertical-align: baseline;
+  width: var(--d);
+  height: var(--d);
+  margin-left: calc(var(--x) - var(--d) / 2);
+  margin-right: calc(-1 * var(--x) - var(--d) / 2);
+  margin-bottom: calc(var(--y) - var(--d) / 2);
   border-radius: 50%;
   background: currentColor;
 }
-.wordmark-d, .wordmark-a { --x: 0.2846em; --y: 0.2415em; --r: 0.0588em; }
-.wordmark-g { --x: 0.2797em; --y: 0.2531em; --r: 0.0573em; }
+.wordmark-d, .wordmark-a { --x: 0.2841em; --y: 0.2419em; --r: 0.0588em; }
+.wordmark-g { --x: 0.2792em; --y: 0.2536em; --r: 0.0573em; }
