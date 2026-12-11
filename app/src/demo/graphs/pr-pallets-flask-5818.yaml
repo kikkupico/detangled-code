@@ -663,8 +663,8 @@ nodes:
     parents: [{ id: n24_stream, rel: [calls] }]
     group: file_src_flask_templating_py
   n27_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "app.py"
+    short_title: "app.py"
     emoji: "📥"
     content: |
       `src/flask/app.py:4-35` · +3 −0
@@ -680,8 +680,8 @@ nodes:
     parents: []
     group: file_src_flask_app_py
   n28_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "templating.py"
+    short_title: "templating.py"
     emoji: "📥"
     content: |
       `src/flask/templating.py:10-11` · +2 −3

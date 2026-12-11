@@ -591,8 +591,8 @@ nodes:
     parents: []
     group: file_tests_test_options_py
   n23_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "test_options.py"
+    short_title: "test_options.py"
     emoji: "🧪"
     content: |
       `tests/test_options.py:20` · +1 −0

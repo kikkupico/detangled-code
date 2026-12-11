@@ -578,8 +578,8 @@ nodes:
     parents: [{ id: n6_createmodulefetcher, rel: [calls] }, { id: n8_prewarmmodulegraph, rel: [calls] }, { id: n10_methodsoptions, rel: [uses-type] }]
     group: file_packages_vitest_src_node_pools_rpc_ts
   n12_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "poolRunner.ts"
+    short_title: "poolRunner.ts"
     emoji: "📥"
     content: |
       `packages/vitest/src/node/pools/poolRunner.ts:19` · +1 −1
@@ -592,8 +592,8 @@ nodes:
     parents: [{ id: n6_createmodulefetcher, rel: [imports] }, { id: n8_prewarmmodulegraph, rel: [imports] }, { id: n11_createmethodsrpc, rel: [imports] }]
     group: file_packages_vitest_src_node_pools_poolrunner_ts
   n13_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "rpc.ts"
+    short_title: "rpc.ts"
     emoji: "📥"
     content: |
       `packages/vitest/src/node/pools/rpc.ts:11-12` · +2 −0
@@ -670,8 +670,8 @@ nodes:
     parents: []
     group: file_test_e2e_test_prewarm_worker_start_test_ts
   n15_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "prewarm-worker-start.test.ts"
+    short_title: "prewarm-worker-start.test.ts"
     emoji: "🧪"
     content: |
       `test/e2e/test/prewarm-worker-start.test.ts:1-91` · +35 −0

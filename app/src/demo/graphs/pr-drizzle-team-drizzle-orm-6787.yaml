@@ -846,8 +846,8 @@ nodes:
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_sqlite_program_ts
   n10_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "cockroach.ts"
+    short_title: "cockroach.ts"
     emoji: "📥"
     content: |
       `drizzle-orm/src/up-migrations/cockroach.ts:4` · +1 −1
@@ -860,8 +860,8 @@ nodes:
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_cockroach_ts
   n11_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "dsql.ts"
+    short_title: "dsql.ts"
     emoji: "📥"
     content: |
       `drizzle-orm/src/up-migrations/dsql.ts:5` · +1 −1
@@ -874,8 +874,8 @@ nodes:
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_dsql_ts
   n12_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "mssql.ts"
+    short_title: "mssql.ts"
     emoji: "📥"
     content: |
       `drizzle-orm/src/up-migrations/mssql.ts:4` · +1 −1
@@ -888,8 +888,8 @@ nodes:
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_mssql_ts
   n13_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "mysql-program.ts"
+    short_title: "mysql-program.ts"
     emoji: "📥"
     content: |
       `drizzle-orm/src/up-migrations/mysql-program.ts:5` · +1 −1
@@ -902,8 +902,8 @@ nodes:
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_mysql_program_ts
   n14_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "pg-program.ts"
+    short_title: "pg-program.ts"
     emoji: "📥"
     content: |
       `drizzle-orm/src/up-migrations/pg-program.ts:5` · +1 −1
@@ -916,8 +916,8 @@ nodes:
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_pg_program_ts
   n15_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "singlestore-program.ts"
+    short_title: "singlestore-program.ts"
     emoji: "📥"
     content: |
       `drizzle-orm/src/up-migrations/singlestore-program.ts:5` · +1 −1
@@ -930,8 +930,8 @@ nodes:
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_singlestore_program_ts
   n16_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "sqlite-program.ts"
+    short_title: "sqlite-program.ts"
     emoji: "📥"
     content: |
       `drizzle-orm/src/up-migrations/sqlite-program.ts:5` · +1 −1
@@ -944,8 +944,8 @@ nodes:
     parents: [{ id: n2_matchmigrationrows, rel: [imports] }]
     group: file_drizzle_orm_src_up_migrations_sqlite_program_ts
   n17_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "utils.ts"
+    short_title: "utils.ts"
     emoji: "📥"
     content: |
       `drizzle-orm/src/up-migrations/utils.ts:1` · +1 −0
@@ -1187,8 +1187,8 @@ nodes:
     parents: [{ id: n22_writefolders, rel: [tests, calls] }, { id: n23_ledgerrow, rel: [tests, uses-type] }]
     group: file_drizzle_orm_tests_up_migrations_test_ts
   n26_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "up-migrations.test.ts"
+    short_title: "up-migrations.test.ts"
     emoji: "🧪"
     content: |
       `drizzle-orm/tests/up-migrations.test.ts:1-189` · +48 −0

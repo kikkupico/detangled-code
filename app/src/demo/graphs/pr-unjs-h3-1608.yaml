@@ -581,8 +581,8 @@ nodes:
     parents: [{ id: n7_withcacheisolation, rel: [calls] }, { id: n10_detachstagedheaders, rel: [calls] }, { id: n13_withstagedheaders, rel: [calls] }, { id: n14_reattachstagedheaders, rel: [calls] }]
     group: file_src_rules_cache_ts
   n16_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "index.ts"
+    short_title: "index.ts"
     emoji: "📥"
     content: |
       `src/index.ts:180` · +1 −1
@@ -595,8 +595,8 @@ nodes:
     parents: []
     group: file_src_index_ts
   n17_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "cache.ts"
+    short_title: "cache.ts"
     emoji: "📥"
     content: |
       `src/rules/cache.ts:4` · +1 −2
@@ -610,8 +610,8 @@ nodes:
     parents: [{ id: n7_withcacheisolation, rel: [imports] }]
     group: file_src_rules_cache_ts
   n18_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "cache.ts"
+    short_title: "cache.ts"
     emoji: "📥"
     content: |
       `src/utils/cache.ts:3-8` · +6 −0
@@ -628,8 +628,8 @@ nodes:
     parents: [{ id: n1_getstagedheader, rel: [imports] }, { id: n2_detachstagedheaders, rel: [imports] }, { id: n5_withstagedheaders, rel: [imports] }, { id: n6_reattachstagedheaders, rel: [imports] }]
     group: file_src_utils_cache_ts
   n19_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "staged-headers.ts"
+    short_title: "staged-headers.ts"
     emoji: "📥"
     content: |
       `src/utils/internal/staged-headers.ts:1-2` · +2 −0
@@ -917,8 +917,8 @@ nodes:
     parents: []
     group: file_test_unit_package_test_ts
   n23_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "cache.test.ts"
+    short_title: "cache.test.ts"
     emoji: "🧪"
     content: |
       `test/cache.test.ts:1-10` · +10 −0

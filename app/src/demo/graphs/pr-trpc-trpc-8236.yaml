@@ -401,8 +401,8 @@ nodes:
     parents: [{ id: n5_retrylinkcontext, rel: [tests, uses-type] }, { id: n9_approuter, rel: [tests, uses-type] }]
     group: file_packages_client_src_links_retrylink_test_ts
   n13_imports:
-    title: "module-level"
-    short_title: "imports"
+    title: "retryLink.test.ts"
+    short_title: "retryLink.test.ts"
     emoji: "🧪"
     content: |
       `packages/client/src/links/retryLink.test.ts:3-13` · +7 −0

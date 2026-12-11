@@ -20,7 +20,9 @@ export function renderDetangled(a: Analysis, range: Range, title?: string, pr?: 
 
   const ids = new Ids();
   const nodeId = new Map<number, string>();
-  for (const o of a.order) nodeId.set(o.index, ids.take(`n${o.index}_${slug(shortName(o)).slice(0, 32)}`));
+  // A file's import lines keep `imports` in their id, which links already point at; only
+  // the name they are shown by is the file's.
+  for (const o of a.order) nodeId.set(o.index, ids.take(`n${o.index}_${slug(o.node.kind === 'module' && o.node.code ? 'imports' : shortName(o)).slice(0, 32)}`));
 
   // Groups: a folder per directory that holds changes, a file inside it per changed code
   // file. A non-code file has one node and goes straight into its folder. A folder whose
@@ -175,7 +177,7 @@ export function renderDetangled(a: Analysis, range: Range, title?: string, pr?: 
     }
     nodes.push(
       `  ${nodeId.get(o.index)}:`,
-      `    title: ${q(n.code ? label(n) : n.file)}`,
+      `    title: ${q(!n.code ? n.file : n.kind === 'module' ? baseName(n.file) : label(n))}`,
       `    short_title: ${q(shortName(o))}`,
       `    emoji: ${q(EMOJI[n.code ? (n.test ? 'block' : n.kind) : 'file'] ?? '🔹')}`,
       '    content: |',
@@ -209,10 +211,15 @@ function kindsOf(n: ChangeNode, dep: string): string[] {
 /** The label on the canvas: the declaration without test nesting or its class. */
 function shortName(o: Ordered): string {
   const n = o.node;
-  if (!n.code) return n.file.split('/').pop()!;
-  if (n.kind === 'module') return 'imports';
+  // A file's imports and other top-level lines go by the file's name: "imports" said
+  // nothing in a link ("imports imports it"), and there is one such change per file.
+  if (!n.code || n.kind === 'module') return baseName(n.file);
   if (n.kind === 'block') return n.symbol.split(' › ').pop()!.replace(/^(describe|it|test)\((["'`])(.*)\2\)$/, '$3');
   return n.symbol;
+}
+
+function baseName(file: string): string {
+  return file.split('/').pop()!;
 }
 
 function longestRun(lines: string[], ch: string): number {
