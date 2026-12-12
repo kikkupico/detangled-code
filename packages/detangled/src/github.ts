@@ -132,7 +132,7 @@ export function cacheDir(): string {
   return process.env.DETANGLED_CACHE ?? join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'detangled');
 }
 
-const VERSION: string = (() => {
+export const VERSION: string = (() => {
   try {
     const here = dirname(fileURLToPath(import.meta.url));
     return (JSON.parse(readFileSync(join(here, '../../package.json'), 'utf8')) as { version: string }).version;

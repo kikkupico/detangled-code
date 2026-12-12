@@ -149,7 +149,8 @@ Mostly isolated means the order adds little for that PR.
   resolved (alias it, or use `from a.b import fn`). `getattr`, monkey-patching and other
   runtime attributes are invisible.
 - `--patch` output is for reading; its slice headers are not `git apply`-able.
-- Untracked files appear in `-w` only if git sees them (`git add -N` them otherwise).
+- Untracked files appear in `-w` only if git sees them (`git add -N` them otherwise); a note
+  says how many were left out.
 
 ## Development
 

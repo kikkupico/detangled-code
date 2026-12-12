@@ -10,7 +10,7 @@ import { renderDot, renderJson, renderList, renderMermaid, renderPatch, style } 
 import { openBrowser, serve, withKey, type GraphSource, type LocalGraph } from './serve.js';
 import { listGraphs, removeGraphs, saveGraph } from './library.js';
 import { prApi } from './api.js';
-import { prGraph, prGraphId } from './github.js';
+import { parsePrRef, prGraph, prGraphId, VERSION } from './github.js';
 import { SHOWCASE } from './showcase.js';
 
 const HELP = `detangled: review a pull request in dependency order
@@ -38,6 +38,7 @@ Options:
       --no-browser      with --open, print the URL without launching a browser
   -C <dir>              run as if started in <dir>
       --color / --no-color
+  -v, --version
   -h, --help
 
 Reads TypeScript, JavaScript and Python. Each changed declaration (function, class,
@@ -51,6 +52,10 @@ const FORMATS = ['list', 'patch', 'json', 'dot', 'mermaid', 'html', 'yaml'] as c
 
 function analyze(repo: Repo, spec: string | undefined, worktree: boolean, context: number | undefined): { range: Range; analysis: Analysis } {
   const range = resolveRange(repo, spec, worktree);
+  if (range.head === null) {
+    const left = repo.untracked().length;
+    if (left) process.stderr.write(`detangled: ${left} untracked file${left === 1 ? ' is' : 's are'} left out; \`git add -N <file>\` includes one\n`);
+  }
   return { range, analysis: analyzeRange(repo, range, { context }) };
 }
 
@@ -70,11 +75,16 @@ async function main(argv: string[]): Promise<number> {
       C: { type: 'string', short: 'C' },
       color: { type: 'boolean' },
       'no-color': { type: 'boolean' },
+      version: { type: 'boolean', short: 'v' },
       help: { type: 'boolean', short: 'h' },
     },
   });
   if (values.help) {
     process.stdout.write(HELP);
+    return 0;
+  }
+  if (values.version) {
+    process.stdout.write(`${VERSION}\n`);
     return 0;
   }
   const port = values.port ? Number(values.port) : undefined;
@@ -110,6 +120,11 @@ async function main(argv: string[]): Promise<number> {
     const all = () => { const lib = listGraphs(); const have = new Set(lib.map((g) => g.id)); return [...lib, ...graphs.filter((g) => !have.has(g.id))]; };
     return launch(all, (url) => (graphs.length ? `${url}/map#g/${encodeURIComponent(first)}` : `${url}/map`));
   }
+
+  // A range is read from a repository; a pull request is opened in the viewer. Only a URL
+  // is taken for one: `owner/name#1` is also a name a branch can have.
+  const pr = positionals.filter((p) => /^https?:/.test(p)).map(parsePrRef).find(Boolean);
+  if (pr) throw new Error(`${pr.repo}#${pr.number} is a pull request: run \`detangled app\` and paste it into the search box`);
 
   const repo = Repo.open(values.C ?? process.cwd());
 

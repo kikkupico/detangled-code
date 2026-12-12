@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -404,6 +404,47 @@ test('paths git quotes, and paths only the "diff --git" line names, come through
   assert.equal(unquotePath('"caf\\303\\251 \\\\ \\"x\\""'), 'café \\ "x"');
   const [renamed] = parseDiff('diff --git "a/o\\tld.ts" b/new.ts\nsimilarity index 100%\nrename from "o\\tld.ts"\nrename to new.ts\n');
   assert.deepEqual([renamed.oldPath, renamed.newPath, renamed.status], ['o\tld.ts', 'new.ts', 'renamed']);
+});
+
+test('says what is wrong in plain words', () => {
+  const fails = (dir: string, ...args: string[]): string => {
+    try {
+      execFileSync('node', [CLI, ...args], { cwd: dir, encoding: 'utf8', stdio: 'pipe', env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(dir) } });
+    } catch (e) { return (e as { stderr: string }).stderr; }
+    return assert.fail(`${args.join(' ')} should fail`);
+  };
+  const bare = mkdtempSync(join(tmpdir(), 'detangled-none-'));
+  assert.match(fails(bare), /^detangled: not a git repository: /);
+  assert.match(fails(bare, '-C', join(bare, 'gone')), /^detangled: no such directory: /);
+  execFileSync('git', ['init', '-q'], { cwd: bare });
+  assert.match(fails(bare), /^detangled: this repository has no commits yet$/m);
+
+  const r = repo({ 'a.ts': 'export const a = 1;\n' });
+  execFileSync('git', ['checkout', '-q', '--orphan', 'other'], { cwd: r.dir });
+  r.commit({ 'b.ts': 'export const b = 1;\n' }, 'other');
+  assert.match(fails(r.dir, 'main...other'), /^detangled: no common commit between main and other/);
+  assert.match(fails(r.dir, 'https://github.com/honojs/hono/pull/5693'), /honojs\/hono#5693 is a pull request: run `detangled app`/);
+
+  assert.match(execFileSync('node', [CLI, '--version'], { encoding: 'utf8' }), /^\d+\.\d+\.\d+\n$/);
+});
+
+test('a range with no changes says so, and is still a valid graph', () => {
+  const r = repo({ 'a.ts': 'export const a = 1;\n' });
+  const out = (...args: string[]) => execFileSync('node', [CLI, 'HEAD..HEAD', ...args], { cwd: r.dir, encoding: 'utf8' });
+  assert.match(out(), /No changes in this range\./);
+  assert.match(out('-f', 'yaml'), /^nodes: \{\}$/m);
+});
+
+test('worktree mode says how many untracked files it leaves out', () => {
+  const r = repo({ 'a.ts': 'export const a = 1;\n' });
+  writeFileSync(join(r.dir, 'new.ts'), 'export const z = 1;\n');
+  const { stdout, stderr } = spawnSync('node', [CLI, '-w'], { cwd: r.dir, encoding: 'utf8' });
+  assert.match(stderr, /1 untracked file is left out; `git add -N <file>` includes one/);
+  assert.match(stdout, /No changes in this range/);
+  execFileSync('git', ['add', '-N', 'new.ts'], { cwd: r.dir });
+  const added = spawnSync('node', [CLI, '-w'], { cwd: r.dir, encoding: 'utf8' });
+  assert.equal(added.stderr, '');
+  assert.match(added.stdout, /1 change in 1 file · 0 dependencies/);
 });
 
 test("the user's git config does not change the analysis", () => {

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 function git(cwd: string, args: string[]): string {
@@ -15,7 +15,19 @@ export class Repo {
   private constructor(readonly root: string) {}
 
   static open(cwd: string): Repo {
-    return new Repo(git(cwd, ['rev-parse', '--show-toplevel']).trim());
+    // Checked first: a missing directory and a missing git both fail to start with ENOENT.
+    if (!existsSync(cwd)) throw new Error(`no such directory: ${cwd}`);
+    let root: string;
+    try {
+      root = git(cwd, ['rev-parse', '--show-toplevel']).trim();
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') throw new Error('git is not installed, or not on your PATH');
+      // git's own words for anything else: a repository it finds unsafe, say.
+      const said = String((e as { stderr?: string }).stderr ?? '').trim().split('\n')[0].replace(/^fatal: /, '');
+      throw new Error(!said || /^not a git repository/.test(said) ? `not a git repository: ${cwd}` : said);
+    }
+    if (!root) throw new Error(`no working tree here: ${cwd}`);
+    return new Repo(root);
   }
 
   run(args: string[]): string {
@@ -54,6 +66,11 @@ export class Repo {
       : this.run(['ls-tree', '-z', '-r', '--name-only', rev]);
     return out.split('\0').filter(Boolean);
   }
+
+  /** Files git neither tracks nor ignores: a diff against the working tree leaves them out. */
+  untracked(): string[] {
+    return this.run(['ls-files', '-z', '-o', '--exclude-standard']).split('\0').filter(Boolean);
+  }
 }
 
 export interface Range {
@@ -68,7 +85,7 @@ const DEFAULT_BRANCHES = ['origin/HEAD', 'origin/main', 'origin/master', 'main',
 export function resolveRange(repo: Repo, spec: string | undefined, worktree: boolean): Range {
   const need = (rev: string): string => {
     const sha = repo.revParse(rev);
-    if (!sha) throw new Error(`unknown revision: ${rev}`);
+    if (!sha) throw new Error(rev === 'HEAD' ? 'this repository has no commits yet' : `unknown revision: ${rev}`);
     return sha;
   };
   if (spec) {
@@ -76,7 +93,8 @@ export function resolveRange(repo: Repo, spec: string | undefined, worktree: boo
     if (three.length === 2) {
       const a = need(three[0] || 'HEAD');
       const b = need(three[1] || 'HEAD');
-      const mb = repo.run(['merge-base', a, b]).trim();
+      const mb = repo.tryRun(['merge-base', a, b])?.trim();
+      if (!mb) throw new Error(`no common commit between ${three[0] || 'HEAD'} and ${three[1] || 'HEAD'}; in a shallow clone, fetch more history (git fetch --unshallow)`);
       return { base: mb, head: worktree ? null : b, label: spec };
     }
     const two = spec.split('..');

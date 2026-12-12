@@ -131,7 +131,8 @@ export function renderDetangled(a: Analysis, range: Range, title?: string, pr?: 
   ];
   out.push('  tours:');
   for (const [name, seq] of tours) out.push(`    - title: ${q(name)}`, `      nodes: [${seq.map((i) => nodeId.get(i)!).join(', ')}]`);
-  out.push('nodes:');
+  // An empty range has none, and a bare `nodes:` would be null, not an empty mapping.
+  out.push(a.order.length ? 'nodes:' : 'nodes: {}');
 
   for (const [dir, gid] of folderId) {
     const files = [...folderFiles.get(dir)!];

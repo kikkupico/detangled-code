@@ -15,6 +15,7 @@ export function style(color: boolean): Style {
   return { bold: w(1, 22), dim: w(2, 22), red: w(31, 39), green: w(32, 39), cyan: w(36, 39), magenta: w(35, 39) };
 }
 
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const short = (sha: string | null) => (sha ? sha.slice(0, 7) : 'worktree');
 
 function where(n: ChangeNode): string {
@@ -43,8 +44,8 @@ function depList(o: Ordered, pos: Map<string, number>): string[] {
 
 export function summary(a: Analysis, range: Range): string {
   const st = a.stats;
-  return `${range.label} (${short(range.base)}..${short(range.head)}) · ${st.nodes} changes in ${st.files} files · ${st.edges} dependencies`
-    + (st.cycles ? ` · ${st.cycles} cycle${st.cycles > 1 ? 's' : ''}` : '');
+  return `${range.label} (${short(range.base)}..${short(range.head)}) · ${plural(st.nodes, 'change')} in ${plural(st.files, 'file')} · ${plural(st.edges, 'dependency', 'dependencies')}`
+    + (st.cycles ? ` · ${plural(st.cycles, 'cycle')}` : '');
 }
 
 function footer(a: Analysis): string {
@@ -60,6 +61,7 @@ export function renderList(a: Analysis, range: Range, s: Style): string {
   const w = String(a.order.length).length;
   const lw = Math.min(44, Math.max(10, ...code.map((o) => label(o.node).length)));
   const out = [s.bold(`detangled  ${summary(a, range)}`), ''];
+  if (!a.files.length) return `${out[0]}\n\n  No changes in this range.\n`;
   code.forEach((o, k) => {
     const prev = code[k - 1]?.cycle;
     const next = code[k + 1]?.cycle;
