@@ -1,8 +1,8 @@
 import ts from 'typescript';
 
-import { posix } from 'node:path';
 import type { Decl, DeclKind, FileInfo, Ref, RefKind } from '../symbols.js';
-import type { Language, ModuleResolver, ResolveContext } from './index.js';
+import type { Language } from './index.js';
+import { moduleResolver } from './tsmodules.js';
 
 function scriptKind(path: string): ts.ScriptKind {
   if (/\.tsx$/.test(path)) return ts.ScriptKind.TSX;
@@ -192,67 +192,6 @@ export function analyze(path: string, text: string, refs = true): FileInfo {
   };
   visit(sf);
   return info;
-}
-
-
-interface PathAlias {
-  prefix: string;
-  suffix: string;
-  wildcard: boolean;
-  targets: string[];
-}
-
-const EXTS = ['.ts', '.tsx', '.d.ts', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'];
-
-/** Relative imports and the root tsconfig's `paths` and `baseUrl`; packages are not followed. */
-function moduleResolver(ctx: ResolveContext): ModuleResolver {
-  const aliases: PathAlias[] = [];
-  let baseUrl: string | null = null;
-  const text = ctx.read('tsconfig.json');
-  if (text) {
-    const { config } = ts.parseConfigFileTextToJson('tsconfig.json', text);
-    const co = config?.compilerOptions ?? {};
-    if (typeof co.baseUrl === 'string') baseUrl = posix.normalize(co.baseUrl);
-    const root = baseUrl ?? '.';
-    for (const [key, targets] of Object.entries((co.paths ?? {}) as Record<string, string[]>)) {
-      const star = key.indexOf('*');
-      aliases.push({
-        prefix: star < 0 ? key : key.slice(0, star),
-        suffix: star < 0 ? '' : key.slice(star + 1),
-        wildcard: star >= 0,
-        targets: targets.map((t) => posix.join(root, t)),
-      });
-    }
-  }
-
-  const probe = (base: string): string | null => {
-    base = posix.normalize(base);
-    const candidates = [base, ...EXTS.map((e) => base + e), ...EXTS.map((e) => `${base}/index${e}`)];
-    // ESM style: './a.js' written for './a.ts'
-    const m = /\.(m|c)?jsx?$/.exec(base);
-    if (m) {
-      const stem = base.slice(0, -m[0].length);
-      candidates.push(...['.ts', '.tsx', '.mts', '.cts', '.d.ts'].map((e) => stem + e));
-    }
-    return candidates.find((c) => ctx.has(c)) ?? null;
-  };
-
-  return {
-    resolveModule(from, spec) {
-      if (spec.startsWith('.')) return probe(posix.join(posix.dirname(from), spec));
-      for (const a of aliases) {
-        if (a.wildcard ? spec.startsWith(a.prefix) && spec.endsWith(a.suffix) : spec === a.prefix) {
-          const mid = a.wildcard ? spec.slice(a.prefix.length, spec.length - a.suffix.length) : '';
-          for (const t of a.targets) {
-            const hit = probe(t.replace('*', mid));
-            if (hit) return hit;
-          }
-        }
-      }
-      if (baseUrl) return probe(posix.join(baseUrl, spec));
-      return null;
-    },
-  };
 }
 
 export const typescript: Language = {

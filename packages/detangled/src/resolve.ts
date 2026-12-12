@@ -21,7 +21,7 @@ export class Resolver {
     private shared?: { key(path: string): string | null; parsed: Map<string, FileInfo | null> },
   ) {
     this.files = new Set(files);
-    this.ctx = { has: (p) => this.files.has(p), read };
+    this.ctx = { has: (p) => this.files.has(p), files: () => this.files, read };
   }
 
   private modules(path: string): ModuleResolver | null {
@@ -69,9 +69,20 @@ export class Resolver {
     return this.modules(from)?.submodule?.(from, spec, name) ?? null;
   }
 
+  private exports = new Map<string, { file: string; name: string } | null>();
+
   /** Where an exported name of a module is actually declared. */
-  resolveExport(file: string, name: string, depth = 0): { file: string; name: string } | null {
-    if (depth > 8) return null;
+  resolveExport(file: string, name: string): { file: string; name: string } | null {
+    const key = `${file}\0${name}`;
+    if (!this.exports.has(key)) this.exports.set(key, this.findExport(file, name, new Set()));
+    return this.exports.get(key)!;
+  }
+
+  /** `seen` is what this search has looked at: modules may re-export each other in circles. */
+  private findExport(file: string, name: string, seen: Set<string>): { file: string; name: string } | null {
+    const key = `${file}\0${name}`;
+    if (seen.has(key)) return null;
+    seen.add(key);
     const info = this.info(file);
     if (!info) return null;
     if (name === 'default' && info.defaultName) return { file, name: info.defaultName };
@@ -79,19 +90,19 @@ export class Resolver {
     const re = info.reexports.get(name);
     if (re && 'local' in re) {
       const b = info.imports.get(re.local);
-      if (b) return this.follow(file, b.spec, b.imported, depth);
+      if (b) return this.follow(file, b.spec, b.imported, seen);
       return { file, name: re.local };
     }
-    if (re) return re.imported === '*' ? null : this.follow(file, re.spec, re.imported, depth);
+    if (re) return re.imported === '*' ? null : this.follow(file, re.spec, re.imported, seen);
     for (const spec of info.starExports) {
-      const hit = this.follow(file, spec, name, depth);
+      const hit = this.follow(file, spec, name, seen);
       if (hit) return hit;
     }
     return null;
   }
 
-  private follow(from: string, spec: string, name: string, depth: number) {
+  private follow(from: string, spec: string, name: string, seen: Set<string>) {
     const mod = this.resolveModule(from, spec);
-    return mod ? this.resolveExport(mod, name, depth + 1) : null;
+    return mod ? this.findExport(mod, name, seen) : null;
   }
 }

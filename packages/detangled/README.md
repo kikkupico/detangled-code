@@ -132,7 +132,11 @@ paired browser shows the same library, this machine's. `--host` also works with 
    or deleted class is one node. `describe`/`it`/`test` blocks count as declarations.
 3. References on changed lines are resolved through the file's imports, relative paths,
    namespace imports (`ns.fn`), `Class.static` and `this.member` (`self.member`).
-   - TypeScript: barrel re-exports (`export * from`) and root `tsconfig.json` `paths`/`baseUrl`.
+   - TypeScript: barrel re-exports (`export * from`); `paths`/`baseUrl` of the nearest
+     `tsconfig.json` or `jsconfig.json`, what it `extends` included, then of those above it;
+     `#imports`; and packages of the same npm, Yarn, Bun or pnpm workspace by name. A
+     package's `exports` often name files a build writes, which git doesn't have: `dist/a.js`
+     is then taken to come from `src/a` or `a`.
    - Python: relative imports (`from ..a import b`); absolute ones from the root of the
      importing file's package, the repo root or `src/`; names a package's `__init__.py`
      imports; `from pkg import module` then `module.fn()`; `import a.b as m`. Declarations
@@ -155,15 +159,15 @@ Mostly isolated means the order adds little for that PR.
   config, SQL, reflection and dynamic dispatch are invisible.
 - No type checker: an identifier shadowed by a local with the same name as a top-level
   declaration can add a false edge.
-- Only the root `tsconfig.json` is read (no `extends`, no project references).
-  Package imports (`node_modules`, workspaces) are not followed.
+- Installed packages (`node_modules`) are not followed. Which of a tsconfig's project
+  references a file belongs to is not worked out: the ones beside it are all read. A
+  workspace package whose sources are laid out in a way its `exports` don't hint at is not
+  found.
 - Python: installed packages and the standard library are not followed, nor are
   `pyproject.toml` source roots other than `src/`. `import a.b` then `a.b.fn()` is not
   resolved (alias it, or use `from a.b import fn`). `getattr`, monkey-patching and other
   runtime attributes are invisible.
 - `--patch` output is for reading; its slice headers are not `git apply`-able.
-- Untracked files appear in `-w` only if git sees them (`git add -N` them otherwise); a note
-  says how many were left out.
 
 ## Development
 

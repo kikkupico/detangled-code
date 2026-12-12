@@ -1,10 +1,14 @@
+import { basename, extname } from 'node:path';
 import { diff, type Range, type Repo } from './git.js';
 import { analyzeDiff, type Analysis, type AnalyzeOptions, type Side } from './graph.js';
+import { languageOf } from './languages/index.js';
 import { Resolver } from './resolve.js';
 import type { FileInfo } from './symbols.js';
 
 /** Analyses one range of a repository: the diff, with both sides readable for resolving. */
 export function analyzeRange(repo: Repo, range: Range, options: AnalyzeOptions = {}): Analysis {
+  // Resolving a name reads on through code of one kind; anything else is read for itself.
+  repo.kindOf = (p) => (languageOf(p) ? extname(p) : basename(p));
   const parsed = new Map<string, FileInfo | null>();
   const side = (rev: string | null): Side => {
     const read = (p: string) => repo.read(rev, p);

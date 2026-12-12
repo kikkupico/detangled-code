@@ -8,6 +8,7 @@ import { typescript } from './typescript.js';
 /** One side of the diff, as a module resolver sees it. */
 export interface ResolveContext {
   has(path: string): boolean;
+  files(): Iterable<string>;
   read(path: string): string | null;
 }
 

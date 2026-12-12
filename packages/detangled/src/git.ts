@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { accessSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, extname, join, resolve } from 'node:path';
+import { basename, delimiter, join, resolve } from 'node:path';
 
 function git(cwd: string, args: string[], opts: { env?: Record<string, string>; input?: string } = {}): string {
   return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
@@ -22,7 +22,10 @@ export class Repo {
 
   /** rev -> path -> blob id, for every file of a revision (a submodule has no blob: null). */
   private trees = new Map<string, Map<string, string | null>>();
-  /** `rev:.ext` -> the files of that kind, in tree order, and where each one is in it. */
+  /** Which files are read together: those this gives one answer for. Files of one name
+   *  (every package.json) unless the analysis knows better. */
+  kindOf: (path: string) => string = basename;
+  /** `rev:kind` -> the files of that kind, in tree order, and where each one is in it. */
   private kinds = new Map<string, { paths: string[]; at: Map<string, number> }>();
   private blobs = new Map<string, Buffer | null>();
   private readAhead = 1;
@@ -104,10 +107,11 @@ export class Repo {
   private load(rev: string, path: string, id: string): void {
     const want = new Set([id]);
     if (this.readAhead > 1) {
-      const kind = `${rev}:${extname(path)}`;
+      const kindOf = this.kindOf(path);
+      const kind = `${rev}:${kindOf}`;
       let r = this.kinds.get(kind);
       if (!r) {
-        const paths = [...this.tree(rev)].filter(([p, b]) => b && extname(p) === extname(path)).map(([p]) => p);
+        const paths = [...this.tree(rev)].filter(([p, b]) => b && this.kindOf(p) === kindOf).map(([p]) => p);
         this.kinds.set(kind, r = { paths, at: new Map(paths.map((p, i) => [p, i])) });
       }
       for (let i = r.at.get(path) ?? r.paths.length; i < r.paths.length && want.size < this.readAhead; i++) {
