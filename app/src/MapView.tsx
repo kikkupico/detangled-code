@@ -6,16 +6,14 @@ import { getDetail, requestDetail, requestNodeIndex, nodeIndexSettled, clearDeta
 import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
 import MapMenu from "./MapMenu";
+import { fitAround, frameGraph, framePlace, wholeMapFit } from "./mapFraming";
 import { clickTarget, cullRectFor, gridPitch, placeAt, placeTitles, titleSeedsFor, visibleFrames } from "./mapScene";
 import { panesFor, readCamera, readSplit, saveCamera, saveSplit, type MapSplit } from "./mapPanes";
 import { useRemoval } from "./useRemoval";
 import MapBlob from "./MapBlob";
 import MapLabels from "./MapLabels";
 import { useMapCamera } from "./useMapCamera";
-import {
-  clamp, DETAIL_FROM_PX, fitOf, GRID_ANGLE, GROUPS_FROM_PX, MAX_SCALE, MIN_SCALE,
-  OPEN_MAX_FOOTPRINT, packEntries, scaleForEmojiPx, type Frame, type Transform,
-} from "./mapGeometry";
+import { DETAIL_FROM_PX, GRID_ANGLE, packEntries, type Frame, type Transform } from "./mapGeometry";
 import { graphsMatching, normalized, searchSections, suggestions } from "./searchSections";
 import { defaultTourId, tourStops } from "./tours";
 import { isLite } from "./perf";
@@ -265,55 +263,13 @@ export default function MapView({
     void detailTick; // settling an index is what bumps this; the index itself isn't state
     return searchEngaged ? entries.some((e) => !nodeIndexSettled(e.id)) : false;
   }, [searchEngaged, entries, detailTick]);
-  const bounds = useMemo(() => {
-    if (placed.length === 0) return { width: 0, height: 0, cx: 0, cy: 0 };
-    // Half a footprint: x/y are blob CENTRES, so the content box ends at the far edge of
-    // the last one, not a whole footprint past it.
-    const minX = Math.min(...placed.map((p) => p.x - p.size / 2));
-    const maxX = Math.max(...placed.map((p) => p.x + p.size / 2));
-    const minY = Math.min(...placed.map((p) => p.y - p.size / 2));
-    const maxY = Math.max(...placed.map((p) => p.y + p.size / 2));
-    return {
-      width: Math.max(1, maxX - minX),
-      height: Math.max(1, maxY - minY),
-      cx: (minX + maxX) / 2,
-      cy: (minY + maxY) / 2,
-    };
-  }, [placed]);
-
   // Where the camera has to be to see the whole library at once. Pulled out of the mount
   // effect so the toolbar can ask for it too: the opening view was previously computed
   // once and then unreachable, and getting back to it meant twenty wheel ticks.
   const wholeMapTransform = useCallback((): Transform | null => {
-    if (placed.length === 0) return null;
-    const el = containerRef.current;
-    if (!el) return null;
-    const rect = el.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return null;
-    // Floor at MIN_SCALE rather than trusting the fit: with the footprints the zoom
-    // tiers need, a map with many graphs is genuinely larger than any viewport, and an
-    // unclamped fit would ask for a scale the camera can't hold.
-    //
-    // The ceiling is the interesting one. Fitting a lone small graph to the window would
-    // open the map already inside it, groups showing — so the ceiling is whatever keeps
-    // EVERY graph short of its own group reveal. However few graphs you have, the map
-    // opens on the library and you fly in from there.
-    const biggest = placed.reduce((a, b) => (b.size > a.size ? b : a));
-    const scale = clamp(
-      Math.min(rect.width / Math.max(1, bounds.width), rect.height / Math.max(1, bounds.height)) * 0.9,
-      MIN_SCALE,
-      Math.min(
-        OPEN_MAX_FOOTPRINT / biggest.size,
-        scaleForEmojiPx(GROUPS_FROM_PX * 0.9, biggest.size, biggest.entry.span),
-      ),
-    );
-    // Centred on the middle of the pack, which lands the recent graph at screen centre.
-    return {
-      x: rect.width / 2 - bounds.cx * scale,
-      y: rect.height / 2 - bounds.cy * scale,
-      scale,
-    };
-  }, [placed, bounds]);
+    const rect = containerRef.current?.getBoundingClientRect();
+    return rect ? wholeMapFit(placed, rect.width, rect.height) : null;
+  }, [placed]);
 
   // Fit the whole pack once, the first time there's something to fit — later entries
   // streaming in don't re-fit (that would yank the camera out from under a reader who's
@@ -431,58 +387,25 @@ export default function MapView({
     // is about to appear lands its target off to one side for the length of the slide.
     const { viewport: vp, isMobile: stacked, selection: cur, split: curSplit } = focusRef.current;
     const opening = cur === null || curSplit === "map";
-    const { l: curInsetL, b: curInsetB } = opening ? openInsets(vp, stacked) : insetRef.current;
+    const { l, b } = opening ? openInsets(vp, stacked) : insetRef.current;
+    const pane = { l, w: Math.max(1, vp.w - l), h: Math.max(1, vp.h - b) };
+    if (pane.w < MAP_MIN_PX) return;
 
-    const visW = Math.max(1, vp.w - curInsetL);
-    const visH = Math.max(1, vp.h - curInsetB);
-    if (visW < MAP_MIN_PX) return;
-
-    const centreOn = (wx: number, wy: number, scale: number) => flyTo({
-      scale,
-      x: curInsetL + visW / 2 - wx * scale,
-      y: visH / 2 - wy * scale,
-    });
-
-    if (nodeId !== null && detail) {
-      const { fit, span, dcx, dcy } = fitOf(f.size, detail);
-      if (fit > 0) {
-        const node = detail.nodes.find((n) => n.id === nodeId);
-        if (node) {
-          // Node selection: prominently frame the node without fitting incident edges
-          const scale = clamp(Math.max(transformRef.current.scale, scaleForEmojiPx(28, f.size, span)), MIN_SCALE, MAX_SCALE);
-          centreOn(f.x + (node.x - dcx) * fit, f.y + (node.y - dcy) * fit, scale);
-          return;
-        }
-
-        const group = detail.groups.find((g) => g.id === nodeId);
-        if (group) {
-          // Group selection: fill the visible map pane with the group
-          const gw = Math.max(1, (group.bounds.x1 - group.bounds.x0) * fit);
-          const gh = Math.max(1, (group.bounds.y1 - group.bounds.y0) * fit);
-          const scale = clamp(Math.min(visW / gw, visH / gh) * 0.85, MIN_SCALE, MAX_SCALE);
-          centreOn(f.x + (group.cx - dcx) * fit, f.y + (group.cy - dcy) * fit, scale);
-          return;
-        }
-      }
-
-      // Named something the terrain has no answer for. The column carries a section for
-      // every group heading, but the map draws only TOP-LEVEL groups (computeDetail skips
-      // `box.nesting !== 0`, and any group whose outline failed to trace) — so a nested
-      // group's divider is a real section of prose with nothing on the map to aim at.
-      //
-      // A deliberate pick — a tap, a search hit, a tour stop — still falls through to the
-      // whole-graph frame below, which is at least an answer to a question someone asked.
-      // A FOLLOW must not: it fires off the scroll, several times a screenful, and hauling
-      // the camera out to the whole graph and back in at the next section that does
-      // resolve is exactly the zoom-out-between-nodes the reader sees. Hold instead — the
-      // map is already showing the part of the graph they were reading a moment ago, which
-      // is the truest thing it can say about a heading it cannot draw.
-      if (tethered) return;
-    }
-
-    // Graph selection (nodeId === null) or fallback: fill the map pane with the graph
-    const scale = clamp(Math.min(visW, visH) * 0.85 / f.size, MIN_SCALE, MAX_SCALE);
-    centreOn(f.x, f.y, scale);
+    const to = nodeId === null || !detail
+      ? frameGraph(f, pane)
+      : framePlace(f, detail, nodeId, pane, transformRef.current.scale);
+    // Named something the terrain has no answer for: the column carries a section for every
+    // group heading, but a group whose outline failed to trace is not drawn.
+    //
+    // A deliberate pick — a tap, a search hit, a tour stop — falls back to the whole graph,
+    // which is at least an answer to a question someone asked. A FOLLOW must not: it fires
+    // off the scroll, several times a screenful, and hauling the camera out to the whole
+    // graph and back in at the next section that does resolve is exactly the
+    // zoom-out-between-nodes the reader sees. Hold instead — the map is already showing the
+    // part of the graph they were reading a moment ago, which is the truest thing it can
+    // say about a heading it cannot draw.
+    if (!to && tethered) return;
+    flyTo(to ?? frameGraph(f, pane));
     // Every input this reads comes out of a ref, so the callback itself never changes
     // identity. A camera that animates writes the transform every frame, and a
     // callback that changed with it would rebuild everything that depends on it (the
@@ -808,22 +731,7 @@ export default function MapView({
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const { l, b } = insetRef.current;
-    const visW = Math.max(1, rect.width - l);
-    const visH = Math.max(1, rect.height - b);
-    const x0 = Math.min(...targets.map((p) => p.x - p.size / 2));
-    const x1 = Math.max(...targets.map((p) => p.x + p.size / 2));
-    const y0 = Math.min(...targets.map((p) => p.y - p.size / 2));
-    const y1 = Math.max(...targets.map((p) => p.y + p.size / 2));
-    const scale = clamp(
-      Math.min(visW / Math.max(1, x1 - x0), visH / Math.max(1, y1 - y0)) * 0.8,
-      MIN_SCALE,
-      MAX_SCALE,
-    );
-    flyTo({
-      scale,
-      x: l + visW / 2 - ((x0 + x1) / 2) * scale,
-      y: visH / 2 - ((y0 + y1) / 2) * scale,
-    });
+    flyTo(fitAround(targets, { l, w: Math.max(1, rect.width - l), h: Math.max(1, rect.height - b) }));
     // Keyed on WHICH graphs are lit, not on the query: refining "pho" to "phot" with the
     // same one graph matching is not a new destination.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- litKey stands in for litIds; frames must not retrigger this
