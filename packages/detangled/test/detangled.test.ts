@@ -448,6 +448,25 @@ test('worktree mode says how many untracked files it leaves out', () => {
   assert.match(added.stdout, /1 change in 1 file · 0 dependencies/);
 });
 
+test('resolves through a package that re-exports many files, and reads each as it is', () => {
+  const names = Array.from({ length: 40 }, (_, i) => `m${String(i).padStart(2, '0')}`);
+  // Contents a reader of git's batch output could trip on: empty, multibyte, no newline at
+  // the end, and a line that looks like the header of the next answer.
+  const body = (n: string, i: number) => (i % 4 === 0 ? '' : i % 4 === 1 ? `// héllo 世界 ${n}\nexport const ${n} = 1;\n`
+    : i % 4 === 2 ? `export const ${n} = 2;` : `/*\n${'0'.repeat(40)} blob 3\n*/\nexport const ${n} = 3;\n`);
+  const files: Record<string, string> = { 'src/index.ts': names.map((n) => `export * from './${n}';\n`).join('') };
+  names.forEach((n, i) => { files[`src/${n}.ts`] = body(n, i); });
+  const r = repo({ ...files, 'use.ts': '' });
+  r.commit({
+    'src/m39.ts': `/*\n${'0'.repeat(40)} blob 3\n*/\nexport const m39 = 4;\n`,
+    'src/m37.ts': '// héllo 世界 m37\nexport const m37 = 5;\n',
+    'use.ts': "import { m37, m39 } from './src';\nexport const sum = m37 + m39;\n",
+  }, 'use two');
+  const { order } = run(r.dir, 'HEAD~1');
+  assert.deepEqual(order.find((o) => o.symbol === 'sum')!.dependsOn.flatMap((d) => d.via).sort(), ['m37', 'm39']);
+  assert.deepEqual(order.map((o) => o.symbol).sort(), ['(module)', 'm37', 'm39', 'sum']);
+});
+
 test("the user's git config does not change the analysis", () => {
   const lines = (edit: Record<number, number>) => Array.from({ length: 30 }, (_, i) => `export const v${i + 1} = ${edit[i + 1] ?? i + 1};\n`).join('');
   const r = repo({ 'h.ts': lines({}), '.gitattributes': '*.ts diff=upper\n' });

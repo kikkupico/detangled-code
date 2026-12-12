@@ -25,7 +25,9 @@ export interface Language {
   name: string;
   /** The files it reads */
   ext: RegExp;
-  analyze(path: string, text: string): FileInfo;
+  /** `refs` false leaves `refsByLine` empty: enough for a file that is only looked through
+   *  for a declaration, and about half the work. */
+  analyze(path: string, text: string, refs: boolean): FileInfo;
   /** Made once per side of the diff, so it can read that side's config. */
   moduleResolver(ctx: ResolveContext): ModuleResolver;
   /** A line that is only a comment */

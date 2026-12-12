@@ -50,7 +50,7 @@ function isNameOnly(id: ts.Identifier): boolean {
   return false;
 }
 
-export function analyze(path: string, text: string): FileInfo {
+export function analyze(path: string, text: string, refs = true): FileInfo {
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, scriptKind(path));
   const line = (pos: number) => sf.getLineAndCharacterOfPosition(pos).line + 1;
   const info: FileInfo = {
@@ -148,6 +148,8 @@ export function analyze(path: string, text: string): FileInfo {
       }
     }
   }
+
+  if (!refs) return info;
 
   const push = (ln: number, r: Ref) => {
     const list = info.refsByLine.get(ln);

@@ -53,17 +53,17 @@ function isNameOnly(id: Node): boolean {
   return false;
 }
 
-export function analyze(path: string, text: string): FileInfo {
+export function analyze(path: string, text: string, refs = true): FileInfo {
   const tree = parser.parse(text);
   if (!tree) throw new Error(`could not parse ${path}`);
   try {
-    return read(tree.rootNode);
+    return read(tree.rootNode, refs);
   } finally {
     tree.delete();
   }
 }
 
-function read(root: Node): FileInfo {
+function read(root: Node, refs: boolean): FileInfo {
   const info: FileInfo = {
     decls: [],
     topNames: new Set(),
@@ -177,6 +177,8 @@ function read(root: Node): FileInfo {
   };
 
   for (const st of root.namedChildren) if (st) statement(st);
+
+  if (!refs) return info;
 
   const push = (ln: number, r: Ref) => {
     const list = info.refsByLine.get(ln);

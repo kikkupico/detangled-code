@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { languageOf } from './languages/index.js';
 
 function git(cwd: string, args: string[]): string {
   return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
@@ -11,8 +12,18 @@ function git(cwd: string, args: string[]): string {
   });
 }
 
+/** How many files one read may bring in with it, at most. */
+const MAX_READ_AHEAD = 512;
+
 export class Repo {
   private constructor(readonly root: string) {}
+
+  /** rev -> path -> blob id, for every file of a revision (a submodule has no blob: null). */
+  private trees = new Map<string, Map<string, string | null>>();
+  /** rev -> the files read ahead can bring in, in tree order, and where each one is in it. */
+  private readable = new Map<string, { paths: string[]; at: Map<string, number> }>();
+  private blobs = new Map<string, Buffer | null>();
+  private readAhead = 1;
 
   static open(cwd: string): Repo {
     // Checked first: a missing directory and a missing git both fail to start with ENOENT.
@@ -55,16 +66,77 @@ export class Repo {
         return null;
       }
     }
-    return this.tryRun(['show', `${rev}:${path}`]);
+    const id = this.blobId(rev, path);
+    if (!id) return null;
+    if (!this.blobs.has(id)) this.load(rev, path, id);
+    return this.blobs.get(id)?.toString('utf8') ?? null;
+  }
+
+  /** What a file's content is stored as: two revisions with one id for it hold the same file. */
+  blobId(rev: string, path: string): string | null {
+    return this.tree(rev).get(path) ?? null;
+  }
+
+  private tree(rev: string): Map<string, string | null> {
+    let t = this.trees.get(rev);
+    if (!t) {
+      t = new Map();
+      // -z: paths as they are, never quoted.
+      for (const entry of this.run(['ls-tree', '-z', '-r', rev]).split('\0')) {
+        const m = /^\d+ (\w+) ([0-9a-f]+)\t(.*)$/s.exec(entry);
+        if (m) t.set(m[3], m[1] === 'blob' ? m[2] : null);
+      }
+      this.trees.set(rev, t);
+    }
+    return t;
+  }
+
+  /**
+   * Reads a blob, and with it the code files that follow it in the tree. Starting git is
+   * what a read costs, and resolving names through a package that re-exports everything
+   * asks for its files one after another, in about this order; so each read that finds
+   * nothing ready brings in twice as many as the last. A small change stays a few reads.
+   */
+  private load(rev: string, path: string, id: string): void {
+    const want = new Set([id]);
+    if (this.readAhead > 1) {
+      let r = this.readable.get(rev);
+      if (!r) {
+        const paths = [...this.tree(rev)].filter(([p, b]) => b && languageOf(p)).map(([p]) => p);
+        this.readable.set(rev, r = { paths, at: new Map(paths.map((p, i) => [p, i])) });
+      }
+      for (let i = r.at.get(path) ?? r.paths.length; i < r.paths.length && want.size < this.readAhead; i++) {
+        const next = this.blobId(rev, r.paths[i])!;
+        if (!this.blobs.has(next)) want.add(next);
+      }
+    }
+    if (this.readAhead < MAX_READ_AHEAD && !this.partial()) this.readAhead *= 2;
+    const out = execFileSync('git', ['cat-file', '--batch'], {
+      cwd: this.root, input: [...want].join('\n') + '\n', maxBuffer: 1024 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    // Each answer is `<id> blob <size>`, the content and a newline; or `<id> missing`.
+    for (let at = 0; at < out.length;) {
+      const eol = out.indexOf(10, at);
+      const [got, type, size] = out.toString('latin1', at, eol).split(' ');
+      at = eol + 1;
+      if (type !== 'blob') { this.blobs.set(got, null); continue; }
+      this.blobs.set(got, out.subarray(at, at + Number(size)));
+      at += Number(size) + 1;
+    }
+    if (!this.blobs.has(id)) this.blobs.set(id, null);
+  }
+
+  private isPartial?: boolean;
+  /** A partial clone fetches a blob it lacks over the network when it is read, one by one:
+   *  there, only what is asked for is read. */
+  private partial(): boolean {
+    return this.isPartial ??= this.tryRun(['config', '--get-regexp', '^(extensions\\.partialclone|remote\\..*\\.promisor)$']) !== null;
   }
 
   /** All tracked paths at a revision; for the working tree, tracked plus untracked-but-not-ignored. */
   listFiles(rev: string | null): string[] {
-    // -z: paths as they are, never quoted.
-    const out = rev === null
-      ? this.run(['ls-files', '-z', '-co', '--exclude-standard'])
-      : this.run(['ls-tree', '-z', '-r', '--name-only', rev]);
-    return out.split('\0').filter(Boolean);
+    if (rev !== null) return [...this.tree(rev).keys()];
+    return this.run(['ls-files', '-z', '-co', '--exclude-standard']).split('\0').filter(Boolean);
   }
 
   /** Files git neither tracks nor ignores: a diff against the working tree leaves them out. */

@@ -60,6 +60,10 @@ dependency cycles, not the changes in them.
 - **The demo loads every graph at startup.** With drizzle-orm#6612 and hono#5708 in it, the
   data file grew from 0.5 MB to 11 MB and the map took 2.4 s to open instead of 0.9 s.
   Keep pull requests this big out of the showcase.
-- **A large Python repository is slow to analyse.** transformers#51678 is not a big change,
-  but its repository has 6,340 files, and the analysis takes 28 s, three times
-  drizzle-orm#6612's. Probably resolving names across the whole tree.
+- **A large repository cost a git process per file.** transformers#51678 is not a big
+  change, but `models/__init__.py` re-exports every model, so resolving one name read 2,300
+  files, each with its own `git show`, and took 28 s. Files are now read in batches, parsed
+  once when both sides have them, and read for declarations only unless they changed. On the
+  same laptop, with the same graphs out: transformers#51678 4.3 s (from 29.3), hono#5708
+  0.4 s (from 4.2), trpc#8125 0.4 s (from 1.8), click#3924 0.4 s (from 1.0). The table above
+  is from before this.

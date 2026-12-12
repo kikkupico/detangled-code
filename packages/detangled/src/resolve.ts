@@ -9,10 +9,17 @@ import { languageOf, type Language, type ModuleResolver, type ResolveContext } f
 export class Resolver {
   private files: Set<string>;
   private infos = new Map<string, FileInfo | null>();
+  private withRefs = new Set<string>();
   private resolvers = new Map<Language, ModuleResolver>();
   private ctx: ResolveContext;
 
-  constructor(files: Iterable<string>, private read: (path: string) => string | null) {
+  /** `parsed` is shared with the other side of the diff, where most files are the same:
+   *  `key` names a file's content, and a file both sides have is parsed once. */
+  constructor(
+    files: Iterable<string>,
+    private read: (path: string) => string | null,
+    private shared?: { key(path: string): string | null; parsed: Map<string, FileInfo | null> },
+  ) {
     this.files = new Set(files);
     this.ctx = { has: (p) => this.files.has(p), read };
   }
@@ -25,18 +32,32 @@ export class Resolver {
     return r;
   }
 
-  info(path: string): FileInfo | null {
-    if (!this.infos.has(path)) {
-      const lang = languageOf(path);
-      const text = lang ? this.read(path) : null;
-      this.infos.set(path, text === null ? null : lang!.analyze(path, text));
+  /** A changed file, with its references: what the graph's edges are read from. */
+  changed(path: string): FileInfo | null {
+    if (!this.withRefs.has(path)) {
+      this.infos.set(path, this.parse(path, true));
+      this.withRefs.add(path);
     }
     return this.infos.get(path)!;
   }
 
-  /** Lets the caller share an already-parsed file. */
-  seed(path: string, info: FileInfo): void {
-    this.infos.set(path, info);
+  /** Any other file: what it declares, imports and exports. */
+  private info(path: string): FileInfo | null {
+    if (!this.infos.has(path)) this.infos.set(path, this.parse(path, false));
+    return this.infos.get(path)!;
+  }
+
+  private parse(path: string, refs: boolean): FileInfo | null {
+    const lang = languageOf(path);
+    if (!lang) return null;
+    const content = this.shared?.key(path);
+    const key = content && `${content}:${refs}`;
+    const known = key ? this.shared!.parsed.get(key) : undefined;
+    if (known !== undefined) return known;
+    const text = this.read(path);
+    const info = text === null ? null : lang.analyze(path, text, refs);
+    if (key) this.shared!.parsed.set(key, info);
+    return info;
   }
 
   resolveModule(from: string, spec: string): string | null {

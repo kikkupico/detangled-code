@@ -1,12 +1,20 @@
 import { diff, type Range, type Repo } from './git.js';
 import { analyzeDiff, type Analysis, type AnalyzeOptions, type Side } from './graph.js';
 import { Resolver } from './resolve.js';
+import type { FileInfo } from './symbols.js';
 
 /** Analyses one range of a repository: the diff, with both sides readable for resolving. */
 export function analyzeRange(repo: Repo, range: Range, options: AnalyzeOptions = {}): Analysis {
+  const parsed = new Map<string, FileInfo | null>();
   const side = (rev: string | null): Side => {
     const read = (p: string) => repo.read(rev, p);
-    return { read, resolver: new Resolver(repo.listFiles(rev), read) };
+    // By path as well as content: how a file is parsed depends on its extension. A file in
+    // the working tree has no blob, so there nothing is shared.
+    const key = (p: string) => {
+      const id = rev === null ? null : repo.blobId(rev, p);
+      return id && `${id}:${p}`;
+    };
+    return { read, resolver: new Resolver(repo.listFiles(rev), read, { key, parsed }) };
   };
   return analyzeDiff(diff(repo, range), side(range.base), side(range.head), options);
 }

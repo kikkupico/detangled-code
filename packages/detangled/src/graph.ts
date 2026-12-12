@@ -166,8 +166,8 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
     const code = !!lang;
     const bText = code && d.oldPath ? base.read(d.oldPath) : null;
     const hText = code && d.newPath ? head.read(d.newPath) : null;
-    const bInfo = bText !== null && d.oldPath ? base.resolver.info(d.oldPath) : null;
-    const hInfo = hText !== null && d.newPath ? head.resolver.info(d.newPath) : null;
+    const bInfo = bText !== null && d.oldPath ? base.resolver.changed(d.oldPath) : null;
+    const hInfo = hText !== null && d.newPath ? head.resolver.changed(d.newPath) : null;
     if (contextLines > 0 && !d.binary && d.hunks.length) {
       // The new file when there is one; a deleted file only has its old side.
       const text = d.newPath ? hText ?? head.read(d.newPath) : d.oldPath ? bText ?? base.read(d.oldPath) : null;
