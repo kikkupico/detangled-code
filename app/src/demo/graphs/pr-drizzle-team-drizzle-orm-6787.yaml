@@ -10,7 +10,7 @@ meta:
     repo: "drizzle-team/drizzle-orm"
     number: 6787
     url: "https://github.com/drizzle-team/drizzle-orm/pull/6787"
-    dependencies: 25
+    dependencies: 27
     files:
       - { path: "changelogs/drizzle-orm/1.0.0-rc.7.md", status: added, added: 5, removed: 0, decls: 0, role: other, node: n27_1_0_0_rc_7_md }
       - { path: "drizzle-orm/src/up-migrations/cockroach.ts", status: modified, added: 9, removed: 62, decls: 2, role: source, node: file_drizzle_orm_src_up_migrations_cockroach_ts }
@@ -1225,7 +1225,7 @@ nodes:
       +	});
       +});
       ```
-    parents: [{ id: n18_t, rel: [tests, uses] }]
+    parents: [{ id: n2_matchmigrationrows, rel: [tests, calls] }, { id: n18_t, rel: [tests, uses] }]
     group: file_drizzle_orm_tests_up_migrations_test_ts
   n20_sqla:
     title: "variable sqlA"
@@ -1426,7 +1426,7 @@ nodes:
       +	});
       +});
       ```
-    parents: [{ id: n18_t, rel: [tests, uses] }, { id: n20_sqla, rel: [tests, uses] }, { id: n21_sqlb, rel: [tests, uses] }, { id: n24_upgradepg, rel: [tests, uses] }, { id: n25_upgradesqlite, rel: [tests, uses] }]
+    parents: [{ id: n2_matchmigrationrows, rel: [tests, imports] }, { id: n18_t, rel: [tests, uses] }, { id: n20_sqla, rel: [tests, uses] }, { id: n21_sqlb, rel: [tests, uses] }, { id: n24_upgradepg, rel: [tests, uses] }, { id: n25_upgradesqlite, rel: [tests, uses] }]
     group: file_drizzle_orm_tests_up_migrations_test_ts
   n27_1_0_0_rc_7_md:
     title: "changelogs/drizzle-orm/1.0.0-rc.7.md"

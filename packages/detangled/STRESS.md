@@ -31,26 +31,26 @@ transformers#51678 and zod#6571.
 - **order**: file order already shows nothing before what it uses, so dependency order has
   nothing to fix.
 
-## Baseline, 12 December 2026 (0.2.8)
+## Baseline, 12 December 2026 (after 0.2.8)
 
 Analysis on an Apple Silicon laptop, repositories already fetched. "Cycles" counts
 dependency cycles, not the changes in them.
 
 | Pull request | Stresses | Files | Changes | Dependencies | Cycles | Graph | Analysis |
 |---|---|---:|---:|---:|---:|---:|---:|
-| drizzle-orm#6612 | size | 377 | 2,675 | 6,288 | 39 | 6.0 MB | 9.0 s |
-| elysia#1941 | size | 231 | 1,429 | 7,305 | 1 | 2.4 MB | 8.1 s |
-| hono#5708 | size | 149 | 632 | 1,914 | 2 | 1.1 MB | 4.5 s |
-| rich#4253 | mechanical | 73 | 493 | 2,122 | 1 | 631 KB | 3.2 s |
-| h3#1524 | depth | 58 | 425 | 1,049 | 3 | 890 KB | 1.5 s |
-| trpc#8125 | cycles | 47 | 282 | 698 | 4 | 783 KB | 2.0 s |
-| xstate#6004 | cycles | 21 | 364 | 736 | 3 | 634 KB | 1.3 s |
-| click#3924 | cycles | 24 | 98 | 390 | 1 | 201 KB | 1.1 s |
-| query#12678 | scattered | 91 | 269 | 191 | 0 | 376 KB | 3.8 s |
-| astro#19029 | scattered | 125 | 130 | 34 | 0 | 358 KB | 2.2 s |
-| zod#6571 | scattered | 74 | 83 | 24 | 0 | 102 KB | 2.9 s |
-| rich#3930 | generated | 32 | 86 | 107 | 0 | 455 KB | 0.9 s |
-| transformers#51678 | order | 24 | 157 | 207 | 0 | 478 KB | 28 s |
+| drizzle-orm#6612 | size | 377 | 2,675 | 6,419 | 39 | 6.0 MB | 2.1 s |
+| elysia#1941 | size | 231 | 1,429 | 7,298 | 1 | 2.4 MB | 0.7 s |
+| hono#5708 | size | 149 | 632 | 2,082 | 2 | 1.1 MB | 0.5 s |
+| rich#4253 | mechanical | 73 | 493 | 2,145 | 1 | 632 KB | 0.7 s |
+| h3#1524 | depth | 58 | 425 | 1,047 | 2 | 890 KB | 0.3 s |
+| trpc#8125 | cycles | 47 | 282 | 694 | 4 | 783 KB | 0.4 s |
+| xstate#6004 | cycles | 21 | 364 | 736 | 3 | 634 KB | 0.3 s |
+| click#3924 | cycles | 24 | 98 | 392 | 1 | 201 KB | 0.5 s |
+| query#12678 | scattered | 91 | 269 | 330 | 0 | 380 KB | 0.6 s |
+| astro#19029 | scattered | 125 | 130 | 36 | 0 | 358 KB | 0.6 s |
+| zod#6571 | scattered | 74 | 83 | 28 | 0 | 103 KB | 0.4 s |
+| rich#3930 | generated | 32 | 86 | 107 | 0 | 455 KB | 0.3 s |
+| transformers#51678 | order | 24 | 157 | 207 | 0 | 478 KB | 3.9 s |
 
 ## Findings
 
@@ -62,8 +62,8 @@ dependency cycles, not the changes in them.
   Keep pull requests this big out of the showcase.
 - **A large repository cost a git process per file.** transformers#51678 is not a big
   change, but `models/__init__.py` re-exports every model, so resolving one name read 2,300
-  files, each with its own `git show`, and took 28 s. Files are now read in batches, parsed
-  once when both sides have them, and read for declarations only unless they changed. On the
-  same laptop, with the same graphs out: transformers#51678 4.3 s (from 29.3), hono#5708
-  0.4 s (from 4.2), trpc#8125 0.4 s (from 1.8), click#3924 0.4 s (from 1.0). The table above
-  is from before this.
+  files, each with its own `git show`, and took 28 s in 0.2.8. Files are now read in
+  batches, parsed once when both sides have them, and read for declarations only unless
+  they changed; what is left of its time is mostly parsing.
+- **In a monorepo, most of what was missing crossed packages.** Following workspace
+  packages took query#12678 from 191 dependencies to 330 and hono#5708 from 1,914 to 2,082.

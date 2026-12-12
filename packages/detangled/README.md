@@ -132,6 +132,8 @@ paired browser shows the same library, this machine's. `--host` also works with 
    or deleted class is one node. `describe`/`it`/`test` blocks count as declarations.
 3. References on changed lines are resolved through the file's imports, relative paths,
    namespace imports (`ns.fn`), `Class.static` and `this.member` (`self.member`).
+   - A name bound closer in (a parameter, a local, a type parameter) is not taken for the
+     top-level one it hides.
    - TypeScript: barrel re-exports (`export * from`); `paths`/`baseUrl` of the nearest
      `tsconfig.json` or `jsconfig.json`, what it `extends` included, then of those above it;
      `#imports`; and packages of the same npm, Yarn, Bun or pnpm workspace by name. A
@@ -140,7 +142,8 @@ paired browser shows the same library, this machine's. `--host` also works with 
    - Python: relative imports (`from ..a import b`); absolute ones from the root of the
      importing file's package, the repo root or `src/`; names a package's `__init__.py`
      imports; `from pkg import module` then `module.fn()`; `import a.b as m`. Declarations
-     under a top-level `if`/`try` (`if TYPE_CHECKING:`) count.
+     under a top-level `if`/`try` (`if TYPE_CHECKING:`) count, and so do imports inside a
+     function, for that function.
 4. Cycles are collapsed with Tarjan's algorithm, then a depth-first walk orders the rest,
    each declaration right after what it uses, so a helper sits beside its caller.
    Ties: types/interfaces/enums first, tests last, then file order, then line.
@@ -157,8 +160,6 @@ Mostly isolated means the order adds little for that PR.
 
 - Edges are syntactic. Calls through object properties (`obj.method()`), dependency injection,
   config, SQL, reflection and dynamic dispatch are invisible.
-- No type checker: an identifier shadowed by a local with the same name as a top-level
-  declaration can add a false edge.
 - Installed packages (`node_modules`) are not followed. Which of a tsconfig's project
   references a file belongs to is not worked out: the ones beside it are all read. A
   workspace package whose sources are laid out in a way its `exports` don't hint at is not

@@ -254,7 +254,7 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
   for (const { node, side, path, info, ref } of pending) {
     const r = side === 'base' ? base.resolver : head.resolver;
     let target: { file: string; name: string; member?: string } | null = null;
-    const b = ref.self ? undefined : info.imports.get(ref.name);
+    const b = ref.self ? undefined : ref.from ?? info.imports.get(ref.name);
     if (b) {
       const mod = r.resolveModule(path, b.spec);
       if (mod) {

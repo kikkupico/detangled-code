@@ -6,8 +6,10 @@
 //   npm run showcase            (from packages/detangled; builds first)
 //
 // Each PR is fetched (two commits, shallow) and analysed by this build of the package, so
-// rerun it after a change to the analyser to keep the demo in step with the CLI.
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+// rerun it after a change to the analyser to keep the demo in step with the CLI. Graphs are
+// always rebuilt, never read from the cache: it is kept by version, not by build.
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prGraph } from '../dist/src/github.js';
@@ -19,10 +21,11 @@ const graphs = join(out, 'graphs');
 mkdirSync(graphs, { recursive: true });
 for (const f of readdirSync(graphs)) if (f.endsWith('.yaml')) rmSync(join(graphs, f));
 
+const cache = mkdtempSync(join(tmpdir(), 'detangled-showcase-'));
 const rows = [];
 for (const pin of SHOWCASE) {
   process.stderr.write(`showcase: ${pin.repo}#${pin.number}\n`);
-  const g = await prGraph(pin);
+  const g = await prGraph(pin, cache);
   writeFileSync(join(graphs, `${g.id}.yaml`), g.yaml);
   // The counts the graph's own meta.change block records.
   const files = [...g.yaml.matchAll(/^ {6}- \{ path: .*\bdecls: (\d+)/gm)];
@@ -53,4 +56,5 @@ export interface ShowcasePr {
 
 export const SHOWCASE: readonly ShowcasePr[] = ${JSON.stringify(rows, null, 2)};
 `);
+rmSync(cache, { recursive: true, force: true });
 process.stderr.write(`showcase: wrote ${rows.length} graphs to ${out}\n`);

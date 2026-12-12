@@ -4,7 +4,7 @@ meta:
   description: |
     Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
 
-    67 of 83 changes are isolated, so the order adds little for this change.
+    63 of 83 changes are isolated, so the order adds little for this change.
   change:
     label: "colinhacks/zod#6571"
     base: "e54716cb5676f812cefea686eb07e2df961a0cf8"
@@ -12,7 +12,7 @@ meta:
     repo: "colinhacks/zod"
     number: 6571
     url: "https://github.com/colinhacks/zod/pull/6571"
-    dependencies: 24
+    dependencies: 28
     files:
       - { path: "packages/bench/compile-matrix.ts", status: modified, added: 1, removed: 0, decls: 1, role: source, node: file_packages_bench_compile_matrix_ts }
       - { path: "packages/docs/content/api.mdx", status: modified, added: 15, removed: 0, decls: 0, role: other, node: n84_api_mdx }
@@ -88,18 +88,18 @@ meta:
       - { path: "packages/zod/src/v4/mini/tests/string.test.ts", status: modified, added: 16, removed: 0, decls: 1, role: test, node: file_packages_zod_src_v4_mini_tests_string_test_ts }
       - { path: "scripts/compile-fuzz.ts", status: modified, added: 1, removed: 0, decls: 1, role: source, node: file_scripts_compile_fuzz_ts }
       - { path: "wiki/compile.md", status: modified, added: 1, removed: 1, decls: 0, role: other, node: n85_compile_md }
-  start: [n1_zodstringformats, n2_zodibandef, n4_iban, n10_add_string, n11_convertbaseschema, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n79_leaves, n81_z_iban, n82_z_iban, n83_imports, n84_api_mdx, n85_compile_md]
+  start: [n1_zodstringformats, n2_zodibandef, n4_iban, n15_convertbaseschema, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n83_imports, n84_api_mdx, n85_compile_md]
   tours:
     - title: "Bottom up"
-      nodes: [n1_zodstringformats, n2_zodibandef, n3_zodibaninternals, n4_iban, n5_zodiban, n6_isiso7064mod97, n7_isvalidiban, n8_zodiban, n9_zodstringformattypes, n10_add_string, n11_convertbaseschema, n12_zodibanparams, n13_zodcheckibanparams, n14_iban, n15_iban, n16_generatestringformatcheck, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n77_zodminiiban, n78_iban, n79_leaves, n80_imports, n84_api_mdx, n85_compile_md, n81_z_iban, n82_z_iban, n83_imports]
+      nodes: [n1_zodstringformats, n2_zodibandef, n3_zodibaninternals, n4_iban, n5_zodiban, n6_isiso7064mod97, n7_isvalidiban, n8_zodiban, n9_zodstringformattypes, n10_zodibanparams, n11_zodcheckibanparams, n12_iban, n13_iban, n79_z_iban, n14_add_string, n15_convertbaseschema, n16_generatestringformatcheck, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n77_leaves, n78_imports, n80_zodminiiban, n81_iban, n82_z_iban, n84_api_mdx, n85_compile_md, n83_imports]
     - title: "Top down"
-      nodes: [n10_add_string, n11_convertbaseschema, n15_iban, n16_generatestringformatcheck, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n78_iban, n77_zodminiiban, n14_iban, n12_zodibanparams, n13_zodcheckibanparams, n79_leaves, n80_imports, n1_zodstringformats, n9_zodstringformattypes, n84_api_mdx, n85_compile_md, n5_zodiban, n8_zodiban, n3_zodibaninternals, n2_zodibandef, n7_isvalidiban, n4_iban, n6_isiso7064mod97, n81_z_iban, n82_z_iban, n83_imports]
+      nodes: [n14_add_string, n15_convertbaseschema, n16_generatestringformatcheck, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n81_iban, n82_z_iban, n80_zodminiiban, n77_leaves, n13_iban, n79_z_iban, n12_iban, n10_zodibanparams, n11_zodcheckibanparams, n78_imports, n1_zodstringformats, n9_zodstringformattypes, n84_api_mdx, n85_compile_md, n5_zodiban, n8_zodiban, n3_zodibaninternals, n2_zodibandef, n7_isvalidiban, n4_iban, n6_isiso7064mod97, n83_imports]
     - title: "File order"
-      nodes: [n10_add_string, n84_api_mdx, n11_convertbaseschema, n5_zodiban, n15_iban, n83_imports, n81_z_iban, n12_zodibanparams, n13_zodcheckibanparams, n14_iban, n1_zodstringformats, n80_imports, n16_generatestringformatcheck, n4_iban, n6_isiso7064mod97, n7_isvalidiban, n2_zodibandef, n3_zodibaninternals, n8_zodiban, n9_zodstringformattypes, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n77_zodminiiban, n78_iban, n82_z_iban, n79_leaves, n85_compile_md]
+      nodes: [n14_add_string, n84_api_mdx, n15_convertbaseschema, n5_zodiban, n13_iban, n83_imports, n79_z_iban, n10_zodibanparams, n11_zodcheckibanparams, n12_iban, n1_zodstringformats, n78_imports, n16_generatestringformatcheck, n4_iban, n6_isiso7064mod97, n7_isvalidiban, n2_zodibandef, n3_zodibaninternals, n8_zodiban, n9_zodstringformattypes, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n80_zodminiiban, n81_iban, n82_z_iban, n77_leaves, n85_compile_md]
     - title: "Smallest first"
-      nodes: [n1_zodstringformats, n2_zodibandef, n4_iban, n9_zodstringformattypes, n10_add_string, n12_zodibanparams, n13_zodcheckibanparams, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n79_leaves, n80_imports, n11_convertbaseschema, n83_imports, n85_compile_md, n3_zodibaninternals, n15_iban, n78_iban, n7_isvalidiban, n16_generatestringformatcheck, n5_zodiban, n77_zodminiiban, n14_iban, n6_isiso7064mod97, n82_z_iban, n84_api_mdx, n8_zodiban, n81_z_iban]
+      nodes: [n1_zodstringformats, n2_zodibandef, n4_iban, n9_zodstringformattypes, n10_zodibanparams, n11_zodcheckibanparams, n14_add_string, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n77_leaves, n78_imports, n15_convertbaseschema, n83_imports, n85_compile_md, n3_zodibaninternals, n13_iban, n81_iban, n7_isvalidiban, n16_generatestringformatcheck, n5_zodiban, n80_zodminiiban, n12_iban, n6_isiso7064mod97, n82_z_iban, n84_api_mdx, n8_zodiban, n79_z_iban]
     - title: "Largest first"
-      nodes: [n81_z_iban, n8_zodiban, n82_z_iban, n84_api_mdx, n6_isiso7064mod97, n14_iban, n77_zodminiiban, n5_zodiban, n16_generatestringformatcheck, n7_isvalidiban, n3_zodibaninternals, n15_iban, n78_iban, n11_convertbaseschema, n83_imports, n85_compile_md, n1_zodstringformats, n2_zodibandef, n4_iban, n9_zodstringformattypes, n10_add_string, n12_zodibanparams, n13_zodcheckibanparams, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n79_leaves, n80_imports]
+      nodes: [n79_z_iban, n8_zodiban, n82_z_iban, n84_api_mdx, n6_isiso7064mod97, n12_iban, n80_zodminiiban, n5_zodiban, n16_generatestringformatcheck, n7_isvalidiban, n3_zodibaninternals, n13_iban, n81_iban, n15_convertbaseschema, n83_imports, n85_compile_md, n1_zodstringformats, n2_zodibandef, n4_iban, n9_zodstringformattypes, n10_zodibanparams, n11_zodcheckibanparams, n14_add_string, n17_error, n18_error, n19_error, n20_error, n21_error, n22_error, n23_error, n24_error, n25_error, n26_error, n27_error, n28_error, n29_error, n30_error, n31_error, n32_error, n33_error, n34_error, n35_error, n36_error, n37_error, n38_error, n39_error, n40_error, n41_error, n42_error, n43_error, n44_error, n45_error, n46_error, n47_error, n48_error, n49_error, n50_error, n51_error, n52_error, n53_error, n54_error, n55_error, n56_error, n57_error, n58_error, n59_error, n60_error, n61_error, n62_error, n63_error, n64_error, n65_error, n66_error, n67_error, n68_error, n69_error, n70_error, n71_error, n72_error, n73_error, n74_error, n75_error, n76_error, n77_leaves, n78_imports]
 nodes:
   dir_packages_zod_src_v4_core:
     title: "packages/zod/src/v4/core/"
@@ -177,6 +177,15 @@ nodes:
       `packages/zod/src/v4/classic/schemas.ts`: 2 changed declarations, +10 −0.
     parents: []
     group: dir_packages_zod_src_v4_classic
+  file_packages_zod_src_v4_core_api_ts:
+    title: "packages/zod/src/v4/core/api.ts"
+    short_title: "api.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/zod/src/v4/core/api.ts`: 3 changed declarations, +14 −0.
+    parents: []
+    group: dir_packages_zod_src_v4_core
   file_packages_bench_compile_matrix_ts:
     title: "packages/bench/compile-matrix.ts"
     short_title: "bench/compile-matrix.ts"
@@ -194,15 +203,6 @@ nodes:
       `packages/zod/src/v4/classic/from-json-schema.ts`: 1 changed declaration, +2 −0.
     parents: []
     group: dir_packages_zod_src_v4_classic
-  file_packages_zod_src_v4_core_api_ts:
-    title: "packages/zod/src/v4/core/api.ts"
-    short_title: "api.ts"
-    emoji: "📄"
-    kind: group
-    content: |
-      `packages/zod/src/v4/core/api.ts`: 3 changed declarations, +14 −0.
-    parents: []
-    group: dir_packages_zod_src_v4_core
   file_packages_zod_src_v4_core_compile_ts:
     title: "packages/zod/src/v4/core/compile.ts"
     short_title: "compile.ts"
@@ -752,14 +752,6 @@ nodes:
       `packages/zod/src/v4/locales/zh-TW.ts`: 1 changed declaration, +1 −0.
     parents: []
     group: dir_packages_zod_src_v4_locales
-  file_packages_zod_src_v4_mini_schemas_ts:
-    title: "packages/zod/src/v4/mini/schemas.ts"
-    short_title: "mini/schemas.ts"
-    emoji: "📄"
-    kind: group
-    content: |
-      `packages/zod/src/v4/mini/schemas.ts`: 2 changed declarations, +11 −0.
-    parents: []
   file_scripts_compile_fuzz_ts:
     title: "scripts/compile-fuzz.ts"
     short_title: "scripts/compile-fuzz.ts"
@@ -775,6 +767,14 @@ nodes:
     kind: group
     content: |
       `packages/zod/src/v4/classic/tests/iban.test.ts`: 2 changed declarations, +70 −0.
+    parents: []
+  file_packages_zod_src_v4_mini_schemas_ts:
+    title: "packages/zod/src/v4/mini/schemas.ts"
+    short_title: "mini/schemas.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/zod/src/v4/mini/schemas.ts`: 2 changed declarations, +11 −0.
     parents: []
   file_packages_zod_src_v4_mini_tests_string_test_ts:
     title: "packages/zod/src/v4/mini/tests/string.test.ts"
@@ -981,46 +981,7 @@ nodes:
       ```
     parents: [{ id: n8_zodiban, rel: [uses-type] }]
     group: file_packages_zod_src_v4_core_schemas_ts
-  n10_add_string:
-    title: "add(\"string\")"
-    short_title: "add(\"string\")"
-    emoji: "🧪"
-    content: |
-      `packages/bench/compile-matrix.ts:46` · +1 −0
-
-      ```diff packages/bench/compile-matrix.ts
-      @@ -43,6 +43,7 @@ packages/bench/compile-matrix.ts
-       add("string", "iso.datetime", z.iso.datetime(), "2026-08-16T12:00:00Z");
-       add("string", "base64", z.base64(), "aGVsbG8gd29ybGQ=");
-       add("string", "creditCard", z.creditCard(), "4111111111111111");
-      +add("string", "iban", z.iban(), "DE89370400440532013000");
-       add("string", "trim + toLowerCase", z.string().trim().toLowerCase(), "  MiXeD Case  ");
-       
-       // --- numbers ---
-      ```
-    parents: []
-    group: file_packages_bench_compile_matrix_ts
-  n11_convertbaseschema:
-    title: "function convertBaseSchema"
-    short_title: "convertBaseSchema"
-    emoji: "⚙️"
-    content: |
-      `packages/zod/src/v4/classic/from-json-schema.ts:390-806` · +2 −0
-
-      ```diff packages/zod/src/v4/classic/from-json-schema.ts
-      @@ -542,6 +542,8 @@ packages/zod/src/v4/classic/from-json-schema.ts
-                 stringSchema = stringSchema.check(z.e164());
-               } else if (format === "credit_card") {
-                 stringSchema = stringSchema.check(z.creditCard());
-      +        } else if (format === "iban") {
-      +          stringSchema = stringSchema.check(z.iban());
-               } else if (format === "jwt") {
-                 stringSchema = stringSchema.check(z.jwt());
-               } else if (format === "emoji") {
-      ```
-    parents: []
-    group: file_packages_zod_src_v4_classic_from_json_schema_ts
-  n12_zodibanparams:
+  n10_zodibanparams:
     title: "type $ZodIBANParams"
     short_title: "$ZodIBANParams"
     emoji: "🔷"
@@ -1037,7 +998,7 @@ nodes:
       ```
     parents: [{ id: n8_zodiban, rel: [uses-type] }]
     group: file_packages_zod_src_v4_core_api_ts
-  n13_zodcheckibanparams:
+  n11_zodcheckibanparams:
     title: "type $ZodCheckIBANParams"
     short_title: "$ZodCheckIBANParams"
     emoji: "🔷"
@@ -1050,7 +1011,7 @@ nodes:
       ```
     parents: [{ id: n8_zodiban, rel: [uses-type] }]
     group: file_packages_zod_src_v4_core_api_ts
-  n14_iban:
+  n12_iban:
     title: "function _iban"
     short_title: "_iban"
     emoji: "⚙️"
@@ -1077,9 +1038,9 @@ nodes:
        export type $ZodJWTParams = StringFormatParams<schemas.$ZodJWT, "pattern" | "when">;
        export type $ZodCheckJWTParams = CheckStringFormatParams<schemas.$ZodJWT, "pattern" | "when">;
       ```
-    parents: [{ id: n8_zodiban, rel: [uses-type] }, { id: n12_zodibanparams, rel: [uses-type] }, { id: n13_zodcheckibanparams, rel: [uses-type] }]
+    parents: [{ id: n8_zodiban, rel: [uses-type] }, { id: n10_zodibanparams, rel: [uses-type] }, { id: n11_zodcheckibanparams, rel: [uses-type] }]
     group: file_packages_zod_src_v4_core_api_ts
-  n15_iban:
+  n13_iban:
     title: "function iban"
     short_title: "iban"
     emoji: "⚙️"
@@ -1097,8 +1058,47 @@ nodes:
        export interface ZodJWT extends ZodStringFormat<"jwt"> {
          _zod: core.$ZodJWTInternals;
       ```
-    parents: [{ id: n5_zodiban, rel: [uses, uses-type] }, { id: n12_zodibanparams, rel: [uses-type] }, { id: n14_iban, rel: [calls] }]
+    parents: [{ id: n5_zodiban, rel: [uses, uses-type] }, { id: n10_zodibanparams, rel: [uses-type] }, { id: n12_iban, rel: [calls] }]
     group: file_packages_zod_src_v4_classic_schemas_ts
+  n14_add_string:
+    title: "add(\"string\")"
+    short_title: "add(\"string\")"
+    emoji: "🧪"
+    content: |
+      `packages/bench/compile-matrix.ts:46` · +1 −0
+
+      ```diff packages/bench/compile-matrix.ts
+      @@ -43,6 +43,7 @@ packages/bench/compile-matrix.ts
+       add("string", "iso.datetime", z.iso.datetime(), "2026-08-16T12:00:00Z");
+       add("string", "base64", z.base64(), "aGVsbG8gd29ybGQ=");
+       add("string", "creditCard", z.creditCard(), "4111111111111111");
+      +add("string", "iban", z.iban(), "DE89370400440532013000");
+       add("string", "trim + toLowerCase", z.string().trim().toLowerCase(), "  MiXeD Case  ");
+       
+       // --- numbers ---
+      ```
+    parents: [{ id: n13_iban, rel: [calls] }]
+    group: file_packages_bench_compile_matrix_ts
+  n15_convertbaseschema:
+    title: "function convertBaseSchema"
+    short_title: "convertBaseSchema"
+    emoji: "⚙️"
+    content: |
+      `packages/zod/src/v4/classic/from-json-schema.ts:390-806` · +2 −0
+
+      ```diff packages/zod/src/v4/classic/from-json-schema.ts
+      @@ -542,6 +542,8 @@ packages/zod/src/v4/classic/from-json-schema.ts
+                 stringSchema = stringSchema.check(z.e164());
+               } else if (format === "credit_card") {
+                 stringSchema = stringSchema.check(z.creditCard());
+      +        } else if (format === "iban") {
+      +          stringSchema = stringSchema.check(z.iban());
+               } else if (format === "jwt") {
+                 stringSchema = stringSchema.check(z.jwt());
+               } else if (format === "emoji") {
+      ```
+    parents: []
+    group: file_packages_zod_src_v4_classic_from_json_schema_ts
   n16_generatestringformatcheck:
     title: "function generateStringFormatCheck"
     short_title: "generateStringFormatCheck"
@@ -2262,52 +2262,7 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_zh_tw_ts
-  n77_zodminiiban:
-    title: "interface ZodMiniIBAN"
-    short_title: "ZodMiniIBAN"
-    emoji: "🧩"
-    content: |
-      `packages/zod/src/v4/mini/schemas.ts:513-520` · +8 −0
-
-      ```diff packages/zod/src/v4/mini/schemas.ts
-      @@ -509,3 +509,12 @@ packages/zod/src/v4/mini/schemas.ts
-         return core._creditCard(ZodMiniCreditCard, params);
-       }
-       
-      +// ZodMiniIBAN
-      +export interface ZodMiniIBAN extends _ZodMiniString<core.$ZodIBANInternals> {}
-      +export const ZodMiniIBAN: core.$constructor<ZodMiniIBAN> = /*@__PURE__*/ core.$constructor(
-      +  "ZodMiniIBAN",
-      +  (inst, def) => {
-      +    core.$ZodIBAN.init(inst, def);
-      +    ZodMiniStringFormat.init(inst, def);
-      +  }
-      +);
-      ```
-    parents: [{ id: n3_zodibaninternals, rel: [uses-type] }, { id: n8_zodiban, rel: [calls] }]
-    group: file_packages_zod_src_v4_mini_schemas_ts
-  n78_iban:
-    title: "function iban"
-    short_title: "iban"
-    emoji: "⚙️"
-    content: |
-      `packages/zod/src/v4/mini/schemas.ts:523-525` · +3 −0
-
-      ```diff packages/zod/src/v4/mini/schemas.ts
-      @@ -512,3 +521,9 @@ packages/zod/src/v4/mini/schemas.ts
-      +
-      +// @__NO_SIDE_EFFECTS__
-      +export function iban(params?: string | core.$ZodIBANParams): ZodMiniIBAN {
-      +  return core._iban(ZodMiniIBAN, params);
-      +}
-      +
-       // ZodMiniJWT
-       export interface ZodMiniJWT extends _ZodMiniString<core.$ZodJWTInternals> {
-         // _zod: core.$ZodJWTInternals;
-      ```
-    parents: [{ id: n12_zodibanparams, rel: [uses-type] }, { id: n14_iban, rel: [calls] }, { id: n77_zodminiiban, rel: [uses, uses-type] }]
-    group: file_packages_zod_src_v4_mini_schemas_ts
-  n79_leaves:
+  n77_leaves:
     title: "variable leaves"
     short_title: "leaves"
     emoji: "📦"
@@ -2324,9 +2279,9 @@ nodes:
          () => ({ schema: z.number().int().min(0).max(10), gen: () => pick([0, 5, 11, -1, 2.5]) }),
          () => ({ schema: z.boolean(), gen: () => pick([true, false, "true"]) }),
       ```
-    parents: []
+    parents: [{ id: n13_iban, rel: [calls] }]
     group: file_scripts_compile_fuzz_ts
-  n80_imports:
+  n78_imports:
     title: "compile.ts"
     short_title: "compile.ts"
     emoji: "📥"
@@ -2345,7 +2300,7 @@ nodes:
       ```
     parents: [{ id: n7_isvalidiban, rel: [imports] }]
     group: file_packages_zod_src_v4_core_compile_ts
-  n81_z_iban:
+  n79_z_iban:
     title: "describe(\"z.iban\")"
     short_title: "z.iban"
     emoji: "🧪"
@@ -2434,8 +2389,53 @@ nodes:
       +  });
       +});
       ```
-    parents: []
+    parents: [{ id: n13_iban, rel: [tests, calls] }]
     group: file_packages_zod_src_v4_classic_tests_iban_test_ts
+  n80_zodminiiban:
+    title: "interface ZodMiniIBAN"
+    short_title: "ZodMiniIBAN"
+    emoji: "🧩"
+    content: |
+      `packages/zod/src/v4/mini/schemas.ts:513-520` · +8 −0
+
+      ```diff packages/zod/src/v4/mini/schemas.ts
+      @@ -509,3 +509,12 @@ packages/zod/src/v4/mini/schemas.ts
+         return core._creditCard(ZodMiniCreditCard, params);
+       }
+       
+      +// ZodMiniIBAN
+      +export interface ZodMiniIBAN extends _ZodMiniString<core.$ZodIBANInternals> {}
+      +export const ZodMiniIBAN: core.$constructor<ZodMiniIBAN> = /*@__PURE__*/ core.$constructor(
+      +  "ZodMiniIBAN",
+      +  (inst, def) => {
+      +    core.$ZodIBAN.init(inst, def);
+      +    ZodMiniStringFormat.init(inst, def);
+      +  }
+      +);
+      ```
+    parents: [{ id: n3_zodibaninternals, rel: [uses-type] }, { id: n8_zodiban, rel: [calls] }]
+    group: file_packages_zod_src_v4_mini_schemas_ts
+  n81_iban:
+    title: "function iban"
+    short_title: "iban"
+    emoji: "⚙️"
+    content: |
+      `packages/zod/src/v4/mini/schemas.ts:523-525` · +3 −0
+
+      ```diff packages/zod/src/v4/mini/schemas.ts
+      @@ -512,3 +521,9 @@ packages/zod/src/v4/mini/schemas.ts
+      +
+      +// @__NO_SIDE_EFFECTS__
+      +export function iban(params?: string | core.$ZodIBANParams): ZodMiniIBAN {
+      +  return core._iban(ZodMiniIBAN, params);
+      +}
+      +
+       // ZodMiniJWT
+       export interface ZodMiniJWT extends _ZodMiniString<core.$ZodJWTInternals> {
+         // _zod: core.$ZodJWTInternals;
+      ```
+    parents: [{ id: n10_zodibanparams, rel: [uses-type] }, { id: n12_iban, rel: [calls] }, { id: n80_zodminiiban, rel: [uses, uses-type] }]
+    group: file_packages_zod_src_v4_mini_schemas_ts
   n82_z_iban:
     title: "test(\"z.iban\")"
     short_title: "z.iban"
@@ -2468,7 +2468,7 @@ nodes:
          const a = z.jwt();
          // valid jwt
       ```
-    parents: []
+    parents: [{ id: n81_iban, rel: [tests, calls] }]
     group: file_packages_zod_src_v4_mini_tests_string_test_ts
   n83_imports:
     title: "iban.test.ts"

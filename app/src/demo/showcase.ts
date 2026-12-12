@@ -28,7 +28,7 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "graphTitle": "Match migration rows by hash first when adding names to the migrations table (drizzle-team/drizzle-orm#6787)",
     "changes": 26,
     "files": 10,
-    "dependencies": 25
+    "dependencies": 27
   },
   {
     "id": "pr-trpc-trpc-8236",
@@ -83,7 +83,7 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "graphTitle": "[v7] Improve path generation and navigation URL validation (remix-run/react-router#15787)",
     "changes": 25,
     "files": 12,
-    "dependencies": 17
+    "dependencies": 19
   },
   {
     "id": "pr-django-django-22172",
@@ -105,7 +105,7 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "graphTitle": "Parser rewrite 2 (pallets/click#3924)",
     "changes": 98,
     "files": 24,
-    "dependencies": 390
+    "dependencies": 392
   },
   {
     "id": "pr-huggingface-transformers-51678",
@@ -127,6 +127,6 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "graphTitle": "feat(v4): add z.iban() string format with mod-97 checksum (#6565) (colinhacks/zod#6571)",
     "changes": 83,
     "files": 74,
-    "dependencies": 24
+    "dependencies": 28
   }
 ];

@@ -33,6 +33,8 @@ export interface Ref {
   member?: string;
   /** `this.member`: name is the enclosing class */
   self?: boolean;
+  /** Set when the name is imported inside the function that uses it, not at the top of the file */
+  from?: Binding;
 }
 
 export interface FileInfo {

@@ -2,6 +2,7 @@ import ts from 'typescript';
 
 import type { Decl, DeclKind, FileInfo, Ref, RefKind } from '../symbols.js';
 import type { Language } from './index.js';
+import { ANY, lookUp, Scope, TYPE, VALUE } from './scope.js';
 import { moduleResolver } from './tsmodules.js';
 
 function scriptKind(path: string): ts.ScriptKind {
@@ -48,6 +49,74 @@ function isNameOnly(id: ts.Identifier): boolean {
   if ((ts.isBindingElement(p) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) && p.propertyName === id) return true;
   if (ts.isLabeledStatement(p) || ts.isBreakOrContinueStatement(p)) return true;
   return false;
+}
+
+function bindStatements(scope: Scope, statements: readonly ts.Statement[]): void {
+  for (const st of statements) {
+    if (ts.isFunctionDeclaration(st)) { if (st.name) scope.bind(st.name.text, VALUE); }
+    else if (ts.isClassDeclaration(st) || ts.isEnumDeclaration(st) || ts.isImportEqualsDeclaration(st)) { if (st.name) scope.bind(st.name.text, ANY); }
+    else if (ts.isModuleDeclaration(st)) { if (ts.isIdentifier(st.name)) scope.bind(st.name.text, ANY); }
+    else if (ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) scope.bind(st.name.text, TYPE);
+    else if (ts.isVariableStatement(st)) bindVariables(scope, st.declarationList);
+  }
+}
+
+function bindVariables(scope: Scope, list: ts.VariableDeclarationList): void {
+  for (const d of list.declarations) for (const n of bindingNames(d.name)) scope.bind(n, VALUE);
+}
+
+/** Every `var` of a function, which belongs to all of it however deep it is written. */
+function bindVars(scope: Scope, n: ts.Node): void {
+  if (ts.isFunctionLike(n) || ts.isClassLike(n)) return;
+  if (ts.isVariableDeclarationList(n) && !(n.flags & ts.NodeFlags.BlockScoped)) bindVariables(scope, n);
+  ts.forEachChild(n, (c) => bindVars(scope, c));
+}
+
+function bindInferred(scope: Scope, n: ts.Node): void {
+  if (ts.isInferTypeNode(n)) scope.bind(n.typeParameter.name.text, TYPE);
+  ts.forEachChild(n, (c) => bindInferred(scope, c));
+}
+
+/** The scope inside a node: a new one when it binds names of its own, else the one it is in.
+ *  The file's own top level is not one, since its names are the declarations themselves. */
+function scopeIn(n: ts.Node, up: Scope | null): Scope | null {
+  const s = new Scope(up);
+  if (ts.isFunctionLike(n) || ts.isClassLike(n) || ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) {
+    for (const t of n.typeParameters ?? []) s.bind(t.name.text, TYPE);
+  }
+  if (ts.isFunctionLike(n)) {
+    for (const p of n.parameters) for (const name of bindingNames(p.name)) s.bind(name, VALUE);
+    if (ts.isFunctionExpression(n) && n.name) s.bind(n.name.text, VALUE);
+    const body = (n as ts.FunctionLikeDeclaration).body;
+    if (body) bindVars(s, body);
+  } else if (ts.isClassExpression(n)) {
+    if (n.name) s.bind(n.name.text, ANY);
+  } else if (ts.isBlock(n) || ts.isModuleBlock(n)) {
+    bindStatements(s, n.statements);
+  } else if (ts.isCaseBlock(n)) {
+    for (const c of n.clauses) bindStatements(s, c.statements);
+  } else if (ts.isForStatement(n) || ts.isForInStatement(n) || ts.isForOfStatement(n)) {
+    if (n.initializer && ts.isVariableDeclarationList(n.initializer)) bindVariables(s, n.initializer);
+  } else if (ts.isCatchClause(n)) {
+    for (const name of n.variableDeclaration ? bindingNames(n.variableDeclaration.name) : []) s.bind(name, VALUE);
+  } else if (ts.isMappedTypeNode(n)) {
+    s.bind(n.typeParameter.name.text, TYPE);
+  } else if (ts.isConditionalTypeNode(n)) {
+    bindInferred(s, n.extendsType);
+  }
+  return s.empty ? up : s;
+}
+
+/** Whether a name is written where a type goes or where a value does: `User` can be both at
+ *  once, and a local of one kind does not hide the other. */
+function spaceOf(id: ts.Identifier): number {
+  const p = id.parent;
+  if (ts.isQualifiedName(p)) return ANY;
+  if (ts.isTypeReferenceNode(p) || ts.isInterfaceDeclaration(p) || ts.isTypeAliasDeclaration(p) || ts.isTypeParameterDeclaration(p)) return TYPE;
+  if (ts.isExpressionWithTypeArguments(p) && ts.isHeritageClause(p.parent)) {
+    return p.parent.token === ts.SyntaxKind.ImplementsKeyword || ts.isInterfaceDeclaration(p.parent.parent) ? TYPE : VALUE;
+  }
+  return VALUE;
 }
 
 export function analyze(path: string, text: string, refs = true): FileInfo {
@@ -174,23 +243,25 @@ export function analyze(path: string, text: string, refs = true): FileInfo {
     }
     return 'uses';
   };
-  const visit = (n: ts.Node): void => {
+  const local = (id: ts.Identifier, scope: Scope | null) => scope !== null && lookUp(scope, id.text, spaceOf(id)) !== null;
+  const visit = (n: ts.Node, outer: Scope | null): void => {
+    const scope = scopeIn(n, outer);
     if (ts.isIdentifier(n)) {
-      if (!isNameOnly(n)) push(line(n.getStart(sf)), { name: n.text, kind: kindOf(n) });
+      if (!isNameOnly(n) && !local(n, scope)) push(line(n.getStart(sf)), { name: n.text, kind: kindOf(n) });
     } else if (ts.isPropertyAccessExpression(n) && n.expression.kind === ts.SyntaxKind.ThisKeyword) {
       let c: ts.Node | undefined = n.parent;
       while (c && !ts.isClassDeclaration(c)) c = c.parent;
       if (c && ts.isClassDeclaration(c)) push(line(n.name.getStart(sf)), { name: c.name?.text ?? 'default', member: n.name.text, self: true, kind: kindOf(n) });
     } else if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && ts.isIdentifier(n.name)) {
-      push(line(n.name.getStart(sf)), { name: n.expression.text, member: n.name.text, kind: kindOf(n) });
+      if (!local(n.expression, scope)) push(line(n.name.getStart(sf)), { name: n.expression.text, member: n.name.text, kind: kindOf(n) });
     } else if (ts.isQualifiedName(n) && ts.isIdentifier(n.left)) {
-      push(line(n.right.getStart(sf)), { name: n.left.text, member: n.right.text, kind: kindOf(n) });
+      if (!local(n.left, scope)) push(line(n.right.getStart(sf)), { name: n.left.text, member: n.right.text, kind: kindOf(n) });
     } else if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
       // <Foo /> is an identifier tag name and is visited below; <foo.Bar /> is a property access.
     }
-    ts.forEachChild(n, visit);
+    ts.forEachChild(n, (c) => visit(c, scope));
   };
-  visit(sf);
+  visit(sf, null);
   return info;
 }
 

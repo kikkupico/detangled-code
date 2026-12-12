@@ -12,7 +12,7 @@ meta:
     repo: "pallets/click"
     number: 3924
     url: "https://github.com/pallets/click/pull/3924"
-    dependencies: 390
+    dependencies: 392
     files:
       - { path: "CHANGES.md", status: modified, added: 25, removed: 2, decls: 0, role: other, node: n99_changes_md }
       - { path: "docs/api.md", status: modified, added: 4, removed: 8, decls: 0, role: other, node: n100_api_md }
@@ -38,18 +38,18 @@ meta:
       - { path: "tests/test_shell_completion.py", status: modified, added: 24, removed: 0, decls: 1, role: test, node: file_tests_test_shell_completion_py }
       - { path: "tests/test_termui.py", status: modified, added: 1, removed: 1, decls: 1, role: test, node: file_tests_test_termui_py }
       - { path: "uv.lock", status: modified, added: 45, removed: 45, decls: 0, role: other, node: n104_uv_lock }
-  start: [n1_getattr, n2_v, n3_getattr, n4_context, n5_context_protected_args, n9_group_invoke, n10_split_opt, n11_split_opt, n14_split_arg_string, n16_imports, n17_imports, n18_parameter_init_subclass, n19_parameter_check_name_is_usable, n24_option_flag_activation_value, n25_option_check_name_is_normalized, n26_option_value_from_envvar, n28_unpack_args, n41_command_get_params, n49_command_shell_complete, n54_test_partial_values_for_nargs, n55_test_string_option, n56_test_boolean_switch_secondary_na, n57_test_boolean_switch_secondary_na, n58_test_boolean_switch_secondary_do, n59_test_allow_interspersed_args, n60_test_resilient_parsing_suppresse, n61_test_resilient_parsing_keeps_con, n63_test_attr_deprecated, n64_test_unknown_attribute_raises, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n71_allowed_imports, n72_test_suggestion_with_normalize_f, n73_test_invalid_option_start_charac, n74_test_flag_does_not_take_value, n75_test_nargs_too_few_values, n76_test_bundled_short_flags, n77_test_negative_int_option_value, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n80_test_dual_options_custom_type_se, n81_test_custom_type_flag_value_stan, n82_test_flag_group_competition_dupl, n83_test_boolean_switches_sharing_a_, n90_test_command_collects_prefixes, n93_test_prompt_required_with_requir, n94_imports, n95_imports, n96_imports, n102_upgrade_guides_md, n103_pyproject_toml, n104_uv_lock]
+  start: [n1_context, n2_context_protected_args, n5_parameter_init_subclass, n6_parameter_check_name_is_usable, n11_option_flag_activation_value, n12_option_check_name_is_normalized, n13_option_value_from_envvar, n15_unpack_args, n16_split_opt, n27_v, n28_split_arg_string, n31_group_invoke, n32_split_opt, n36_imports, n37_imports, n41_command_get_params, n49_command_shell_complete, n54_test_partial_values_for_nargs, n55_test_string_option, n56_test_boolean_switch_secondary_na, n57_test_boolean_switch_secondary_na, n58_test_boolean_switch_secondary_do, n59_test_allow_interspersed_args, n60_test_resilient_parsing_suppresse, n61_test_resilient_parsing_keeps_con, n63_test_attr_deprecated, n64_test_unknown_attribute_raises, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n71_allowed_imports, n72_test_suggestion_with_normalize_f, n73_test_invalid_option_start_charac, n74_test_flag_does_not_take_value, n75_test_nargs_too_few_values, n76_test_bundled_short_flags, n77_test_negative_int_option_value, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n80_test_dual_options_custom_type_se, n81_test_custom_type_flag_value_stan, n82_test_flag_group_competition_dupl, n83_test_boolean_switches_sharing_a_, n90_test_command_collects_prefixes, n93_test_prompt_required_with_requir, n94_imports, n95_imports, n96_imports, n102_upgrade_guides_md, n103_pyproject_toml, n104_uv_lock]
   tours:
     - title: "Bottom up"
-      nodes: [n1_getattr, n2_v, n3_getattr, n4_context, n5_context_protected_args, n6_context_init, n7_context_protected_args, n8_group_parse_args, n9_group_invoke, n10_split_opt, n11_split_opt, n97_imports, n12_group_resolve_command, n13_resolve_context, n14_split_arg_string, n15_imports, n16_imports, n17_imports, n18_parameter_init_subclass, n19_parameter_check_name_is_usable, n20_parameter_consume_value, n21_parameter_consume_value, n22_parameter_handle_parse_result, n23_parameter_handle_parse_result, n24_option_flag_activation_value, n25_option_check_name_is_normalized, n26_option_value_from_envvar, n27_option_consume_value, n28_unpack_args, n29_normalize_opt, n30_parameter_add_to_parser, n31_option_add_to_parser, n32_option_consume_value, n68_test_parameter_consume_value_ove, n62_test_handle_parse_result_rewrite, n33_argument_add_to_parser, n67_test_parameter_consume_value_ove, n34_option, n35_argument, n36_parsingstate, n37_optionparser, n98_imports, n89_test_parser_default_prefixes, n38_imports, n39_imports, n40_imports, n41_command_get_params, n42_command_make_parser, n43_opttables, n44_command_build_opt_tables, n45_command_scan_tokens, n46_command_assign_args, n47_command_parse_args, n48_command_parse_args, n49_command_shell_complete, n92_test_chained_argument_nargs, n91_test_parser_collects_prefixes, n88_test_command_default_prefixes, n87_test_option_names_differing_in_c, n86_test_duplicate_option_name_with_, n85_test_option_names_of_same_option, n84_test_option_names_collide_after_, n66_test_parameter_consume_value_dep, n65_test_context_protected_args_depr, n53_test_optional_before_optional_va, n52_test_required_before_variadic_is, n51_test_optional_before_required_va, n50_test_variadic_then_optional_and_, n99_changes_md, n100_api_md, n101_shell_completion_md, n102_upgrade_guides_md, n103_pyproject_toml, n104_uv_lock, n54_test_partial_values_for_nargs, n55_test_string_option, n56_test_boolean_switch_secondary_na, n57_test_boolean_switch_secondary_na, n58_test_boolean_switch_secondary_do, n59_test_allow_interspersed_args, n60_test_resilient_parsing_suppresse, n61_test_resilient_parsing_keeps_con, n63_test_attr_deprecated, n64_test_unknown_attribute_raises, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n71_allowed_imports, n72_test_suggestion_with_normalize_f, n73_test_invalid_option_start_charac, n74_test_flag_does_not_take_value, n75_test_nargs_too_few_values, n76_test_bundled_short_flags, n77_test_negative_int_option_value, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n80_test_dual_options_custom_type_se, n81_test_custom_type_flag_value_stan, n82_test_flag_group_competition_dupl, n83_test_boolean_switches_sharing_a_, n90_test_command_collects_prefixes, n93_test_prompt_required_with_requir, n94_imports, n95_imports, n96_imports]
+      nodes: [n1_context, n2_context_protected_args, n3_context_init, n4_context_protected_args, n5_parameter_init_subclass, n6_parameter_check_name_is_usable, n7_parameter_consume_value, n8_parameter_consume_value, n9_parameter_handle_parse_result, n10_parameter_handle_parse_result, n11_option_flag_activation_value, n12_option_check_name_is_normalized, n13_option_value_from_envvar, n14_option_consume_value, n15_unpack_args, n16_split_opt, n17_normalize_opt, n18_parameter_add_to_parser, n19_option_add_to_parser, n20_option_consume_value, n68_test_parameter_consume_value_ove, n62_test_handle_parse_result_rewrite, n21_argument_add_to_parser, n67_test_parameter_consume_value_ove, n22_option, n23_argument, n24_parsingstate, n25_optionparser, n98_imports, n89_test_parser_default_prefixes, n26_getattr, n27_v, n28_split_arg_string, n29_getattr, n30_group_parse_args, n31_group_invoke, n32_split_opt, n97_imports, n33_group_resolve_command, n34_resolve_context, n35_imports, n36_imports, n37_imports, n38_imports, n39_imports, n40_imports, n41_command_get_params, n42_command_make_parser, n43_opttables, n44_command_build_opt_tables, n45_command_scan_tokens, n46_command_assign_args, n47_command_parse_args, n48_command_parse_args, n49_command_shell_complete, n92_test_chained_argument_nargs, n91_test_parser_collects_prefixes, n88_test_command_default_prefixes, n87_test_option_names_differing_in_c, n86_test_duplicate_option_name_with_, n85_test_option_names_of_same_option, n84_test_option_names_collide_after_, n66_test_parameter_consume_value_dep, n65_test_context_protected_args_depr, n53_test_optional_before_optional_va, n52_test_required_before_variadic_is, n51_test_optional_before_required_va, n50_test_variadic_then_optional_and_, n99_changes_md, n100_api_md, n101_shell_completion_md, n102_upgrade_guides_md, n103_pyproject_toml, n104_uv_lock, n54_test_partial_values_for_nargs, n55_test_string_option, n56_test_boolean_switch_secondary_na, n57_test_boolean_switch_secondary_na, n58_test_boolean_switch_secondary_do, n59_test_allow_interspersed_args, n60_test_resilient_parsing_suppresse, n61_test_resilient_parsing_keeps_con, n63_test_attr_deprecated, n64_test_unknown_attribute_raises, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n71_allowed_imports, n72_test_suggestion_with_normalize_f, n73_test_invalid_option_start_charac, n74_test_flag_does_not_take_value, n75_test_nargs_too_few_values, n76_test_bundled_short_flags, n77_test_negative_int_option_value, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n80_test_dual_options_custom_type_se, n81_test_custom_type_flag_value_stan, n82_test_flag_group_competition_dupl, n83_test_boolean_switches_sharing_a_, n90_test_command_collects_prefixes, n93_test_prompt_required_with_requir, n94_imports, n95_imports, n96_imports]
     - title: "Top down"
-      nodes: [n1_getattr, n48_command_parse_args, n42_command_make_parser, n47_command_parse_args, n41_command_get_params, n44_command_build_opt_tables, n45_command_scan_tokens, n43_opttables, n46_command_assign_args, n30_parameter_add_to_parser, n31_option_add_to_parser, n32_option_consume_value, n33_argument_add_to_parser, n34_option, n35_argument, n36_parsingstate, n37_optionparser, n98_imports, n89_test_parser_default_prefixes, n18_parameter_init_subclass, n19_parameter_check_name_is_usable, n23_parameter_handle_parse_result, n22_parameter_handle_parse_result, n21_parameter_consume_value, n20_parameter_consume_value, n24_option_flag_activation_value, n25_option_check_name_is_normalized, n26_option_value_from_envvar, n27_option_consume_value, n68_test_parameter_consume_value_ove, n67_test_parameter_consume_value_ove, n62_test_handle_parse_result_rewrite, n28_unpack_args, n29_normalize_opt, n49_command_shell_complete, n88_test_command_default_prefixes, n87_test_option_names_differing_in_c, n86_test_duplicate_option_name_with_, n85_test_option_names_of_same_option, n84_test_option_names_collide_after_, n66_test_parameter_consume_value_dep, n53_test_optional_before_optional_va, n52_test_required_before_variadic_is, n51_test_optional_before_required_va, n50_test_variadic_then_optional_and_, n2_v, n3_getattr, n14_split_arg_string, n13_resolve_context, n8_group_parse_args, n4_context, n6_context_init, n7_context_protected_args, n5_context_protected_args, n91_test_parser_collects_prefixes, n65_test_context_protected_args_depr, n9_group_invoke, n12_group_resolve_command, n92_test_chained_argument_nargs, n10_split_opt, n11_split_opt, n97_imports, n15_imports, n16_imports, n17_imports, n38_imports, n39_imports, n40_imports, n99_changes_md, n100_api_md, n101_shell_completion_md, n102_upgrade_guides_md, n103_pyproject_toml, n104_uv_lock, n54_test_partial_values_for_nargs, n55_test_string_option, n56_test_boolean_switch_secondary_na, n57_test_boolean_switch_secondary_na, n58_test_boolean_switch_secondary_do, n59_test_allow_interspersed_args, n60_test_resilient_parsing_suppresse, n61_test_resilient_parsing_keeps_con, n63_test_attr_deprecated, n64_test_unknown_attribute_raises, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n71_allowed_imports, n72_test_suggestion_with_normalize_f, n73_test_invalid_option_start_charac, n74_test_flag_does_not_take_value, n75_test_nargs_too_few_values, n76_test_bundled_short_flags, n77_test_negative_int_option_value, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n80_test_dual_options_custom_type_se, n81_test_custom_type_flag_value_stan, n82_test_flag_group_competition_dupl, n83_test_boolean_switches_sharing_a_, n90_test_command_collects_prefixes, n93_test_prompt_required_with_requir, n94_imports, n95_imports, n96_imports]
+      nodes: [n26_getattr, n48_command_parse_args, n42_command_make_parser, n47_command_parse_args, n41_command_get_params, n44_command_build_opt_tables, n45_command_scan_tokens, n43_opttables, n46_command_assign_args, n18_parameter_add_to_parser, n19_option_add_to_parser, n20_option_consume_value, n21_argument_add_to_parser, n22_option, n23_argument, n24_parsingstate, n25_optionparser, n98_imports, n89_test_parser_default_prefixes, n5_parameter_init_subclass, n6_parameter_check_name_is_usable, n10_parameter_handle_parse_result, n9_parameter_handle_parse_result, n8_parameter_consume_value, n7_parameter_consume_value, n11_option_flag_activation_value, n12_option_check_name_is_normalized, n13_option_value_from_envvar, n14_option_consume_value, n68_test_parameter_consume_value_ove, n67_test_parameter_consume_value_ove, n62_test_handle_parse_result_rewrite, n15_unpack_args, n17_normalize_opt, n49_command_shell_complete, n88_test_command_default_prefixes, n87_test_option_names_differing_in_c, n86_test_duplicate_option_name_with_, n85_test_option_names_of_same_option, n84_test_option_names_collide_after_, n66_test_parameter_consume_value_dep, n53_test_optional_before_optional_va, n52_test_required_before_variadic_is, n51_test_optional_before_required_va, n50_test_variadic_then_optional_and_, n27_v, n29_getattr, n28_split_arg_string, n34_resolve_context, n30_group_parse_args, n1_context, n3_context_init, n4_context_protected_args, n2_context_protected_args, n91_test_parser_collects_prefixes, n65_test_context_protected_args_depr, n31_group_invoke, n33_group_resolve_command, n92_test_chained_argument_nargs, n32_split_opt, n16_split_opt, n97_imports, n35_imports, n36_imports, n37_imports, n38_imports, n39_imports, n40_imports, n99_changes_md, n100_api_md, n101_shell_completion_md, n102_upgrade_guides_md, n103_pyproject_toml, n104_uv_lock, n54_test_partial_values_for_nargs, n55_test_string_option, n56_test_boolean_switch_secondary_na, n57_test_boolean_switch_secondary_na, n58_test_boolean_switch_secondary_do, n59_test_allow_interspersed_args, n60_test_resilient_parsing_suppresse, n61_test_resilient_parsing_keeps_con, n63_test_attr_deprecated, n64_test_unknown_attribute_raises, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n71_allowed_imports, n72_test_suggestion_with_normalize_f, n73_test_invalid_option_start_charac, n74_test_flag_does_not_take_value, n75_test_nargs_too_few_values, n76_test_bundled_short_flags, n77_test_negative_int_option_value, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n80_test_dual_options_custom_type_se, n81_test_custom_type_flag_value_stan, n82_test_flag_group_competition_dupl, n83_test_boolean_switches_sharing_a_, n90_test_command_collects_prefixes, n93_test_prompt_required_with_requir, n94_imports, n95_imports, n96_imports]
     - title: "File order"
-      nodes: [n99_changes_md, n100_api_md, n101_shell_completion_md, n102_upgrade_guides_md, n103_pyproject_toml, n15_imports, n1_getattr, n16_imports, n10_split_opt, n17_imports, n38_imports, n4_context, n5_context_protected_args, n6_context_init, n7_context_protected_args, n43_opttables, n41_command_get_params, n42_command_make_parser, n48_command_parse_args, n47_command_parse_args, n44_command_build_opt_tables, n45_command_scan_tokens, n46_command_assign_args, n49_command_shell_complete, n8_group_parse_args, n9_group_invoke, n12_group_resolve_command, n30_parameter_add_to_parser, n18_parameter_init_subclass, n19_parameter_check_name_is_usable, n21_parameter_consume_value, n20_parameter_consume_value, n23_parameter_handle_parse_result, n22_parameter_handle_parse_result, n31_option_add_to_parser, n24_option_flag_activation_value, n32_option_consume_value, n25_option_check_name_is_normalized, n33_argument_add_to_parser, n26_option_value_from_envvar, n27_option_consume_value, n39_imports, n40_imports, n2_v, n28_unpack_args, n11_split_opt, n29_normalize_opt, n34_option, n35_argument, n36_parsingstate, n37_optionparser, n3_getattr, n14_split_arg_string, n13_resolve_context, n50_test_variadic_then_optional_and_, n51_test_optional_before_required_va, n52_test_required_before_variadic_is, n53_test_optional_before_optional_va, n54_test_partial_values_for_nargs, n55_test_string_option, n56_test_boolean_switch_secondary_na, n57_test_boolean_switch_secondary_na, n58_test_boolean_switch_secondary_do, n59_test_allow_interspersed_args, n60_test_resilient_parsing_suppresse, n61_test_resilient_parsing_keeps_con, n94_imports, n62_test_handle_parse_result_rewrite, n95_imports, n63_test_attr_deprecated, n64_test_unknown_attribute_raises, n65_test_context_protected_args_depr, n66_test_parameter_consume_value_dep, n67_test_parameter_consume_value_ove, n68_test_parameter_consume_value_ove, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n71_allowed_imports, n96_imports, n72_test_suggestion_with_normalize_f, n97_imports, n73_test_invalid_option_start_charac, n74_test_flag_does_not_take_value, n75_test_nargs_too_few_values, n76_test_bundled_short_flags, n77_test_negative_int_option_value, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n80_test_dual_options_custom_type_se, n81_test_custom_type_flag_value_stan, n82_test_flag_group_competition_dupl, n83_test_boolean_switches_sharing_a_, n84_test_option_names_collide_after_, n85_test_option_names_of_same_option, n86_test_duplicate_option_name_with_, n87_test_option_names_differing_in_c, n98_imports, n88_test_command_default_prefixes, n89_test_parser_default_prefixes, n90_test_command_collects_prefixes, n91_test_parser_collects_prefixes, n92_test_chained_argument_nargs, n93_test_prompt_required_with_requir, n104_uv_lock]
+      nodes: [n99_changes_md, n100_api_md, n101_shell_completion_md, n102_upgrade_guides_md, n103_pyproject_toml, n35_imports, n26_getattr, n36_imports, n32_split_opt, n37_imports, n38_imports, n1_context, n2_context_protected_args, n3_context_init, n4_context_protected_args, n43_opttables, n41_command_get_params, n42_command_make_parser, n48_command_parse_args, n47_command_parse_args, n44_command_build_opt_tables, n45_command_scan_tokens, n46_command_assign_args, n49_command_shell_complete, n30_group_parse_args, n31_group_invoke, n33_group_resolve_command, n18_parameter_add_to_parser, n5_parameter_init_subclass, n6_parameter_check_name_is_usable, n8_parameter_consume_value, n7_parameter_consume_value, n10_parameter_handle_parse_result, n9_parameter_handle_parse_result, n19_option_add_to_parser, n11_option_flag_activation_value, n20_option_consume_value, n12_option_check_name_is_normalized, n21_argument_add_to_parser, n13_option_value_from_envvar, n14_option_consume_value, n39_imports, n40_imports, n27_v, n15_unpack_args, n16_split_opt, n17_normalize_opt, n22_option, n23_argument, n24_parsingstate, n25_optionparser, n29_getattr, n28_split_arg_string, n34_resolve_context, n50_test_variadic_then_optional_and_, n51_test_optional_before_required_va, n52_test_required_before_variadic_is, n53_test_optional_before_optional_va, n54_test_partial_values_for_nargs, n55_test_string_option, n56_test_boolean_switch_secondary_na, n57_test_boolean_switch_secondary_na, n58_test_boolean_switch_secondary_do, n59_test_allow_interspersed_args, n60_test_resilient_parsing_suppresse, n61_test_resilient_parsing_keeps_con, n94_imports, n62_test_handle_parse_result_rewrite, n95_imports, n63_test_attr_deprecated, n64_test_unknown_attribute_raises, n65_test_context_protected_args_depr, n66_test_parameter_consume_value_dep, n67_test_parameter_consume_value_ove, n68_test_parameter_consume_value_ove, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n71_allowed_imports, n96_imports, n72_test_suggestion_with_normalize_f, n97_imports, n73_test_invalid_option_start_charac, n74_test_flag_does_not_take_value, n75_test_nargs_too_few_values, n76_test_bundled_short_flags, n77_test_negative_int_option_value, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n80_test_dual_options_custom_type_se, n81_test_custom_type_flag_value_stan, n82_test_flag_group_competition_dupl, n83_test_boolean_switches_sharing_a_, n84_test_option_names_collide_after_, n85_test_option_names_of_same_option, n86_test_duplicate_option_name_with_, n87_test_option_names_differing_in_c, n98_imports, n88_test_command_default_prefixes, n89_test_parser_default_prefixes, n90_test_command_collects_prefixes, n91_test_parser_collects_prefixes, n92_test_chained_argument_nargs, n93_test_prompt_required_with_requir, n104_uv_lock]
     - title: "Smallest first"
-      nodes: [n2_v, n5_context_protected_args, n15_imports, n16_imports, n71_allowed_imports, n94_imports, n96_imports, n98_imports, n102_upgrade_guides_md, n4_context, n14_split_arg_string, n17_imports, n19_parameter_check_name_is_usable, n26_option_value_from_envvar, n30_parameter_add_to_parser, n33_argument_add_to_parser, n39_imports, n49_command_shell_complete, n55_test_string_option, n64_test_unknown_attribute_raises, n93_test_prompt_required_with_requir, n95_imports, n97_imports, n103_pyproject_toml, n20_parameter_consume_value, n27_option_consume_value, n32_option_consume_value, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n88_test_command_default_prefixes, n89_test_parser_default_prefixes, n24_option_flag_activation_value, n65_test_context_protected_args_depr, n101_shell_completion_md, n6_context_init, n29_normalize_opt, n9_group_invoke, n25_option_check_name_is_normalized, n36_parsingstate, n42_command_make_parser, n67_test_parameter_consume_value_ove, n82_test_flag_group_competition_dupl, n91_test_parser_collects_prefixes, n11_split_opt, n10_split_opt, n54_test_partial_values_for_nargs, n58_test_boolean_switch_secondary_do, n90_test_command_collects_prefixes, n1_getattr, n13_resolve_context, n22_parameter_handle_parse_result, n38_imports, n73_test_invalid_option_start_charac, n85_test_option_names_of_same_option, n7_context_protected_args, n8_group_parse_args, n18_parameter_init_subclass, n52_test_required_before_variadic_is, n57_test_boolean_switch_secondary_na, n63_test_attr_deprecated, n81_test_custom_type_flag_value_stan, n41_command_get_params, n74_test_flag_does_not_take_value, n86_test_duplicate_option_name_with_, n100_api_md, n48_command_parse_args, n61_test_resilient_parsing_keeps_con, n21_parameter_consume_value, n66_test_parameter_consume_value_dep, n68_test_parameter_consume_value_ove, n43_opttables, n87_test_option_names_differing_in_c, n80_test_dual_options_custom_type_se, n76_test_bundled_short_flags, n72_test_suggestion_with_normalize_f, n83_test_boolean_switches_sharing_a_, n59_test_allow_interspersed_args, n75_test_nargs_too_few_values, n92_test_chained_argument_nargs, n23_parameter_handle_parse_result, n53_test_optional_before_optional_va, n62_test_handle_parse_result_rewrite, n77_test_negative_int_option_value, n56_test_boolean_switch_secondary_na, n35_argument, n3_getattr, n99_changes_md, n51_test_optional_before_required_va, n40_imports, n60_test_resilient_parsing_suppresse, n12_group_resolve_command, n84_test_option_names_collide_after_, n47_command_parse_args, n31_option_add_to_parser, n28_unpack_args, n34_option, n50_test_variadic_then_optional_and_, n46_command_assign_args, n44_command_build_opt_tables, n104_uv_lock, n37_optionparser, n45_command_scan_tokens]
+      nodes: [n2_context_protected_args, n27_v, n35_imports, n36_imports, n71_allowed_imports, n94_imports, n96_imports, n98_imports, n102_upgrade_guides_md, n1_context, n6_parameter_check_name_is_usable, n13_option_value_from_envvar, n18_parameter_add_to_parser, n21_argument_add_to_parser, n28_split_arg_string, n37_imports, n39_imports, n49_command_shell_complete, n55_test_string_option, n64_test_unknown_attribute_raises, n93_test_prompt_required_with_requir, n95_imports, n97_imports, n103_pyproject_toml, n7_parameter_consume_value, n14_option_consume_value, n20_option_consume_value, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n88_test_command_default_prefixes, n89_test_parser_default_prefixes, n11_option_flag_activation_value, n65_test_context_protected_args_depr, n101_shell_completion_md, n3_context_init, n17_normalize_opt, n12_option_check_name_is_normalized, n24_parsingstate, n31_group_invoke, n42_command_make_parser, n67_test_parameter_consume_value_ove, n82_test_flag_group_competition_dupl, n91_test_parser_collects_prefixes, n16_split_opt, n32_split_opt, n54_test_partial_values_for_nargs, n58_test_boolean_switch_secondary_do, n90_test_command_collects_prefixes, n9_parameter_handle_parse_result, n26_getattr, n34_resolve_context, n38_imports, n73_test_invalid_option_start_charac, n85_test_option_names_of_same_option, n4_context_protected_args, n5_parameter_init_subclass, n30_group_parse_args, n52_test_required_before_variadic_is, n57_test_boolean_switch_secondary_na, n63_test_attr_deprecated, n81_test_custom_type_flag_value_stan, n41_command_get_params, n74_test_flag_does_not_take_value, n86_test_duplicate_option_name_with_, n100_api_md, n48_command_parse_args, n61_test_resilient_parsing_keeps_con, n8_parameter_consume_value, n66_test_parameter_consume_value_dep, n68_test_parameter_consume_value_ove, n43_opttables, n87_test_option_names_differing_in_c, n80_test_dual_options_custom_type_se, n76_test_bundled_short_flags, n72_test_suggestion_with_normalize_f, n83_test_boolean_switches_sharing_a_, n59_test_allow_interspersed_args, n75_test_nargs_too_few_values, n92_test_chained_argument_nargs, n10_parameter_handle_parse_result, n53_test_optional_before_optional_va, n62_test_handle_parse_result_rewrite, n77_test_negative_int_option_value, n56_test_boolean_switch_secondary_na, n23_argument, n29_getattr, n99_changes_md, n51_test_optional_before_required_va, n40_imports, n60_test_resilient_parsing_suppresse, n33_group_resolve_command, n84_test_option_names_collide_after_, n47_command_parse_args, n19_option_add_to_parser, n15_unpack_args, n22_option, n50_test_variadic_then_optional_and_, n46_command_assign_args, n44_command_build_opt_tables, n104_uv_lock, n25_optionparser, n45_command_scan_tokens]
     - title: "Largest first"
-      nodes: [n45_command_scan_tokens, n37_optionparser, n104_uv_lock, n44_command_build_opt_tables, n46_command_assign_args, n50_test_variadic_then_optional_and_, n34_option, n28_unpack_args, n31_option_add_to_parser, n47_command_parse_args, n12_group_resolve_command, n84_test_option_names_collide_after_, n40_imports, n60_test_resilient_parsing_suppresse, n51_test_optional_before_required_va, n3_getattr, n99_changes_md, n35_argument, n56_test_boolean_switch_secondary_na, n23_parameter_handle_parse_result, n53_test_optional_before_optional_va, n62_test_handle_parse_result_rewrite, n77_test_negative_int_option_value, n75_test_nargs_too_few_values, n92_test_chained_argument_nargs, n59_test_allow_interspersed_args, n72_test_suggestion_with_normalize_f, n83_test_boolean_switches_sharing_a_, n76_test_bundled_short_flags, n80_test_dual_options_custom_type_se, n43_opttables, n87_test_option_names_differing_in_c, n66_test_parameter_consume_value_dep, n68_test_parameter_consume_value_ove, n21_parameter_consume_value, n61_test_resilient_parsing_keeps_con, n48_command_parse_args, n100_api_md, n41_command_get_params, n74_test_flag_does_not_take_value, n86_test_duplicate_option_name_with_, n7_context_protected_args, n8_group_parse_args, n18_parameter_init_subclass, n52_test_required_before_variadic_is, n57_test_boolean_switch_secondary_na, n63_test_attr_deprecated, n81_test_custom_type_flag_value_stan, n1_getattr, n13_resolve_context, n22_parameter_handle_parse_result, n38_imports, n73_test_invalid_option_start_charac, n85_test_option_names_of_same_option, n10_split_opt, n54_test_partial_values_for_nargs, n58_test_boolean_switch_secondary_do, n90_test_command_collects_prefixes, n11_split_opt, n9_group_invoke, n25_option_check_name_is_normalized, n36_parsingstate, n42_command_make_parser, n67_test_parameter_consume_value_ove, n82_test_flag_group_competition_dupl, n91_test_parser_collects_prefixes, n6_context_init, n29_normalize_opt, n24_option_flag_activation_value, n65_test_context_protected_args_depr, n101_shell_completion_md, n20_parameter_consume_value, n27_option_consume_value, n32_option_consume_value, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n88_test_command_default_prefixes, n89_test_parser_default_prefixes, n4_context, n14_split_arg_string, n17_imports, n19_parameter_check_name_is_usable, n26_option_value_from_envvar, n30_parameter_add_to_parser, n33_argument_add_to_parser, n39_imports, n49_command_shell_complete, n55_test_string_option, n64_test_unknown_attribute_raises, n93_test_prompt_required_with_requir, n95_imports, n97_imports, n103_pyproject_toml, n2_v, n5_context_protected_args, n15_imports, n16_imports, n71_allowed_imports, n94_imports, n96_imports, n98_imports, n102_upgrade_guides_md]
+      nodes: [n45_command_scan_tokens, n25_optionparser, n104_uv_lock, n44_command_build_opt_tables, n46_command_assign_args, n50_test_variadic_then_optional_and_, n22_option, n15_unpack_args, n19_option_add_to_parser, n47_command_parse_args, n33_group_resolve_command, n84_test_option_names_collide_after_, n40_imports, n60_test_resilient_parsing_suppresse, n51_test_optional_before_required_va, n29_getattr, n99_changes_md, n23_argument, n56_test_boolean_switch_secondary_na, n10_parameter_handle_parse_result, n53_test_optional_before_optional_va, n62_test_handle_parse_result_rewrite, n77_test_negative_int_option_value, n75_test_nargs_too_few_values, n92_test_chained_argument_nargs, n59_test_allow_interspersed_args, n72_test_suggestion_with_normalize_f, n83_test_boolean_switches_sharing_a_, n76_test_bundled_short_flags, n80_test_dual_options_custom_type_se, n43_opttables, n87_test_option_names_differing_in_c, n66_test_parameter_consume_value_dep, n68_test_parameter_consume_value_ove, n8_parameter_consume_value, n61_test_resilient_parsing_keeps_con, n48_command_parse_args, n100_api_md, n41_command_get_params, n74_test_flag_does_not_take_value, n86_test_duplicate_option_name_with_, n4_context_protected_args, n5_parameter_init_subclass, n30_group_parse_args, n52_test_required_before_variadic_is, n57_test_boolean_switch_secondary_na, n63_test_attr_deprecated, n81_test_custom_type_flag_value_stan, n9_parameter_handle_parse_result, n26_getattr, n34_resolve_context, n38_imports, n73_test_invalid_option_start_charac, n85_test_option_names_of_same_option, n32_split_opt, n54_test_partial_values_for_nargs, n58_test_boolean_switch_secondary_do, n90_test_command_collects_prefixes, n16_split_opt, n12_option_check_name_is_normalized, n24_parsingstate, n31_group_invoke, n42_command_make_parser, n67_test_parameter_consume_value_ove, n82_test_flag_group_competition_dupl, n91_test_parser_collects_prefixes, n3_context_init, n17_normalize_opt, n11_option_flag_activation_value, n65_test_context_protected_args_depr, n101_shell_completion_md, n7_parameter_consume_value, n14_option_consume_value, n20_option_consume_value, n69_test_unusable_name_names_the_rel, n70_test_unusable_name_says_it_will_, n78_test_duplicate_names_warning, n79_test_duplicate_names_error, n88_test_command_default_prefixes, n89_test_parser_default_prefixes, n1_context, n6_parameter_check_name_is_usable, n13_option_value_from_envvar, n18_parameter_add_to_parser, n21_argument_add_to_parser, n28_split_arg_string, n37_imports, n39_imports, n49_command_shell_complete, n55_test_string_option, n64_test_unknown_attribute_raises, n93_test_prompt_required_with_requir, n95_imports, n97_imports, n103_pyproject_toml, n2_context_protected_args, n27_v, n35_imports, n36_imports, n71_allowed_imports, n94_imports, n96_imports, n98_imports, n102_upgrade_guides_md]
 nodes:
   dir_src_click:
     title: "src/click/"
@@ -57,7 +57,7 @@ nodes:
     emoji: "📁"
     kind: group
     content: |
-      49 changes in 7 files: `__init__.py`, `parser.py`, `core.py`, `_base_utils.py`, `shell_completion.py`, `_utils.py`, `formatting.py`.
+      49 changes in 7 files: `core.py`, `parser.py`, `__init__.py`, `shell_completion.py`, `_base_utils.py`, `_utils.py`, `formatting.py`.
     parents: []
   dir_tests:
     title: "tests/"
@@ -83,13 +83,13 @@ nodes:
     content: |
       3 changes in 3 files: `api.md`, `shell-completion.md`, `upgrade-guides.md`.
     parents: []
-  file_src_click_init_py:
-    title: "src/click/__init__.py"
-    short_title: "__init__.py"
+  file_src_click_core_py:
+    title: "src/click/core.py"
+    short_title: "core.py"
     emoji: "📄"
     kind: group
     content: |
-      `src/click/__init__.py`: 2 changed declarations, +1 −9.
+      `src/click/core.py`: 31 changed declarations, +487 −137.
     parents: []
     group: dir_src_click
   file_src_click_parser_py:
@@ -101,22 +101,13 @@ nodes:
       `src/click/parser.py`: 10 changed declarations, +0 −386.
     parents: []
     group: dir_src_click
-  file_src_click_core_py:
-    title: "src/click/core.py"
-    short_title: "core.py"
+  file_src_click_init_py:
+    title: "src/click/__init__.py"
+    short_title: "__init__.py"
     emoji: "📄"
     kind: group
     content: |
-      `src/click/core.py`: 31 changed declarations, +487 −137.
-    parents: []
-    group: dir_src_click
-  file_src_click_base_utils_py:
-    title: "src/click/_base_utils.py"
-    short_title: "_base_utils.py"
-    emoji: "📄"
-    kind: group
-    content: |
-      `src/click/_base_utils.py`: 2 changed declarations, +9 −0.
+      `src/click/__init__.py`: 2 changed declarations, +1 −9.
     parents: []
     group: dir_src_click
   file_src_click_shell_completion_py:
@@ -126,6 +117,15 @@ nodes:
     kind: group
     content: |
       `src/click/shell_completion.py`: 2 changed declarations, +8 −3.
+    parents: []
+    group: dir_src_click
+  file_src_click_base_utils_py:
+    title: "src/click/_base_utils.py"
+    short_title: "_base_utils.py"
+    emoji: "📄"
+    kind: group
+    content: |
+      `src/click/_base_utils.py`: 2 changed declarations, +9 −0.
     parents: []
     group: dir_src_click
   file_src_click_utils_py:
@@ -245,95 +245,7 @@ nodes:
       `tests/test_termui.py`: 1 changed declaration, +1 −1.
     parents: []
     group: dir_tests
-  n1_getattr:
-    title: "function __getattr__"
-    short_title: "__getattr__"
-    emoji: "⚙️"
-    content: |
-      `src/click/__init__.py:77-134` · +0 −9
-
-      ```diff src/click/__init__.py
-      @@ -98,17 +99,6 @@ src/click/__init__.py
-               )
-               return _MultiCommand
-       
-      -    if name == "OptionParser":
-      -        from .parser import _OptionParser
-      -
-      -        warnings.warn(
-      -            "'OptionParser' is deprecated and will be removed in Click 9.0. The"
-      -            " old parser is available in 'optparse'.",
-      -            DeprecationWarning,
-      -            stacklevel=2,
-      -        )
-      -        return _OptionParser
-      -
-           if name == "__version__":
-               import importlib.metadata
-       
-      ```
-    parents: []
-    group: file_src_click_init_py
-  n2_v:
-    title: "variable V"
-    short_title: "V"
-    emoji: "📦"
-    content: |
-      `src/click/parser.py:48 (removed)` · +0 −1
-
-      ```diff src/click/parser.py
-      @@ -47,2 +0,0 @@ src/click/parser.py
-      -
-      -V = t.TypeVar("V")
-      ```
-    parents: []
-    group: file_src_click_parser_py
-  n3_getattr:
-    title: "function __getattr__"
-    short_title: "__getattr__"
-    emoji: "⚙️"
-    content: |
-      `src/click/parser.py:503-533 (removed)` · +0 −27
-
-      ```diff src/click/parser.py
-      @@ -501,33 +0,0 @@ src/click/parser.py
-      -
-      -
-      -def __getattr__(name: str) -> object:
-      -    import warnings
-      -
-      -    if name in {
-      -        "OptionParser",
-      -        "Argument",
-      -        "Option",
-      -        "split_opt",
-      -        "normalize_opt",
-      -        "ParsingState",
-      -    }:
-      -        warnings.warn(
-      -            f"'parser.{name}' is deprecated and will be removed in Click 9.0."
-      -            " The old parser is available in 'optparse'.",
-      -            DeprecationWarning,
-      -            stacklevel=2,
-      -        )
-      -        return globals()[f"_{name}"]
-      -
-      -    if name == "split_arg_string":
-      -        from .shell_completion import split_arg_string
-      -
-      -        warnings.warn(
-      -            "Importing 'parser.split_arg_string' is deprecated, it will only be"
-      -            " available in 'shell_completion' in Click 9.0.",
-      -            DeprecationWarning,
-      -            stacklevel=2,
-      -        )
-      -        return split_arg_string
-      -
-      -    raise AttributeError(name)
-      ```
-    parents: []
-    group: file_src_click_parser_py
-  n4_context:
+  n1_context:
     title: "class Context"
     short_title: "Context"
     emoji: "🏛️"
@@ -354,7 +266,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
-  n5_context_protected_args:
+  n2_context_protected_args:
     title: "property Context._protected_args"
     short_title: "Context._protected_args"
     emoji: "🏷️"
@@ -373,7 +285,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
-  n6_context_init:
+  n3_context_init:
     title: "constructor Context.__init__"
     short_title: "Context.__init__"
     emoji: "🏗️"
@@ -394,9 +306,9 @@ nodes:
                self._opt_prefixes = set(parent._opt_prefixes) if parent else set()
        
       ```
-    parents: [{ id: n5_context_protected_args, rel: [uses] }]
+    parents: [{ id: n2_context_protected_args, rel: [uses] }]
     group: file_src_click_core_py
-  n7_context_protected_args:
+  n4_context_protected_args:
     title: "accessor Context.protected_args"
     short_title: "Context.protected_args"
     emoji: "🏷️"
@@ -424,297 +336,9 @@ nodes:
                """Gather information that could be useful for a tool generating
                user-facing documentation. This traverses the entire CLI
       ```
-    parents: [{ id: n5_context_protected_args, rel: [uses] }]
+    parents: [{ id: n2_context_protected_args, rel: [uses] }]
     group: file_src_click_core_py
-  n8_group_parse_args:
-    title: "method Group.parse_args"
-    short_title: "Group.parse_args"
-    emoji: "⚙️"
-    content: |
-      `src/click/core.py:2029-2041 (removed)` · +0 −10
-
-      ```diff src/click/core.py
-      @@ -2026,20 +2441,6 @@ src/click/core.py
-                       with formatter.section(_("Commands")):
-                           formatter.write_dl(rows)
-       
-      -    def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
-      -        if not args and self.no_args_is_help and not ctx.resilient_parsing:
-      -            raise NoArgsIsHelpError(ctx)
-      -
-      -        rest = super().parse_args(ctx, args)
-      -
-      -        if self.chain:
-      -            ctx._protected_args = rest
-      -            ctx.args = []
-      -        elif rest:
-      -            ctx._protected_args, ctx.args = rest[:1], rest[1:]
-      -
-      -        return ctx.args
-      -
-           def invoke(self, ctx: Context) -> t.Any:
-               def _process_result(value: t.Any) -> t.Any:
-                   if self._result_callback is not None:
-      ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }]
-    group: file_src_click_core_py
-  n9_group_invoke:
-    title: "method Group.invoke"
-    short_title: "Group.invoke"
-    emoji: "⚙️"
-    content: |
-      `src/click/core.py:2444-2508` · +2 −4
-
-      ```diff src/click/core.py
-      @@ -2046,7 +2447,7 @@ src/click/core.py
-                       value = ctx.invoke(self._result_callback, value, **ctx.params)
-                   return value
-       
-      -        if not ctx._protected_args:
-      +        if not ctx.args:
-                   if self.invoke_without_command:
-                       # No subcommand was invoked, so the result callback is
-                       # invoked with the group return value for regular
-      @@ -2056,10 +2457,8 @@ src/click/core.py
-                           return _process_result([] if self.chain else rv)
-                   ctx.fail(_("Missing command."))
-       
-      -        # Fetch args back out
-      -        args = [*ctx._protected_args, *ctx.args]
-      +        args = ctx.args
-               ctx.args = []
-      -        ctx._protected_args = []
-       
-               # If we're not in chain mode, we only allow the invocation of a
-               # single command but we also inform the current context about the
-      ```
-    parents: []
-    group: file_src_click_core_py
-  n10_split_opt:
-    title: "function _split_opt"
-    short_title: "_split_opt"
-    emoji: "⚙️"
-    content: |
-      `src/click/_base_utils.py:7-14` · +8 −0
-
-      ```diff src/click/_base_utils.py
-      @@ -0,0 +5,10 @@ src/click/_base_utils.py
-      +
-      +
-      +def _split_opt(opt: str) -> tuple[str, str]:
-      +    """Splits an option into a prefix and a value."""
-      +    first = opt[:1]
-      +    if first.isalnum():
-      +        return "", opt
-      +    if opt[1:2] == first:
-      +        return opt[:2], opt[2:]
-      +    return first, opt[1:]
-      ```
-    parents: []
-    group: file_src_click_base_utils_py
-  n11_split_opt:
-    title: "function _split_opt"
-    short_title: "_split_opt"
-    emoji: "⚙️"
-    content: |
-      `src/click/parser.py:111-117 (removed)` · +0 −7
-
-      ```diff src/click/parser.py
-      @@ -109,9 +0,0 @@ src/click/parser.py
-      -
-      -
-      -def _split_opt(opt: str) -> tuple[str, str]:
-      -    first = opt[:1]
-      -    if first.isalnum():
-      -        return "", opt
-      -    if opt[1:2] == first:
-      -        return opt[:2], opt[2:]
-      -    return first, opt[1:]
-      ```
-    parents: []
-    group: file_src_click_parser_py
-  n12_group_resolve_command:
-    title: "method Group.resolve_command"
-    short_title: "Group.resolve_command"
-    emoji: "⚙️"
-    content: |
-      `src/click/core.py:2510-2537` · +18 −17
-
-      ```diff src/click/core.py
-      @@ -2111,28 +2510,31 @@ src/click/core.py
-           def resolve_command(
-               self, ctx: Context, args: list[str]
-           ) -> tuple[str | None, Command | None, list[str]]:
-      -        cmd_name = make_str(args[0])
-      +        name = original_name = args[0]
-      +        cmd = self.get_command(ctx, name)
-       
-      -        # Get the command
-      -        cmd = self.get_command(ctx, cmd_name)
-      -
-      -        # If we can't find the command but there is a normalization
-      -        # function available, we try with that one.
-      +        # If there's no exact match, try matching the normalized name.
-               if cmd is None and ctx.token_normalize_func is not None:
-      -            cmd_name = ctx.token_normalize_func(cmd_name)
-      -            cmd = self.get_command(ctx, cmd_name)
-      -
-      -        # If we don't find the command we want to show an error message
-      -        # to the user that it was not provided.  However, there is
-      -        # something else we should do: if the first argument looks like
-      -        # an option we want to kick off parsing again for arguments to
-      -        # resolve things like --help which now should go to the main
-      -        # place.
-      -        if cmd is None and not ctx.resilient_parsing:
-      -            if _split_opt(cmd_name)[0]:
-      +            name = ctx.token_normalize_func(name)
-      +            cmd = self.get_command(ctx, name)
-      +
-      +        if cmd is None:
-      +            if ctx.resilient_parsing:
-      +                return None, None, args[1:]
-      +
-      +            # Parsing stops at the first argument, so options like --help may be
-      +            # left over. Parse them again so they can be handled.
-      +            if _split_opt(original_name)[0]:
-                       self.parse_args(ctx, args)
-      -            raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
-      -        return cmd_name if cmd else None, cmd, args[1:]
-      +
-      +            raise NoSuchCommand(
-      +                name,
-      +                message=_("No such command {name!r}.").format(name=original_name),
-      +                possibilities=self.commands,
-      +                ctx=ctx,
-      +            )
-      +
-      +        return name, cmd, args[1:]
-       
-           def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
-               """Return a list of completions for the incomplete value. Looks
-      ```
-    parents: [{ id: n10_split_opt, rel: [calls] }, { id: n11_split_opt, rel: [calls] }]
-    group: file_src_click_core_py
-  n13_resolve_context:
-    title: "function _resolve_context"
-    short_title: "_resolve_context"
-    emoji: "⚙️"
-    content: |
-      `src/click/shell_completion.py:694-756` · +6 −3
-
-      ```diff src/click/shell_completion.py
-      @@ -704,7 +707,7 @@ src/click/shell_completion.py
-           """
-           ctx_args["resilient_parsing"] = True
-           with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
-      -        args = ctx._protected_args + ctx.args
-      +        args = ctx.args
-       
-               while args:
-                   command = ctx.command
-      @@ -720,7 +723,7 @@ src/click/shell_completion.py
-                               name, args, parent=ctx, resilient_parsing=True
-                           ) as sub_ctx:
-                               ctx = sub_ctx
-      -                        args = ctx._protected_args + ctx.args
-      +                        args = ctx.args
-                       else:
-                           sub_ctx = ctx
-       
-      @@ -741,8 +744,12 @@ src/click/shell_completion.py
-                                   sub_ctx = sub_sub_ctx
-                                   args = sub_ctx.args
-       
-      +                        # A group resolves its own subcommand from the remaining args.
-      +                        if isinstance(cmd, Group):
-      +                            break
-      +
-                           ctx = sub_ctx
-      -                    args = [*sub_ctx._protected_args, *sub_ctx.args]
-      +                    args = sub_ctx.args
-                   else:
-                       break
-       
-      ```
-    parents: [{ id: n8_group_parse_args, rel: [uses] }, { id: n9_group_invoke, rel: [uses] }, { id: n12_group_resolve_command, rel: [uses] }]
-    group: file_src_click_shell_completion_py
-  n14_split_arg_string:
-    title: "function split_arg_string"
-    short_title: "split_arg_string"
-    emoji: "⚙️"
-    content: |
-      `src/click/shell_completion.py:598-634` · +2 −0
-
-      ```diff src/click/shell_completion.py
-      @@ -610,6 +610,9 @@ src/click/shell_completion.py
-       
-           :param string: String to split.
-       
-      +    .. versionchanged:: 9.0
-      +        Available as ``click.split_arg_string``.
-      +
-           .. versionchanged:: 8.2
-               Moved to ``shell_completion`` from ``parser``.
-           """
-      ```
-    parents: []
-    group: file_src_click_shell_completion_py
-  n15_imports:
-    title: "__init__.py"
-    short_title: "__init__.py"
-    emoji: "📥"
-    content: |
-      `src/click/__init__.py:43` · +1 −0
-
-      ```diff src/click/__init__.py
-      @@ -40,6 +40,7 @@ src/click/__init__.py
-       from .formatting import HelpFormatter as HelpFormatter
-       from .formatting import wrap_text as wrap_text
-       from .globals import get_current_context as get_current_context
-      +from .shell_completion import split_arg_string as split_arg_string
-       from .termui import clear as clear
-       from .termui import confirm as confirm
-       from .termui import echo_via_pager as echo_via_pager
-      ```
-    parents: [{ id: n14_split_arg_string, rel: [imports] }]
-    group: file_src_click_init_py
-  n16_imports:
-    title: "_base_utils.py"
-    short_title: "_base_utils.py"
-    emoji: "📥"
-    content: |
-      `src/click/_base_utils.py:4` · +1 −0
-
-      ```diff src/click/_base_utils.py
-      @@ -0,0 +1,4 @@ src/click/_base_utils.py
-      +# Private utilities that must not import anything else from the package. Keeping
-      +# them dependency-free lets any module use them without creating circular imports.
-      +# This module will also be used to help unwind circular imports in core.py.
-      +from __future__ import annotations
-      ```
-    parents: []
-    group: file_src_click_base_utils_py
-  n17_imports:
-    title: "_utils.py"
-    short_title: "_utils.py"
-    emoji: "📥"
-    content: |
-      `src/click/_utils.py:32` · +1 −1
-
-      ```diff src/click/_utils.py
-      @@ -29,7 +29,7 @@ src/click/_utils.py
-       """Sentinel used to indicate an option was passed as a flag without a
-       value but is not a flag option.
-       
-      -``Option.consume_value`` uses this to prompt or use the ``flag_value``.
-      +``Option._consume_value`` uses this to prompt or use the ``flag_value``.
-       """
-       
-       T_UNSET: t.TypeAlias = t.Literal[Sentinel.UNSET]
-      ```
-    parents: []
-    group: file_src_click_utils_py
-  n18_parameter_init_subclass:
+  n5_parameter_init_subclass:
     title: "method Parameter.__init_subclass__"
     short_title: "Parameter.__init_subclass__"
     emoji: "⚙️"
@@ -744,7 +368,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
-  n19_parameter_check_name_is_usable:
+  n6_parameter_check_name_is_usable:
     title: "method Parameter._check_name_is_usable"
     short_title: "Parameter._check_name_is_usable"
     emoji: "⚙️"
@@ -764,7 +388,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
-  n20_parameter_consume_value:
+  n7_parameter_consume_value:
     title: "method Parameter._consume_value"
     short_title: "Parameter._consume_value"
     emoji: "⚙️"
@@ -786,9 +410,9 @@ nodes:
                # parser, otherwise it left unset by default.
                source = (
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }]
     group: file_src_click_core_py
-  n21_parameter_consume_value:
+  n8_parameter_consume_value:
     title: "method Parameter.consume_value"
     short_title: "Parameter.consume_value"
     emoji: "⚙️"
@@ -822,9 +446,9 @@ nodes:
                # Collect from the parse the value passed by the user to the CLI.
       -        value = opts.get(self.name, UNSET)
       ```
-    parents: [{ id: n20_parameter_consume_value, rel: [calls] }]
+    parents: [{ id: n7_parameter_consume_value, rel: [calls] }]
     group: file_src_click_core_py
-  n22_parameter_handle_parse_result:
+  n9_parameter_handle_parse_result:
     title: "method Parameter._handle_parse_result"
     short_title: "Parameter._handle_parse_result"
     emoji: "⚙️"
@@ -856,9 +480,9 @@ nodes:
                # lookups don't return ``None``.
        
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n20_parameter_consume_value, rel: [calls] }, { id: n21_parameter_consume_value, rel: [calls, uses] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n7_parameter_consume_value, rel: [calls] }, { id: n8_parameter_consume_value, rel: [calls, uses] }]
     group: file_src_click_core_py
-  n23_parameter_handle_parse_result:
+  n10_parameter_handle_parse_result:
     title: "method Parameter.handle_parse_result"
     short_title: "Parameter.handle_parse_result"
     emoji: "⚙️"
@@ -907,9 +531,9 @@ nodes:
                # else: ctx.params[self.name] was populated by code that bypassed
       -        # handle_parse_result (from another option's callback for example). Keep
       ```
-    parents: [{ id: n21_parameter_consume_value, rel: [calls] }, { id: n22_parameter_handle_parse_result, rel: [calls] }]
+    parents: [{ id: n8_parameter_consume_value, rel: [calls] }, { id: n9_parameter_handle_parse_result, rel: [calls] }]
     group: file_src_click_core_py
-  n24_option_flag_activation_value:
+  n11_option_flag_activation_value:
     title: "accessor Option.flag_activation_value"
     short_title: "Option.flag_activation_value"
     emoji: "🏷️"
@@ -931,7 +555,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
-  n25_option_check_name_is_normalized:
+  n12_option_check_name_is_normalized:
     title: "method Option._check_name_is_normalized"
     short_title: "Option._check_name_is_normalized"
     emoji: "⚙️"
@@ -955,7 +579,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
-  n26_option_value_from_envvar:
+  n13_option_value_from_envvar:
     title: "method Option.value_from_envvar"
     short_title: "Option.value_from_envvar"
     emoji: "⚙️"
@@ -975,7 +599,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
-  n27_option_consume_value:
+  n14_option_consume_value:
     title: "method Option._consume_value"
     short_title: "Option._consume_value"
     emoji: "⚙️"
@@ -995,9 +619,9 @@ nodes:
                # The parser emits a sentinel when a flag is allowed to be used without a value.
                # Resolve it to a prompt or to the activation value depending on the option's
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }]
     group: file_src_click_core_py
-  n28_unpack_args:
+  n15_unpack_args:
     title: "function _unpack_args"
     short_title: "_unpack_args"
     emoji: "⚙️"
@@ -1069,7 +693,28 @@ nodes:
       ```
     parents: []
     group: file_src_click_parser_py
-  n29_normalize_opt:
+  n16_split_opt:
+    title: "function _split_opt"
+    short_title: "_split_opt"
+    emoji: "⚙️"
+    content: |
+      `src/click/parser.py:111-117 (removed)` · +0 −7
+
+      ```diff src/click/parser.py
+      @@ -109,9 +0,0 @@ src/click/parser.py
+      -
+      -
+      -def _split_opt(opt: str) -> tuple[str, str]:
+      -    first = opt[:1]
+      -    if first.isalnum():
+      -        return "", opt
+      -    if opt[1:2] == first:
+      -        return opt[:2], opt[2:]
+      -    return first, opt[1:]
+      ```
+    parents: []
+    group: file_src_click_parser_py
+  n17_normalize_opt:
     title: "function _normalize_opt"
     short_title: "_normalize_opt"
     emoji: "⚙️"
@@ -1086,9 +731,9 @@ nodes:
       -    prefix, opt = _split_opt(opt)
       -    return f"{prefix}{ctx.token_normalize_func(opt)}"
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n11_split_opt, rel: [calls] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n16_split_opt, rel: [calls] }]
     group: file_src_click_parser_py
-  n30_parameter_add_to_parser:
+  n18_parameter_add_to_parser:
     title: "method Parameter.add_to_parser"
     short_title: "Parameter.add_to_parser"
     emoji: "⚙️"
@@ -1097,7 +742,7 @@ nodes:
 
       In dependency cycle 1.
 
-      Also uses (not drawn: it would close a dependency cycle): [_OptionParser](node:n37_optionparser).
+      Also uses (not drawn: it would close a dependency cycle): [_OptionParser](node:n25_optionparser).
 
       ```diff src/click/core.py
       @@ -2662,8 +3074,5 @@ src/click/core.py
@@ -1110,9 +755,9 @@ nodes:
            def consume_value(
                self, ctx: Context, opts: cabc.Mapping[str, t.Any]
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }]
     group: file_src_click_core_py
-  n31_option_add_to_parser:
+  n19_option_add_to_parser:
     title: "method Option.add_to_parser"
     short_title: "Option.add_to_parser"
     emoji: "⚙️"
@@ -1121,7 +766,7 @@ nodes:
 
       In dependency cycle 1.
 
-      Also uses (not drawn: it would close a dependency cycle): [_OptionParser](node:n37_optionparser).
+      Also uses (not drawn: it would close a dependency cycle): [_OptionParser](node:n25_optionparser).
 
       ```diff src/click/core.py
       @@ -3498,48 +3963,6 @@ src/click/core.py
@@ -1174,9 +819,9 @@ nodes:
                """Returns the left column of the option's help record: its spellings
                and metavar, like ``-v, --verbose`` or ``-c, --config TEXT``.
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n24_option_flag_activation_value, rel: [uses] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n11_option_flag_activation_value, rel: [uses] }]
     group: file_src_click_core_py
-  n32_option_consume_value:
+  n20_option_consume_value:
     title: "method Option.consume_value"
     short_title: "Option.consume_value"
     emoji: "⚙️"
@@ -1198,9 +843,9 @@ nodes:
                """
       -        value, source = super().consume_value(ctx, opts)
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n18_parameter_init_subclass, rel: [uses-type] }, { id: n19_parameter_check_name_is_usable, rel: [uses-type] }, { id: n20_parameter_consume_value, rel: [uses-type] }, { id: n21_parameter_consume_value, rel: [uses-type] }, { id: n22_parameter_handle_parse_result, rel: [uses-type] }, { id: n23_parameter_handle_parse_result, rel: [uses-type] }, { id: n30_parameter_add_to_parser, rel: [uses-type] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n5_parameter_init_subclass, rel: [uses-type] }, { id: n6_parameter_check_name_is_usable, rel: [uses-type] }, { id: n7_parameter_consume_value, rel: [uses-type] }, { id: n8_parameter_consume_value, rel: [uses-type] }, { id: n9_parameter_handle_parse_result, rel: [uses-type] }, { id: n10_parameter_handle_parse_result, rel: [uses-type] }, { id: n18_parameter_add_to_parser, rel: [uses-type] }]
     group: file_src_click_core_py
-  n33_argument_add_to_parser:
+  n21_argument_add_to_parser:
     title: "method Argument.add_to_parser"
     short_title: "Argument.add_to_parser"
     emoji: "⚙️"
@@ -1209,7 +854,7 @@ nodes:
 
       In dependency cycle 1.
 
-      Also uses (not drawn: it would close a dependency cycle): [_OptionParser](node:n37_optionparser).
+      Also uses (not drawn: it would close a dependency cycle): [_OptionParser](node:n25_optionparser).
 
       ```diff src/click/core.py
       @@ -3990,9 +4413,6 @@ src/click/core.py
@@ -1223,9 +868,9 @@ nodes:
        def __getattr__(name: str) -> object:
            import warnings
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }]
     group: file_src_click_core_py
-  n34_option:
+  n22_option:
     title: "class _Option"
     short_title: "_Option"
     emoji: "🏛️"
@@ -1234,7 +879,7 @@ nodes:
 
       In dependency cycle 1.
 
-      Also uses (not drawn: it would close a dependency cycle): [_ParsingState](node:n36_parsingstate).
+      Also uses (not drawn: it would close a dependency cycle): [_ParsingState](node:n24_parsingstate).
 
       ```diff src/click/parser.py
       @@ -125,58 +0,0 @@ src/click/parser.py
@@ -1297,9 +942,9 @@ nodes:
       -            raise ValueError(f"unknown action '{self.action}'")
       -        state.order.append(self.obj)
       ```
-    parents: [{ id: n11_split_opt, rel: [calls] }, { id: n24_option_flag_activation_value, rel: [uses-type] }, { id: n25_option_check_name_is_normalized, rel: [uses-type] }, { id: n26_option_value_from_envvar, rel: [uses-type] }, { id: n27_option_consume_value, rel: [uses-type] }, { id: n31_option_add_to_parser, rel: [uses-type] }, { id: n32_option_consume_value, rel: [uses-type] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [uses-type] }, { id: n12_option_check_name_is_normalized, rel: [uses-type] }, { id: n13_option_value_from_envvar, rel: [uses-type] }, { id: n14_option_consume_value, rel: [uses-type] }, { id: n16_split_opt, rel: [calls] }, { id: n19_option_add_to_parser, rel: [uses-type] }, { id: n20_option_consume_value, rel: [uses-type] }]
     group: file_src_click_parser_py
-  n35_argument:
+  n23_argument:
     title: "class _Argument"
     short_title: "_Argument"
     emoji: "🏛️"
@@ -1308,7 +953,7 @@ nodes:
 
       In dependency cycle 1.
 
-      Also uses (not drawn: it would close a dependency cycle): [_ParsingState](node:n36_parsingstate).
+      Also uses (not drawn: it would close a dependency cycle): [_ParsingState](node:n24_parsingstate).
 
       ```diff src/click/parser.py
       @@ -183,31 +0,0 @@ src/click/parser.py
@@ -1344,9 +989,9 @@ nodes:
       -        state.opts[self.dest] = value  # type: ignore
       -        state.order.append(self.obj)
       ```
-    parents: [{ id: n33_argument_add_to_parser, rel: [uses-type] }]
+    parents: [{ id: n21_argument_add_to_parser, rel: [uses-type] }]
     group: file_src_click_parser_py
-  n36_parsingstate:
+  n24_parsingstate:
     title: "class _ParsingState"
     short_title: "_ParsingState"
     emoji: "🏛️"
@@ -1366,9 +1011,9 @@ nodes:
       -        self.rargs = rargs
       -        self.order: list[CoreParameter] = []
       ```
-    parents: [{ id: n18_parameter_init_subclass, rel: [uses-type] }, { id: n19_parameter_check_name_is_usable, rel: [uses-type] }, { id: n20_parameter_consume_value, rel: [uses-type] }, { id: n21_parameter_consume_value, rel: [uses-type] }, { id: n22_parameter_handle_parse_result, rel: [uses-type] }, { id: n23_parameter_handle_parse_result, rel: [uses-type] }, { id: n30_parameter_add_to_parser, rel: [uses-type] }]
+    parents: [{ id: n5_parameter_init_subclass, rel: [uses-type] }, { id: n6_parameter_check_name_is_usable, rel: [uses-type] }, { id: n7_parameter_consume_value, rel: [uses-type] }, { id: n8_parameter_consume_value, rel: [uses-type] }, { id: n9_parameter_handle_parse_result, rel: [uses-type] }, { id: n10_parameter_handle_parse_result, rel: [uses-type] }, { id: n18_parameter_add_to_parser, rel: [uses-type] }]
     group: file_src_click_parser_py
-  n37_optionparser:
+  n25_optionparser:
     title: "class _OptionParser"
     short_title: "_OptionParser"
     emoji: "🏛️"
@@ -1659,8 +1304,363 @@ nodes:
       -
       -            state.largs.append(arg)
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n18_parameter_init_subclass, rel: [uses-type] }, { id: n19_parameter_check_name_is_usable, rel: [uses-type] }, { id: n20_parameter_consume_value, rel: [uses-type] }, { id: n21_parameter_consume_value, rel: [uses-type] }, { id: n22_parameter_handle_parse_result, rel: [uses-type] }, { id: n23_parameter_handle_parse_result, rel: [uses-type] }, { id: n24_option_flag_activation_value, rel: [uses-type] }, { id: n25_option_check_name_is_normalized, rel: [uses-type] }, { id: n26_option_value_from_envvar, rel: [uses-type] }, { id: n27_option_consume_value, rel: [uses-type] }, { id: n28_unpack_args, rel: [calls] }, { id: n29_normalize_opt, rel: [calls] }, { id: n30_parameter_add_to_parser, rel: [uses-type] }, { id: n31_option_add_to_parser, rel: [uses-type] }, { id: n32_option_consume_value, rel: [uses-type] }, { id: n33_argument_add_to_parser, rel: [uses-type] }, { id: n34_option, rel: [calls, uses-type] }, { id: n35_argument, rel: [calls, uses-type] }, { id: n36_parsingstate, rel: [calls, uses-type] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n5_parameter_init_subclass, rel: [uses-type] }, { id: n6_parameter_check_name_is_usable, rel: [uses-type] }, { id: n7_parameter_consume_value, rel: [uses-type] }, { id: n8_parameter_consume_value, rel: [uses-type] }, { id: n9_parameter_handle_parse_result, rel: [uses-type] }, { id: n10_parameter_handle_parse_result, rel: [uses-type] }, { id: n11_option_flag_activation_value, rel: [uses-type] }, { id: n12_option_check_name_is_normalized, rel: [uses-type] }, { id: n13_option_value_from_envvar, rel: [uses-type] }, { id: n14_option_consume_value, rel: [uses-type] }, { id: n15_unpack_args, rel: [calls] }, { id: n17_normalize_opt, rel: [calls] }, { id: n18_parameter_add_to_parser, rel: [uses-type] }, { id: n19_option_add_to_parser, rel: [uses-type] }, { id: n20_option_consume_value, rel: [uses-type] }, { id: n21_argument_add_to_parser, rel: [uses-type] }, { id: n22_option, rel: [calls, uses-type] }, { id: n23_argument, rel: [calls, uses-type] }, { id: n24_parsingstate, rel: [calls, uses-type] }]
     group: file_src_click_parser_py
+  n26_getattr:
+    title: "function __getattr__"
+    short_title: "__getattr__"
+    emoji: "⚙️"
+    content: |
+      `src/click/__init__.py:77-134` · +0 −9
+
+      ```diff src/click/__init__.py
+      @@ -98,17 +99,6 @@ src/click/__init__.py
+               )
+               return _MultiCommand
+       
+      -    if name == "OptionParser":
+      -        from .parser import _OptionParser
+      -
+      -        warnings.warn(
+      -            "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+      -            " old parser is available in 'optparse'.",
+      -            DeprecationWarning,
+      -            stacklevel=2,
+      -        )
+      -        return _OptionParser
+      -
+           if name == "__version__":
+               import importlib.metadata
+       
+      ```
+    parents: [{ id: n25_optionparser, rel: [uses, imports] }]
+    group: file_src_click_init_py
+  n27_v:
+    title: "variable V"
+    short_title: "V"
+    emoji: "📦"
+    content: |
+      `src/click/parser.py:48 (removed)` · +0 −1
+
+      ```diff src/click/parser.py
+      @@ -47,2 +0,0 @@ src/click/parser.py
+      -
+      -V = t.TypeVar("V")
+      ```
+    parents: []
+    group: file_src_click_parser_py
+  n28_split_arg_string:
+    title: "function split_arg_string"
+    short_title: "split_arg_string"
+    emoji: "⚙️"
+    content: |
+      `src/click/shell_completion.py:598-634` · +2 −0
+
+      ```diff src/click/shell_completion.py
+      @@ -610,6 +610,9 @@ src/click/shell_completion.py
+       
+           :param string: String to split.
+       
+      +    .. versionchanged:: 9.0
+      +        Available as ``click.split_arg_string``.
+      +
+           .. versionchanged:: 8.2
+               Moved to ``shell_completion`` from ``parser``.
+           """
+      ```
+    parents: []
+    group: file_src_click_shell_completion_py
+  n29_getattr:
+    title: "function __getattr__"
+    short_title: "__getattr__"
+    emoji: "⚙️"
+    content: |
+      `src/click/parser.py:503-533 (removed)` · +0 −27
+
+      ```diff src/click/parser.py
+      @@ -501,33 +0,0 @@ src/click/parser.py
+      -
+      -
+      -def __getattr__(name: str) -> object:
+      -    import warnings
+      -
+      -    if name in {
+      -        "OptionParser",
+      -        "Argument",
+      -        "Option",
+      -        "split_opt",
+      -        "normalize_opt",
+      -        "ParsingState",
+      -    }:
+      -        warnings.warn(
+      -            f"'parser.{name}' is deprecated and will be removed in Click 9.0."
+      -            " The old parser is available in 'optparse'.",
+      -            DeprecationWarning,
+      -            stacklevel=2,
+      -        )
+      -        return globals()[f"_{name}"]
+      -
+      -    if name == "split_arg_string":
+      -        from .shell_completion import split_arg_string
+      -
+      -        warnings.warn(
+      -            "Importing 'parser.split_arg_string' is deprecated, it will only be"
+      -            " available in 'shell_completion' in Click 9.0.",
+      -            DeprecationWarning,
+      -            stacklevel=2,
+      -        )
+      -        return split_arg_string
+      -
+      -    raise AttributeError(name)
+      ```
+    parents: [{ id: n28_split_arg_string, rel: [uses, imports] }]
+    group: file_src_click_parser_py
+  n30_group_parse_args:
+    title: "method Group.parse_args"
+    short_title: "Group.parse_args"
+    emoji: "⚙️"
+    content: |
+      `src/click/core.py:2029-2041 (removed)` · +0 −10
+
+      ```diff src/click/core.py
+      @@ -2026,20 +2441,6 @@ src/click/core.py
+                       with formatter.section(_("Commands")):
+                           formatter.write_dl(rows)
+       
+      -    def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+      -        if not args and self.no_args_is_help and not ctx.resilient_parsing:
+      -            raise NoArgsIsHelpError(ctx)
+      -
+      -        rest = super().parse_args(ctx, args)
+      -
+      -        if self.chain:
+      -            ctx._protected_args = rest
+      -            ctx.args = []
+      -        elif rest:
+      -            ctx._protected_args, ctx.args = rest[:1], rest[1:]
+      -
+      -        return ctx.args
+      -
+           def invoke(self, ctx: Context) -> t.Any:
+               def _process_result(value: t.Any) -> t.Any:
+                   if self._result_callback is not None:
+      ```
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }]
+    group: file_src_click_core_py
+  n31_group_invoke:
+    title: "method Group.invoke"
+    short_title: "Group.invoke"
+    emoji: "⚙️"
+    content: |
+      `src/click/core.py:2444-2508` · +2 −4
+
+      ```diff src/click/core.py
+      @@ -2046,7 +2447,7 @@ src/click/core.py
+                       value = ctx.invoke(self._result_callback, value, **ctx.params)
+                   return value
+       
+      -        if not ctx._protected_args:
+      +        if not ctx.args:
+                   if self.invoke_without_command:
+                       # No subcommand was invoked, so the result callback is
+                       # invoked with the group return value for regular
+      @@ -2056,10 +2457,8 @@ src/click/core.py
+                           return _process_result([] if self.chain else rv)
+                   ctx.fail(_("Missing command."))
+       
+      -        # Fetch args back out
+      -        args = [*ctx._protected_args, *ctx.args]
+      +        args = ctx.args
+               ctx.args = []
+      -        ctx._protected_args = []
+       
+               # If we're not in chain mode, we only allow the invocation of a
+               # single command but we also inform the current context about the
+      ```
+    parents: []
+    group: file_src_click_core_py
+  n32_split_opt:
+    title: "function _split_opt"
+    short_title: "_split_opt"
+    emoji: "⚙️"
+    content: |
+      `src/click/_base_utils.py:7-14` · +8 −0
+
+      ```diff src/click/_base_utils.py
+      @@ -0,0 +5,10 @@ src/click/_base_utils.py
+      +
+      +
+      +def _split_opt(opt: str) -> tuple[str, str]:
+      +    """Splits an option into a prefix and a value."""
+      +    first = opt[:1]
+      +    if first.isalnum():
+      +        return "", opt
+      +    if opt[1:2] == first:
+      +        return opt[:2], opt[2:]
+      +    return first, opt[1:]
+      ```
+    parents: []
+    group: file_src_click_base_utils_py
+  n33_group_resolve_command:
+    title: "method Group.resolve_command"
+    short_title: "Group.resolve_command"
+    emoji: "⚙️"
+    content: |
+      `src/click/core.py:2510-2537` · +18 −17
+
+      ```diff src/click/core.py
+      @@ -2111,28 +2510,31 @@ src/click/core.py
+           def resolve_command(
+               self, ctx: Context, args: list[str]
+           ) -> tuple[str | None, Command | None, list[str]]:
+      -        cmd_name = make_str(args[0])
+      +        name = original_name = args[0]
+      +        cmd = self.get_command(ctx, name)
+       
+      -        # Get the command
+      -        cmd = self.get_command(ctx, cmd_name)
+      -
+      -        # If we can't find the command but there is a normalization
+      -        # function available, we try with that one.
+      +        # If there's no exact match, try matching the normalized name.
+               if cmd is None and ctx.token_normalize_func is not None:
+      -            cmd_name = ctx.token_normalize_func(cmd_name)
+      -            cmd = self.get_command(ctx, cmd_name)
+      -
+      -        # If we don't find the command we want to show an error message
+      -        # to the user that it was not provided.  However, there is
+      -        # something else we should do: if the first argument looks like
+      -        # an option we want to kick off parsing again for arguments to
+      -        # resolve things like --help which now should go to the main
+      -        # place.
+      -        if cmd is None and not ctx.resilient_parsing:
+      -            if _split_opt(cmd_name)[0]:
+      +            name = ctx.token_normalize_func(name)
+      +            cmd = self.get_command(ctx, name)
+      +
+      +        if cmd is None:
+      +            if ctx.resilient_parsing:
+      +                return None, None, args[1:]
+      +
+      +            # Parsing stops at the first argument, so options like --help may be
+      +            # left over. Parse them again so they can be handled.
+      +            if _split_opt(original_name)[0]:
+                       self.parse_args(ctx, args)
+      -            raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+      -        return cmd_name if cmd else None, cmd, args[1:]
+      +
+      +            raise NoSuchCommand(
+      +                name,
+      +                message=_("No such command {name!r}.").format(name=original_name),
+      +                possibilities=self.commands,
+      +                ctx=ctx,
+      +            )
+      +
+      +        return name, cmd, args[1:]
+       
+           def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+               """Return a list of completions for the incomplete value. Looks
+      ```
+    parents: [{ id: n16_split_opt, rel: [calls] }, { id: n32_split_opt, rel: [calls] }]
+    group: file_src_click_core_py
+  n34_resolve_context:
+    title: "function _resolve_context"
+    short_title: "_resolve_context"
+    emoji: "⚙️"
+    content: |
+      `src/click/shell_completion.py:694-756` · +6 −3
+
+      ```diff src/click/shell_completion.py
+      @@ -704,7 +707,7 @@ src/click/shell_completion.py
+           """
+           ctx_args["resilient_parsing"] = True
+           with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+      -        args = ctx._protected_args + ctx.args
+      +        args = ctx.args
+       
+               while args:
+                   command = ctx.command
+      @@ -720,7 +723,7 @@ src/click/shell_completion.py
+                               name, args, parent=ctx, resilient_parsing=True
+                           ) as sub_ctx:
+                               ctx = sub_ctx
+      -                        args = ctx._protected_args + ctx.args
+      +                        args = ctx.args
+                       else:
+                           sub_ctx = ctx
+       
+      @@ -741,8 +744,12 @@ src/click/shell_completion.py
+                                   sub_ctx = sub_sub_ctx
+                                   args = sub_ctx.args
+       
+      +                        # A group resolves its own subcommand from the remaining args.
+      +                        if isinstance(cmd, Group):
+      +                            break
+      +
+                           ctx = sub_ctx
+      -                    args = [*sub_ctx._protected_args, *sub_ctx.args]
+      +                    args = sub_ctx.args
+                   else:
+                       break
+       
+      ```
+    parents: [{ id: n30_group_parse_args, rel: [uses] }, { id: n31_group_invoke, rel: [uses] }, { id: n33_group_resolve_command, rel: [uses] }]
+    group: file_src_click_shell_completion_py
+  n35_imports:
+    title: "__init__.py"
+    short_title: "__init__.py"
+    emoji: "📥"
+    content: |
+      `src/click/__init__.py:43` · +1 −0
+
+      ```diff src/click/__init__.py
+      @@ -40,6 +40,7 @@ src/click/__init__.py
+       from .formatting import HelpFormatter as HelpFormatter
+       from .formatting import wrap_text as wrap_text
+       from .globals import get_current_context as get_current_context
+      +from .shell_completion import split_arg_string as split_arg_string
+       from .termui import clear as clear
+       from .termui import confirm as confirm
+       from .termui import echo_via_pager as echo_via_pager
+      ```
+    parents: [{ id: n28_split_arg_string, rel: [imports] }]
+    group: file_src_click_init_py
+  n36_imports:
+    title: "_base_utils.py"
+    short_title: "_base_utils.py"
+    emoji: "📥"
+    content: |
+      `src/click/_base_utils.py:4` · +1 −0
+
+      ```diff src/click/_base_utils.py
+      @@ -0,0 +1,4 @@ src/click/_base_utils.py
+      +# Private utilities that must not import anything else from the package. Keeping
+      +# them dependency-free lets any module use them without creating circular imports.
+      +# This module will also be used to help unwind circular imports in core.py.
+      +from __future__ import annotations
+      ```
+    parents: []
+    group: file_src_click_base_utils_py
+  n37_imports:
+    title: "_utils.py"
+    short_title: "_utils.py"
+    emoji: "📥"
+    content: |
+      `src/click/_utils.py:32` · +1 −1
+
+      ```diff src/click/_utils.py
+      @@ -29,7 +29,7 @@ src/click/_utils.py
+       """Sentinel used to indicate an option was passed as a flag without a
+       value but is not a flag option.
+       
+      -``Option.consume_value`` uses this to prompt or use the ``flag_value``.
+      +``Option._consume_value`` uses this to prompt or use the ``flag_value``.
+       """
+       
+       T_UNSET: t.TypeAlias = t.Literal[Sentinel.UNSET]
+      ```
+    parents: []
+    group: file_src_click_utils_py
   n38_imports:
     title: "core.py"
     short_title: "core.py"
@@ -1717,7 +1717,7 @@ nodes:
        if t.TYPE_CHECKING:
            from .shell_completion import CompletionItem
       ```
-    parents: [{ id: n10_split_opt, rel: [imports] }, { id: n11_split_opt, rel: [imports] }, { id: n37_optionparser, rel: [imports] }]
+    parents: [{ id: n16_split_opt, rel: [imports] }, { id: n25_optionparser, rel: [imports] }, { id: n32_split_opt, rel: [imports] }]
     group: file_src_click_core_py
   n39_imports:
     title: "formatting.py"
@@ -1738,7 +1738,7 @@ nodes:
        # Can force a width.  This is used by the test system
        FORCED_WIDTH: int | None = None
       ```
-    parents: [{ id: n10_split_opt, rel: [imports] }, { id: n11_split_opt, rel: [imports] }]
+    parents: [{ id: n16_split_opt, rel: [imports] }, { id: n32_split_opt, rel: [imports] }]
     group: file_src_click_formatting_py
   n40_imports:
     title: "parser.py"
@@ -1796,7 +1796,7 @@ nodes:
       -    from .core import Option as CoreOption
       -    from .core import Parameter as CoreParameter
       ```
-    parents: [{ id: n4_context, rel: [imports] }, { id: n5_context_protected_args, rel: [imports] }, { id: n6_context_init, rel: [imports] }, { id: n7_context_protected_args, rel: [imports] }, { id: n18_parameter_init_subclass, rel: [imports] }, { id: n19_parameter_check_name_is_usable, rel: [imports] }, { id: n20_parameter_consume_value, rel: [imports] }, { id: n21_parameter_consume_value, rel: [imports] }, { id: n22_parameter_handle_parse_result, rel: [imports] }, { id: n23_parameter_handle_parse_result, rel: [imports] }, { id: n24_option_flag_activation_value, rel: [imports] }, { id: n25_option_check_name_is_normalized, rel: [imports] }, { id: n26_option_value_from_envvar, rel: [imports] }, { id: n27_option_consume_value, rel: [imports] }, { id: n30_parameter_add_to_parser, rel: [imports] }, { id: n31_option_add_to_parser, rel: [imports] }, { id: n32_option_consume_value, rel: [imports] }, { id: n33_argument_add_to_parser, rel: [imports] }]
+    parents: [{ id: n1_context, rel: [imports] }, { id: n2_context_protected_args, rel: [imports] }, { id: n3_context_init, rel: [imports] }, { id: n4_context_protected_args, rel: [imports] }, { id: n5_parameter_init_subclass, rel: [imports] }, { id: n6_parameter_check_name_is_usable, rel: [imports] }, { id: n7_parameter_consume_value, rel: [imports] }, { id: n8_parameter_consume_value, rel: [imports] }, { id: n9_parameter_handle_parse_result, rel: [imports] }, { id: n10_parameter_handle_parse_result, rel: [imports] }, { id: n11_option_flag_activation_value, rel: [imports] }, { id: n12_option_check_name_is_normalized, rel: [imports] }, { id: n13_option_value_from_envvar, rel: [imports] }, { id: n14_option_consume_value, rel: [imports] }, { id: n18_parameter_add_to_parser, rel: [imports] }, { id: n19_option_add_to_parser, rel: [imports] }, { id: n20_option_consume_value, rel: [imports] }, { id: n21_argument_add_to_parser, rel: [imports] }]
     group: file_src_click_parser_py
   n41_command_get_params:
     title: "method Command.get_params"
@@ -1852,7 +1852,7 @@ nodes:
                """Formats the help into a string and returns it.
        
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n37_optionparser, rel: [calls, uses-type] }, { id: n41_command_get_params, rel: [calls] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n25_optionparser, rel: [calls, uses-type] }, { id: n41_command_get_params, rel: [calls] }]
     group: file_src_click_core_py
   n43_opttables:
     title: "class _OptTables"
@@ -1894,7 +1894,7 @@ nodes:
            """Commands are the basic building block of command line interfaces in
            Click.  A basic command handles command line parsing and might dispatch
       ```
-    parents: [{ id: n24_option_flag_activation_value, rel: [uses-type] }, { id: n25_option_check_name_is_normalized, rel: [uses-type] }, { id: n26_option_value_from_envvar, rel: [uses-type] }, { id: n27_option_consume_value, rel: [uses-type] }, { id: n31_option_add_to_parser, rel: [uses-type] }, { id: n32_option_consume_value, rel: [uses-type] }, { id: n33_argument_add_to_parser, rel: [uses-type] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [uses-type] }, { id: n12_option_check_name_is_normalized, rel: [uses-type] }, { id: n13_option_value_from_envvar, rel: [uses-type] }, { id: n14_option_consume_value, rel: [uses-type] }, { id: n19_option_add_to_parser, rel: [uses-type] }, { id: n20_option_consume_value, rel: [uses-type] }, { id: n21_argument_add_to_parser, rel: [uses-type] }]
     group: file_src_click_core_py
   n44_command_build_opt_tables:
     title: "method Command._build_opt_tables"
@@ -2008,7 +2008,7 @@ nodes:
       +            arg_params=arg_params,
       +        )
       ```
-    parents: [{ id: n10_split_opt, rel: [calls] }, { id: n18_parameter_init_subclass, rel: [uses-type] }, { id: n19_parameter_check_name_is_usable, rel: [uses-type] }, { id: n20_parameter_consume_value, rel: [uses-type] }, { id: n21_parameter_consume_value, rel: [uses-type] }, { id: n22_parameter_handle_parse_result, rel: [uses-type] }, { id: n23_parameter_handle_parse_result, rel: [uses-type] }, { id: n24_option_flag_activation_value, rel: [uses, uses-type] }, { id: n25_option_check_name_is_normalized, rel: [uses, uses-type] }, { id: n26_option_value_from_envvar, rel: [uses, uses-type] }, { id: n27_option_consume_value, rel: [uses, uses-type] }, { id: n30_parameter_add_to_parser, rel: [uses-type] }, { id: n31_option_add_to_parser, rel: [uses, uses-type] }, { id: n32_option_consume_value, rel: [uses, uses-type] }, { id: n33_argument_add_to_parser, rel: [uses, uses-type] }, { id: n43_opttables, rel: [calls, uses-type] }]
+    parents: [{ id: n5_parameter_init_subclass, rel: [uses-type] }, { id: n6_parameter_check_name_is_usable, rel: [uses-type] }, { id: n7_parameter_consume_value, rel: [uses-type] }, { id: n8_parameter_consume_value, rel: [uses-type] }, { id: n9_parameter_handle_parse_result, rel: [uses-type] }, { id: n10_parameter_handle_parse_result, rel: [uses-type] }, { id: n11_option_flag_activation_value, rel: [uses, uses-type] }, { id: n12_option_check_name_is_normalized, rel: [uses, uses-type] }, { id: n13_option_value_from_envvar, rel: [uses, uses-type] }, { id: n14_option_consume_value, rel: [uses, uses-type] }, { id: n18_parameter_add_to_parser, rel: [uses-type] }, { id: n19_option_add_to_parser, rel: [uses, uses-type] }, { id: n20_option_consume_value, rel: [uses, uses-type] }, { id: n21_argument_add_to_parser, rel: [uses, uses-type] }, { id: n32_split_opt, rel: [calls] }, { id: n43_opttables, rel: [calls, uses-type] }]
     group: file_src_click_core_py
   n45_command_scan_tokens:
     title: "method Command._scan_tokens"
@@ -2241,7 +2241,7 @@ nodes:
       +            ).format(name=looking_opt_name, nargs=looking_opt.nargs)
       +            raise BadOptionUsage(looking_opt_name, message, ctx=ctx)
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n18_parameter_init_subclass, rel: [uses-type] }, { id: n19_parameter_check_name_is_usable, rel: [uses-type] }, { id: n20_parameter_consume_value, rel: [uses-type] }, { id: n21_parameter_consume_value, rel: [uses-type] }, { id: n22_parameter_handle_parse_result, rel: [uses-type] }, { id: n23_parameter_handle_parse_result, rel: [uses-type] }, { id: n24_option_flag_activation_value, rel: [uses-type] }, { id: n25_option_check_name_is_normalized, rel: [uses-type] }, { id: n26_option_value_from_envvar, rel: [uses-type] }, { id: n27_option_consume_value, rel: [uses-type] }, { id: n30_parameter_add_to_parser, rel: [uses-type] }, { id: n31_option_add_to_parser, rel: [uses-type] }, { id: n32_option_consume_value, rel: [uses-type] }, { id: n43_opttables, rel: [uses-type] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n5_parameter_init_subclass, rel: [uses-type] }, { id: n6_parameter_check_name_is_usable, rel: [uses-type] }, { id: n7_parameter_consume_value, rel: [uses-type] }, { id: n8_parameter_consume_value, rel: [uses-type] }, { id: n9_parameter_handle_parse_result, rel: [uses-type] }, { id: n10_parameter_handle_parse_result, rel: [uses-type] }, { id: n11_option_flag_activation_value, rel: [uses-type] }, { id: n12_option_check_name_is_normalized, rel: [uses-type] }, { id: n13_option_value_from_envvar, rel: [uses-type] }, { id: n14_option_consume_value, rel: [uses-type] }, { id: n18_parameter_add_to_parser, rel: [uses-type] }, { id: n19_option_add_to_parser, rel: [uses-type] }, { id: n20_option_consume_value, rel: [uses-type] }, { id: n43_opttables, rel: [uses-type] }]
     group: file_src_click_core_py
   n46_command_assign_args:
     title: "method Command._assign_args"
@@ -2325,7 +2325,7 @@ nodes:
                """Given a context, this invokes the attached callback (if it exists)
                in the right way.
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n18_parameter_init_subclass, rel: [uses-type] }, { id: n19_parameter_check_name_is_usable, rel: [uses-type] }, { id: n20_parameter_consume_value, rel: [uses-type] }, { id: n21_parameter_consume_value, rel: [uses-type] }, { id: n22_parameter_handle_parse_result, rel: [uses-type] }, { id: n23_parameter_handle_parse_result, rel: [uses-type] }, { id: n30_parameter_add_to_parser, rel: [uses-type] }, { id: n33_argument_add_to_parser, rel: [uses-type] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n5_parameter_init_subclass, rel: [uses-type] }, { id: n6_parameter_check_name_is_usable, rel: [uses-type] }, { id: n7_parameter_consume_value, rel: [uses-type] }, { id: n8_parameter_consume_value, rel: [uses-type] }, { id: n9_parameter_handle_parse_result, rel: [uses-type] }, { id: n10_parameter_handle_parse_result, rel: [uses-type] }, { id: n18_parameter_add_to_parser, rel: [uses-type] }, { id: n21_argument_add_to_parser, rel: [uses-type] }]
     group: file_src_click_core_py
   n47_command_parse_args:
     title: "method Command._parse_args"
@@ -2396,7 +2396,7 @@ nodes:
                return args
        
       ```
-    parents: [{ id: n4_context, rel: [uses-type] }, { id: n5_context_protected_args, rel: [uses-type] }, { id: n6_context_init, rel: [uses-type] }, { id: n7_context_protected_args, rel: [uses-type] }, { id: n10_split_opt, rel: [calls] }, { id: n18_parameter_init_subclass, rel: [uses-type] }, { id: n19_parameter_check_name_is_usable, rel: [uses-type] }, { id: n20_parameter_consume_value, rel: [uses-type] }, { id: n21_parameter_consume_value, rel: [uses-type] }, { id: n22_parameter_handle_parse_result, rel: [uses-type] }, { id: n23_parameter_handle_parse_result, rel: [uses-type] }, { id: n30_parameter_add_to_parser, rel: [uses-type] }, { id: n41_command_get_params, rel: [calls] }, { id: n44_command_build_opt_tables, rel: [calls] }, { id: n45_command_scan_tokens, rel: [calls] }, { id: n46_command_assign_args, rel: [calls] }]
+    parents: [{ id: n1_context, rel: [uses-type] }, { id: n2_context_protected_args, rel: [uses-type] }, { id: n3_context_init, rel: [uses-type] }, { id: n4_context_protected_args, rel: [uses-type] }, { id: n5_parameter_init_subclass, rel: [uses-type] }, { id: n6_parameter_check_name_is_usable, rel: [uses-type] }, { id: n7_parameter_consume_value, rel: [uses-type] }, { id: n8_parameter_consume_value, rel: [uses-type] }, { id: n9_parameter_handle_parse_result, rel: [uses-type] }, { id: n10_parameter_handle_parse_result, rel: [uses-type] }, { id: n18_parameter_add_to_parser, rel: [uses-type] }, { id: n32_split_opt, rel: [calls] }, { id: n41_command_get_params, rel: [calls] }, { id: n44_command_build_opt_tables, rel: [calls] }, { id: n45_command_scan_tokens, rel: [calls] }, { id: n46_command_assign_args, rel: [calls] }]
     group: file_src_click_core_py
   n48_command_parse_args:
     title: "method Command.parse_args"
@@ -2528,7 +2528,7 @@ nodes:
       +        result = runner.invoke(cli, args, standalone_mode=False, catch_exceptions=False)
       +        assert result.return_value == expect
       ```
-    parents: [{ id: n33_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n21_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_arguments_py
   n51_test_optional_before_required_va:
     title: "function test_optional_before_required_variadic_is_ambiguous"
@@ -2574,7 +2574,7 @@ nodes:
       +    ):
       +        runner.invoke(cli, args, standalone_mode=False, catch_exceptions=False)
       ```
-    parents: [{ id: n33_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n21_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_arguments_py
   n52_test_required_before_variadic_is:
     title: "function test_required_before_variadic_is_allowed"
@@ -2598,7 +2598,7 @@ nodes:
       +    )
       +    assert result.return_value == {"day": "monday", "cities": ("paris",)}
       ```
-    parents: [{ id: n33_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n21_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_arguments_py
   n53_test_optional_before_optional_va:
     title: "function test_optional_before_optional_variadic_is_allowed"
@@ -2640,7 +2640,7 @@ nodes:
            ("argument_params", "args", "expected"),
            [
       ```
-    parents: [{ id: n33_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n21_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_arguments_py
   n54_test_partial_values_for_nargs:
     title: "function test_partial_values_for_nargs"
@@ -2947,7 +2947,7 @@ nodes:
       +    result = runner.invoke(cli, args, standalone_mode=False, catch_exceptions=False)
       +    assert result.return_value == expect
       ```
-    parents: [{ id: n24_option_flag_activation_value, rel: [tests, extends] }, { id: n25_option_check_name_is_normalized, rel: [tests, extends] }, { id: n26_option_value_from_envvar, rel: [tests, extends] }, { id: n27_option_consume_value, rel: [tests, extends] }, { id: n31_option_add_to_parser, rel: [tests, extends] }, { id: n32_option_consume_value, rel: [tests, extends] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [tests, extends] }, { id: n12_option_check_name_is_normalized, rel: [tests, extends] }, { id: n13_option_value_from_envvar, rel: [tests, extends] }, { id: n14_option_consume_value, rel: [tests, extends] }, { id: n19_option_add_to_parser, rel: [tests, extends] }, { id: n20_option_consume_value, rel: [tests, extends] }]
     group: file_tests_test_custom_classes_py
   n63_test_attr_deprecated:
     title: "function test_attr_deprecated"
@@ -3020,7 +3020,7 @@ nodes:
            ("param", "expected"),
            [
       ```
-    parents: [{ id: n4_context, rel: [tests, calls] }, { id: n5_context_protected_args, rel: [tests, calls] }, { id: n6_context_init, rel: [tests, calls] }, { id: n7_context_protected_args, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n1_context, rel: [tests, calls] }, { id: n2_context_protected_args, rel: [tests, calls] }, { id: n3_context_init, rel: [tests, calls] }, { id: n4_context_protected_args, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_deprecations_py
   n66_test_parameter_consume_value_dep:
     title: "function test_parameter_consume_value_deprecated"
@@ -3053,7 +3053,7 @@ nodes:
       +
       +    assert value == expect
       ```
-    parents: [{ id: n24_option_flag_activation_value, rel: [tests, calls] }, { id: n25_option_check_name_is_normalized, rel: [tests, calls] }, { id: n26_option_value_from_envvar, rel: [tests, calls] }, { id: n27_option_consume_value, rel: [tests, calls] }, { id: n31_option_add_to_parser, rel: [tests, calls] }, { id: n32_option_consume_value, rel: [tests, calls] }, { id: n33_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [tests, calls] }, { id: n12_option_check_name_is_normalized, rel: [tests, calls] }, { id: n13_option_value_from_envvar, rel: [tests, calls] }, { id: n14_option_consume_value, rel: [tests, calls] }, { id: n19_option_add_to_parser, rel: [tests, calls] }, { id: n20_option_consume_value, rel: [tests, calls] }, { id: n21_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_deprecations_py
   n67_test_parameter_consume_value_ove:
     title: "function test_parameter_consume_value_override_deprecated"
@@ -3074,7 +3074,7 @@ nodes:
       +            def consume_value(self, ctx, opts):
       +                return super().consume_value(ctx, opts)
       ```
-    parents: [{ id: n18_parameter_init_subclass, rel: [tests, uses] }, { id: n19_parameter_check_name_is_usable, rel: [tests, uses] }, { id: n20_parameter_consume_value, rel: [tests, uses] }, { id: n21_parameter_consume_value, rel: [tests, uses] }, { id: n22_parameter_handle_parse_result, rel: [tests, uses] }, { id: n23_parameter_handle_parse_result, rel: [tests, uses] }, { id: n24_option_flag_activation_value, rel: [tests, uses] }, { id: n25_option_check_name_is_normalized, rel: [tests, uses] }, { id: n26_option_value_from_envvar, rel: [tests, uses] }, { id: n27_option_consume_value, rel: [tests, uses] }, { id: n30_parameter_add_to_parser, rel: [tests, uses] }, { id: n31_option_add_to_parser, rel: [tests, uses] }, { id: n32_option_consume_value, rel: [tests, uses] }, { id: n33_argument_add_to_parser, rel: [tests, uses] }]
+    parents: [{ id: n5_parameter_init_subclass, rel: [tests, uses] }, { id: n6_parameter_check_name_is_usable, rel: [tests, uses] }, { id: n7_parameter_consume_value, rel: [tests, uses] }, { id: n8_parameter_consume_value, rel: [tests, uses] }, { id: n9_parameter_handle_parse_result, rel: [tests, uses] }, { id: n10_parameter_handle_parse_result, rel: [tests, uses] }, { id: n11_option_flag_activation_value, rel: [tests, uses] }, { id: n12_option_check_name_is_normalized, rel: [tests, uses] }, { id: n13_option_value_from_envvar, rel: [tests, uses] }, { id: n14_option_consume_value, rel: [tests, uses] }, { id: n18_parameter_add_to_parser, rel: [tests, uses] }, { id: n19_option_add_to_parser, rel: [tests, uses] }, { id: n20_option_consume_value, rel: [tests, uses] }, { id: n21_argument_add_to_parser, rel: [tests, uses] }]
     group: file_tests_test_deprecations_py
   n68_test_parameter_consume_value_ove:
     title: "function test_parameter_consume_value_override_still_called"
@@ -3113,7 +3113,7 @@ nodes:
            with pytest.warns(DeprecationWarning, match="isolated_filesystem"):
                with runner.isolated_filesystem():
       ```
-    parents: [{ id: n24_option_flag_activation_value, rel: [tests, extends] }, { id: n25_option_check_name_is_normalized, rel: [tests, extends] }, { id: n26_option_value_from_envvar, rel: [tests, extends] }, { id: n27_option_consume_value, rel: [tests, extends] }, { id: n31_option_add_to_parser, rel: [tests, extends] }, { id: n32_option_consume_value, rel: [tests, extends] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [tests, extends] }, { id: n12_option_check_name_is_normalized, rel: [tests, extends] }, { id: n13_option_value_from_envvar, rel: [tests, extends] }, { id: n14_option_consume_value, rel: [tests, extends] }, { id: n19_option_add_to_parser, rel: [tests, extends] }, { id: n20_option_consume_value, rel: [tests, extends] }]
     group: file_tests_test_deprecations_py
   n69_test_unusable_name_names_the_rel:
     title: "function test_unusable_name_names_the_release_that_refuses_it"
@@ -3614,7 +3614,7 @@ nodes:
       +    with pytest.raises(TypeError, match=f"'{first}' and '{second}' both normalize"):
       +        cli.make_context("cli", [])
       ```
-    parents: [{ id: n24_option_flag_activation_value, rel: [tests, calls] }, { id: n25_option_check_name_is_normalized, rel: [tests, calls] }, { id: n26_option_value_from_envvar, rel: [tests, calls] }, { id: n27_option_consume_value, rel: [tests, calls] }, { id: n31_option_add_to_parser, rel: [tests, calls] }, { id: n32_option_consume_value, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [tests, calls] }, { id: n12_option_check_name_is_normalized, rel: [tests, calls] }, { id: n13_option_value_from_envvar, rel: [tests, calls] }, { id: n14_option_consume_value, rel: [tests, calls] }, { id: n19_option_add_to_parser, rel: [tests, calls] }, { id: n20_option_consume_value, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_options_py
   n85_test_option_names_of_same_option:
     title: "function test_option_names_of_same_option_normalize_together"
@@ -3637,7 +3637,7 @@ nodes:
       +    )
       +    assert cli.make_context("cli", args).params == {"foo": "1"}
       ```
-    parents: [{ id: n24_option_flag_activation_value, rel: [tests, calls] }, { id: n25_option_check_name_is_normalized, rel: [tests, calls] }, { id: n26_option_value_from_envvar, rel: [tests, calls] }, { id: n27_option_consume_value, rel: [tests, calls] }, { id: n31_option_add_to_parser, rel: [tests, calls] }, { id: n32_option_consume_value, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [tests, calls] }, { id: n12_option_check_name_is_normalized, rel: [tests, calls] }, { id: n13_option_value_from_envvar, rel: [tests, calls] }, { id: n14_option_consume_value, rel: [tests, calls] }, { id: n19_option_add_to_parser, rel: [tests, calls] }, { id: n20_option_consume_value, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_options_py
   n86_test_duplicate_option_name_with_:
     title: "function test_duplicate_option_name_with_normalization"
@@ -3663,7 +3663,7 @@ nodes:
       +    with pytest.raises(TypeError, match="'--xyz' is used more than once"):
       +        cli.make_context("cli", ["--XYZ", "value"])
       ```
-    parents: [{ id: n24_option_flag_activation_value, rel: [tests, calls] }, { id: n25_option_check_name_is_normalized, rel: [tests, calls] }, { id: n26_option_value_from_envvar, rel: [tests, calls] }, { id: n27_option_consume_value, rel: [tests, calls] }, { id: n31_option_add_to_parser, rel: [tests, calls] }, { id: n32_option_consume_value, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [tests, calls] }, { id: n12_option_check_name_is_normalized, rel: [tests, calls] }, { id: n13_option_value_from_envvar, rel: [tests, calls] }, { id: n14_option_consume_value, rel: [tests, calls] }, { id: n19_option_add_to_parser, rel: [tests, calls] }, { id: n20_option_consume_value, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_options_py
   n87_test_option_names_differing_in_c:
     title: "function test_option_names_differing_in_case_without_normalization"
@@ -3697,7 +3697,7 @@ nodes:
        
        def test_argument_sharing_param_name_warning(runner):
       ```
-    parents: [{ id: n24_option_flag_activation_value, rel: [tests, calls] }, { id: n25_option_check_name_is_normalized, rel: [tests, calls] }, { id: n26_option_value_from_envvar, rel: [tests, calls] }, { id: n27_option_consume_value, rel: [tests, calls] }, { id: n31_option_add_to_parser, rel: [tests, calls] }, { id: n32_option_consume_value, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n11_option_flag_activation_value, rel: [tests, calls] }, { id: n12_option_check_name_is_normalized, rel: [tests, calls] }, { id: n13_option_value_from_envvar, rel: [tests, calls] }, { id: n14_option_consume_value, rel: [tests, calls] }, { id: n19_option_add_to_parser, rel: [tests, calls] }, { id: n20_option_consume_value, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_options_py
   n88_test_command_default_prefixes:
     title: "function test_command_default_prefixes"
@@ -3732,7 +3732,7 @@ nodes:
       -    parser = _OptionParser()
       -    assert parser._opt_prefixes == {"-", "--"}
       ```
-    parents: [{ id: n37_optionparser, rel: [tests, calls] }]
+    parents: [{ id: n25_optionparser, rel: [tests, calls] }]
     group: file_tests_test_parser_py
   n90_test_command_collects_prefixes:
     title: "function test_command_collects_prefixes"
@@ -3773,7 +3773,7 @@ nodes:
       -    click.Option("!e", is_flag=True).add_to_parser(parser, ctx)
       -    assert parser._opt_prefixes == {"-", "--", "+", "!"}
       ```
-    parents: [{ id: n4_context, rel: [tests, calls] }, { id: n5_context_protected_args, rel: [tests, calls] }, { id: n6_context_init, rel: [tests, calls] }, { id: n7_context_protected_args, rel: [tests, calls] }, { id: n24_option_flag_activation_value, rel: [tests, calls] }, { id: n25_option_check_name_is_normalized, rel: [tests, calls] }, { id: n26_option_value_from_envvar, rel: [tests, calls] }, { id: n27_option_consume_value, rel: [tests, calls] }, { id: n31_option_add_to_parser, rel: [tests, calls] }, { id: n32_option_consume_value, rel: [tests, calls] }, { id: n37_optionparser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n1_context, rel: [tests, calls] }, { id: n2_context_protected_args, rel: [tests, calls] }, { id: n3_context_init, rel: [tests, calls] }, { id: n4_context_protected_args, rel: [tests, calls] }, { id: n11_option_flag_activation_value, rel: [tests, calls] }, { id: n12_option_check_name_is_normalized, rel: [tests, calls] }, { id: n13_option_value_from_envvar, rel: [tests, calls] }, { id: n14_option_consume_value, rel: [tests, calls] }, { id: n19_option_add_to_parser, rel: [tests, calls] }, { id: n20_option_consume_value, rel: [tests, calls] }, { id: n25_optionparser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_parser_py
   n92_test_chained_argument_nargs:
     title: "function test_chained_argument_nargs"
@@ -3815,7 +3815,7 @@ nodes:
            cli = Group("cli", commands=[Command("with"), Command("no", add_help_option=False)])
            assert _get_words(cli, ["with"], "--") == ["--help"]
       ```
-    parents: [{ id: n8_group_parse_args, rel: [tests, calls] }, { id: n9_group_invoke, rel: [tests, calls] }, { id: n12_group_resolve_command, rel: [tests, calls] }, { id: n33_argument_add_to_parser, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
+    parents: [{ id: n21_argument_add_to_parser, rel: [tests, calls] }, { id: n30_group_parse_args, rel: [tests, calls] }, { id: n31_group_invoke, rel: [tests, calls] }, { id: n33_group_resolve_command, rel: [tests, calls] }, { id: n41_command_get_params, rel: [tests, calls] }, { id: n42_command_make_parser, rel: [tests, calls] }, { id: n44_command_build_opt_tables, rel: [tests, calls] }, { id: n45_command_scan_tokens, rel: [tests, calls] }, { id: n46_command_assign_args, rel: [tests, calls] }, { id: n47_command_parse_args, rel: [tests, calls] }, { id: n48_command_parse_args, rel: [tests, calls] }, { id: n49_command_shell_complete, rel: [tests, calls] }]
     group: file_tests_test_shell_completion_py
   n93_test_prompt_required_with_requir:
     title: "function test_prompt_required_with_required"
@@ -3910,7 +3910,7 @@ nodes:
        
        
       ```
-    parents: [{ id: n10_split_opt, rel: [tests, imports] }, { id: n11_split_opt, rel: [tests, imports] }]
+    parents: [{ id: n16_split_opt, rel: [tests, imports] }, { id: n32_split_opt, rel: [tests, imports] }]
     group: file_tests_test_options_py
   n98_imports:
     title: "test_parser.py"
@@ -3929,7 +3929,7 @@ nodes:
        
        
       ```
-    parents: [{ id: n37_optionparser, rel: [tests, imports] }]
+    parents: [{ id: n25_optionparser, rel: [tests, imports] }]
     group: file_tests_test_parser_py
   n99_changes_md:
     title: "CHANGES.md"
@@ -3983,7 +3983,7 @@ nodes:
          `<stdin>` bytes to `<stdout>` as `^D` and `^Z`, and no longer passes them to
          the command. {pr}`3878`
       ```
-    parents: [{ id: n4_context, rel: [names], note: "in the text" }, { id: n14_split_arg_string, rel: [names], note: "in the text" }]
+    parents: [{ id: n1_context, rel: [names], note: "in the text" }, { id: n28_split_arg_string, rel: [names], note: "in the text" }]
     group: dir_root
   n100_api_md:
     title: "docs/api.md"
@@ -4020,7 +4020,7 @@ nodes:
        
        ## Testing
       ````
-    parents: [{ id: n14_split_arg_string, rel: [names], note: "in the text" }]
+    parents: [{ id: n28_split_arg_string, rel: [names], note: "in the text" }]
     group: dir_docs
   n101_shell_completion_md:
     title: "docs/shell-completion.md"
@@ -4047,7 +4047,7 @@ nodes:
                if os.environ["COMP_PARTIAL"] == "1":
                    incomplete = args.pop()
       ````
-    parents: [{ id: n14_split_arg_string, rel: [names], note: "in the text" }]
+    parents: [{ id: n28_split_arg_string, rel: [names], note: "in the text" }]
     group: dir_docs
   n102_upgrade_guides_md:
     title: "docs/upgrade-guides.md"

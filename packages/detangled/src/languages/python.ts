@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { Language as Grammar, Parser, type Node } from 'web-tree-sitter';
-import type { Decl, DeclKind, FileInfo, Ref, RefKind } from '../symbols.js';
+import type { Binding, Decl, DeclKind, FileInfo, Ref, RefKind } from '../symbols.js';
+import { ANY, lookUp, Scope } from './scope.js';
 import type { Language, ModuleResolver, ResolveContext } from './index.js';
 
 // The grammar ships in the package (grammars/), so installing detangled builds nothing.
@@ -52,6 +53,88 @@ function isNameOnly(id: Node): boolean {
   if (p.type === 'global_statement' || p.type === 'nonlocal_statement') return true;
   return false;
 }
+
+/** The names an import statement binds, and where each comes from. */
+function importedNames(st: Node): { local: string; from: Binding }[] {
+  const out: { local: string; from: Binding }[] = [];
+  const spec = st.type === 'import_from_statement' ? st.childForFieldName('module_name')?.text : null;
+  for (const n of st.childrenForFieldName('name')) {
+    const alias = n.type === 'aliased_import' ? n.childForFieldName('alias')?.text : undefined;
+    const name = (n.type === 'aliased_import' ? n.childForFieldName('name') : n)?.text;
+    if (!name) continue;
+    if (st.type === 'import_from_statement') {
+      if (spec) out.push({ local: alias ?? name, from: { spec, imported: name } });
+    } else {
+      // `import a.b` binds `a`, the top package.
+      const mod = alias ? name : name.split('.')[0];
+      out.push({ local: alias ?? mod, from: { spec: mod, imported: '*' } });
+    }
+  }
+  return out;
+}
+
+const COMPREHENSIONS = new Set(['list_comprehension', 'set_comprehension', 'dictionary_comprehension', 'generator_expression']);
+
+/** What an `as` in a `with`, an `except` or a `case` binds. */
+const aliasNames = (n: Node): string[] =>
+  n.namedChildren.flatMap((c) => (c?.type === 'as_pattern_target' ? c.namedChildren.flatMap((t) => (t ? targetNames(t) : [])) : []));
+
+/**
+ * Binds every name a function's body assigns, however deep: in Python a name assigned
+ * anywhere in a function is local to all of it, unless it is declared `global` or
+ * `nonlocal`. Functions, classes and comprehensions inside keep their own names to
+ * themselves, save that `:=` in a comprehension binds outside it.
+ */
+function bindBody(scope: Scope, body: Node): void {
+  const elsewhere = new Set<string>();
+  const found: { name: string; from?: Binding }[] = [];
+  const names = (list: string[]) => { for (const name of list) found.push({ name }); };
+  const walk = (n: Node): void => {
+    switch (n.type) {
+      case 'function_definition': case 'class_definition':
+        names([n.childForFieldName('name')?.text ?? '']);
+        return;
+      case 'lambda': return;
+      case 'import_statement': case 'import_from_statement':
+        for (const i of importedNames(n)) found.push({ name: i.local, from: i.from });
+        return;
+      case 'global_statement': case 'nonlocal_statement':
+        for (const c of n.namedChildren) if (c) elsewhere.add(c.text);
+        return;
+      case 'assignment': case 'augmented_assignment': case 'for_statement': {
+        const left = n.childForFieldName('left');
+        if (left) names(targetNames(left));
+        break;
+      }
+      case 'named_expression': names([n.childForFieldName('name')?.text ?? '']); break;
+      case 'as_pattern': names(aliasNames(n)); break;
+      case 'case_pattern': {
+        // `case name:` captures; `case a.b:` and `case Cls():` refer.
+        const only = n.namedChildren.length === 1 ? n.namedChildren[0] : null;
+        if (only?.type === 'dotted_name' && only.namedChildren.length === 1) names([only.text]);
+        break;
+      }
+    }
+    for (const c of n.namedChildren) if (c) walk(c);
+  };
+  walk(body);
+  for (const f of found) if (f.name && !elsewhere.has(f.name)) scope.bind(f.name, ANY, f.from);
+}
+
+function parameterNames(params: Node | null): string[] {
+  return (params?.namedChildren ?? []).flatMap((p): string[] => {
+    if (!p) return [];
+    if (p.type === 'default_parameter' || p.type === 'typed_default_parameter') return [p.childForFieldName('name')?.text ?? ''];
+    if (p.type === 'typed_parameter' || p.type === 'dictionary_splat_pattern' || p.type === 'list_splat_pattern') {
+      const inner = p.namedChildren[0];
+      return inner ? (inner.type === 'identifier' ? [inner.text] : parameterNames(p)) : [];
+    }
+    return targetNames(p);
+  });
+}
+
+const typeParameterNames = (n: Node): string[] =>
+  (n.childForFieldName('type_parameters')?.namedChildren ?? []).flatMap((t) => t?.descendantsOfType('identifier').slice(0, 1).map((i) => i!.text) ?? []);
 
 export function analyze(path: string, text: string, refs = true): FileInfo {
   const tree = parser.parse(text);
@@ -146,29 +229,13 @@ function read(root: Node, refs: boolean): FileInfo {
       const left = st.childForFieldName('left');
       const id = left && (left.descendantsOfType('identifier')[0] ?? null);
       if (id) add(id.text, 'type', st);
-    } else if (st.type === 'import_statement') {
-      for (const n of st.childrenForFieldName('name')) {
-        if (n.type === 'aliased_import') {
-          const alias = n.childForFieldName('alias')?.text;
-          const mod = n.childForFieldName('name')?.text;
-          if (alias && mod) info.imports.set(alias, { spec: mod, imported: '*' });
-        } else {
-          // `import a.b` binds `a`, the top package.
-          const top = n.text.split('.')[0];
-          info.imports.set(top, { spec: top, imported: '*' });
-        }
-      }
-    } else if (st.type === 'import_from_statement') {
+    } else if (st.type === 'import_statement' || st.type === 'import_from_statement') {
       const spec = st.childForFieldName('module_name')?.text;
-      if (!spec) return;
-      if (st.namedChildren.some((c) => c?.type === 'wildcard_import')) info.starExports.push(spec);
-      for (const n of st.childrenForFieldName('name')) {
-        const imported = (n.type === 'aliased_import' ? n.childForFieldName('name') : n)?.text;
-        const local = n.type === 'aliased_import' ? n.childForFieldName('alias')?.text : imported;
-        if (!imported || !local) continue;
+      if (spec && st.namedChildren.some((c) => c?.type === 'wildcard_import')) info.starExports.push(spec);
+      for (const { local, from } of importedNames(st)) {
+        info.imports.set(local, from);
         // Whatever a module imports, others can import from it: `__init__.py` re-exports this way.
-        info.imports.set(local, { spec, imported });
-        info.reexports.set(local, { spec, imported });
+        if (spec) info.reexports.set(local, from);
       }
     } else if (st.type === 'if_statement' || st.type === 'try_statement') {
       // `if TYPE_CHECKING:` imports, `try: import x / except ImportError:` fallbacks.
@@ -204,18 +271,63 @@ function read(root: Node, refs: boolean): FileInfo {
     for (let a = n.parent; a; a = a.parent) if (a.type === 'class_definition') return a.childForFieldName('name')?.text ?? null;
     return null;
   };
-  const visit = (n: Node): void => {
+  /** A reference to `name`, unless a function around it has a name of its own like that. */
+  const refer = (ln: number, scope: Scope | null, name: string, kind: RefKind, member?: string) => {
+    const bound = lookUp(scope, name);
+    if (bound && !bound.from) return;
+    push(ln, { name, kind, ...(member === undefined ? {} : { member }), ...(bound?.from ? { from: bound.from } : {}) });
+  };
+  /** `scope` is what a name is looked up in; `outer` what a function written here sees. They
+   *  differ inside a class, whose own names its methods don't see. */
+  const visit = (n: Node, scope: Scope | null, outer: Scope | null): void => {
+    const each = (nodes: (Node | null)[], s = scope, o = outer) => { for (const c of nodes) if (c) visit(c, s, o); };
     if (n.type === 'future_import_statement') return;
     if (n.type === 'import_statement' || n.type === 'import_from_statement') {
       // The names it binds, used by the import itself; the module path names nothing here.
       for (const b of n.childrenForFieldName('name')) {
         const local = b.type === 'aliased_import' ? b.childForFieldName('alias') : b;
-        if (local) push(startLine(local), { name: local.text.split('.')[0], kind: 'imports' });
+        if (local) refer(startLine(local), scope, local.text.split('.')[0], 'imports');
       }
       return;
     }
+    if (n.type === 'function_definition' || n.type === 'lambda') {
+      const body = n.childForFieldName('body');
+      const types = new Scope(outer);
+      for (const t of typeParameterNames(n)) types.bind(t);
+      const inner = new Scope(types);
+      for (const p of parameterNames(n.childForFieldName('parameters'))) if (p) inner.bind(p);
+      if (body && n.type === 'function_definition') bindBody(inner, body);
+      // Defaults and annotations are read outside the function; only its body is inside.
+      for (const c of n.namedChildren) {
+        if (!c) continue;
+        if (c.id === body?.id) visit(c, inner, inner);
+        else visit(c, types.empty ? scope : types, outer);
+      }
+      return;
+    }
+    if (n.type === 'class_definition') {
+      const body = n.childForFieldName('body');
+      const types = new Scope(outer);
+      for (const t of typeParameterNames(n)) types.bind(t);
+      each(n.namedChildren.filter((c) => c?.id !== body?.id), types.empty ? scope : types);
+      // A class body runs top to bottom: until it binds a name, the name is the one outside.
+      const own = new Scope(types.empty ? outer : types);
+      for (const st of body?.namedChildren ?? []) {
+        if (!st) continue;
+        visit(st, own, types.empty ? outer : types);
+        bindBody(own, st);
+      }
+      return;
+    }
+    if (COMPREHENSIONS.has(n.type)) {
+      const inner = new Scope(scope);
+      const seen = new Scope(outer); // the same names, for a lambda written in it
+      for (const c of n.namedChildren) if (c?.type === 'for_in_clause') for (const t of targetNames(c.childForFieldName('left')!)) { inner.bind(t); seen.bind(t); }
+      each(n.namedChildren, inner, seen);
+      return;
+    }
     if (n.type === 'identifier') {
-      if (!isNameOnly(n)) push(startLine(n), { name: n.text, kind: kindOf(n) });
+      if (!isNameOnly(n)) refer(startLine(n), scope, n.text, kindOf(n));
     } else if (n.type === 'attribute') {
       const obj = n.childForFieldName('object');
       const attr = n.childForFieldName('attribute');
@@ -225,12 +337,12 @@ function read(root: Node, refs: boolean): FileInfo {
           push(startLine(attr), { name: cls, member: attr.text, self: true, kind: kindOf(n) });
           return;
         }
-        push(startLine(attr), { name: obj.text, member: attr.text, kind: kindOf(n) });
+        refer(startLine(attr), scope, obj.text, kindOf(n), attr.text);
       }
     }
-    for (const c of n.namedChildren) if (c) visit(c);
+    each(n.namedChildren);
   };
-  visit(root);
+  visit(root, null, null);
   return info;
 }
 

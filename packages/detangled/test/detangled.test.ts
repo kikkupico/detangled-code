@@ -438,6 +438,19 @@ test('a range with no changes says so, and is still a valid graph', () => {
   assert.match(out('-f', 'yaml'), /^nodes: \{\}$/m);
 });
 
+test('a local that hides a changed name is not a use of it, and a local import is', () => {
+  const r = repo({ 'a.ts': 'export const user = 1;\n', 'b.ts': "import { user } from './a';\nexport const z = user;\n", 'm.py': 'def load(): return 1\n', 'n.py': '' });
+  r.commit({
+    'a.ts': 'export const user = 2;\n',
+    'b.ts': "import { user } from './a';\nexport const z = user;\nexport function f(user: string) {\n  return user;\n}\n",
+    'm.py': 'def load(): return 2\n',
+    'n.py': 'def run():\n    from m import load\n    return load()\n',
+  }, 'edit');
+  const { order } = run(r.dir, 'HEAD~1');
+  assert.deepEqual(order.find((o) => o.symbol === 'f')!.dependsOn, []);
+  assert.deepEqual(order.find((o) => o.symbol === 'run')!.dependsOn.map((d) => d.via), [['load']]);
+});
+
 test('worktree mode includes untracked files, and leaves the index alone', () => {
   const r = repo({
     'a.ts': 'export const a = 1;\n', '.gitignore': 'ignored.ts\n',
