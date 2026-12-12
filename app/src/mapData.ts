@@ -38,7 +38,7 @@ function shapeOf(yaml: string): Shape {
   // Silhouetted over the fully-expanded VIEW graph, not the raw one: a group is a
   // content-less container (types.ts), and letting it contribute its own disc alongside
   // the members it contains puts a bulge in the blob that nothing inside the graph
-  // corresponds to. It also has to match, node for node, the layout graphDetail.ts lays
+  // corresponds to. It also has to match, node for node, the layout detailLayout.ts lays
   // out for the zoomed-in tiers — that shared node set is what makes zooming in reveal
   // the inside of the very shape you were looking at, instead of swapping it for a
   // differently-derived one at the moment detail arrives.

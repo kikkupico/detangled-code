@@ -2303,7 +2303,7 @@ test.describe('Map: roads on land, lanes on water', () => {
   })
 })
 
-// Nested regions used to be dropped outright — graphDetail kept top-level groups only,
+// Nested regions used to be dropped outright — the layout kept top-level groups only,
 // on the grounds that an inner outline drawn on empty ground reads as a second,
 // mysterious shape. It does; the answer is to hold it back until the members that make
 // it read as containment are on screen, not to refuse it forever.

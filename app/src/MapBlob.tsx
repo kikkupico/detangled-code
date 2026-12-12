@@ -357,7 +357,7 @@ function MapBlob({ frame, scale, view, hovered, hoveredNodeId, faded, selectedNo
               // don't. Solid with a tick at each end, where a lane is dashed: a different
               // mark for a different fact, so a road never reads as a sea route that has
               // run aground. Ticks run across the span, not along it, and both ends stand
-              // in the region they belong to (graphDetail's reachInto clamps them to it).
+              // in the region they belong to (graphRoads' reachInto clamps them to it).
               //
               // TAPERED, and that is what says which way it runs: widest where it leaves
               // the parent, ROAD_END of that where it reaches the child. Filled rather
@@ -557,7 +557,7 @@ function MapBlob({ frame, scale, view, hovered, hoveredNodeId, faded, selectedNo
                   {detail.edges.map((e, i) => {
                     // edgeBounds is already in the node frame, which is the frame `clip`
                     // is in — the edge's own geometry stays on the other side of the
-                    // rotation above, untouched. See graphDetail.ts.
+                    // rotation above, untouched. See detailLayout.ts.
                     if (clip && !overlaps(clip, detail.edgeBounds[i])) return null;
                     // A type, an import or a name in a comment is drawn fainter than a
                     // call, so what the change actually runs through stands out.

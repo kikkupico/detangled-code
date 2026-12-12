@@ -137,7 +137,7 @@ function MapLabels({ frame, scale, view, titleSeed, faded, selectedNodeId }: {
       }
     }
 
-    // detail.groups arrives biggest-first (graphDetail.ts), so the largest region
+    // detail.groups arrives biggest-first (detailLayout.ts), so the largest region
     // claims its label placement first.
     for (const g of detail.groups) {
       if (!groupBoxes.has(g.id)) continue;   // off screen — see the cull above

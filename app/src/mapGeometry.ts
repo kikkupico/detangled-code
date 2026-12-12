@@ -5,7 +5,7 @@
 //
 // Everything here is pure. Nothing reaches for the DOM except pointInPath, which needs a
 // scratch canvas to answer a question the platform will not otherwise answer.
-import type { GraphDetail } from "./graphDetail";
+import type { GraphDetail } from "./detailLayout";
 import type { MapEntry } from "./mapData";
 
 export const SOURCE_TINT: Record<MapEntry["source"], string> = {
@@ -38,7 +38,7 @@ export const MIN_SCALE = 0.02;
 export const MAX_SCALE = 8;
 
 /** GraphView's node radius and its emoji's size as a multiple of it, in layout units.
- *  graphDetail.ts lays nodes out at exactly these, and MapBlob draws them at exactly
+ *  detailLayout.ts lays nodes out at exactly these, and MapBlob draws them at exactly
  *  these — so the emoji's size ON SCREEN is a number this file can compute, and every
  *  tier below is keyed on it. */
 const NODE_RADIUS_UNITS = 20;

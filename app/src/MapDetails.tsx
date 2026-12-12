@@ -3,7 +3,7 @@ import NodePane, { type Crumb } from "./NodePane";
 import { buildGroupPaths, buildMemberOf } from "./viewGraph";
 import { defaultTourId, testIds, tourReadingOrder, tourTitle } from "./tours";
 import MapPlaceCard, { PlaceCardControls } from "./MapPlaceCard";
-import type { GraphDetail } from "./graphDetail";
+import type { GraphDetail } from "./detailLayout";
 import type { MapEntry } from "./mapData";
 import "./MapDetails.css";
 
