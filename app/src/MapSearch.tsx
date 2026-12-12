@@ -73,12 +73,6 @@ interface Props {
    *  the box is the one piece of chrome that is always in the same place, so it is the
    *  right handle to hang the way in on. */
   onMenu?: () => void;
-  /** Starts a new graph. Lives inside the box's RIGHT end on a phone, the way the library
-   *  lives inside its left — the box is the one piece of chrome that is always in the
-   *  same place, so both of the things you can do to the map as a whole hang off it. It
-   *  used to be a floating button sitting directly on top of the zoom stack, wearing the
-   *  same plus glyph as the zoom-in button an inch below it, which is two different
-   *  actions asking to be told apart by nothing but their position. */
 }
 
 export default function MapSearch({ query, onQuery, sections, indexing, onPick, onEngage, placeholder = "Search graphs and nodes", onMenu }: Props) {

@@ -10,7 +10,7 @@ export const TOURS: Record<string, TourStrategy> = {
 
 // A tour id's raw node sequence — the "custom:<index>" convention plus the built-in
 // strategies. `tours` defaults to the graph's authored ones; callers with a session-only
-// tour appended (e.g. the quiz review tour) pass their own extended list.
+// tour appended pass their own extended list.
 export function resolveTourSequence(graph: Graph, id: string, tours: CustomTour[] = graph.meta.tours): string[] {
   if (id.startsWith("custom:")) {
     const idx = parseInt(id.slice(7), 10);

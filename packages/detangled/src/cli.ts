@@ -6,7 +6,7 @@ import type { Analysis } from './graph.js';
 import { analyzeRange, titleOf } from './analyze.js';
 import { renderDetangled } from './detangled.js';
 import { renderHtml } from './html.js';
-import { renderDot, renderJson, renderList, renderMermaid, renderPatch, style } from './render.js';
+import { renderDot, renderJson, renderList, renderMermaid, renderPatch, style, type Style } from './render.js';
 import { openBrowser, serve, withKey, type GraphSource, type LocalGraph } from './serve.js';
 import { listGraphs, removeGraphs, saveGraph } from './library.js';
 import { prApi } from './api.js';
@@ -48,7 +48,19 @@ paths. Cycles are grouped; ties put types first, tests last, then file and line 
 yaml is a Detangled graph: folders and files as groups, dependencies as edges.
 `;
 
-const FORMATS = ['list', 'patch', 'json', 'dot', 'mermaid', 'html', 'yaml'] as const;
+/** What every output format is written from. */
+interface Output { analysis: Analysis; range: Range; repo: Repo; style: Style }
+
+/** The output formats, by the name -f takes. A new one is an entry here and a line in HELP. */
+const FORMATS: Record<string, (o: Output) => string> = {
+  list: (o) => renderList(o.analysis, o.range, o.style),
+  patch: (o) => renderPatch(o.analysis, o.range, o.style),
+  json: (o) => renderJson(o.analysis, o.range),
+  dot: (o) => renderDot(o.analysis),
+  mermaid: (o) => renderMermaid(o.analysis),
+  html: (o) => renderHtml(o.analysis, o.range),
+  yaml: (o) => renderDetangled(o.analysis, o.range, titleOf(o.repo, o.range)),
+};
 
 function analyze(repo: Repo, spec: string | undefined, worktree: boolean, context: number | undefined): { range: Range; analysis: Analysis } {
   const range = resolveRange(repo, spec, worktree);
@@ -147,19 +159,11 @@ async function main(argv: string[]): Promise<number> {
 
   if (positionals.length > 1) throw new Error('expected at most one range argument (several are allowed with --open)');
   const format = values.patch ? 'patch' : (values.format ?? 'list');
-  if (!(FORMATS as readonly string[]).includes(format)) throw new Error(`unknown format: ${format} (use ${FORMATS.join(', ')})`);
+  if (!Object.hasOwn(FORMATS, format)) throw new Error(`unknown format: ${format} (use ${Object.keys(FORMATS).join(', ')})`);
   const { range, analysis } = analyze(repo, positionals[0], !!values.worktree, context);
 
   const color = values['no-color'] ? false : values.color ? true : !!process.stdout.isTTY && !process.env.NO_COLOR;
-  const s = style(color);
-  const out = format === 'json' ? renderJson(analysis, range)
-    : format === 'dot' ? renderDot(analysis)
-    : format === 'mermaid' ? renderMermaid(analysis)
-    : format === 'html' ? renderHtml(analysis, range)
-    : format === 'yaml' ? renderDetangled(analysis, range, titleOf(repo, range))
-    : format === 'patch' ? renderPatch(analysis, range, s)
-    : renderList(analysis, range, s);
-  process.stdout.write(out);
+  process.stdout.write(FORMATS[format]({ analysis, range, repo, style: style(color) }));
   return 0;
 }
 

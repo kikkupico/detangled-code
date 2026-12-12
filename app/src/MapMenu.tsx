@@ -6,11 +6,7 @@
 //
 // It reads the map's OWN entries rather than storage, which is what keeps it honest: a
 // row is here exactly when there is a blob for it to fly to, so picking one can never
-// point the camera at nothing. Opening the drawer is also what pulls the rest of the
-// library in, the same way reaching for the search box is.
-//
-// No account control down here: the avatar in the corner of the map is that, at every
-// width, and two of them would be two things to keep in step for no gain.
+// point the camera at nothing.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { SOURCE_LABEL, SOURCE_TINT } from "./mapGeometry";

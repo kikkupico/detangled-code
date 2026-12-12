@@ -7,7 +7,7 @@ export interface CachedShape {
   span: number;
   nodeCount: number;
   hasMultipleComponents: boolean;
-  /** The source's updatedAt (cloud) or updatedAt (device) at the time this was computed —
+  /** The graph's updatedAt at the time this was computed —
       compare against the current value to decide whether the shape is still valid. */
   sourceUpdatedAt: number;
   cachedAt: number;

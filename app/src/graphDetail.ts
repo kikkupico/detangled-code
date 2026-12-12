@@ -2,17 +2,15 @@
 // (MapView.tsx): a real layout, its top-level groups' outlines, and every node's
 // position and label.
 //
-// Deliberately NOT part of mapData.ts, and deliberately NOT cached in localStorage the
-// way shapeCache.ts caches blob paths. A shape is derived geometry with no content in
-// it; a GraphDetail carries the whole parsed Graph — every node's title AND its prose —
-// because the map's details panel reads a node's content straight out of it. That is a
-// real escalation over the titles this held when it only fed labels: what a stale entry
-// would leak is now the graph itself. So it lives in a module-level Map for the life of
-// the tab, is dropped whenever the viewer changes (clearDetail), and never touches disk.
+// Deliberately NOT part of mapData.ts: a shape is derived geometry with no content in it,
+// where a GraphDetail carries the whole parsed Graph, every node's title AND its prose,
+// because the map's details panel reads a node's content straight out of it. It lives in
+// a module-level Map for the life of the page and is never written to the browser's
+// storage.
 //
 // It's also lazy in the Google Maps sense: a graph's detail is fetched only once the
 // reader has zoomed far enough that it would be visible, so the common case — glancing
-// at the map and reading one region's card — never decrypts anything beyond what mapData
+// at the map and reading one region's card — never lays out anything beyond what mapData
 // already needed for the blob.
 import { deriveViewGraph, familyTints, groupHatchAngles } from "./viewGraph";
 import { SOURCE_TINT } from "./mapGeometry";
@@ -34,9 +32,8 @@ import type { MapEntry } from "./mapData";
  *  library and stay responsive between keystrokes.
  *
  *  It carries the node's prose as well as its title, because a reader looking for a half
- *  remembered passage has only the words in it to go on. That prose is decrypted content,
- *  so it lives under the same rules as the details cache: memory only, never disk, dropped
- *  on clearDetail. */
+ *  remembered passage has only the words in it to go on. It lives as the details cache
+ *  does: in memory only, dropped on clearDetail. */
 export interface IndexedNode {
   id: string;
   title: string;
@@ -180,10 +177,6 @@ export interface GraphDetail {
    *  layout and useless to the details panel: NodePane renders its link rows from real
    *  parents and children, and GroupDivider from real members. The panel reads here. */
   graph: Graph;
-  /** The document the graph was parsed from. Held because the quiz's authoring loop asks
-   *  for a prompt built against the source text; it discloses nothing the parsed `graph`
-   *  above doesn't already, so the privacy story is unchanged. */
-  yaml: string;
   /** The whole graph's outline in the same frame as `nodes` — drawn instead of the
    *  cached MapEntry.path once detail arrives, so zooming in doesn't morph the blob
    *  into a differently-derived shape underneath the reader. */
@@ -1302,7 +1295,6 @@ function computeDetail(yaml: string, source: MapEntry["source"]): GraphDetail {
   groups.sort((a, b) => b.size - a.size); // biggest first — the order labels get placed in
   return {
     graph,
-    yaml,
     outline: whole?.path ?? "",
     groups,
     groupLinks,
@@ -1344,7 +1336,7 @@ const failed = new Set<string>();
 const queue: { entry: MapEntry; want: "detail" | "index"; onReady: (id: string) => void }[] = [];
 let active = 0;
 
-/** Small enough that panning around at high zoom doesn't fire a burst of decrypts,
+/** Small enough that panning around at high zoom doesn't lay out a burst of graphs,
  *  large enough that a screenful of graphs fills in without visible serialization. */
 const CONCURRENCY = 3;
 
@@ -1425,9 +1417,8 @@ export function requestNodeIndex(entry: MapEntry, onReady: (id: string) => void)
   pump();
 }
 
-/** Drops everything on a viewer change — a logout must not leave the previous account's
- *  node labels sitting in memory. In-flight loads are left to settle into a cache that
- *  the new render pass simply won't ask for; their ids are already out of `entries`. */
+/** Drops everything, for when a graph has been replaced by a newer reading of itself: its
+ *  old geometry and node index would otherwise stand. */
 export function clearDetail(): void {
   cache.clear();
   index.clear();

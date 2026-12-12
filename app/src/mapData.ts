@@ -1,6 +1,6 @@
 // Data orchestration for the map screen (MapView.tsx): every graph on this device — the
 // ones the detangled CLI served — as a shape, never as content. Nothing here retains a
-// parsed Graph or its YAML past the call that turns it into a shape; the explore route
+// parsed Graph or its YAML past the call that turns it into a shape; graphDetail.ts
 // re-reads the graph when the reader actually opens it.
 import { listLocalGraphEntries, loadLocalGraph } from "./storage";
 import type { LocalGraphEntry } from "./storage";

@@ -223,9 +223,8 @@ export default function MapView({
    *  cursor but the whole landmass — stays wrapped around the graph for the entire descent
    *  through the regions it should have moved on to. */
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
-  // Bumped when a detail load settles — the detail cache lives outside React (it holds
-  // decrypted titles and must not survive a viewer change), so this is what tells the
-  // render pass to look again.
+  // Bumped when a detail load settles — the detail cache lives outside React, so this is
+  // what tells the render pass to look again.
   const [detailTick, setDetailTick] = useState(0);
   const [selection, setSelection] = useState<MapSelection | null>(null);
   /** When each graph was last opened on this page. "Recent" in the search box and the
@@ -719,7 +718,7 @@ export default function MapView({
 
   // Fetch the interior of anything the reader has flown close enough to see inside of.
   // Gated on being on screen (frames is already culled), past the prefetch threshold,
-  // and not dimmed by search — a graph the reader has filtered out shouldn't decrypt.
+  // and not dimmed by search — a graph the reader has filtered out needn't be laid out.
   useEffect(() => {
     for (const f of frames) {
       if (f.dimmed || f.detail || f.emojiPx < DETAIL_FROM_PX) continue;
