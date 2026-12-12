@@ -2421,12 +2421,16 @@ test.describe('Map: hover outline, 45-deg label alignment, and mobile create pan
   test('group labels are horizontal at zoom out and strictly diagonal when moved out on zoom', async ({ page }) => {
     await createGraph(page, MAP_TINT_YAML)
     await page.goto('/map')
-    await page.locator('.map-blob').first().click()
-
-    // 1. Initial group altitude (zoom out): labels are horizontal (0°)
-    await zoomIn(page, 8)
-    await expect.poll(async () => page.locator('.map-group-label').count()).toBeGreaterThan(0)
+    await expect(page.locator('.map-blob')).toHaveCount(1)
     await settle(page)
+
+    // 1. Initial group altitude (zoom out): labels are horizontal (0°). Reached from the
+    // overview a step at a time, stopping at the first altitude that has any.
+    await expect.poll(async () => {
+      await zoomIn(page, 1)
+      await settle(page)
+      return page.locator('.map-group-label').count()
+    }, { timeout: 20_000 }).toBeGreaterThan(0)
 
     const initialAngles = await page.evaluate(() => {
       const labels = Array.from(document.querySelectorAll('.map-group-label'))
