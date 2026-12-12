@@ -205,18 +205,20 @@ test('serve: the printed address is the one it listens on', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'detangled-viewer-'));
   writeFileSync(join(root, 'index.html'), '<!doctype html><title>v</title>');
   try {
-    for (const host of ['127.0.0.1', 'localhost', '::1']) {
+    // A port each: the client keeps connections open, and would reuse one to a closed server.
+    for (const [i, host] of ['127.0.0.1', 'localhost', '::1'].entries()) {
       let server;
-      try { server = await serve([], { port: 4822, host, root }); } catch (e) {
+      try { server = await serve([], { port: 4822 + i, host, root }); } catch (e) {
         // A machine without IPv6 (some CI runners) cannot listen on ::1 at all.
         if (host === '::1') { t.diagnostic(`skipped ::1: ${e}`); continue; }
         throw e;
       }
-      const u = new URL(server.url);
-      const page = await get(server.url, '/map', u.host);
-      assert.equal(page.status, 200, host);
-      assert.equal(server.pairKey, null, host);
-      server.close();
+      try {
+        assert.equal((await get(server.url, '/map', new URL(server.url).host)).status, 200, host);
+        assert.equal(server.pairKey, null, host);
+      } finally {
+        server.close();
+      }
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
