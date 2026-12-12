@@ -7,16 +7,16 @@ import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
 import MapMenu from "./MapMenu";
 import { fitAround, frameGraph, framePlace, wholeMapFit } from "./mapFraming";
-import { clickTarget, cullRectFor, gridPitch, placeAt, placeTitles, titleSeedsFor, visibleFrames } from "./mapScene";
+import { clickTarget, cullRectFor, placeAt, placeTitles, titleSeedsFor, visibleFrames } from "./mapScene";
 import { panesFor, readCamera, readSplit, saveCamera, saveSplit, type MapSplit } from "./mapPanes";
 import { useMapRoute } from "./useMapRoute";
 import { useOpenPr, type Status } from "./useOpenPr";
 import { useRemoval } from "./useRemoval";
 import { useTour } from "./useTour";
-import MapBlob from "./MapBlob";
-import MapLabels from "./MapLabels";
+import MapControls from "./MapControls";
+import MapTerrain from "./MapTerrain";
 import { useMapCamera } from "./useMapCamera";
-import { DETAIL_FROM_PX, GRID_ANGLE, packEntries, type Frame, type Transform } from "./mapGeometry";
+import { DETAIL_FROM_PX, packEntries, type Frame, type Transform } from "./mapGeometry";
 import { graphsMatching, normalized, searchSections, suggestions } from "./searchSections";
 import { isLite } from "./perf";
 
@@ -77,12 +77,11 @@ export default function MapView({
   // it's one fetch per graph, and a reader who never searches should never pay for it.
   const [searchEngaged, setSearchEngaged] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  /** What the pointer is over INSIDE the hovered graph — a region or a node. The rim that
-   *  used to mark a selection now follows the pointer instead (see MapBlob), and this is
-   *  what tells it which shape to draw. hitTest already works this out to decide what a
-   *  click would open; hovering just keeps the answer. */
-  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  /** What the pointer is over: a graph, and the region or node inside it if those are
+   *  showing. The rim follows the pointer (see MapBlob), and this is what tells it which
+   *  shape to draw. hitTest already works it out to decide what a click would open;
+   *  hovering just keeps the answer. */
+  const [hovered, setHovered] = useState<MapSelection | null>(null);
   /** Where the pointer last was, so the answer above can be asked again when the map moves
    *  under a pointer that hasn't. Zooming with the wheel fires no pointer event at all, so
    *  without this a rim taken at overview altitude — where there is nothing under the
@@ -152,8 +151,8 @@ export default function MapView({
   const mobileFull = isMobile && panelOpen && split === "text";
   const { panelPx, sheetPx, insetLeft, insetBottom } = panesFor(viewport, isMobile, panelOpen, split);
   // Read by anything computing a camera move outside the render pass, which must NOT work
-  // the insets out again: a camera move started before this render
-  // committed must still centre against whatever was actually on screen a moment ago.
+  // the insets out again: a camera move started before this render committed must still
+  // centre against whatever was actually on screen a moment ago.
   // Declared above every effect that reads it, so it is current by the time they run.
   const insetRef = useRef({ l: insetLeft, b: insetBottom });
   useEffect(() => { insetRef.current = { l: insetLeft, b: insetBottom }; });
@@ -182,9 +181,8 @@ export default function MapView({
   }, [isMobile]);
 
   // Picking a graph is asking to read it, so it brings the column back if it was put
-  // away. Whether to show the column at all is a per-graph choice on the explore route;
-  // here there is one surface and many graphs, and a collapsed column that stayed
-  // collapsed would make every later click on the terrain do nothing visible.
+  // away: a collapsed column that stayed collapsed would make every later click on the
+  // terrain do nothing visible.
   //
   // `fresh` is true wherever the caller had nothing selected a moment ago — a genuinely
   // closed panel, not the pane merely being tucked into "map" mid-session. On a phone
@@ -467,8 +465,7 @@ export default function MapView({
 
   const applyHover = useCallback((x: number, y: number) => {
     const hit = hitTest(x, y);
-    setHoveredId((prev) => (prev === (hit?.entryId ?? null) ? prev : hit?.entryId ?? null));
-    setHoveredNodeId((prev) => (prev === (hit?.nodeId ?? null) ? prev : hit?.nodeId ?? null));
+    setHovered((cur) => (cur?.entryId === hit?.entryId && cur?.nodeId === hit?.nodeId ? cur : hit));
   }, [hitTest]);
 
   // The map moving is as good as the pointer moving: what is under the cursor changes
@@ -579,7 +576,7 @@ export default function MapView({
 
   const selectedEntry = selection ? entries.find((e) => e.id === selection.entryId) ?? null : null;
 
-  const gridPx = useMemo(() => gridPitch(transform.scale), [transform.scale]);
+
 
   useMapRoute({
     selection, initialSelection, visit, loaded, onSelectionChange,
@@ -643,10 +640,9 @@ export default function MapView({
         detail={curDetail}
         nodeId={selection.nodeId}
         onSelectNode={selectNodeHere}
-        // The seam's document toggle is the close control where the panes sit side by
-        // side, so the title bar carries no second one. On a narrow screen the sheet
-        // keeps its own: dismissing the card outright and shrinking it to nothing are
-        // different intentions there, and the toggle only does the second.
+        // Beside the map, the collapse button next to the search box puts the panel away,
+        // so the title bar carries no second control. A phone's sheet has no such button,
+        // and closes from its own.
         onClose={panelOpen && !isMobile ? undefined : () => { setSelection(null); stopTour(); }}
         onStartTour={(tourId) => startTour(selection.entryId, tourId)}
         // No stepper dock on a phone: the sheet is already the thumb's whole surface, and
@@ -654,8 +650,8 @@ export default function MapView({
         position={readingPosition}
         activeTourId={tour?.entryId === selectedEntry.id ? tour.tourId : undefined}
         // Mobile only: the sheet's own two states with content on screen, and the steps
-        // between them now that there's no seam left to drag it there. The grip walks
-        // the pair in both directions — full is a step down to peek, not a way out.
+        // between them. The grip walks the pair in both directions — full is a step down to
+        // peek, not a way out.
         sheetState={isMobile && panelOpen ? (split === "text" ? "full" : split === "split" ? "peek" : undefined) : undefined}
         onExpandSheet={() => setSplit("text")}
         onCollapseSheet={() => setSplit("split")}
@@ -672,8 +668,6 @@ export default function MapView({
 
   }, [selection, selectedEntry, detailTick, panelOpen, isMobile, tour, readingPosition,
       selectNodeHere, startTour, stopTour, split, tetherNodeHere, testsLast, toggleTestsLast]);
-
-  const gridTransform = `translate(${transform.x} ${transform.y}) rotate(${GRID_ANGLE})`;
 
   return (
     <div
@@ -714,9 +708,8 @@ export default function MapView({
                 )}
               </div>
             )}
-            {/* Desktop's one collapse control now — there is no seam beside the panel any
-                more to carry it. Put away here means "map" (selection kept, panel off
-                screen); picking anything brings it back (see openColumn). */}
+            {/* Put away here means "map": selection kept, panel off screen. Picking
+                anything brings it back (see openColumn). */}
             {!isMobile && panelOpen && split !== "map" && (
               <button
                 type="button"
@@ -749,53 +742,16 @@ export default function MapView({
         }}
       />
       {detailsPanel}
-      {/* The corner the map keeps for its own controls, and nothing else. Creating a graph
-          used to sit here too on a phone, as a round button directly above the stack —
-          which put a plus for "new graph" an inch above a plus for "zoom in", both white
-          on a circle, and left which was which to be inferred from the order they happened
-          to be stacked in. It is inside the search box now (see MapSearch's onNew). None
-          of this means anything once the map itself has stopped rendering underneath. */}
       {!mobileFull && (
-      <div className={`map-bottom-right${panelOpen && isMobile ? " map-bottom-right--above-panel" : ""}`}>
-      <div className="map-floating-controls ambient amb-elevation-3 elevation-3" role="toolbar" aria-label="Map zoom and navigation controls">
-        <button className="map-control-btn" onClick={zoomIn} title="Zoom in" aria-label="Zoom in">
-          <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <line x1="10" y1="4" x2="10" y2="16" />
-            <line x1="4" y1="10" x2="16" y2="10" />
-          </svg>
-        </button>
-        <div className="map-control-divider" />
-        <button className="map-control-btn" onClick={zoomOut} title="Zoom out" aria-label="Zoom out">
-          <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <line x1="4" y1="10" x2="16" y2="10" />
-          </svg>
-        </button>
-        <div className="map-control-divider" />
-        <button className="map-control-btn" onClick={fitToScreen} title="Show the whole pull request" aria-label="Fit to screen">
-          <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 7V3h4" />
-            <path d="M17 7V3h-4" />
-            <path d="M3 13v4h4" />
-            <path d="M17 13v4h-4" />
-          </svg>
-        </button>
-        <div className="map-control-divider" />
-        {/* Zoom to world. The opening view was computed once on mount and then
-            unreachable — "fit to screen" frames the graph you are on, not the library —
-            so getting back out to everything meant twenty wheel ticks. */}
-        <button className="map-control-btn" onClick={showWholeMap} title="Show all graphs" aria-label="Show all graphs">
-          <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="10" cy="10" r="7" />
-            <ellipse cx="10" cy="10" rx="3" ry="7" />
-            <line x1="3" y1="10" x2="17" y2="10" />
-          </svg>
-        </button>
-      </div>
-      </div>
+        <MapControls
+          abovePanel={panelOpen && isMobile}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onFit={fitToScreen}
+          onWholeMap={showWholeMap}
+        />
       )}
-      {/* How much library is on screen. It was the legend's handle as well, back when the
-          key lived down here; the key is a row of chips beside the search box now, so
-          this is what it says it is. */}
+      {/* How much library is on screen. */}
       {!mobileFull && (
       <div className={`map-attribution${panelOpen && isMobile ? " map-attribution--above-panel" : ""}`}>
         <span className="map-attribution-badge ambient amb-elevation-1 elevation-1">
@@ -830,92 +786,17 @@ export default function MapView({
         onPointerUp={camera.handlers.onPointerUp}
         onPointerCancel={camera.handlers.onPointerCancel}
       >
-        {!mobileFull && <svg className="map-svg" width="100%" height="100%">
-          <defs>
-            {/* Two pitches, minor and every fifth line, for the depth a single-weight
-                grid never has. Both are pure texture — deliberately near the floor of
-                visibility so they read as ground, not as content. */}
-            <pattern id="map-grid-minor" width={gridPx} height={gridPx} patternUnits="userSpaceOnUse" patternTransform={gridTransform}>
-              <path className="map-grid-line" d={`M ${gridPx} 0 L 0 0 L 0 ${gridPx}`} fill="none" />
-            </pattern>
-            <pattern id="map-grid-major" width={gridPx * 5} height={gridPx * 5} patternUnits="userSpaceOnUse" patternTransform={gridTransform}>
-              <path className="map-grid-line map-grid-line--major" d={`M ${gridPx * 5} 0 L 0 0 L 0 ${gridPx * 5}`} fill="none" />
-            </pattern>
-          </defs>
-          <rect className="map-ground map-ground--minor" width="100%" height="100%" fill="url(#map-grid-minor)" />
-          <rect className="map-ground map-ground--major" width="100%" height="100%" fill="url(#map-grid-major)" />
-
-          {/* One group carries the camera's TRANSLATE, and everything that moves with the
-              map hangs off it — the terrain below, and the labels over it.
-              
-              That is the whole trick behind panning being cheap. Inside this group nothing
-              knows where the camera is pointed: the geometry is in world coordinates, and
-              the labels are in screen coordinates with the translate taken back out (see
-              MapLabels). So a drag rewrites ONE attribute — this one — and the memos on
-              both children see identical props and skip. Before, every blob, ribbon, disc,
-              glyph and label was reconciled sixty times a second for a gesture that moved
-              all of them by the same two numbers. */}
-          <g className="map-world" transform={`translate(${transform.x}, ${transform.y})`}>
-            {/* Geometry, in world space. */}
-            <g className="map-terrain" transform={`scale(${transform.scale})`}>
-              {frames.map((f) => (
-                <MapBlob
-                  key={f.entry.id}
-                  frame={f}
-                  scale={transform.scale}
-                  view={cullRect}
-                  hovered={hoveredId === f.entry.id}
-                  hoveredNodeId={hoveredId === f.entry.id ? hoveredNodeId : null}
-                  faded={Boolean(selection) && selection?.entryId !== f.entry.id}
-                  selectedNodeId={selection?.entryId === f.entry.id ? selection.nodeId : undefined}
-                />
-              ))}
-            </g>
-
-            {/* Labels, at constant size. Text on a map holds its size as you zoom — it's
-                chrome over the terrain, not part of it — so it's projected here rather
-                than counter-scaled inside the scaled group above. */}
-            <g className="map-labels">
-              {frames.map((f) => (
-                <MapLabels
-                  key={f.entry.id}
-                  frame={f}
-                  scale={transform.scale}
-                  view={cullRect}
-                  titleSeed={titleSeeds.get(f.entry.id) ?? null}
-                  faded={Boolean(selection) && selection?.entryId !== f.entry.id}
-                  selectedNodeId={selection?.entryId === f.entry.id ? selection.nodeId : undefined}
-                />
-              ))}
-            </g>
-          </g>
-
-          {/* Graph names, alone in true screen space. Unlike every other label they are
-              pinned to the viewport once the reader is inside a graph — the name sticks to
-              the top edge as the terrain scrolls past under it — so a name genuinely does
-              move relative to the map, and it cannot live in the translated group above.
-              There is one per graph on screen, which is why keeping them out of the memo
-              costs nothing. */}
-          <g className="map-labels">
-            {frames.map((f) => {
-              const t = titles.get(f.entry.id);
-              if (!t) return null;
-              return (
-                <text
-                  key={f.entry.id}
-                  className="map-blob-label"
-                  x={t.x}
-                  y={t.y}
-                  textAnchor="middle"
-                  fontSize={t.fontSize}
-                  opacity={t.opacity}
-                >
-                  {t.text}
-                </text>
-              );
-            })}
-          </g>
-        </svg>}
+        {!mobileFull && (
+          <MapTerrain
+            frames={frames}
+            titles={titles}
+            titleSeeds={titleSeeds}
+            transform={transform}
+            cullRect={cullRect}
+            selection={selection}
+            hovered={hovered}
+          />
+        )}
       </div>
     </div>
   );
