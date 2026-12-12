@@ -7,7 +7,8 @@
 //   POST /api/local/opened        { id }: it was opened, so it is kept
 //   POST /api/local/remove        { id }: out of the library
 //   POST /api/local/restore       { id }: back into it, while this server runs
-import { GhError, ghStatus, listPrs, pinPr, prGraph, prGraphId, PR_LISTS, validNumber, validRepo, type PrList } from './github.js';
+import { GhError, ghStatus, listPrs, pinPr, prGraph, prGraphId, PR_LISTS, type PrList } from './github.js';
+import { validNumber, validRepo } from './pr.js';
 import type { ApiHandler, ApiReply } from './serve.js';
 import { SHOWCASE } from './showcase.js';
 import { hideShowcase, safeId, saveGraph, takeGraph, touchGraph, type Saved } from './library.js';

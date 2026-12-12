@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { byOpened, loadMapEntries, localMapEntry, type MapEntry } from "./mapData";
-import { api, ApiError, hasApi, parsePrRef } from "./api";
+import { api, ApiError, hasApi } from "./api";
+import { parsePrRef } from "../../packages/detangled/src/pr.ts";
 import { getLoadError, saveLocalGraph } from "./storage";
 import { getDetail, requestDetail, requestNodeIndex, getNodeIndex, nodeIndexSettled, clearDetail, dropDetail, type IndexedNode } from "./graphDetail";
 import MapDetails, { type MapSelection } from "./MapDetails";

@@ -13,10 +13,9 @@ import { Repo, type Range } from './git.js';
 import { analyzeRange } from './analyze.js';
 import { renderDetangled } from './detangled.js';
 import { cacheDir, touch } from './cache.js';
+import { validNumber, validRepo, type PrRef } from './pr.js';
 import { SHOWCASE } from './showcase.js';
 import type { LocalGraph } from './serve.js';
-
-export interface PrRef { repo: string; number: number }
 
 /** A pull request with its range fixed: `base` is the merge-base GitHub diffs against. */
 export interface PrPin extends PrRef { title: string; url: string; base: string; head: string }
@@ -33,32 +32,11 @@ export interface PrSummary extends PrRef {
 export type PrList = 'mine' | 'review';
 export const PR_LISTS: readonly PrList[] = ['mine', 'review'];
 
-const REPO_RE = /^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/;
 const SHA_RE = /^[0-9a-f]{40}$/;
-
-/** `owner/name` as GitHub spells it. Rejects `.` and `..`: the name becomes a cache path. */
-export function validRepo(repo: unknown): repo is string {
-  return typeof repo === 'string' && REPO_RE.test(repo) && !repo.split('/').some((s) => s === '.' || s === '..');
-}
-
-export function validNumber(n: unknown): n is number {
-  return typeof n === 'number' && Number.isInteger(n) && n > 0 && n < 1e9;
-}
 
 function sha(value: unknown, what: string): string {
   if (typeof value !== 'string' || !SHA_RE.test(value)) throw new Error(`GitHub returned no usable ${what}`);
   return value;
-}
-
-/** `owner/name#123`, `owner/name/pull/123`, or the URL of any page of a github.com pull
- *  request (its files, one commit, a comment). The viewer reads its search box by the same
- *  rule: app/src/api.ts. */
-export function parsePrRef(text: string): PrRef | null {
-  const t = text.trim().replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '');
-  const m = /^([^/\s#]+\/[^/\s#]+)(?:#(\d+)|\/pulls?\/(\d+)(?:[/?#].*)?)$/.exec(t);
-  if (!m) return null;
-  const ref = { repo: m[1], number: Number(m[2] ?? m[3]) };
-  return validRepo(ref.repo) && validNumber(ref.number) ? ref : null;
 }
 
 export class GhError extends Error {

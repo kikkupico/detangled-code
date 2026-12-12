@@ -18,9 +18,12 @@ const REPO_URL = 'https://github.com/kikkupico/detangled-code'
 // showcase pull requests as one data file, /demo/graphs.json (see demoData below). It deploys as an assets-only
 // Worker through the Cloudflare Vite plugin; see cloudflare.config.ts.
 export default defineConfig(async ({ mode }): Promise<UserConfig> => {
+  // The one file the viewer shares with the CLI (src/pr.ts) is outside this directory.
+  const server = { fs: { allow: ['.', '../packages/detangled/src'] } }
   if (mode !== 'site') {
     return {
       plugins: [react()],
+      server,
       base: '/',
       appType: 'spa',
       build: { outDir: 'dist', emptyOutDir: true },
@@ -30,6 +33,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
   const { cloudflare } = await import('@cloudflare/vite-plugin')
   return {
     plugins: [react(), cloudflare(), siteLayout(), demoData()],
+    server,
     base: '/',
     appType: 'mpa',
     build: {

@@ -11,7 +11,8 @@ import { openBrowser, serve, withKey, type GraphSource, type LocalGraph } from '
 import { hiddenShowcase, keepDays, listGraphs, pruneLibrary, removeGraphs, saveGraph } from './library.js';
 import { pruneCache } from './cache.js';
 import { viewerApi } from './api.js';
-import { fetchPr, parsePrRef, pinPr, prGraph, prGraphId, prRange, prTitle, VERSION, type PrRef } from './github.js';
+import { fetchPr, pinPr, prGraph, prGraphId, prRange, prTitle, VERSION } from './github.js';
+import { parsePrRef, type PrRef } from './pr.js';
 import { SHOWCASE } from './showcase.js';
 
 const HELP = `detangled: review a pull request in dependency order

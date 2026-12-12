@@ -7,7 +7,8 @@ import { request } from 'node:http';
 import { connect } from 'node:net';
 import { serve, withKey } from '../src/serve.js';
 import { viewerApi } from '../src/api.js';
-import { parsePrRef, validRepo, prGraphId } from '../src/github.js';
+import { prGraphId } from '../src/github.js';
+import { parsePrRef, validRepo } from '../src/pr.js';
 import { hiddenShowcase, listGraphs, saveGraph } from '../src/library.js';
 import { SHOWCASE } from '../src/showcase.js';
 

@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures'
 import type { Page } from '@playwright/test'
 import { MINIMAL_YAML } from './helpers'
-import { parsePrRef } from '../src/api'
+import { parsePrRef } from '../../packages/detangled/src/pr'
 import { parseGraph } from '../src/parseGraph'
 import { testIds, tourReadingOrder, tourStops } from '../src/tours'
 
