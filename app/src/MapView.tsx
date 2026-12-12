@@ -6,21 +6,18 @@ import { getDetail, requestDetail, requestNodeIndex, nodeIndexSettled, clearDeta
 import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
 import MapMenu from "./MapMenu";
+import { clickTarget, cullRectFor, gridPitch, placeAt, placeTitles, titleSeedsFor, visibleFrames } from "./mapScene";
 import { panesFor, readCamera, readSplit, saveCamera, saveSplit, type MapSplit } from "./mapPanes";
 import { useRemoval } from "./useRemoval";
 import MapBlob from "./MapBlob";
 import MapLabels from "./MapLabels";
 import { useMapCamera } from "./useMapCamera";
 import {
-  clamp, DETAIL_FROM_PX, emojiPxFor, fitOf, GRID_ANGLE, GRID_BASE, GRID_TARGET_PX,
-  GROUPS_FROM_PX, GROUPS_TO_PX, labelWidth, MAX_SCALE, MIN_SCALE, NODES_FROM_PX, NODES_TO_PX,
-  OPEN_MAX_FOOTPRINT, overlaps, packEntries, pointInBlob, pointInPath, ramp, scaleForEmojiPx,
-  titleFor,
-  type Box, type Frame, type TitlePlacement, type Transform,
+  clamp, DETAIL_FROM_PX, fitOf, GRID_ANGLE, GROUPS_FROM_PX, MAX_SCALE, MIN_SCALE,
+  OPEN_MAX_FOOTPRINT, packEntries, scaleForEmojiPx, type Frame, type Transform,
 } from "./mapGeometry";
 import { graphsMatching, normalized, searchSections, suggestions } from "./searchSections";
 import { defaultTourId, tourStops } from "./tours";
-import { buildMemberOf } from "./viewGraph";
 import { isLite } from "./perf";
 
 import "./MapView.css";
@@ -343,44 +340,9 @@ export default function MapView({
     return () => window.clearTimeout(handle);
   }, [transform]);
 
-  // Everything the camera decides about each graph this frame: which tier it's in, and
-  // whether it's on screen at all. Off-screen graphs are dropped entirely — at the zoom
-  // where nodes are drawn, that's the difference between rendering one graph's interior
-  // and every graph's.
   const frames = useMemo<Frame[]>(() => {
     void detailTick; // detail lives outside React; this is the dependency that re-reads it
-    // How far off screen a graph is still drawn. The margin is there so a graph slides in
-    // already painted instead of popping in at the edge; on the cheap tier it shrinks,
-    // because the graphs it buys are — by definition — ones the reader cannot see, and at
-    // node zoom each of them is a full interior being drawn for nobody.
-    const margin = isLite() ? 60 : 200;
-    const out: Frame[] = [];
-    for (const p of placed) {
-      const screenSize = p.size * transform.scale;
-      const sx = transform.x + p.x * transform.scale;
-      const sy = transform.y + p.y * transform.scale;
-      const half = screenSize / 2;
-      if (sx + half < -margin || sx - half > viewport.w + margin) continue;
-      if (sy + half < -margin || sy - half > viewport.h + margin) continue;
-      const detail = getDetail(p.entry.id);
-      const fit = fitOf(p.size, detail);
-      // Before the detail arrives, the cached shape's own span stands in — it is measured
-      // over the same layout of the same nodes (mapData.ts), so the prefetch gate below
-      // and the reveals above are reading one number, not two that could disagree at the
-      // moment detail lands.
-      const emojiPx = emojiPxFor(screenSize, fit.span || p.entry.span);
-      out.push({
-        ...p,
-        detail,
-        screenSize,
-        groupAlpha: detail ? ramp(emojiPx, GROUPS_FROM_PX, GROUPS_TO_PX) : 0,
-        nodeAlpha: detail ? ramp(emojiPx, NODES_FROM_PX, NODES_TO_PX) : 0,
-        ...fit,
-        emojiPx,
-        dimmed: !matches(p.entry),
-      });
-    }
-    return out;
+    return visibleFrames(placed, transform, viewport, matches, isLite());
   }, [placed, transform, viewport, matches, detailTick]);
 
   // Read by the hit test, which runs from a pointer event rather than from a render and
@@ -388,84 +350,19 @@ export default function MapView({
   const framesRef = useRef<Frame[]>(frames);
   useEffect(() => { framesRef.current = frames; });
 
-  // Graph names are thinned against each other the way a map thins its place names:
-  // the biggest region on screen claims its patch first, and a name that would print on
-  // top of one already placed is dropped rather than overlapped. Zooming in spreads the
-  // blobs apart and the dropped names come back on their own.
-  const titles = useMemo(() => {
-    const out = new Map<string, TitlePlacement>();
-    const taken: Box[] = [];
-    for (const f of [...frames].sort((a, b) => b.screenSize - a.screenSize)) {
-      if (f.dimmed) continue;
-      const t = titleFor(f, transform, viewport, insetLeft);
-      if (!t) continue;
-      const w = labelWidth(t.text, t.fontSize) / 2;
-      const box = { x0: t.x - w, y0: t.y - t.fontSize * 0.7, x1: t.x + w, y1: t.y + t.fontSize * 0.7 };
-      if (taken.some((b) => overlaps(b, box))) continue;
-      taken.push(box);
-      out.set(f.entry.id, t);
-    }
-    return out;
-  }, [frames, transform, viewport, insetLeft]);
+  const titles = useMemo(
+    () => placeTitles(frames, transform, viewport, insetLeft),
+    [frames, transform, viewport, insetLeft],
+  );
   // Mirrored for hitTest, which is stable and reads everything through refs.
   const titlesRef = useRef(titles);
   useEffect(() => { titlesRef.current = titles; });
 
-  // What part of the world is worth drawing, in world coordinates — and, crucially,
-  // SNAPPED, so it holds still while the camera moves inside it.
-  //
-  // Culling whole graphs (see `frames`) stops being enough the moment the reader is
-  // inside one. At reading zoom a 300-node graph puts every one of its nodes, labels and
-  // edges in the document while about one in twenty is on screen; the rest are painted,
-  // composited and reconciled for nobody. But a cull rectangle read straight off the
-  // camera changes on every frame of a pan, which would undo the memos that make panning
-  // cheap in the first place.
-  //
-  // So it is quantised to a grid of quarter-screens and padded by one cell. The rectangle
-  // is then the same object-by-value for a quarter screen of travel — the memos hit, and
-  // when it does change, the padding means what comes into view was already drawn. The
-  // cost of the padding is that roughly twice the viewport is kept live in each axis;
-  // that is still an order of magnitude less than everything.
-  const cullRect = useMemo(() => {
-    const s = transform.scale;
-    if (!(s > 0) || viewport.w === 0) return null;
-    const cell = Math.max(1, viewport.w / s / 4);
-    const lo = (v: number) => Math.floor(v / cell) * cell - cell;
-    const hi = (v: number) => Math.ceil(v / cell) * cell + cell;
-    return {
-      x0: lo(-transform.x / s),
-      y0: lo(-transform.y / s),
-      x1: hi((viewport.w - transform.x) / s),
-      y1: hi((viewport.h - transform.y) / s),
-    };
-  }, [transform, viewport]);
-
-  // The same boxes again, moved into the pan-free space the group labels are laid out in
-  // and snapped to a coarse grid.
-  //
-  // A group name must not print on top of its graph's name, which is why MapLabels seeds
-  // its collision list with this. But it is a SEED — it decides ties, not content — and
-  // feeding it an exact pixel position would undo the memo it is passed to: at overview
-  // altitude a graph name is pan-free (it floats above its blob), but once the reader is
-  // inside a graph the name pins itself to the viewport, so its pan-free position slides
-  // by exactly as much as the drag. Rounding to a grid coarser than the jitter means the
-  // seed holds still through a drag, and the region names below it are laid out once
-  // instead of once a frame. The cost of the rounding is nothing: a label that was going
-  // to clear the title by 8px may now clear it by 12.
-  const titleSeeds = useMemo(() => {
-    const SNAP = 16;
-    const snap = (v: number) => Math.round(v / SNAP) * SNAP;
-    const out = new Map<string, Box>();
-    for (const [id, t] of titles) {
-      const w = labelWidth(t.text, t.fontSize) / 2;
-      const h = t.fontSize * 0.7;
-      out.set(id, {
-        x0: snap(t.x - transform.x - w), y0: snap(t.y - transform.y - h),
-        x1: snap(t.x - transform.x + w), y1: snap(t.y - transform.y + h),
-      });
-    }
-    return out;
-  }, [titles, transform.x, transform.y]);
+  const cullRect = useMemo(() => cullRectFor(transform, viewport), [transform, viewport]);
+  const titleSeeds = useMemo(
+    () => titleSeedsFor(titles, transform.x, transform.y),
+    [titles, transform.x, transform.y],
+  );
 
   // Fetch the interior of anything the reader has flown close enough to see inside of.
   // Gated on being on screen (frames is already culled), past the prefetch threshold,
@@ -477,79 +374,10 @@ export default function MapView({
     }
   }, [frames]);
 
-  // Whatever the reader is currently pointing at, resolved to the DEEPEST thing that is
-  // actually drawn there: a node if nodes are showing and one is under the cursor, else
-  // a group if groups are showing, else the graph. Each level is only considered once the
-  // camera has actually revealed it, so a click at overview altitude still selects the
-  // whole graph even though the node geometry exists in memory.
   const hitTest = useCallback((clientX: number, clientY: number): MapSelection | null => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return null;
-    // A graph's name stands for the graph. At overview altitude it floats above its
-    // blob, out over open ground, so without this a click on the name fell through to
-    // the ground and zoomed out instead of in. Tested first because it is drawn on top.
-    // The box is the one the names are laid out with, padded a little for a finger.
-    const sx = clientX - rect.left;
-    const sy = clientY - rect.top;
-    for (const [entryId, tp] of titlesRef.current) {
-      if (tp.opacity < 0.5) continue;
-      const w = labelWidth(tp.text, tp.fontSize) / 2 + 4;
-      const h = tp.fontSize * 0.7 + 4;
-      if (Math.abs(sx - tp.x) <= w && Math.abs(sy - tp.y) <= h) return { entryId, nodeId: null };
-    }
-
-    const t = transformRef.current;
-    const worldX = (clientX - rect.left - t.x) / t.scale;
-    const worldY = (clientY - rect.top - t.y) / t.scale;
-
-    // Against the shape, not the square around it. A blob's bounding box is a great deal
-    // larger than the blob — most of the clear ground between two graphs falls inside
-    // one — so testing the box put an invisible halo around every graph that both picked
-    // it up from empty ground and swallowed the click-outside that ascends the hierarchy.
-    // Nearest centre still breaks a tie, for the overlap two big neighbours can have.
-    let hit: Frame | null = null;
-    let best = Infinity;
-    for (const f of framesRef.current) {
-      if (f.dimmed) continue;
-      if (!pointInBlob(f, worldX, worldY)) continue;
-      const d = Math.hypot(f.x - worldX, f.y - worldY);
-      if (d < best) { best = d; hit = f; }
-    }
-    if (!hit) return null;
-    const { detail, fit, dcx, dcy } = hit;
-    if (!detail || fit === 0) return { entryId: hit.entry.id, nodeId: null };
-
-    // Into the graph's own layout units, where the detail geometry lives.
-    const lx = (worldX - hit.x) / fit + dcx;
-    const ly = (worldY - hit.y) / fit + dcy;
-
-    if (hit.nodeAlpha > 0.001) {
-      // A generous radius: the disc is the target, but a near miss reads as a miss-click
-      // rather than as a deliberate pick of the region behind it.
-      const reach = detail.nodeRadius * 1.6;
-      let nodeHit: string | null = null;
-      let nodeBest = Infinity;
-      for (const n of detail.nodes) {
-        const d = Math.hypot(n.x - lx, n.y - ly);
-        if (d < reach && d < nodeBest) { nodeBest = d; nodeHit = n.id; }
-      }
-      if (nodeHit) return { entryId: hit.entry.id, nodeId: nodeHit };
-    }
-
-    if (hit.groupAlpha > 0.001) {
-      // Smallest containing group wins — a nested region is the more specific answer.
-      let groupHit: string | null = null;
-      let groupBest = Infinity;
-      for (const g of detail.groups) {
-        if (g.size >= groupBest) continue;
-        if (!pointInPath(g.path, lx, ly)) continue;
-        groupBest = g.size;
-        groupHit = g.id;
-      }
-      if (groupHit) return { entryId: hit.entry.id, nodeId: groupHit };
-    }
-
-    return { entryId: hit.entry.id, nodeId: null };
+    return placeAt(clientX - rect.left, clientY - rect.top, transformRef.current, framesRef.current, titlesRef.current);
   }, [transformRef]);
 
   /** The middle of the map the reader can actually SEE — past the panel, above the sheet.
@@ -714,82 +542,11 @@ export default function MapView({
   }, [frameEntity]);
 
   const handleMapClick = useCallback((clientX: number, clientY: number) => {
-    const hit = hitTest(clientX, clientY);
-
-    if (selection === null) {
-      if (hit) {
-        focusEntity(hit.entryId, hit.nodeId);
-      }
-      return;
-    }
-
-    // An entity is currently selected
-    const curDetail = getDetail(selection.entryId);
-    const memberOf = curDetail?.graph ? buildMemberOf(curDetail.graph) : null;
-
-    if (selection.nodeId !== null) {
-      const isSelectedNode = Boolean(curDetail?.nodes.some((n) => n.id === selection.nodeId));
-      const isSelectedGroup = Boolean(curDetail?.groups.some((g) => g.id === selection.nodeId));
-
-      const hitDetail = hit ? getDetail(hit.entryId) : null;
-      const clickedNode = Boolean(hit && hit.nodeId && hitDetail?.nodes.some((n) => n.id === hit.nodeId));
-
-      // Direct click on another node
-      if (clickedNode && hit) {
-        focusEntity(hit.entryId, hit.nodeId);
-        return;
-      }
-
-      // Direct click on the same selected entity
-      if (hit && hit.entryId === selection.entryId && hit.nodeId === selection.nodeId) {
-        focusEntity(selection.entryId, selection.nodeId);
-        return;
-      }
-
-      // User clicked outside the entity: select its container
-      if (isSelectedNode) {
-        const parentGroupId = curDetail?.graph.nodes[selection.nodeId]?.group ?? memberOf?.get(selection.nodeId);
-        if (parentGroupId) {
-          focusEntity(selection.entryId, parentGroupId);
-        } else {
-          focusEntity(selection.entryId, null);
-        }
-        return;
-      }
-
-      if (isSelectedGroup) {
-        const parentGroupId = memberOf?.get(selection.nodeId);
-        if (parentGroupId) {
-          focusEntity(selection.entryId, parentGroupId);
-        } else {
-          focusEntity(selection.entryId, null);
-        }
-        return;
-      }
-    }
-
-    // A graph was selected (selection.nodeId === null)
-    if (hit && hit.entryId === selection.entryId) {
-      if (hit.nodeId !== null) {
-        // Clicked a node or group inside this graph
-        focusEntity(hit.entryId, hit.nodeId);
-        return;
-      }
-      // Clicked graph background: refit graph
-      focusEntity(hit.entryId, null);
-      return;
-    }
-
-    if (hit && hit.entryId !== selection.entryId) {
-      // Clicked another graph
-      focusEntity(hit.entryId, hit.nodeId);
-      return;
-    }
-
-    // User clicked outside the graph onto empty canvas:
-    // "if the selected entity is a graph, and the user clicks outside, just zoom out a little."
-    // Ends any running tour too: with the card gone there is no transport left to control
-    // it by (the divider is what carries it now, and it only shows with a selection).
+    const target = clickTarget(selection, hitTest(clientX, clientY));
+    if (target) { focusEntity(target.entryId, target.nodeId); return; }
+    if (!selection) return;
+    // Off the graph and onto open ground: let go of it and step back a little. Ends any
+    // running tour too: with the card gone there is nothing left to control it by.
     setSelection(null);
     stopTourRef.current();
     zoomOut();
@@ -962,14 +719,7 @@ export default function MapView({
 
   const selectedEntry = selection ? entries.find((e) => e.id === selection.entryId) ?? null : null;
 
-  // Power-of-two grid stepping: the world pitch doubles or halves so the drawn pitch
-  // stays near GRID_TARGET_PX at any zoom.
-  const gridPx = useMemo(() => {
-    const ideal = GRID_TARGET_PX / (GRID_BASE * transform.scale);
-    const k = Math.pow(2, Math.round(Math.log2(ideal > 0 ? ideal : 1)));
-    const px = GRID_BASE * k * transform.scale;
-    return Number.isFinite(px) && px > 1 ? px : GRID_TARGET_PX;
-  }, [transform.scale]);
+  const gridPx = useMemo(() => gridPitch(transform.scale), [transform.scale]);
   // Where the reader is along the column's order: the selected change, counted in the
   // loaded tour's order, or the default tour's when none is loaded. The column reads in
   // that same order (tourReadingOrder), so the count matches what the reader sees.
