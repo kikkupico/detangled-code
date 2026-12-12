@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { request } from 'node:http';
+import { connect } from 'node:net';
 import { serve, withKey } from '../src/serve.js';
 import { prApi } from '../src/api.js';
 import { parsePrRef, validRepo } from '../src/github.js';
@@ -12,7 +13,7 @@ import { SHOWCASE } from '../src/showcase.js';
 function get(url: string, path: string, host?: string, headers: Record<string, string> = {}, method = 'GET', body?: string): Promise<{ status: number; type: string; body: string; cookie?: string; location?: string }> {
   const u = new URL(url);
   return new Promise((done, fail) => {
-    const req = request({ host: u.hostname, port: u.port, path, method, headers: { ...(host ? { Host: host } : {}), ...headers } }, (res) => {
+    const req = request({ host: u.hostname.replace(/^\[|\]$/g, ''), port: u.port, path, method, headers: { ...(host ? { Host: host } : {}), ...headers } }, (res) => {
       let body = '';
       res.on('data', (c) => (body += c));
       res.on('end', () => done({
@@ -156,4 +157,64 @@ test('withKey: the key goes in the query, before any fragment', () => {
   assert.equal(withKey('http://h:1/prs', 'k'), 'http://h:1/prs?key=k');
   assert.equal(withKey('http://h:1/map#saved/a', 'k'), 'http://h:1/map?key=k#saved/a');
   assert.equal(withKey('http://h:1/map?view=text#saved/a', 'k'), 'http://h:1/map?view=text&key=k#saved/a');
+});
+
+test('serve: no request stops the server', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'detangled-viewer-'));
+  const index = join(root, 'index.html');
+  writeFileSync(index, '<!doctype html><html><head></head></html>');
+  const source = () => { throw new Error('library unreadable'); };
+  const local = await serve(source, { port: 4820, root });
+  const net = await serve([], { port: 4821, host: '0.0.0.0', root });
+  const auth = { 'X-Detangled-Token': local.token };
+  try {
+    // A key as long as the real one in characters but not in bytes, from a browser that
+    // has not paired.
+    assert.equal((await get(net.url, '/map?key=' + '%C3%A9'.repeat(net.pairKey!.length))).status, 401);
+
+    // A client that hangs up halfway through its body.
+    await new Promise<void>((done) => {
+      const s = connect(4820, '127.0.0.1');
+      s.on('error', () => {});
+      s.on('close', () => setTimeout(done, 50));
+      s.write(`POST /api/x HTTP/1.1\r\nHost: 127.0.0.1:4820\r\nX-Detangled-Token: ${local.token}\r\nContent-Type: application/json\r\nContent-Length: 500\r\n\r\n{"a":`);
+      setTimeout(() => s.destroy(), 50);
+    });
+
+    const graphs = await get(local.url, '/api/local/graphs', undefined, auth);
+    assert.equal(graphs.status, 500);
+    assert.equal(JSON.parse(graphs.body).error, 'library unreadable');
+
+    // The viewer being rebuilt: no page for a moment, then the new one.
+    rmSync(index);
+    assert.equal((await get(local.url, '/map')).status, 500);
+    writeFileSync(index, '<!doctype html><title>back</title>');
+    assert.match((await get(local.url, '/map')).body, /back/);
+  } finally {
+    local.close();
+    net.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('serve: the printed address is the one it listens on', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'detangled-viewer-'));
+  writeFileSync(join(root, 'index.html'), '<!doctype html><title>v</title>');
+  try {
+    for (const host of ['127.0.0.1', 'localhost', '::1']) {
+      let server;
+      try { server = await serve([], { port: 4822, host, root }); } catch (e) {
+        // A machine without IPv6 (some CI runners) cannot listen on ::1 at all.
+        if (host === '::1') { t.diagnostic(`skipped ::1: ${e}`); continue; }
+        throw e;
+      }
+      const u = new URL(server.url);
+      const page = await get(server.url, '/map', u.host);
+      assert.equal(page.status, 200, host);
+      assert.equal(server.pairKey, null, host);
+      server.close();
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

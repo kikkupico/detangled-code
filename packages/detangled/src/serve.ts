@@ -90,18 +90,33 @@ export function withKey(target: string, key: string | null): string {
   return `${path}${path.includes('?') ? '&' : '?'}key=${key}${frag}`;
 }
 
-const sameSecret = (a: string, b: string) =>
-  a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+// Compared as bytes: two strings of one length can differ in bytes, and timingSafeEqual
+// throws on that. `a` comes from the network.
+const sameSecret = (a: string, b: string) => {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+
+/** An address as a URL writes it: IPv6 in brackets. */
+const inUrl = (address: string) => (address.includes(':') ? `[${address}]` : address);
+
+/** The address this machine's own browser uses: what the server is bound to, and 127.0.0.1
+ *  when that is every interface. `localhost` may be bound as ::1, so `actual`, the address
+ *  the system chose, decides. */
+function ownAddress(bind: string, actual: string): string {
+  if (bind === '0.0.0.0' || bind === '::') return '127.0.0.1';
+  return inUrl(LOOPBACK.has(bind) ? actual : bind);
+}
 
 /** Addresses this machine answers on, for the links printed when serving to the network. */
 function localAddresses(bound: string): string[] {
-  if (bound !== '0.0.0.0' && bound !== '::') return [bound];
+  if (bound !== '0.0.0.0' && bound !== '::') return [inUrl(bound)];
   const out: string[] = [];
   for (const list of Object.values(networkInterfaces())) {
     for (const a of list ?? []) {
       if (a.internal) continue;
       if (a.family === 'IPv4') out.push(a.address);
-      else if (bound === '::' && !a.address.startsWith('fe80')) out.push(`[${a.address}]`);
+      else if (bound === '::' && !a.address.startsWith('fe80')) out.push(inUrl(a.address));
     }
   }
   return out;
@@ -136,7 +151,18 @@ export function serve(graphs: GraphSource, opts: ServeOptions = {}): Promise<Ser
     return !!m && sameSecret(m[1], pairKey);
   };
 
+  // Nothing a request does may stop the server: a viewer being rebuilt has no index.html
+  // for a moment, and a file can go between the check and the read.
+  const failed = (res: ServerResponse, e: unknown) => {
+    if (res.headersSent || res.destroyed) { res.destroy(); return; }
+    res.writeHead(500, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' })
+      .end(JSON.stringify({ error: e instanceof Error ? e.message : String(e) }));
+  };
   const handle = (req: IncomingMessage, res: ServerResponse) => {
+    try { route(req, res); } catch (e) { failed(res, e); }
+  };
+
+  const route = (req: IncomingMessage, res: ServerResponse) => {
     const host = req.headers.host ?? '';
     if (host === alias) { res.writeHead(308, { Location: `http://${canonical}${req.url ?? '/'}` }).end(); return; }
     if (!allowedHosts.has(host)) { res.writeHead(403).end('forbidden host'); return; }
@@ -164,14 +190,20 @@ export function serve(graphs: GraphSource, opts: ServeOptions = {}): Promise<Ser
     try { url = new URL(req.url ?? '/', 'http://x'); path = decodeURIComponent(url.pathname); }
     catch { res.writeHead(400).end(); return; }
     const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
-    if (path.startsWith('/api/')) { void handleApi(req, res, path, url.searchParams, headers); return; }
+    if (path.startsWith('/api/')) {
+      // A client that hangs up halfway through its body rejects the read of it.
+      handleApi(req, res, path, url.searchParams, headers).catch((e) => failed(res, e));
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
-    const sendPage = () => res.writeHead(200, { ...headers, 'Content-Type': TYPES['.html'] }).end(req.method === 'HEAD' ? undefined : page());
+    // The body is read before the headers are written, so a failed read can still answer 500.
+    const send = (type: string, content: Buffer | string) =>
+      res.writeHead(200, { ...headers, 'Content-Type': type }).end(req.method === 'HEAD' ? undefined : content);
+    const sendPage = () => send(TYPES['.html'], page());
     if (path === '/index.html') { sendPage(); return; }
     const file = normalize(join(root, path));
     if ((file === root || file.startsWith(root + sep)) && existsSync(file) && statSync(file).isFile()) {
-      res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' })
-        .end(req.method === 'HEAD' ? undefined : readFileSync(file));
+      send(TYPES[extname(file)] ?? 'application/octet-stream', readFileSync(file));
       return;
     }
     // A missing file is a 404, not the app: a stale or missing asset served as HTML
@@ -205,7 +237,8 @@ export function serve(graphs: GraphSource, opts: ServeOptions = {}): Promise<Ser
     }
 
     if (path === '/api/local/graphs' && req.method === 'GET') {
-      res.writeHead(200, { ...headers, 'Content-Type': TYPES['.json'] }).end(body());
+      const list = body();
+      res.writeHead(200, { ...headers, 'Content-Type': TYPES['.json'] }).end(list);
       return;
     }
     try {
@@ -227,8 +260,7 @@ export function serve(graphs: GraphSource, opts: ServeOptions = {}): Promise<Ser
     });
     server.listen(port, bind, () => {
       const p = (server.address() as { port: number }).port;
-      const self = bind === '0.0.0.0' || bind === '::' || LOOPBACK.has(bind) ? '127.0.0.1' : bind;
-      canonical = `${self}:${p}`;
+      canonical = `${ownAddress(bind, (server.address() as { address: string }).address)}:${p}`;
       alias = `localhost:${p}`;
       const remote = pairKey ? localAddresses(bind).map((a) => `${a}:${p}`) : [];
       const names = pairKey ? [hostname(), `${hostname().replace(/\.local$/, '')}.local`].map((h) => `${h}:${p}`) : [];
