@@ -11,8 +11,9 @@ Read the order in the terminal, as one self-contained HTML page, or in the graph
 map of your pull requests that you can search, read and zoom from a whole PR down to a
 single hunk.
 
-**[Try the demo](https://detangled.dev/map)**: ten merged pull requests from hono, jotai,
-tRPC, h3, TanStack Query, Vitest, Drizzle, Zod, Flask and Click, analysed ahead of time.
+**[Try the demo](https://detangled.dev/map)**: ten merged pull requests from Drizzle,
+tRPC, hono, Vitest, TanStack Query, React Router, Django, Click, Transformers and Zod,
+analysed ahead of time.
 
 ```
 $ detangled bf6e60a~1..bf6e60a     # in a clone of pmndrs/zustand; output trimmed

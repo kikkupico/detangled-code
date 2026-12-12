@@ -79,9 +79,9 @@ of opening it, and `DETANGLED_VIEWER` points at a viewer build somewhere else.
 `detangled app` needs no repository. It opens the viewer's map with the showcase on it, one
 place per pull request, and more can be added from the map itself:
 
-- **Showcase**: merged PRs from open-source libraries (hono, jotai, tRPC, h3, TanStack
-  Query, Vitest, Drizzle, Zod, Flask, Click) that read well as graphs. Their ranges are pinned in
-  `src/showcase.ts`, so they open without a GitHub login.
+- **Showcase**: merged PRs from open-source libraries (Drizzle, tRPC, hono,
+  Vitest, TanStack Query, React Router, Django, Click, Transformers, Zod). Their ranges are
+  pinned in `src/showcase.ts`, so they open without a GitHub login.
 - **Yours** and **waiting for your review**: listed in the map's drawer, through
   `gh search prs` with your `gh` login.
 - **Any PR**: paste its URL, or `owner/name#123`, into the map's search box.
@@ -105,15 +105,16 @@ detangled app --host 0.0.0.0
 listens on every interface and prints a link per network address, each carrying a pairing
 key. Opening one sets a cookie and drops the key from the address bar; a browser that
 hasn't opened one gets nothing, not even the page. Anyone holding a link can use your `gh`
-login through the server, so send them only to your own devices. Each browser keeps its
-own map. `--host` also works with `--open`.
+login through the server, so send them only to your own devices. Every
+paired browser shows the same library, this machine's. `--host` also works with `--open`.
 
 ## How it works
 
 1. `git diff -U0 -M` gives minimal hunks; full before/after files come from `git show`
    (or disk for `-w`).
 2. Each file is parsed, with no type checking: TypeScript and JavaScript
-   (`.ts .tsx .js .jsx .mts .cts`) with the TypeScript compiler API, Python (`.py .pyi`)
+   (`.ts .tsx .js .jsx`
+   and their `.m`/`.c` forms) with the TypeScript compiler API, Python (`.py .pyi`)
    with tree-sitter. Every changed line maps to the innermost declaration containing it.
    Members of a class are separate nodes only when the class exists on both sides; a new
    or deleted class is one node. `describe`/`it`/`test` blocks count as declarations.

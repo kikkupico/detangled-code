@@ -4,11 +4,11 @@ The graph viewer `detangled` serves: a static React app with one view, the **map
 (`/map`, `/map#g/<graph>[/<node>]`). Every graph is a place on it, with search, tours and
 a reading panel. The graphs come from the CLI through `/api/local/graphs`, or from pull
 requests: paste a PR URL into the search box, or pick one of your own from the drawer, and
-the server fetches and analyses it (`POST /api/prs/graph`); the graph is then saved on the
-device like any other.
+the server fetches and analyses it (`POST /api/prs/graph`); the graph is then saved in
+the CLI's library like any other.
 
-Graphs live in this origin's `localStorage`, which is why `detangled` always serves on
-127.0.0.1:4477. Every `/api/` call carries the token the server writes into the page
+The browser keeps no graphs: the whole library is read from the CLI on every load and held
+in memory (`src/storage.ts`). Every `/api/` call carries the token the server writes into the page
 (`<meta name="detangled-token">`, read by `src/api.ts`); under `npm run dev` there is no
 token and so no API.
 
