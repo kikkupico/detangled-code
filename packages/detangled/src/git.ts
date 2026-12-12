@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { languageOf } from './languages/index.js';
+import { extname, join } from 'node:path';
 
 function git(cwd: string, args: string[]): string {
   return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
@@ -20,10 +19,12 @@ export class Repo {
 
   /** rev -> path -> blob id, for every file of a revision (a submodule has no blob: null). */
   private trees = new Map<string, Map<string, string | null>>();
-  /** rev -> the files read ahead can bring in, in tree order, and where each one is in it. */
-  private readable = new Map<string, { paths: string[]; at: Map<string, number> }>();
+  /** `rev:.ext` -> the files of that kind, in tree order, and where each one is in it. */
+  private kinds = new Map<string, { paths: string[]; at: Map<string, number> }>();
   private blobs = new Map<string, Buffer | null>();
   private readAhead = 1;
+  /** The most one read may bring in, in bytes. */
+  maxBatch = 512 * 1024 * 1024;
 
   static open(cwd: string): Repo {
     // Checked first: a missing directory and a missing git both fail to start with ENOENT.
@@ -92,7 +93,7 @@ export class Repo {
   }
 
   /**
-   * Reads a blob, and with it the code files that follow it in the tree. Starting git is
+   * Reads a blob, and with it the files of its kind that follow it in the tree. Starting git is
    * what a read costs, and resolving names through a package that re-exports everything
    * asks for its files one after another, in about this order; so each read that finds
    * nothing ready brings in twice as many as the last. A small change stays a few reads.
@@ -100,10 +101,11 @@ export class Repo {
   private load(rev: string, path: string, id: string): void {
     const want = new Set([id]);
     if (this.readAhead > 1) {
-      let r = this.readable.get(rev);
+      const kind = `${rev}:${extname(path)}`;
+      let r = this.kinds.get(kind);
       if (!r) {
-        const paths = [...this.tree(rev)].filter(([p, b]) => b && languageOf(p)).map(([p]) => p);
-        this.readable.set(rev, r = { paths, at: new Map(paths.map((p, i) => [p, i])) });
+        const paths = [...this.tree(rev)].filter(([p, b]) => b && extname(p) === extname(path)).map(([p]) => p);
+        this.kinds.set(kind, r = { paths, at: new Map(paths.map((p, i) => [p, i])) });
       }
       for (let i = r.at.get(path) ?? r.paths.length; i < r.paths.length && want.size < this.readAhead; i++) {
         const next = this.blobId(rev, r.paths[i])!;
@@ -111,9 +113,22 @@ export class Repo {
       }
     }
     if (this.readAhead < MAX_READ_AHEAD && !this.partial()) this.readAhead *= 2;
-    const out = execFileSync('git', ['cat-file', '--batch'], {
-      cwd: this.root, input: [...want].join('\n') + '\n', maxBuffer: 1024 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'],
-    });
+    // What was read ahead may be too much to hold at once (a folder of huge generated
+    // files); the file asked for is then read alone, and only its own failure counts.
+    if (!this.batch([...want]) && want.size > 1) this.batch([id]);
+    if (!this.blobs.has(id)) this.blobs.set(id, null);
+  }
+
+  /** Reads blobs into `blobs`; false when git could not be read to the end. */
+  private batch(ids: string[]): boolean {
+    let out: Buffer;
+    try {
+      out = execFileSync('git', ['cat-file', '--batch'], {
+        cwd: this.root, input: ids.join('\n') + '\n', maxBuffer: this.maxBatch, stdio: ['pipe', 'pipe', 'pipe'],
+      });
+    } catch {
+      return false;
+    }
     // Each answer is `<id> blob <size>`, the content and a newline; or `<id> missing`.
     for (let at = 0; at < out.length;) {
       const eol = out.indexOf(10, at);
@@ -123,7 +138,7 @@ export class Repo {
       this.blobs.set(got, out.subarray(at, at + Number(size)));
       at += Number(size) + 1;
     }
-    if (!this.blobs.has(id)) this.blobs.set(id, null);
+    return true;
   }
 
   private isPartial?: boolean;
@@ -209,9 +224,11 @@ export interface FileDiff {
   hunks: Hunk[];
 }
 
-// Every option a user's git config could change the output with is given here. The parser
-// needs hunks with no context, and lines that are the file's own.
-const DIFF_ARGS = ['diff', '-U0', '--inter-hunk-context=0', '-M', '--no-color', '--no-ext-diff', '--no-textconv',
+// Every option a user's git config could change the output with is given here, so a range
+// reads the same for everyone: where hunks fall decides which declaration owns a line, and
+// the order of files breaks ties. The parser needs hunks with no context, and lines that
+// are the file's own.
+const DIFF_ARGS = ['diff', '-U0', '--inter-hunk-context=0', '--diff-algorithm=myers', '--indent-heuristic', '-O/dev/null', '-M', '--no-color', '--no-ext-diff', '--no-textconv',
   '--submodule=short', '--src-prefix=a/', '--dst-prefix=b/'];
 
 export function diff(repo: Repo, range: Range): FileDiff[] {

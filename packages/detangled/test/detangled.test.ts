@@ -5,7 +5,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseDiff, unquotePath } from '../src/git.js';
+import { analyzeRange } from '../src/analyze.js';
+import { parseDiff, Repo, resolveRange, unquotePath } from '../src/git.js';
+import { renderJson } from '../src/render.js';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '../src/cli.js');
 
@@ -463,22 +465,33 @@ test('resolves through a package that re-exports many files, and reads each as i
     'use.ts': "import { m37, m39 } from './src';\nexport const sum = m37 + m39;\n",
   }, 'use two');
   const { order } = run(r.dir, 'HEAD~1');
+  // Too much to read at once: the same answer, a file at a time.
+  const git = Repo.open(r.dir);
+  git.maxBatch = 1200;
+  const range = resolveRange(git, 'HEAD~1', false);
+  assert.deepEqual(JSON.parse(renderJson(analyzeRange(git, range), range)).order, order);
   assert.deepEqual(order.find((o) => o.symbol === 'sum')!.dependsOn.flatMap((d) => d.via).sort(), ['m37', 'm39']);
   assert.deepEqual(order.map((o) => o.symbol).sort(), ['(module)', 'm37', 'm39', 'sum']);
 });
 
 test("the user's git config does not change the analysis", () => {
   const lines = (edit: Record<number, number>) => Array.from({ length: 30 }, (_, i) => `export const v${i + 1} = ${edit[i + 1] ?? i + 1};\n`).join('');
-  const r = repo({ 'h.ts': lines({}), '.gitattributes': '*.ts diff=upper\n' });
-  r.commit({ 'h.ts': lines({ 3: 33, 6: 66, 20: 200 }) }, 'edit three');
+  const r = repo({ 'h.ts': lines({}), 'z.ts': 'export const z = 1;\n', '.gitattributes': '*.ts diff=upper\n', 'order': 'z.ts\n' });
+  // Moved functions: the diff algorithms disagree about which of them stayed.
+  const fn = (n: string) => `export function ${n}() {\n  if (x) {\n    go();\n  }\n}\n\n`;
+  r.commit({ 'f.ts': fn('a') + fn('b') + fn('c') + fn('d') }, 'functions');
+  r.commit({ 'h.ts': lines({ 3: 33, 6: 66, 20: 200 }), 'z.ts': 'export const z = 2;\n', 'f.ts': fn('c') + fn('new1') + fn('a') + fn('b') + fn('d') }, 'edit');
   const before = run(r.dir, 'HEAD~1');
-  assert.deepEqual(before.order.map((o) => o.symbol), ['v3', 'v6', 'v20']);
+  assert.deepEqual(before.order.filter((o) => o.file === 'h.ts').map((o) => o.symbol), ['v3', 'v6', 'v20']);
   const config = (k: string, v: string) => execFileSync('git', ['config', k, v], { cwd: r.dir });
   config('diff.interHunkContext', '5');
   config('diff.context', '8');
   config('diff.mnemonicPrefix', 'true');
   config('diff.noprefix', 'true');
   config('color.ui', 'always');
+  config('diff.algorithm', 'patience');
+  config('diff.indentHeuristic', 'false');
+  config('diff.orderFile', join(r.dir, 'order'));
   config('diff.upper.textconv', 'tr a-z A-Z <');
   assert.deepEqual(run(r.dir, 'HEAD~1'), before);
   assert.match(execFileSync('node', [CLI, 'HEAD~1', '-p', '--no-color'], { cwd: r.dir, encoding: 'utf8' }), /^\+export const v3 = 33;$/m);
