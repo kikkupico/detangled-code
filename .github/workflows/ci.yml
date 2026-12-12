@@ -30,7 +30,7 @@ jobs:
 
   viewer:
     name: Viewer and website
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.59 has no browsers for 26.04, which is what latest is now
     defaults:
       run:
         working-directory: app
