@@ -1,6 +1,6 @@
 // What names a pull request. Read by the CLI and by the viewer's search box, so the two
-// cannot disagree about a URL: app/src/MapView.tsx imports this file, which is why it
-// imports nothing itself.
+// cannot disagree about a URL: app/src/searchSections.ts imports this file, which is
+// why it imports nothing itself.
 
 export interface PrRef { repo: string; number: number }
 
