@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseDiff } from '../src/git.js';
+import { parseDiff, unquotePath } from '../src/git.js';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '../src/cli.js');
 
@@ -379,4 +379,46 @@ test('patch shows unchanged lines around each change, up to the next change', ()
   assert.deepEqual(section(out, 'gone.ts'), ['@@ -1,1 +0,0 @@ gone.ts', '-export const old = 1;']);
   // --context 0 shows only the changed lines.
   assert.deepEqual(section(patch('-U', '0'), 'variable p'), ['@@ -12,1 +12,1 @@ m.ts', '-export const p = 0;', '+export const p = 1;']);
+});
+
+test('paths git quotes, and paths only the "diff --git" line names, come through as they are', () => {
+  const r = repo({ 'a.txt': 'x\n' });
+  r.commit({
+    'we"ird.ts': 'export const one = 1;\n',
+    'tab\there.ts': "import { one } from './we\"ird';\nexport const two = one;\n",
+    'empty"q.txt': '',
+    'x b/y.txt': '',
+  }, 'odd names');
+  const { order, stats } = run(r.dir, 'HEAD~1');
+  assert.equal(stats.files, 4);
+  assert.deepEqual([...new Set(order.map((o) => o.file))].sort(), ['empty"q.txt', 'tab\there.ts', 'we"ird.ts', 'x b/y.txt']);
+  assert.ok(order.find((o) => o.symbol === 'two')!.dependsOn.some((d) => d.via.includes('one')), 'resolves through a quoted path');
+
+  // A change of mode alone has no ---/+++ lines either.
+  execFileSync('git', ['update-index', '--chmod=+x', 'we"ird.ts', 'x b/y.txt'], { cwd: r.dir });
+  execFileSync('git', ['commit', '-q', '-m', 'mode'], { cwd: r.dir });
+  const yaml = execFileSync('node', [CLI, 'HEAD~1', '-f', 'yaml'], { cwd: r.dir, encoding: 'utf8' });
+  assert.match(yaml, /path: "we\\"ird\.ts", status: modified/);
+  assert.match(yaml, /path: "x b\/y\.txt", status: modified/);
+
+  assert.equal(unquotePath('"caf\\303\\251 \\\\ \\"x\\""'), 'café \\ "x"');
+  const [renamed] = parseDiff('diff --git "a/o\\tld.ts" b/new.ts\nsimilarity index 100%\nrename from "o\\tld.ts"\nrename to new.ts\n');
+  assert.deepEqual([renamed.oldPath, renamed.newPath, renamed.status], ['o\tld.ts', 'new.ts', 'renamed']);
+});
+
+test("the user's git config does not change the analysis", () => {
+  const lines = (edit: Record<number, number>) => Array.from({ length: 30 }, (_, i) => `export const v${i + 1} = ${edit[i + 1] ?? i + 1};\n`).join('');
+  const r = repo({ 'h.ts': lines({}), '.gitattributes': '*.ts diff=upper\n' });
+  r.commit({ 'h.ts': lines({ 3: 33, 6: 66, 20: 200 }) }, 'edit three');
+  const before = run(r.dir, 'HEAD~1');
+  assert.deepEqual(before.order.map((o) => o.symbol), ['v3', 'v6', 'v20']);
+  const config = (k: string, v: string) => execFileSync('git', ['config', k, v], { cwd: r.dir });
+  config('diff.interHunkContext', '5');
+  config('diff.context', '8');
+  config('diff.mnemonicPrefix', 'true');
+  config('diff.noprefix', 'true');
+  config('color.ui', 'always');
+  config('diff.upper.textconv', 'tr a-z A-Z <');
+  assert.deepEqual(run(r.dir, 'HEAD~1'), before);
+  assert.match(execFileSync('node', [CLI, 'HEAD~1', '-p', '--no-color'], { cwd: r.dir, encoding: 'utf8' }), /^\+export const v3 = 33;$/m);
 });

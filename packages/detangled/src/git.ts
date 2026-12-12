@@ -48,10 +48,11 @@ export class Repo {
 
   /** All tracked paths at a revision; for the working tree, tracked plus untracked-but-not-ignored. */
   listFiles(rev: string | null): string[] {
+    // -z: paths as they are, never quoted.
     const out = rev === null
-      ? this.run(['ls-files', '-co', '--exclude-standard'])
-      : this.run(['ls-tree', '-r', '--name-only', rev]);
-    return out.split('\n').filter(Boolean);
+      ? this.run(['ls-files', '-z', '-co', '--exclude-standard'])
+      : this.run(['ls-tree', '-z', '-r', '--name-only', rev]);
+    return out.split('\0').filter(Boolean);
   }
 }
 
@@ -116,10 +117,46 @@ export interface FileDiff {
   hunks: Hunk[];
 }
 
+// Every option a user's git config could change the output with is given here. The parser
+// needs hunks with no context, and lines that are the file's own.
+const DIFF_ARGS = ['diff', '-U0', '--inter-hunk-context=0', '-M', '--no-color', '--no-ext-diff', '--no-textconv',
+  '--submodule=short', '--src-prefix=a/', '--dst-prefix=b/'];
+
 export function diff(repo: Repo, range: Range): FileDiff[] {
-  const args = ['diff', '-U0', '-M', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', range.base];
+  const args = [...DIFF_ARGS, range.base];
   if (range.head) args.push(range.head);
   return parseDiff(repo.run(args));
+}
+
+const ESCAPES: Record<string, number> = { a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13, '"': 34, '\\': 92 };
+
+/** A path as git prints it: one with a quote, a backslash or a control character is
+ *  C-quoted, its bytes escaped, whatever core.quotePath says. */
+export function unquotePath(p: string): string {
+  if (p.length < 2 || !p.startsWith('"') || !p.endsWith('"')) return p;
+  const parts: Buffer[] = [];
+  for (const m of p.slice(1, -1).matchAll(/\\([0-7]{3}|.)|[^\\]+/g)) {
+    const e = m[1];
+    parts.push(e === undefined ? Buffer.from(m[0]) : Buffer.from(e.length === 3 ? [parseInt(e, 8)] : [ESCAPES[e] ?? e.charCodeAt(0)]));
+  }
+  return Buffer.concat(parts).toString('utf8');
+}
+
+/**
+ * The two paths of a `diff --git` line. It is the only place a binary file, an empty one or
+ * a change of mode alone is named. Unquoted paths may hold spaces, and even " b/", so the
+ * line is ambiguous in general; but a file that was not renamed has the same path on both
+ * sides, which puts the split in the middle. (A rename also has `rename from` and
+ * `rename to` lines, which replace these.)
+ */
+function headerPaths(rest: string): [string | null, string | null] {
+  const name = (side: string) => unquotePath(side).replace(/^[ab]\//, '');
+  const mid = (rest.length - 1) / 2;
+  if (Number.isInteger(mid) && rest[mid] === ' ' && name(rest.slice(0, mid)) === name(rest.slice(mid + 1))) {
+    return [name(rest.slice(0, mid)), name(rest.slice(mid + 1))];
+  }
+  const m = /^("(?:[^"\\]|\\.)*"|a\/.*) ("(?:[^"\\]|\\.)*"|b\/.*)$/.exec(rest);
+  return m ? [name(m[1]), name(m[2])] : [null, null];
 }
 
 const HUNK_RE = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/;
@@ -135,7 +172,7 @@ export function parseDiff(text: string): FileDiff[] {
   const done: Pending[] = [];
 
   const strip = (p: string, prefix: string): string | null => {
-    p = p.replace(/\t$/, '');
+    p = unquotePath(p.replace(/\t$/, ''));
     if (p === '/dev/null') return null;
     return p.startsWith(prefix) ? p.slice(prefix.length) : p;
   };
@@ -154,16 +191,16 @@ export function parseDiff(text: string): FileDiff[] {
     }
     if (line.startsWith('diff --git ')) {
       hunk = null;
-      const m = /^diff --git a\/(.*) b\/(.*)$/.exec(line);
-      cur = { oldPath: m?.[1] ?? null, newPath: m?.[2] ?? null, binary: false, hunks: [] };
+      const [oldPath, newPath] = headerPaths(line.slice('diff --git '.length));
+      cur = { oldPath, newPath, binary: false, hunks: [] };
       done.push(cur);
       continue;
     }
     if (!cur) continue;
     if (line.startsWith('new file mode')) cur.added = true;
     else if (line.startsWith('deleted file mode')) cur.deleted = true;
-    else if (line.startsWith('rename from ')) { cur.oldPath = line.slice(12); cur.renamed = true; }
-    else if (line.startsWith('rename to ')) { cur.newPath = line.slice(10); cur.renamed = true; }
+    else if (line.startsWith('rename from ')) { cur.oldPath = unquotePath(line.slice(12)); cur.renamed = true; }
+    else if (line.startsWith('rename to ')) { cur.newPath = unquotePath(line.slice(10)); cur.renamed = true; }
     else if (line.startsWith('Binary files ')) cur.binary = true;
     else if (line.startsWith('--- ')) cur.oldPath = strip(line.slice(4), 'a/');
     else if (line.startsWith('+++ ')) cur.newPath = strip(line.slice(4), 'b/');
