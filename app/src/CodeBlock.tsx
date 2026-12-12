@@ -57,6 +57,19 @@ function useHighlighted<T>(key: string | null, cached: () => T | null, load: () 
   return value;
 }
 
+/** A line's leading spaces and tabs, counted apart: CSS sizes a tab (see CodeBlock.css),
+ *  and a wrapped line continues a little to the right of this indentation, so it reads as
+ *  part of the same line. */
+function indentOf(text: string): CSSProperties {
+  let sp = 0, tabs = 0;
+  for (const c of text) {
+    if (c === " ") sp++;
+    else if (c === "\t") tabs++;
+    else break;
+  }
+  return { "--sp": sp, "--tabs": tabs } as CSSProperties;
+}
+
 function DiffBlock({ code, grammar }: { code: string; grammar: string | null }) {
   const highlighted = useHighlighted(
     grammar && `${grammar}\0${code}`,
@@ -69,7 +82,7 @@ function DiffBlock({ code, grammar }: { code: string; grammar: string | null }) 
     <pre className="code-block code-block--diff">
       <code>
         {lines.map((l, i) => (
-          <span key={i} className={`diff-line diff-line--${l.kind}`}>
+          <span key={i} className={`diff-line diff-line--${l.kind}`} style={indentOf(l.text)}>
             {l.kind === "hunk" || l.kind === "note"
               ? l.text
               : <><span className="diff-sign" aria-hidden="true">{l.sign || " "}</span>{renderTokens(l.tokens, l.text)}</>}

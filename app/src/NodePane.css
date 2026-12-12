@@ -275,7 +275,11 @@
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
-  overflow-x: auto;
+  /* Long lines wrap rather than scroll sideways: a reader follows the page down, and a
+     sideways scroll inside it is easy to miss. A run with no break in it (a long string or
+     URL) breaks anywhere. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .node-content pre code {

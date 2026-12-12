@@ -1,19 +1,26 @@
-/* Diff lines span the block's full scroll width so their backgrounds read as rows. The
-   pre's own padding is moved onto the lines, so a coloured row runs edge to edge. */
+/* Diff lines run the block's full width so their backgrounds read as rows. The pre's own
+   padding is moved onto the lines, so a coloured row runs edge to edge. */
 .node-content pre.code-block--diff {
   padding: var(--space-3) 0;
 }
 
 .node-content pre.code-block--diff code {
-  display: inline-block;
-  min-width: 100%;
+  display: block;
 }
 
-/* Block rows inside an inline-block <code>: the code box is as wide as the longest line
-   (or the block, if wider), and every row fills it. */
+/* A tab is 4 columns, and 2 on a phone, where every column counts. */
+.node-content pre { --tab: 4; tab-size: var(--tab); }
+@media (max-width: 600px) { .node-content pre { --tab: 2; } }
+
+/* A line that wraps hangs: its first row starts at the sign column, and the rows after it
+   start two columns in from the line's own indentation (--sp spaces and --tabs tabs, set
+   per line), past the sign, so they read as the same line. Never more than 40% of the
+   row, so a deeply indented line still has room. */
 .diff-line {
+  --hang: min(calc((1.4 + var(--sp, 0) + var(--tabs, 0) * var(--tab) + 2) * 1ch), 40%);
   display: block;
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-5) 0 calc(var(--space-5) + var(--hang));
+  text-indent: calc(-1 * var(--hang));
 }
 
 .diff-sign {
