@@ -204,6 +204,8 @@ export const latticeAlgorithm: LayoutAlgorithm<SquareLatticeOpts> = {
       minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
       return { ...n, x: p.x, y: p.y };
     });
+    // Nothing to place has no extent either, and infinities would come out as NaN.
+    if (rotatedNodes.length === 0) minX = maxX = minY = maxY = 0;
     const midX = (minX + maxX) / 2;
     const midY = (minY + maxY) / 2;
     const width = Math.max(360, maxX - minX + margin * 2);

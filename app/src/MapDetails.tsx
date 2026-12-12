@@ -738,6 +738,7 @@ export default function MapDetails({
         </div>
 
         {!graph && <p className="map-details-pending">Loading…</p>}
+        {graph && order.length === 0 && <p className="map-details-pending">There are no changes here to read.</p>}
 
         {graph && order.map((id) => {
           const n = graph.nodes[id];

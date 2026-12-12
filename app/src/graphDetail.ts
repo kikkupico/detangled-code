@@ -1285,7 +1285,9 @@ function computeDetail(yaml: string, source: MapEntry["source"]): GraphDetail {
   // an empty bbox would divide by zero in the caller's fit.
   const bounds = whole?.path
     ? whole.bounds
-    : {
+    : nodes.length === 0
+      ? { x0: -discRadius, y0: -discRadius, x1: discRadius, y1: discRadius } // nothing in it: a range with no changes
+      : {
         x0: Math.min(...nodes.map((n) => n.x)) - discRadius,
         y0: Math.min(...nodes.map((n) => n.y)) - discRadius,
         x1: Math.max(...nodes.map((n) => n.x)) + discRadius,

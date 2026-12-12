@@ -1461,6 +1461,8 @@ test.describe('Map: graphs that cannot be read', () => {
   }
 
   test('a damaged graph is named, and the rest are still on the map', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
     await serve(page, { json: { graphs: [
       { id: 'damaged', title: 'Damaged', yaml: 'nodes: [unclosed' },
       { id: 'empty', title: 'Nothing Changed', yaml: 'meta:\n  version: 2\n  title: Nothing Changed\n  start: []\nnodes:\n' },
@@ -1473,7 +1475,8 @@ test.describe('Map: graphs that cannot be read', () => {
     await page.locator('.map-menu-item', { hasText: 'Nothing Changed' }).click()
     await expect(page.locator('.map-details-title')).toHaveText('Nothing Changed')
     await expect(page.locator('.map-details-section')).toHaveCount(0)
-    await expect(page.locator('.map-details-pending')).toHaveCount(0)
+    await expect(page.getByText('There are no changes here to read.')).toBeVisible()
+    expect(errors).toEqual([])
   })
 
   test('a library that fails to load is not an empty one', async ({ page }) => {
