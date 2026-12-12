@@ -10,27 +10,32 @@ import { renderDot, renderJson, renderList, renderMermaid, renderPatch, style, t
 import { openBrowser, serve, withKey, type GraphSource, type LocalGraph } from './serve.js';
 import { listGraphs, removeGraphs, saveGraph } from './library.js';
 import { prApi } from './api.js';
-import { parsePrRef, prGraph, prGraphId, VERSION } from './github.js';
+import { fetchPr, parsePrRef, pinPr, prGraph, prGraphId, prRange, prTitle, VERSION, type PrRef } from './github.js';
 import { SHOWCASE } from './showcase.js';
 
 const HELP = `detangled: review a pull request in dependency order
 
-Usage: detangled [<base> | <base>..<head> | <base>...<head>] [options]
-       detangled --open [<range>...] [options]
+Usage: detangled [<base> | <base>..<head> | <base>...<head> | <pull request URL>] [options]
+       detangled --open [<range or URL>...] [options]
        detangled app [--port <n>] [--no-browser]
 
 \`detangled app\` opens the viewer's map with a showcase of open-source pull requests on
 it. Its drawer lists your own (through your \`gh\` login), and any PR's URL pasted into the
 search box opens that one. It needs no repository.
 
-With no range, compares HEAD with its merge-base on origin/main, main or master.
+With no range, compares HEAD with its merge-base on origin/main, main or master. A GitHub
+pull request's URL stands for its range, and needs no repository: it is fetched through
+your \`gh\` login.
 
 Options:
-  -w, --worktree        compare <base> (default HEAD) with the working tree
+  -w, --worktree        compare <base> (default HEAD) with the working tree, untracked files
+                        included
+      --no-untracked    with -w, leave untracked files out
   -f, --format <fmt>    list (default), patch, json, dot, mermaid, html, yaml
   -p, --patch           same as --format patch: print the hunks in reading order
   -U, --context <n>     unchanged lines shown around each change (default 3; 0 for none)
-  -o, --open            open the ranges in the graph viewer on 127.0.0.1; one map place per range
+  -o, --open            open the ranges in the graph viewer on 127.0.0.1; one map place per
+                        range. A range with no changes is left out
       --port <n>        port for --open and app (default 4477)
       --host <addr>     address for --open and app to listen on (default 127.0.0.1). Use
                         0.0.0.0 to reach it from other devices: it prints links carrying a
@@ -48,27 +53,51 @@ paths. Cycles are grouped; ties put types first, tests last, then file and line 
 yaml is a Detangled graph: folders and files as groups, dependencies as edges.
 `;
 
-/** What every output format is written from. */
-interface Output { analysis: Analysis; range: Range; repo: Repo; style: Style }
+/** A range analysed, with what naming it takes: what every output format is written from. */
+interface Source {
+  range: Range;
+  analysis: Analysis;
+  title: string;
+  repo: Repo;
+  /** Set when the range is a pull request's. */
+  pr?: PrRef;
+}
 
 /** The output formats, by the name -f takes. A new one is an entry here and a line in HELP. */
-const FORMATS: Record<string, (o: Output) => string> = {
-  list: (o) => renderList(o.analysis, o.range, o.style),
-  patch: (o) => renderPatch(o.analysis, o.range, o.style),
-  json: (o) => renderJson(o.analysis, o.range),
-  dot: (o) => renderDot(o.analysis),
-  mermaid: (o) => renderMermaid(o.analysis),
-  html: (o) => renderHtml(o.analysis, o.range),
-  yaml: (o) => renderDetangled(o.analysis, o.range, titleOf(o.repo, o.range)),
+const FORMATS: Record<string, (s: Source, style: Style) => string> = {
+  list: (s, style) => renderList(s.analysis, s.range, style),
+  patch: (s, style) => renderPatch(s.analysis, s.range, style),
+  json: (s) => renderJson(s.analysis, s.range),
+  dot: (s) => renderDot(s.analysis),
+  mermaid: (s) => renderMermaid(s.analysis),
+  html: (s) => renderHtml(s.analysis, s.range),
+  yaml: (s) => renderDetangled(s.analysis, s.range, s.title, s.pr),
 };
 
-function analyze(repo: Repo, spec: string | undefined, worktree: boolean, context: number | undefined): { range: Range; analysis: Analysis } {
-  const range = resolveRange(repo, spec, worktree);
-  if (range.head === null) {
-    const left = repo.untracked().length;
-    if (left) process.stderr.write(`detangled: ${left} untracked file${left === 1 ? ' is' : 's are'} left out; \`git add -N <file>\` includes one\n`);
+interface SourceOptions { dir: string; worktree: boolean; untracked: boolean; context: number | undefined }
+
+/** Analyses what a range argument names: a pull request by its URL, else a range of the
+ *  repository in `dir`. Only a URL is taken for a pull request, since `owner/name#1` is
+ *  also a name a branch can have. */
+async function analyze(spec: string | undefined, o: SourceOptions): Promise<Source> {
+  const options = { context: o.context };
+  const pr = spec && /^https?:/.test(spec) ? parsePrRef(spec) : null;
+  if (pr) {
+    if (o.worktree) throw new Error(`--worktree compares with the working tree, and ${pr.repo}#${pr.number} is a pull request`);
+    process.stderr.write(`detangled: fetching ${pr.repo}#${pr.number}\n`);
+    const pin = await pinPr(pr);
+    const repo = await fetchPr(pin);
+    const range = prRange(pin);
+    return { range, repo, analysis: analyzeRange(repo, range, options), title: prTitle(pin), pr: { repo: pin.repo, number: pin.number } };
   }
-  return { range, analysis: analyzeRange(repo, range, { context }) };
+  const repo = Repo.open(o.dir);
+  const range = resolveRange(repo, spec, o.worktree);
+  if (range.head === null && o.untracked) {
+    range.untracked = repo.untracked();
+    const n = range.untracked.length;
+    if (n) process.stderr.write(`detangled: including ${n} untracked file${n === 1 ? '' : 's'}; --no-untracked leaves ${n === 1 ? 'it' : 'them'} out\n`);
+  }
+  return { range, repo, analysis: analyzeRange(repo, range, options), title: titleOf(repo, range) };
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -77,6 +106,7 @@ async function main(argv: string[]): Promise<number> {
     allowPositionals: true,
     options: {
       worktree: { type: 'boolean', short: 'w' },
+      'no-untracked': { type: 'boolean' },
       format: { type: 'string', short: 'f' },
       patch: { type: 'boolean', short: 'p' },
       open: { type: 'boolean', short: 'o' },
@@ -133,26 +163,28 @@ async function main(argv: string[]): Promise<number> {
     return launch(all, (url) => (graphs.length ? `${url}/map#g/${encodeURIComponent(first)}` : `${url}/map`));
   }
 
-  // A range is read from a repository; a pull request is opened in the viewer. Only a URL
-  // is taken for one: `owner/name#1` is also a name a branch can have.
-  const pr = positionals.filter((p) => /^https?:/.test(p)).map(parsePrRef).find(Boolean);
-  if (pr) throw new Error(`${pr.repo}#${pr.number} is a pull request: run \`detangled app\` and paste it into the search box`);
-
-  const repo = Repo.open(values.C ?? process.cwd());
+  const options: SourceOptions = { dir: values.C ?? process.cwd(), worktree: !!values.worktree, untracked: !values['no-untracked'], context };
 
   if (values.open) {
-    const specs: (string | undefined)[] = positionals.length ? positionals : [undefined];
-    const graphs: LocalGraph[] = specs.map((spec) => {
-      const { range, analysis } = analyze(repo, spec, !!values.worktree, context);
-      const title = titleOf(repo, range);
-      const id = 'detangled-' + createHash('sha1').update(`${repo.root}\0${range.base}\0${range.head ?? 'worktree'}`).digest('hex').slice(0, 12);
+    const graphs: LocalGraph[] = [];
+    for (const spec of positionals.length ? positionals : [undefined]) {
+      const source = await analyze(spec, options);
+      const { range, analysis, title, repo, pr } = source;
+      if (!analysis.stats.nodes) {
+        process.stderr.write(`detangled: ${range.label}: no changes, so there is nothing to open\n`);
+        continue;
+      }
+      const id = pr ? prGraphId(pr)
+        : 'detangled-' + createHash('sha1').update(`${repo.root}\0${range.base}\0${range.head ?? 'worktree'}`).digest('hex').slice(0, 12);
       process.stderr.write(`detangled: ${range.label}: ${analysis.stats.nodes} changes, ${analysis.stats.edges} dependencies\n`);
-      return { id, title, yaml: renderDetangled(analysis, range, title) };
-    });
+      graphs.push({ id, title, yaml: FORMATS.yaml(source, style(false)) });
+    }
+    // Nothing to show: what the library holds from earlier runs stays as it is.
+    if (!graphs.length) return 0;
     // These ranges are what this run is about: earlier runs' ranges leave the library,
     // and the pull requests opened before stay.
     const ids = new Set(graphs.map((g) => g.id));
-    removeGraphs((id) => id.startsWith('detangled-') && !ids.has(id));
+    if (graphs.some((g) => g.id.startsWith('detangled-'))) removeGraphs((id) => id.startsWith('detangled-') && !ids.has(id));
     for (const g of graphs) saveGraph(g);
     return launch(() => listGraphs(), (url) => (graphs.length === 1 ? `${url}/map#g/${encodeURIComponent(graphs[0].id)}` : `${url}/map`));
   }
@@ -160,10 +192,10 @@ async function main(argv: string[]): Promise<number> {
   if (positionals.length > 1) throw new Error('expected at most one range argument (several are allowed with --open)');
   const format = values.patch ? 'patch' : (values.format ?? 'list');
   if (!Object.hasOwn(FORMATS, format)) throw new Error(`unknown format: ${format} (use ${Object.keys(FORMATS).join(', ')})`);
-  const { range, analysis } = analyze(repo, positionals[0], !!values.worktree, context);
+  const source = await analyze(positionals[0], options);
 
   const color = values['no-color'] ? false : values.color ? true : !!process.stdout.isTTY && !process.env.NO_COLOR;
-  process.stdout.write(FORMATS[format]({ analysis, range, repo, style: style(color) }));
+  process.stdout.write(FORMATS[format](source, style(color)));
   return 0;
 }
 

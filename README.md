@@ -39,6 +39,7 @@ npm install -g detangled
 ```sh
 detangled                    # this branch against its merge-base with main
 detangled main..feature      # any range; -w for uncommitted changes
+detangled <pull request URL> # a GitHub PR, with no clone needed
 detangled -p | less -R       # the diff itself, sliced per declaration, in reading order
 detangled -f html > pr.html  # one self-contained page: graph, stats, reading order
 detangled --open             # explore it in the graph viewer

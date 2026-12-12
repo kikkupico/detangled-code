@@ -4,8 +4,7 @@
 //   GET  /api/prs/status          is gh installed and logged in, and as whom
 //   GET  /api/prs?list=<list>     the user's own: mine, review
 //   POST /api/prs/graph           { repo, number } → { id, title, yaml }
-import { GhError, ghStatus, listPrs, prGraph, PR_LISTS, resolvePr, validNumber, validRepo, type PrList } from './github.js';
-import { SHOWCASE } from './showcase.js';
+import { GhError, ghStatus, listPrs, pinPr, prGraph, PR_LISTS, validNumber, validRepo, type PrList } from './github.js';
 import type { ApiHandler, ApiReply } from './serve.js';
 import { saveGraph } from './library.js';
 
@@ -25,9 +24,7 @@ export function prApi(opts: { cache?: string; library?: string } = {}): ApiHandl
       if (method === 'POST' && path === '/api/prs/graph') {
         const { repo, number } = (body ?? {}) as { repo?: unknown; number?: unknown };
         if (!validRepo(repo) || !validNumber(number)) return fail(400, 'expected { repo: "owner/name", number }');
-        // A showcase PR is already pinned: no gh call, so it opens without a login.
-        const pin = SHOWCASE.find((p) => p.repo === repo && p.number === number) ?? await resolvePr({ repo, number });
-        const graph = await prGraph(pin, opts.cache);
+        const graph = await prGraph(await pinPr({ repo, number }), opts.cache);
         // Into the library, so it is still on the map next time (see library.ts).
         saveGraph(graph, opts.library);
         return { status: 200, body: graph };

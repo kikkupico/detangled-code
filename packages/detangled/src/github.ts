@@ -10,9 +10,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Repo } from './git.js';
+import { Repo, type Range } from './git.js';
 import { analyzeRange } from './analyze.js';
 import { renderDetangled } from './detangled.js';
+import { SHOWCASE } from './showcase.js';
 import type { LocalGraph } from './serve.js';
 
 export interface PrRef { repo: string; number: number }
@@ -131,6 +132,17 @@ export async function resolvePr(ref: PrRef): Promise<PrPin> {
   return { ...ref, title: view.title, url: view.url, base, head };
 }
 
+/** A pull request's range, from the showcase when it is one of those: they are already
+ *  pinned, so they open without `gh`. */
+export async function pinPr(ref: PrRef): Promise<PrPin> {
+  const same = (p: PrRef) => p.number === ref.number && p.repo.toLowerCase() === ref.repo.toLowerCase();
+  return SHOWCASE.find(same) ?? await resolvePr(ref);
+}
+
+export const prTitle = (pin: PrPin): string => `${pin.title} (${pin.repo}#${pin.number})`;
+
+export const prRange = (pin: PrPin): Range => ({ base: pin.base, head: pin.head, label: `${pin.repo}#${pin.number}` });
+
 export function cacheDir(): string {
   return process.env.DETANGLED_CACHE ?? join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'detangled');
 }
@@ -155,29 +167,43 @@ function serially<T>(key: string, job: () => Promise<T>): Promise<T> {
   return next;
 }
 
-/** The pinned range as a Detangled graph, from the disk cache when this analyzer version
- *  has already read it. */
-export function prGraph(pin: PrPin, root = cacheDir()): Promise<LocalGraph> {
+function checkPin(pin: PrPin): void {
   if (!validRepo(pin.repo) || !validNumber(pin.number)) throw new Error('bad pull request');
   sha(pin.base, 'base'); sha(pin.head, 'head');
+}
+
+async function fetchInto(pin: PrPin, root: string): Promise<Repo> {
+  const dir = join(root, 'repos', pin.repo);
+  if (!existsSync(join(dir, '.git'))) {
+    mkdirSync(dir, { recursive: true });
+    await run('git', ['init', '-q'], { cwd: dir });
+  }
+  const have = async (rev: string) => run('git', ['cat-file', '-e', `${rev}^{commit}`], { cwd: dir }).then(() => true, () => false);
+  if (!(await have(pin.base)) || !(await have(pin.head))) {
+    await run('git', ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential',
+      'fetch', '-q', '--depth=1', '--no-tags', `https://github.com/${pin.repo}.git`, pin.base, pin.head], { cwd: dir });
+  }
+  return Repo.open(dir);
+}
+
+/** A repository in the cache holding the pull request's two commits. */
+export async function fetchPr(pin: PrPin, root = cacheDir()): Promise<Repo> {
+  checkPin(pin);
+  return serially(pin.repo, () => fetchInto(pin, root));
+}
+
+/** The pinned range as a Detangled graph, from the disk cache when this analyzer version
+ *  has already read it. */
+export async function prGraph(pin: PrPin, root = cacheDir()): Promise<LocalGraph> {
+  checkPin(pin);
   const id = prGraphId(pin);
-  const title = `${pin.title} (${pin.repo}#${pin.number})`;
+  const title = prTitle(pin);
   const cached = join(root, 'graphs', pin.repo, `${pin.number}-${pin.base.slice(0, 12)}-${pin.head.slice(0, 12)}-${VERSION}.yaml`);
-  if (existsSync(cached)) return Promise.resolve({ id, title, yaml: readFileSync(cached, 'utf8') });
+  if (existsSync(cached)) return { id, title, yaml: readFileSync(cached, 'utf8') };
 
   return serially(pin.repo, async () => {
-    const dir = join(root, 'repos', pin.repo);
-    if (!existsSync(join(dir, '.git'))) {
-      mkdirSync(dir, { recursive: true });
-      await run('git', ['init', '-q'], { cwd: dir });
-    }
-    const have = async (rev: string) => run('git', ['cat-file', '-e', `${rev}^{commit}`], { cwd: dir }).then(() => true, () => false);
-    if (!(await have(pin.base)) || !(await have(pin.head))) {
-      await run('git', ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential',
-        'fetch', '-q', '--depth=1', '--no-tags', `https://github.com/${pin.repo}.git`, pin.base, pin.head], { cwd: dir });
-    }
-    const repo = Repo.open(dir);
-    const range = { base: pin.base, head: pin.head, label: `${pin.repo}#${pin.number}` };
+    const repo = await fetchInto(pin, root);
+    const range = prRange(pin);
     const yaml = renderDetangled(analyzeRange(repo, range), range, title, { repo: pin.repo, number: pin.number });
     mkdirSync(dirname(cached), { recursive: true });
     writeFileSync(cached + '.tmp', yaml);

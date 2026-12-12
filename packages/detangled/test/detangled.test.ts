@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, renameSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeRange } from '../src/analyze.js';
-import { parseDiff, Repo, resolveRange, unquotePath } from '../src/git.js';
+import { diff, parseDiff, Repo, resolveRange, unquotePath } from '../src/git.js';
+import { listGraphs, saveGraph } from '../src/library.js';
 import { renderJson } from '../src/render.js';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '../src/cli.js');
@@ -426,7 +427,6 @@ test('says what is wrong in plain words', () => {
   r.commit({ 'b.ts': 'export const b = 1;\n' }, 'other');
   assert.match(fails(r.dir, 'main...other'), /^detangled: no common commit between main and other/);
   assert.match(fails(r.dir, '-w', 'main..other'), /the range can't also end at other/);
-  assert.match(fails(r.dir, 'https://github.com/honojs/hono/pull/5693'), /honojs\/hono#5693 is a pull request: run `detangled app`/);
 
   assert.match(execFileSync('node', [CLI, '--version'], { encoding: 'utf8' }), /^\d+\.\d+\.\d+\n$/);
 });
@@ -438,16 +438,92 @@ test('a range with no changes says so, and is still a valid graph', () => {
   assert.match(out('-f', 'yaml'), /^nodes: \{\}$/m);
 });
 
-test('worktree mode says how many untracked files it leaves out', () => {
+test('worktree mode includes untracked files, and leaves the index alone', () => {
+  const r = repo({
+    'a.ts': 'export const a = 1;\n', '.gitignore': 'ignored.ts\n',
+    'moved.ts': Array.from({ length: 20 }, (_, i) => `export const m${i} = ${i};\n`).join(''),
+  });
+  const g = (...a: string[]) => execFileSync('git', a, { cwd: r.dir, encoding: 'utf8' });
+  writeFileSync(join(r.dir, 'a.ts'), 'export const a = 2;\n');
+  mkdirSync(join(r.dir, 'a dir'));
+  writeFileSync(join(r.dir, 'a dir/néw.ts'), "import { a } from '../a';\nexport const z = a;"); // no newline at the end
+  writeFileSync(join(r.dir, 'data.bin'), Buffer.from([0, 1, 2, 0]));
+  writeFileSync(join(r.dir, 'empty.ts'), '');
+  writeFileSync(join(r.dir, 'ignored.ts'), 'export const no = 1;\n');
+  renameSync(join(r.dir, 'moved.ts'), join(r.dir, 'to.ts'));
+  mkdirSync(join(r.dir, 'inner'));
+  execFileSync('git', ['init', '-q'], { cwd: join(r.dir, 'inner') });
+  writeFileSync(join(r.dir, 'inner/x.ts'), 'export const x = 1;\n');
+  const before = [g('status', '--porcelain'), g('count-objects'), g('ls-files', '-s')];
+
+  const res = spawnSync('node', [CLI, '-w', '-f', 'json'], { cwd: r.dir, encoding: 'utf8' });
+  assert.match(res.stderr, /including 4 untracked files; --no-untracked leaves them out/);
+  const { order } = JSON.parse(res.stdout) as { order: Item[] };
+  const z = order.find((o) => o.symbol === 'z')!;
+  assert.equal(z.file, 'a dir/néw.ts');
+  assert.deepEqual(z.dependsOn.map((d) => d.via), [['a']]);
+  const git = Repo.open(r.dir);
+  const files = diff(git, { ...resolveRange(git, undefined, true), untracked: git.untracked() });
+  assert.deepEqual(files.map((f) => [f.path, f.status, f.binary]).sort(), [
+    ['a dir/néw.ts', 'added', false], ['a.ts', 'modified', false], ['data.bin', 'added', true],
+    ['empty.ts', 'added', false], ['to.ts', 'renamed', false],
+  ]);
+  assert.deepEqual([g('status', '--porcelain'), g('count-objects'), g('ls-files', '-s')], before);
+
+  const without = spawnSync('node', [CLI, '-w', '--no-untracked'], { cwd: r.dir, encoding: 'utf8' });
+  assert.equal(without.stderr, '');
+  assert.match(without.stdout, /21 changes in 2 files/);
+});
+
+test('worktree mode with untracked files still sees an edit made in the second of the last add', async () => {
   const r = repo({ 'a.ts': 'export const a = 1;\n' });
   writeFileSync(join(r.dir, 'new.ts'), 'export const z = 1;\n');
-  const { stdout, stderr } = spawnSync('node', [CLI, '-w'], { cwd: r.dir, encoding: 'utf8' });
-  assert.match(stderr, /1 untracked file is left out; `git add -N <file>` includes one/);
-  assert.match(stdout, /No changes in this range/);
-  execFileSync('git', ['add', '-N', 'new.ts'], { cwd: r.dir });
-  const added = spawnSync('node', [CLI, '-w'], { cwd: r.dir, encoding: 'utf8' });
-  assert.equal(added.stderr, '');
-  assert.match(added.stdout, /1 change in 1 file · 0 dependencies/);
+  // Added and edited within one second, to the same size, and read in a later one: git
+  // knows to look at the file again only from the time its index was written.
+  await new Promise((done) => setTimeout(done, 1020 - (Date.now() % 1000)));
+  writeFileSync(join(r.dir, 'a.ts'), 'export const a = 2;\n');
+  execFileSync('git', ['add', 'a.ts'], { cwd: r.dir });
+  writeFileSync(join(r.dir, 'a.ts'), 'export const a = 0;\n');
+  await new Promise((done) => setTimeout(done, 1100));
+  const git = Repo.open(r.dir);
+  const files = diff(git, { ...resolveRange(git, undefined, true), untracked: git.untracked() });
+  assert.deepEqual(files.find((f) => f.path === 'a.ts')?.hunks[0].lines, ['-export const a = 1;', '+export const a = 0;']);
+});
+
+test('a pull request URL stands for its range, in any format and outside a repository', () => {
+  const r = repo({ 'a.ts': 'export const a = 1;\n' });
+  const sha = (rev: string) => execFileSync('git', ['rev-parse', rev], { cwd: r.dir, encoding: 'utf8' }).trim();
+  r.commit({ 'a.ts': 'export const a = 2;\n', 'b.ts': "import { a } from './a';\nexport const b = a;\n" }, 'pr');
+  const tmp = mkdtempSync(join(tmpdir(), 'detangled-pr-'));
+  // The two commits are in the cache already, so nothing is fetched; `gh` is a stand-in.
+  mkdirSync(join(tmp, 'cache/repos/some'), { recursive: true });
+  execFileSync('git', ['clone', '-q', '--no-checkout', r.dir, join(tmp, 'cache/repos/some/thing')]);
+  mkdirSync(join(tmp, 'bin'));
+  const view = { title: 'Add b', url: 'https://github.com/some/thing/pull/7', state: 'OPEN', headRefOid: sha('HEAD'), baseRefOid: sha('HEAD~1'), mergeCommit: null };
+  writeFileSync(join(tmp, 'bin/gh'), `#!/bin/sh\ncase "$1" in pr) echo '${JSON.stringify(view)}';; api) echo ${sha('HEAD~1')};; esac\n`, { mode: 0o755 });
+  const env = { ...process.env, PATH: `${join(tmp, 'bin')}:${process.env.PATH}`, DETANGLED_CACHE: join(tmp, 'cache'), DETANGLED_LIBRARY: join(tmp, 'library') };
+  const go = (...a: string[]) => spawnSync('node', [CLI, ...a], { cwd: tmp, encoding: 'utf8', env });
+
+  const json = go('https://github.com/some/thing/pull/7/files', '-f', 'json');
+  assert.equal(json.status, 0, json.stderr);
+  assert.deepEqual((JSON.parse(json.stdout) as { order: Item[] }).order.map((o) => o.symbol), ['a', 'b', '(module)']);
+  const yaml = go('https://github.com/some/thing/pull/7', '-f', 'yaml').stdout;
+  assert.match(yaml, /Add b \(some\/thing#7\)/);
+  const both = go('-w', 'https://github.com/some/thing/pull/7');
+  assert.equal(both.status, 1);
+  assert.match(both.stderr, /some\/thing#7 is a pull request/);
+});
+
+test('--open leaves a range with no changes out, and the library alone when none has any', () => {
+  const r = repo({ 'a.ts': 'export const a = 1;\n' });
+  const library = join(mkdtempSync(join(tmpdir(), 'detangled-lib-')), 'library');
+  saveGraph({ id: 'detangled-earlier', title: 'Earlier', yaml: 'meta: {}' }, library);
+  const res = spawnSync('node', [CLI, '--open', 'HEAD..HEAD', '--no-browser', '--port', '4830'], {
+    cwd: r.dir, encoding: 'utf8', timeout: 20_000, env: { ...process.env, DETANGLED_LIBRARY: library },
+  });
+  assert.equal(res.status, 0, 'it ends instead of serving');
+  assert.match(res.stderr, /HEAD\.\.HEAD: no changes, so there is nothing to open/);
+  assert.deepEqual(listGraphs(library).map((g) => g.id), ['detangled-earlier']);
 });
 
 test('resolves through a package that re-exports many files, and reads each as it is', () => {

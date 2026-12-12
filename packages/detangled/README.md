@@ -44,7 +44,8 @@ npm link            # puts `detangled` on your PATH; or run node dist/src/cli.js
 detangled                       # HEAD vs its merge-base with origin/main, main or master
 detangled main..feature         # explicit range (A...B uses the merge-base)
 detangled HEAD~3                # HEAD~3..HEAD
-detangled -w                    # uncommitted changes vs HEAD
+detangled -w                    # uncommitted changes vs HEAD, untracked files included
+detangled https://github.com/honojs/hono/pull/5693   # a pull request, from anywhere
 detangled -p | less -R          # the diff itself, sliced per declaration, in reading order
 detangled -f json               # machine-readable order, dependencies and stats
 detangled -f dot | dot -Tsvg > pr.svg
@@ -52,7 +53,7 @@ detangled -f mermaid            # paste into a GitHub comment
 detangled -f html > pr.html     # one self-contained page: graph, stats, reading order with diffs
 detangled -C path/to/repo ...
 detangled --open                # explore it in the graph viewer
-detangled --open main..a main..b  # one place on the map per range
+detangled --open main..a main..b  # one place on the map per range (or pull request URL)
 detangled app                   # the viewer on its own: open GitHub pull requests in it
 detangled app --host 0.0.0.0    # ... reachable from your other devices, after pairing
 ```
@@ -69,7 +70,7 @@ nothing: every graph opened (ranges from `--open`, pull requests opened in the v
 saved in the CLI's library, `$XDG_DATA_HOME/detangled/library` (by default
 `~/.local/share/detangled/library`, or `DETANGLED_LIBRARY`), and the viewer reads the whole
 library on each load, so `detangled app` shows everything opened before. Each `--open` run
-replaces the ranges an earlier one saved; pull requests stay until you delete their files.
+replaces the ranges an earlier one saved, unless none of its own has any changes; pull requests stay until you delete their files.
 It uses port 4477, so its URL stays the same; if the port is taken it stops rather than
 moving to another. `--port` picks a different port, `--no-browser` prints the URL instead
 of opening it, and `DETANGLED_VIEWER` points at a viewer build somewhere else.
@@ -85,6 +86,9 @@ place per pull request, and more can be added from the map itself:
 - **Yours** and **waiting for your review**: listed in the map's drawer, through
   `gh search prs` with your `gh` login.
 - **Any PR**: paste its URL, or `owner/name#123`, into the map's search box.
+
+`detangled <URL>` reads the same pull requests in the terminal, in any format, and
+`detangled --open <URL>` opens one in the viewer.
 
 Opening a PR asks `gh` for its merge-base (for a merged PR, against the base as it was
 when it merged), fetches just those two commits into `~/.cache/detangled/repos/<owner>/<name>`
@@ -110,8 +114,9 @@ paired browser shows the same library, this machine's. `--host` also works with 
 
 ## How it works
 
-1. `git diff -U0 -M` gives minimal hunks; full before/after files come from `git show`
-   (or disk for `-w`).
+1. `git diff -U0 -M` gives minimal hunks; full before/after files come from `git cat-file`
+   (or disk for `-w`). With `-w`, files git neither tracks nor ignores count as added
+   (`--no-untracked` leaves them out); your index is not touched.
 2. Each file is parsed, with no type checking: TypeScript and JavaScript
    (`.ts .tsx .js .jsx`
    and their `.m`/`.c` forms) with the TypeScript compiler API, Python (`.py .pyi`)

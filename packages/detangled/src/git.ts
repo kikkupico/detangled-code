@@ -1,13 +1,16 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { accessSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, extname, join, resolve } from 'node:path';
 
-function git(cwd: string, args: string[]): string {
+function git(cwd: string, args: string[], opts: { env?: Record<string, string>; input?: string } = {}): string {
   return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
     cwd,
     encoding: 'utf8',
     maxBuffer: 512 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: [opts.input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
+    input: opts.input,
+    env: opts.env && { ...process.env, ...opts.env },
   });
 }
 
@@ -154,9 +157,50 @@ export class Repo {
     return this.run(['ls-files', '-z', '-co', '--exclude-standard']).split('\0').filter(Boolean);
   }
 
-  /** Files git neither tracks nor ignores: a diff against the working tree leaves them out. */
+  /** Files git neither tracks nor ignores, which its own diff leaves out. A repository
+   *  inside this one is listed as a directory, and is not a file of this one. */
   untracked(): string[] {
-    return this.run(['ls-files', '-z', '-o', '--exclude-standard']).split('\0').filter(Boolean);
+    return this.run(['ls-files', '-z', '-o', '--exclude-standard']).split('\0').filter((p) => {
+      if (!p || p.endsWith('/')) return false;
+      try {
+        const at = join(this.root, p);
+        if (!lstatSync(at).isSymbolicLink()) accessSync(at, constants.R_OK);
+        return true;
+      } catch {
+        return false; // gone since, or not ours to read: git would stop at it
+      }
+    });
+  }
+
+  /**
+   * Runs git as if `paths` had been added with `git add -N`, so a diff shows them whole,
+   * and an untracked file that a tracked one was moved to shows as the rename it is. The
+   * user's index and objects are left alone: both are written to a directory of their own.
+   */
+  runAdding(paths: string[], args: string[]): string {
+    const at = (name: string) => resolve(this.root, this.run(['rev-parse', '--git-path', name]).replace(/\n$/, ''));
+    const dir = mkdtempSync(join(tmpdir(), 'detangled-index-'));
+    try {
+      const real = at('index');
+      const index = join(dir, 'index');
+      if (existsSync(real)) {
+        copyFileSync(real, index);
+        // git takes a file changed since its index was written to need reading again. A copy
+        // is newer, and would hide an edit made in the same moment as the last `git add`.
+        const then = new Date(statSync(real).mtimeMs - 1000);
+        utimesSync(index, then, then);
+      }
+      const objects = join(dir, 'objects');
+      mkdirSync(objects);
+      const others = [at('objects'), process.env.GIT_ALTERNATE_OBJECT_DIRECTORIES].filter(Boolean).join(delimiter);
+      git(this.root, ['-c', 'core.splitIndex=false', 'add', '-N', '--pathspec-from-file=-', '--pathspec-file-nul'], {
+        input: paths.join('\0'),
+        env: { GIT_INDEX_FILE: index, GIT_OBJECT_DIRECTORY: objects, GIT_ALTERNATE_OBJECT_DIRECTORIES: others, GIT_LITERAL_PATHSPECS: '1' },
+      });
+      return git(this.root, args, { env: { GIT_INDEX_FILE: index } });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 }
 
@@ -165,6 +209,8 @@ export interface Range {
   /** null means the working tree */
   head: string | null;
   label: string;
+  /** Untracked files to count as added, for a range that ends at the working tree. */
+  untracked?: string[];
 }
 
 const DEFAULT_BRANCHES = ['origin/HEAD', 'origin/main', 'origin/master', 'main', 'master'];
@@ -234,7 +280,7 @@ const DIFF_ARGS = ['diff', '-U0', '--inter-hunk-context=0', '--diff-algorithm=my
 export function diff(repo: Repo, range: Range): FileDiff[] {
   const args = [...DIFF_ARGS, range.base];
   if (range.head) args.push(range.head);
-  return parseDiff(repo.run(args));
+  return parseDiff(range.untracked?.length ? repo.runAdding(range.untracked, args) : repo.run(args));
 }
 
 const ESCAPES: Record<string, number> = { a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13, '"': 34, '\\': 92 };
