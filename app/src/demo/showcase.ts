@@ -20,26 +20,15 @@ export interface ShowcasePr {
 
 export const SHOWCASE: readonly ShowcasePr[] = [
   {
-    "id": "pr-honojs-hono-5693",
-    "title": "feat(handler): add `hono/handler` and `composeHandlers()`",
-    "repo": "honojs/hono",
-    "number": 5693,
-    "url": "https://github.com/honojs/hono/pull/5693",
-    "graphTitle": "feat(handler): add `hono/handler` and `composeHandlers()` (honojs/hono#5693)",
-    "changes": 36,
-    "files": 13,
-    "dependencies": 52
-  },
-  {
-    "id": "pr-pmndrs-jotai-3351",
-    "title": "[v3] useAtomValueRaw & useAtomValueRawSync",
-    "repo": "pmndrs/jotai",
-    "number": 3351,
-    "url": "https://github.com/pmndrs/jotai/pull/3351",
-    "graphTitle": "[v3] useAtomValueRaw & useAtomValueRawSync (pmndrs/jotai#3351)",
-    "changes": 38,
+    "id": "pr-drizzle-team-drizzle-orm-6787",
+    "title": "Match migration rows by hash first when adding names to the migrations table",
+    "repo": "drizzle-team/drizzle-orm",
+    "number": 6787,
+    "url": "https://github.com/drizzle-team/drizzle-orm/pull/6787",
+    "graphTitle": "Match migration rows by hash first when adding names to the migrations table (drizzle-team/drizzle-orm#6787)",
+    "changes": 26,
     "files": 10,
-    "dependencies": 41
+    "dependencies": 25
   },
   {
     "id": "pr-trpc-trpc-8236",
@@ -53,26 +42,15 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "dependencies": 19
   },
   {
-    "id": "pr-unjs-h3-1608",
-    "title": "fix: keep middleware-staged headers out of handler-level caches",
-    "repo": "unjs/h3",
-    "number": 1608,
-    "url": "https://github.com/h3js/h3/pull/1608",
-    "graphTitle": "fix: keep middleware-staged headers out of handler-level caches (unjs/h3#1608)",
-    "changes": 23,
-    "files": 9,
-    "dependencies": 22
-  },
-  {
-    "id": "pr-tanstack-query-12770",
-    "title": "perf(query-core): simplify infinite fetch setup",
-    "repo": "TanStack/query",
-    "number": 12770,
-    "url": "https://github.com/TanStack/query/pull/12770",
-    "graphTitle": "perf(query-core): simplify infinite fetch setup (TanStack/query#12770)",
-    "changes": 16,
-    "files": 6,
-    "dependencies": 21
+    "id": "pr-honojs-hono-5693",
+    "title": "feat(handler): add `hono/handler` and `composeHandlers()`",
+    "repo": "honojs/hono",
+    "number": 5693,
+    "url": "https://github.com/honojs/hono/pull/5693",
+    "graphTitle": "feat(handler): add `hono/handler` and `composeHandlers()` (honojs/hono#5693)",
+    "changes": 36,
+    "files": 13,
+    "dependencies": 52
   },
   {
     "id": "pr-vitest-dev-vitest-12233",
@@ -86,47 +64,69 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "dependencies": 14
   },
   {
-    "id": "pr-drizzle-team-drizzle-orm-6787",
-    "title": "Match migration rows by hash first when adding names to the migrations table",
-    "repo": "drizzle-team/drizzle-orm",
-    "number": 6787,
-    "url": "https://github.com/drizzle-team/drizzle-orm/pull/6787",
-    "graphTitle": "Match migration rows by hash first when adding names to the migrations table (drizzle-team/drizzle-orm#6787)",
-    "changes": 26,
-    "files": 10,
-    "dependencies": 25
+    "id": "pr-tanstack-query-12657",
+    "title": "refactor(query-core): simplify optimistic fetch state",
+    "repo": "TanStack/query",
+    "number": 12657,
+    "url": "https://github.com/TanStack/query/pull/12657",
+    "graphTitle": "refactor(query-core): simplify optimistic fetch state (TanStack/query#12657)",
+    "changes": 11,
+    "files": 5,
+    "dependencies": 18
   },
   {
-    "id": "pr-colinhacks-zod-6772",
-    "title": "fix(v4): report an issue every union option shares once, beside the union",
-    "repo": "colinhacks/zod",
-    "number": 6772,
-    "url": "https://github.com/colinhacks/zod/pull/6772",
-    "graphTitle": "fix(v4): report an issue every union option shares once, beside the union (colinhacks/zod#6772)",
-    "changes": 10,
-    "files": 4,
-    "dependencies": 8
+    "id": "pr-remix-run-react-router-15787",
+    "title": "[v7] Improve path generation and navigation URL validation",
+    "repo": "remix-run/react-router",
+    "number": 15787,
+    "url": "https://github.com/remix-run/react-router/pull/15787",
+    "graphTitle": "[v7] Improve path generation and navigation URL validation (remix-run/react-router#15787)",
+    "changes": 25,
+    "files": 12,
+    "dependencies": 17
   },
   {
-    "id": "pr-pallets-flask-5818",
-    "title": "pass context through dispatch methods",
-    "repo": "pallets/flask",
-    "number": 5818,
-    "url": "https://github.com/pallets/flask/pull/5818",
-    "graphTitle": "pass context through dispatch methods (pallets/flask#5818)",
-    "changes": 31,
-    "files": 6,
-    "dependencies": 125
+    "id": "pr-django-django-22172",
+    "title": "Fixed #37426 -- Added a pull request limit for new contributors.",
+    "repo": "django/django",
+    "number": 22172,
+    "url": "https://github.com/django/django/pull/22172",
+    "graphTitle": "Fixed #37426 -- Added a pull request limit for new contributors. (django/django#22172)",
+    "changes": 48,
+    "files": 8,
+    "dependencies": 68
   },
   {
-    "id": "pr-pallets-click-3877",
-    "title": "Add `Parameter.spec` and deprecate `human_readable_name`",
+    "id": "pr-pallets-click-3924",
+    "title": "Parser rewrite 2",
     "repo": "pallets/click",
-    "number": 3877,
-    "url": "https://github.com/pallets/click/pull/3877",
-    "graphTitle": "Add `Parameter.spec` and deprecate `human_readable_name` (pallets/click#3877)",
-    "changes": 23,
-    "files": 7,
-    "dependencies": 54
+    "number": 3924,
+    "url": "https://github.com/pallets/click/pull/3924",
+    "graphTitle": "Parser rewrite 2 (pallets/click#3924)",
+    "changes": 98,
+    "files": 24,
+    "dependencies": 390
+  },
+  {
+    "id": "pr-huggingface-transformers-51678",
+    "title": "Add qwen4",
+    "repo": "huggingface/transformers",
+    "number": 51678,
+    "url": "https://github.com/huggingface/transformers/pull/51678",
+    "graphTitle": "Add qwen4 (huggingface/transformers#51678)",
+    "changes": 157,
+    "files": 24,
+    "dependencies": 207
+  },
+  {
+    "id": "pr-colinhacks-zod-6571",
+    "title": "feat(v4): add z.iban() string format with mod-97 checksum (#6565)",
+    "repo": "colinhacks/zod",
+    "number": 6571,
+    "url": "https://github.com/colinhacks/zod/pull/6571",
+    "graphTitle": "feat(v4): add z.iban() string format with mod-97 checksum (#6565) (colinhacks/zod#6571)",
+    "changes": 83,
+    "files": 74,
+    "dependencies": 24
   }
 ];

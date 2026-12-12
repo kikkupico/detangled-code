@@ -1,0 +1,1156 @@
+meta:
+  version: 2
+  title: "[v7] Improve path generation and navigation URL validation (remix-run/react-router#15787)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "remix-run/react-router#15787"
+    base: "03b5125bfc4a20e30a665988f370bcab5cbbf683"
+    head: "5df9b4f646dda59a53e0606a06f9850a5a7b8395"
+    repo: "remix-run/react-router"
+    number: 15787
+    url: "https://github.com/remix-run/react-router/pull/15787"
+    dependencies: 17
+    files:
+      - { path: "integration/navigation-targets-test.ts", status: added, added: 221, removed: 0, decls: 1, role: test, node: file_integration_navigation_targets_test_ts }
+      - { path: "packages/react-router/.changes/patch.navigation-path-handling.md", status: added, added: 1, removed: 0, decls: 0, role: other, node: n26_patch_navigation_path_handling_m }
+      - { path: "packages/react-router/__tests__/external-navigation-test.tsx", status: modified, added: 42, removed: 1, decls: 2, role: test, node: file_packages_react_router_tests_external_navigation_test_tsx }
+      - { path: "packages/react-router/__tests__/generatePath-test.tsx", status: modified, added: 56, removed: 0, decls: 2, role: test, node: file_packages_react_router_tests_generatepath_test_tsx }
+      - { path: "packages/react-router/__tests__/href-test.ts", status: modified, added: 43, removed: 0, decls: 2, role: test, node: file_packages_react_router_tests_href_test_ts }
+      - { path: "packages/react-router/__tests__/native-navigation-test.tsx", status: added, added: 92, removed: 0, decls: 4, role: test, node: file_packages_react_router_tests_native_navigation_test_tsx }
+      - { path: "packages/react-router/__tests__/router/redirects-test.ts", status: modified, added: 12, removed: 25, decls: 2, role: test, node: file_packages_react_router_tests_router_redirects_test_ts }
+      - { path: "packages/react-router/lib/dom/lib.tsx", status: modified, added: 8, removed: 4, decls: 3, role: source, node: file_packages_react_router_lib_dom_lib_tsx }
+      - { path: "packages/react-router/lib/href.ts", status: modified, added: 5, removed: 1, decls: 2, role: source, node: file_packages_react_router_lib_href_ts }
+      - { path: "packages/react-router/lib/router/navigation.ts", status: modified, added: 25, removed: 0, decls: 2, role: source, node: file_packages_react_router_lib_router_navigation_ts }
+      - { path: "packages/react-router/lib/router/router.ts", status: modified, added: 12, removed: 0, decls: 2, role: source, node: file_packages_react_router_lib_router_router_ts }
+      - { path: "packages/react-router/lib/router/utils.ts", status: modified, added: 10, removed: 1, decls: 3, role: source, node: file_packages_react_router_lib_router_utils_ts }
+  start: [n1_validatedocumentnavigationtarget, n3_normalizerelativeroutingredirect, n6_imports, n8_explicit_external_urls, n9_createrouter, n12_generatepath, n13_encodes_colons_in_the_first_segm, n17_implicit_external_urls, n18_explicit_external_urls, n20_normalizes_mixed_leading_separat, n21_normalizes_same_origin_mixed_lea, n22_imports, n23_imports]
+  tours:
+    - title: "Bottom up"
+      nodes: [n1_validatedocumentnavigationtarget, n2_useformaction, n3_normalizerelativeroutingredirect, n4_imports, n5_imports, n6_imports, n7_imports, n9_createrouter, n10_redirect, n11_external_navigation_support, n14_href, n15_href, n16_link, n24_imports, n25_generatepath, n26_patch_navigation_path_handling_m, n8_explicit_external_urls, n12_generatepath, n13_encodes_colons_in_the_first_segm, n17_implicit_external_urls, n18_explicit_external_urls, n19_native_navigation_targets, n20_normalizes_mixed_leading_separat, n21_normalizes_same_origin_mixed_lea, n22_imports, n23_imports]
+    - title: "Top down"
+      nodes: [n16_link, n2_useformaction, n14_href, n15_href, n9_createrouter, n3_normalizerelativeroutingredirect, n25_generatepath, n10_redirect, n24_imports, n11_external_navigation_support, n1_validatedocumentnavigationtarget, n4_imports, n5_imports, n6_imports, n7_imports, n26_patch_navigation_path_handling_m, n8_explicit_external_urls, n12_generatepath, n13_encodes_colons_in_the_first_segm, n17_implicit_external_urls, n18_explicit_external_urls, n19_native_navigation_targets, n20_normalizes_mixed_leading_separat, n21_normalizes_same_origin_mixed_lea, n22_imports, n23_imports]
+    - title: "File order"
+      nodes: [n22_imports, n26_patch_navigation_path_handling_m, n8_explicit_external_urls, n11_external_navigation_support, n12_generatepath, n13_encodes_colons_in_the_first_segm, n23_imports, n15_href, n24_imports, n17_implicit_external_urls, n18_explicit_external_urls, n19_native_navigation_targets, n20_normalizes_mixed_leading_separat, n21_normalizes_same_origin_mixed_lea, n4_imports, n16_link, n2_useformaction, n5_imports, n14_href, n6_imports, n1_validatedocumentnavigationtarget, n9_createrouter, n3_normalizerelativeroutingredirect, n7_imports, n25_generatepath, n10_redirect]
+    - title: "Smallest first"
+      nodes: [n4_imports, n5_imports, n6_imports, n7_imports, n8_explicit_external_urls, n10_redirect, n23_imports, n26_patch_navigation_path_handling_m, n2_useformaction, n14_href, n3_normalizerelativeroutingredirect, n9_createrouter, n17_implicit_external_urls, n16_link, n18_explicit_external_urls, n25_generatepath, n21_normalizes_same_origin_mixed_lea, n24_imports, n13_encodes_colons_in_the_first_segm, n1_validatedocumentnavigationtarget, n20_normalizes_mixed_leading_separat, n12_generatepath, n15_href, n11_external_navigation_support, n19_native_navigation_targets, n22_imports]
+    - title: "Largest first"
+      nodes: [n22_imports, n19_native_navigation_targets, n11_external_navigation_support, n12_generatepath, n15_href, n20_normalizes_mixed_leading_separat, n1_validatedocumentnavigationtarget, n13_encodes_colons_in_the_first_segm, n21_normalizes_same_origin_mixed_lea, n24_imports, n25_generatepath, n18_explicit_external_urls, n16_link, n3_normalizerelativeroutingredirect, n9_createrouter, n17_implicit_external_urls, n14_href, n2_useformaction, n4_imports, n5_imports, n6_imports, n7_imports, n8_explicit_external_urls, n10_redirect, n23_imports, n26_patch_navigation_path_handling_m]
+nodes:
+  dir_packages_react_router_lib_router:
+    title: "packages/react-router/lib/router/"
+    short_title: "lib/router/"
+    emoji: "📁"
+    kind: group
+    content: |
+      7 changes in 3 files: `navigation.ts`, `router.ts`, `utils.ts`.
+    parents: []
+  dir_packages_react_router_tests:
+    title: "packages/react-router/__tests__/"
+    short_title: "react-router/__tests__/"
+    emoji: "📁"
+    kind: group
+    content: |
+      10 changes in 4 files: `external-navigation-test.tsx`, `generatePath-test.tsx`, `href-test.ts`, `native-navigation-test.tsx`.
+    parents: []
+  dir_packages_react_router_changes:
+    title: "packages/react-router/.changes/"
+    short_title: "react-router/.changes/"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `patch.navigation-path-handling.md`.
+    parents: []
+  file_packages_react_router_lib_router_navigation_ts:
+    title: "packages/react-router/lib/router/navigation.ts"
+    short_title: "navigation.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/lib/router/navigation.ts`: 2 changed declarations, +19 −0.
+    parents: []
+    group: dir_packages_react_router_lib_router
+  file_packages_react_router_lib_dom_lib_tsx:
+    title: "packages/react-router/lib/dom/lib.tsx"
+    short_title: "dom/lib.tsx"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/lib/dom/lib.tsx`: 3 changed declarations, +8 −4.
+    parents: []
+  file_packages_react_router_lib_router_router_ts:
+    title: "packages/react-router/lib/router/router.ts"
+    short_title: "router.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/lib/router/router.ts`: 2 changed declarations, +12 −0.
+    parents: []
+    group: dir_packages_react_router_lib_router
+  file_packages_react_router_lib_href_ts:
+    title: "packages/react-router/lib/href.ts"
+    short_title: "lib/href.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/lib/href.ts`: 2 changed declarations, +5 −1.
+    parents: []
+  file_packages_react_router_lib_router_utils_ts:
+    title: "packages/react-router/lib/router/utils.ts"
+    short_title: "utils.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/lib/router/utils.ts`: 3 changed declarations, +10 −1.
+    parents: []
+    group: dir_packages_react_router_lib_router
+  file_packages_react_router_tests_external_navigation_test_tsx:
+    title: "packages/react-router/__tests__/external-navigation-test.tsx"
+    short_title: "external-navigation-test.tsx"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/__tests__/external-navigation-test.tsx`: 2 changed declarations, +41 −1.
+    parents: []
+    group: dir_packages_react_router_tests
+  file_packages_react_router_tests_generatepath_test_tsx:
+    title: "packages/react-router/__tests__/generatePath-test.tsx"
+    short_title: "generatePath-test.tsx"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/__tests__/generatePath-test.tsx`: 2 changed declarations, +52 −0.
+    parents: []
+    group: dir_packages_react_router_tests
+  file_packages_react_router_tests_href_test_ts:
+    title: "packages/react-router/__tests__/href-test.ts"
+    short_title: "href-test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/__tests__/href-test.ts`: 2 changed declarations, +39 −0.
+    parents: []
+    group: dir_packages_react_router_tests
+  file_packages_react_router_tests_native_navigation_test_tsx:
+    title: "packages/react-router/__tests__/native-navigation-test.tsx"
+    short_title: "native-navigation-test.tsx"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/__tests__/native-navigation-test.tsx`: 4 changed declarations, +87 −0.
+    parents: []
+    group: dir_packages_react_router_tests
+  file_packages_react_router_tests_router_redirects_test_ts:
+    title: "packages/react-router/__tests__/router/redirects-test.ts"
+    short_title: "router/redirects-test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/react-router/__tests__/router/redirects-test.ts`: 2 changed declarations, +12 −22.
+    parents: []
+  file_integration_navigation_targets_test_ts:
+    title: "integration/navigation-targets-test.ts"
+    short_title: "integration/navigation-targets-test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `integration/navigation-targets-test.ts`: 1 changed declaration, +216 −0.
+    parents: []
+  n1_validatedocumentnavigationtarget:
+    title: "function validateDocumentNavigationTarget"
+    short_title: "validateDocumentNavigationTarget"
+    emoji: "⚙️"
+    content: |
+      `packages/react-router/lib/router/navigation.ts:45-64` · +18 −0
+
+      ```diff packages/react-router/lib/router/navigation.ts
+      @@ -38,6 +39,30 @@ packages/react-router/lib/router/navigation.ts
+         );
+       }
+       
+      +// Native links, forms, and Location headers are parsed directly by the browser.
+      +// Classify them after the URL parser's control-character normalization, but
+      +// require the original value to explicitly opt in to an external URL.
+      +export function validateDocumentNavigationTarget(destination: string): void {
+      +  let normalized = destination.replace(/[\t\n\r]/g, "");
+      +  let start = 0;
+      +  while (normalized.charCodeAt(start) <= 32) start++;
+      +  normalized = normalized.slice(start);
+      +
+      +  if (!ABSOLUTE_URL_REGEX.test(normalized)) return;
+      +
+      +  let target: URL;
+      +  try {
+      +    target = new URL(destination, DEFAULT_NAVIGATION_URL);
+      +  } catch {
+      +    // Invalid URLs cannot cause an external navigation. Preserve the existing
+      +    // warning behavior for malformed Link destinations.
+      +    return;
+      +  }
+      +  if (!isExplicitUrl(destination, target)) {
+      +    throw new Error("External navigation is not allowed");
+      +  }
+      +}
+      +
+       export function validateNavigationTarget(
+         original: string | null,
+         resolved: string,
+      ```
+    parents: []
+    group: file_packages_react_router_lib_router_navigation_ts
+  n2_useformaction:
+    title: "function useFormAction"
+    short_title: "useFormAction"
+    emoji: "⚙️"
+    content: |
+      `packages/react-router/lib/dom/lib.tsx:2650-2741` · +3 −1
+
+      ```diff packages/react-router/lib/dom/lib.tsx
+      @@ -2733,7 +2735,9 @@ packages/react-router/lib/dom/lib.tsx
+             path.pathname === "/" ? basename : joinPaths([basename, path.pathname]);
+         }
+       
+      -  return createPath(path);
+      +  let formAction = createPath(path);
+      +  validateDocumentNavigationTarget(formAction);
+      +  return formAction;
+       }
+       
+       /**
+      ```
+    parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
+    group: file_packages_react_router_lib_dom_lib_tsx
+  n3_normalizerelativeroutingredirect:
+    title: "function normalizeRelativeRoutingRedirectResponse"
+    short_title: "normalizeRelativeRoutingRedirectResponse"
+    emoji: "⚙️"
+    content: |
+      `packages/react-router/lib/router/router.ts:6856-6890` · +6 −0
+
+      ```diff packages/react-router/lib/router/router.ts
+      @@ -6859,6 +6865,12 @@ packages/react-router/lib/router/router.ts
+           location,
+           "Redirects returned/thrown from loaders/actions must have a Location header",
+         );
+      +  validateNavigationTarget(
+      +    location,
+      +    location,
+      +    new URL(request.url),
+      +    "allow-explicit",
+      +  );
+       
+         if (!isAbsoluteUrl(location)) {
+           let trimmedMatches = matches.slice(
+      ```
+    parents: []
+    group: file_packages_react_router_lib_router_router_ts
+  n4_imports:
+    title: "lib.tsx"
+    short_title: "lib.tsx"
+    emoji: "📥"
+    content: |
+      `packages/react-router/lib/dom/lib.tsx:47` · +1 −0
+
+      ```diff packages/react-router/lib/dom/lib.tsx
+      @@ -44,6 +44,7 @@ packages/react-router/lib/dom/lib.tsx
+         stripBasename,
+       } from "../router/utils";
+       import { ABSOLUTE_URL_REGEX } from "../router/url";
+      +import { validateDocumentNavigationTarget } from "../router/navigation";
+       
+       // eslint-disable-next-line @typescript-eslint/no-unused-vars
+       import type * as _ from "./global";
+      ```
+    parents: [{ id: n1_validatedocumentnavigationtarget, rel: [imports] }]
+    group: file_packages_react_router_lib_dom_lib_tsx
+  n5_imports:
+    title: "href.ts"
+    short_title: "href.ts"
+    emoji: "📥"
+    content: |
+      `packages/react-router/lib/href.ts:1` · +1 −0
+
+      ```diff packages/react-router/lib/href.ts
+      @@ -1,3 +1,4 @@ packages/react-router/lib/href.ts
+      +import { validateDocumentNavigationTarget } from "./router/navigation";
+       import type { Pages } from "./types/register";
+       import type { Equal } from "./types/utils";
+       
+      ```
+    parents: [{ id: n1_validatedocumentnavigationtarget, rel: [imports] }]
+    group: file_packages_react_router_lib_href_ts
+  n6_imports:
+    title: "navigation.ts"
+    short_title: "navigation.ts"
+    emoji: "📥"
+    content: |
+      `packages/react-router/lib/router/navigation.ts:2` · +1 −0
+
+      ```diff packages/react-router/lib/router/navigation.ts
+      @@ -1,4 +1,5 @@ packages/react-router/lib/router/navigation.ts
+       import type { Navigator } from "../context";
+      +import { ABSOLUTE_URL_REGEX } from "./url";
+       
+       const DEFAULT_NAVIGATION_URL = new URL("http://localhost");
+       
+      ```
+    parents: []
+    group: file_packages_react_router_lib_router_navigation_ts
+  n7_imports:
+    title: "utils.ts"
+    short_title: "utils.ts"
+    emoji: "📥"
+    content: |
+      `packages/react-router/lib/router/utils.ts:6` · +1 −0
+
+      ```diff packages/react-router/lib/router/utils.ts
+      @@ -3,6 +3,7 @@ packages/react-router/lib/router/utils.ts
+       import type { Equal, Expect } from "../types/utils";
+       import type { Location, Path, To } from "./history";
+       import { invariant, parsePath, warning } from "./history";
+      +import { validateDocumentNavigationTarget } from "./navigation";
+       import {
+         ABSOLUTE_URL_REGEX,
+         normalizeProtocolRelativeUrl,
+      ```
+    parents: [{ id: n1_validatedocumentnavigationtarget, rel: [imports] }]
+    group: file_packages_react_router_lib_router_utils_ts
+  n8_explicit_external_urls:
+    title: "variable EXPLICIT_EXTERNAL_URLS"
+    short_title: "EXPLICIT_EXTERNAL_URLS"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/external-navigation-test.tsx:17-24` · +1 −0
+
+      ```diff packages/react-router/__tests__/external-navigation-test.tsx
+      @@ -20,6 +20,7 @@ packages/react-router/__tests__/external-navigation-test.tsx
+         "//example.com/path",
+         "mailto:test@example.com",
+         "tel:5551234567",
+      +  "myapp://open/path",
+       ];
+       
+       const IMPLICIT_EXTERNAL_URLS = [
+      ```
+    parents: []
+    group: file_packages_react_router_tests_external_navigation_test_tsx
+  n9_createrouter:
+    title: "function createRouter"
+    short_title: "createRouter"
+    emoji: "⚙️"
+    content: |
+      `packages/react-router/lib/router/router.ts:1010-4062` · +6 −0
+
+      ```diff packages/react-router/lib/router/router.ts
+      @@ -2646,6 +2646,12 @@ packages/react-router/lib/router/router.ts
+             routeId,
+             opts?.relative,
+           );
+      +    validateNavigationTarget(
+      +      null,
+      +      normalizedPath,
+      +      init.history.createURL("/"),
+      +      "reject",
+      +    );
+           let matches = matchRoutesImpl(
+             routesToUse,
+             normalizedPath,
+      ```
+    parents: []
+    group: file_packages_react_router_lib_router_router_ts
+  n10_redirect:
+    title: "function redirect"
+    short_title: "redirect"
+    emoji: "⚙️"
+    content: |
+      `packages/react-router/lib/router/utils.ts:2041-2084` · +1 −0
+
+      ```diff packages/react-router/lib/router/utils.ts
+      @@ -2061,6 +2069,7 @@ packages/react-router/lib/router/utils.ts
+        * header.
+        */
+       export const redirect: RedirectFunction = (url, init = 302) => {
+      +  validateDocumentNavigationTarget(url);
+         let responseInit = init;
+         if (typeof responseInit === "number") {
+           responseInit = { status: responseInit };
+      ```
+    parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
+    group: file_packages_react_router_lib_router_utils_ts
+  n11_external_navigation_support:
+    title: "describe(\"external navigation support\")"
+    short_title: "external navigation support"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/external-navigation-test.tsx:52-466` · +40 −1
+
+      ```diff packages/react-router/__tests__/external-navigation-test.tsx
+      @@ -49,6 +50,42 @@ packages/react-router/__tests__/external-navigation-test.tsx
+       ];
+       
+       describe("external navigation support", () => {
+      +  it.each(["\t", "\n", "\r"])(
+      +    "validates fetcher load and submission paths containing %j",
+      +    async (control) => {
+      +      let loader = jest.fn(() => null);
+      +      let action = jest.fn(() => null);
+      +      let discover = jest.fn();
+      +      let router = createRouter({
+      +        history: createBrowserHistory(),
+      +        routes: [{ id: "root", path: "*", loader, action }],
+      +        hydrationData: { loaderData: { root: null } },
+      +        patchRoutesOnNavigation: discover,
+      +      }).initialize();
+      +      try {
+      +        for (let opts of [
+      +          undefined,
+      +          { formMethod: "post" as const, formData: new FormData() },
+      +        ]) {
+      +          await expect(
+      +            router.fetch(
+      +              "fetcher",
+      +              "root",
+      +              `/${control}/example.com/path`,
+      +              opts,
+      +            ),
+      +          ).rejects.toThrow("External navigation is not allowed");
+      +        }
+      +        expect(loader).not.toHaveBeenCalled();
+      +        expect(action).not.toHaveBeenCalled();
+      +        expect(discover).not.toHaveBeenCalled();
+      +        expect(router.state.location.pathname).toBe("/");
+      +      } finally {
+      +        router.dispose();
+      +      }
+      +    },
+      +  );
+      +
+         it.each(EXTERNAL_URLS)(
+           "router.navigate throws for external navigation to %s",
+           async (to) => {
+      @@ -274,7 +311,11 @@ packages/react-router/__tests__/external-navigation-test.tsx
+                 { path: "/" },
+                 {
+                   path: "/start",
+      -            loader: () => redirect(location),
+      +            loader: () =>
+      +              new Response(null, {
+      +                status: 302,
+      +                headers: { Location: location },
+      +              }),
+                 },
+               ],
+               window: testWindow,
+      ```
+    parents: [{ id: n9_createrouter, rel: [tests, calls] }, { id: n10_redirect, rel: [tests, calls] }]
+    group: file_packages_react_router_tests_external_navigation_test_tsx
+  n12_generatepath:
+    title: "describe(\"generatePath\")"
+    short_title: "generatePath"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/generatePath-test.tsx:3-271` · +38 −0
+
+      ```diff packages/react-router/__tests__/generatePath-test.tsx
+      @@ -1,3 +1,43 @@ packages/react-router/__tests__/generatePath-test.tsx
+       import { generatePath } from "react-router";
+       
+       describe("generatePath", () => {
+      +  it.each([
+      +    ["/*", "/example.com/a//b", "/example.com/a//b"],
+      +    ["/:lang?/*", "//example.com/path", "/example.com/path"],
+      +    ["/*", "\\example.com/path", "/example.com/path"],
+      +    ["*", "\\/example.com/path", "/example.com/path"],
+      +  ])("normalizes leading separators for %s", (pattern, splat, expected) => {
+      +    let result = generatePath(pattern, { "*": splat });
+      +    expect(result).toBe(expected);
+      +    expect(new URL(result, "https://app.example/").origin).toBe(
+      +      "https://app.example",
+      +    );
+      +  });
+      +
+      +  it.each([
+      +    ["/files/*", "a%20b/%2F", "/files/a%20b/%2F"],
+      +    ["/files/*", "a?download=1#top", "/files/a?download=1#top"],
+      +    ["/files/*", "a b/café\\file", "/files/a b/café\\file"],
+      +    ["/files/*", "a\tb", "/files/a\tb"],
+      +    ["*", "a?next=https://example.com/#top", "a?next=https://example.com/#top"],
+      +    ["*", "1:a", "1:a"],
+      +    ["*", " example/path", " example/path"],
+      +  ])(
+      +    "preserves splat interpolation for %s with %j",
+      +    (pattern, splat, expected) => {
+      +      expect(generatePath(pattern, { "*": splat })).toBe(expected);
+      +    },
+      +  );
+      +
+      +  it.each([
+      +    ["/*", "/\t/example.com/path"],
+      +    ["/*", "/\n/example.com/path"],
+      +    ["/*", "/\r/example.com/path"],
+      +    ["*", "\u0000//example.com/path"],
+      +    ["*", " //example.com/path"],
+      +    ["*", "ht\ttps://example.com/path"],
+      +  ])("validates generated URL prefixes for %s with %j", (pattern, splat) => {
+      +    expect(() => generatePath(pattern, { "*": splat })).toThrow(
+      +      "External navigation is not allowed",
+      +    );
+      +  });
+      ```
+    parents: []
+    group: file_packages_react_router_tests_generatepath_test_tsx
+  n13_encodes_colons_in_the_first_segm:
+    title: "describe(\"generatePath\") › it(\"encodes colons in the first segment of relative p…\")"
+    short_title: "encodes colons in the first segment of relative p…"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/generatePath-test.tsx:45-58` · +14 −0
+
+      ```diff packages/react-router/__tests__/generatePath-test.tsx
+      @@ -4,3 +44,19 @@ packages/react-router/__tests__/generatePath-test.tsx
+      +
+      +  it("encodes colons in the first segment of relative patterns", () => {
+      +    for (let result of [
+      +      generatePath("*", { "*": "https://example.com/path" }),
+      +      generatePath(":protocol/*", {
+      +        protocol: "https:",
+      +        "*": "/example.com/path",
+      +      }),
+      +    ]) {
+      +      expect(result).toBe("https%3A//example.com/path");
+      +      expect(new URL(result, "https://app.example/").origin).toBe(
+      +        "https://app.example",
+      +      );
+      +    }
+      +  });
+      +
+         describe("with no params", () => {
+           it("returns the unmodified path", () => {
+             expect(generatePath("/")).toBe("/");
+      ```
+    parents: []
+    group: file_packages_react_router_tests_generatepath_test_tsx
+  n14_href:
+    title: "function href"
+    short_title: "href"
+    emoji: "⚙️"
+    content: |
+      `packages/react-router/lib/href.ts:16-59` · +4 −1
+
+      ```diff packages/react-router/lib/href.ts
+      @@ -51,7 +52,10 @@ packages/react-router/lib/href.ts
+           }
+         }
+       
+      -  return result || "/";
+      +  // Leading separators must not produce a protocol-relative URL.
+      +  result = result.replace(/^[\\/]{2,}/, "/") || "/";
+      +  validateDocumentNavigationTarget(result);
+      +  return result;
+       }
+       
+       /**
+      ```
+    parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
+    group: file_packages_react_router_lib_href_ts
+  n15_href:
+    title: "describe(\"href\")"
+    short_title: "href"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/href-test.ts:4-86` · +38 −0
+
+      ```diff packages/react-router/__tests__/href-test.ts
+      @@ -2,5 +3,47 @@ packages/react-router/__tests__/href-test.ts
+       
+       describe("href", () => {
+      +  it.each([
+      +    ["/*", { "*": "/example.com/a//b" }, "/example.com/a//b"],
+      +    ["/:lang?/*", { "*": "//example.com/path" }, "/example.com/path"],
+      +    ["/:org/:repo", { org: "", repo: "example.com" }, "/example.com"],
+      +    ["/*", { "*": "\\example.com/path" }, "/example.com/path"],
+      +    ["/:value", { value: "\\example.com/path" }, "/example.com/path"],
+      +  ])("normalizes leading separators for %s", (pattern, params, expected) => {
+      +    let result = href(pattern, params);
+      +    expect(result).toBe(expected);
+      +    expect(new URL(result, "https://app.example/").origin).toBe(
+      +      "https://app.example",
+      +    );
+      +  });
+      +
+      +  it.each(["/de//example.com/path", "/de/%2Fexample.com/path"])(
+      +    "interpolates splats matched from %s",
+      +    (pathname) => {
+      +      let match = matchPath("/:lang/*", pathname);
+      +      let result = href("/:lang?/*", { "*": match!.params["*"] });
+      +      expect(result).toBe("/example.com/path");
+      +      expect(new URL(result, "https://app.example/").origin).toBe(
+      +        "https://app.example",
+      +      );
+      +    },
+      +  );
+      +
+      +  it.each([
+      +    ["/:value", { value: "a/b%20c?next=1#top" }, "/a/b%20c?next=1#top"],
+      +    ["/*", { "*": "a b/café\\file?next=1#top" }, "/a b/café\\file?next=1#top"],
+      +  ])("preserves interpolation for %s", (pattern, params, expected) => {
+      +    expect(href(pattern, params)).toBe(expected);
+      +  });
+      +
+      +  it.each([
+      +    ["/*", { "*": "/\t/example.com/path" }],
+      +    ["/:value", { value: "/\t/example.com/path" }],
+      +  ])("validates generated URL prefixes for %s", (pattern, params) => {
+      +    expect(() => href(pattern, params)).toThrow(
+      +      "External navigation is not allowed",
+      +    );
+      +  });
+      +
+         it("works with param-less paths", () => {
+           expect(href("/a/b/c")).toBe("/a/b/c");
+         });
+      ```
+    parents: [{ id: n14_href, rel: [tests, calls] }]
+    group: file_packages_react_router_tests_href_test_ts
+  n16_link:
+    title: "variable Link"
+    short_title: "Link"
+    emoji: "📦"
+    content: |
+      `packages/react-router/lib/dom/lib.tsx:1292-1433` · +4 −3
+
+      ```diff packages/react-router/lib/dom/lib.tsx
+      @@ -1402,14 +1403,15 @@ packages/react-router/lib/dom/lib.tsx
+           }
+       
+           let isSpaLink = !(parsed.isExternal || reloadDocument);
+      +    let renderedHref =
+      +      (isSpaLink ? maskedHref : undefined) || parsed.absoluteURL || href;
+      +    validateDocumentNavigationTarget(renderedHref);
+           let link = (
+             // eslint-disable-next-line jsx-a11y/anchor-has-content
+             <a
+               {...rest}
+               {...prefetchHandlers}
+      -        href={
+      -          (isSpaLink ? maskedHref : undefined) || parsed.absoluteURL || href
+      -        }
+      +        href={renderedHref}
+               onClick={isSpaLink ? handleClick : onClick}
+               ref={mergeRefs(forwardedRef, prefetchRef)}
+               target={target}
+      ```
+    parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
+    group: file_packages_react_router_lib_dom_lib_tsx
+  n17_implicit_external_urls:
+    title: "variable IMPLICIT_EXTERNAL_URLS"
+    short_title: "IMPLICIT_EXTERNAL_URLS"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/native-navigation-test.tsx:14-19` · +6 −0
+
+      ```diff packages/react-router/__tests__/native-navigation-test.tsx
+      @@ -0,0 +14,6 @@ packages/react-router/__tests__/native-navigation-test.tsx
+      +const IMPLICIT_EXTERNAL_URLS = [
+      +  "/\t/example.com/path",
+      +  "/\\example.com/path",
+      +  "\\/example.com/path",
+      +  "\\\\example.com/path",
+      +];
+      ```
+    parents: []
+    group: file_packages_react_router_tests_native_navigation_test_tsx
+  n18_explicit_external_urls:
+    title: "variable EXPLICIT_EXTERNAL_URLS"
+    short_title: "EXPLICIT_EXTERNAL_URLS"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/native-navigation-test.tsx:20-27` · +8 −0
+
+      ```diff packages/react-router/__tests__/native-navigation-test.tsx
+      @@ -0,0 +20,8 @@ packages/react-router/__tests__/native-navigation-test.tsx
+      +const EXPLICIT_EXTERNAL_URLS = [
+      +  "http://example.com/path",
+      +  "https://example.com/path",
+      +  "//example.com/path",
+      +  "mailto:test@example.com",
+      +  "tel:5551234567",
+      +  "myapp://open/path",
+      +];
+      ```
+    parents: []
+    group: file_packages_react_router_tests_native_navigation_test_tsx
+  n19_native_navigation_targets:
+    title: "describe(\"native navigation targets\")"
+    short_title: "native navigation targets"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/native-navigation-test.tsx:28-92` · +61 −0
+
+      ```diff packages/react-router/__tests__/native-navigation-test.tsx
+      @@ -0,0 +28,65 @@ packages/react-router/__tests__/native-navigation-test.tsx
+      +describe("native navigation targets", () => {
+      +  it.each(IMPLICIT_EXTERNAL_URLS)(
+      +    "validates Link destinations during server rendering: %s",
+      +    (to) => {
+      +      expect(() =>
+      +        renderToString(
+      +          <MemoryRouter>
+      +            <Link to={to}>Go</Link>
+      +          </MemoryRouter>,
+      +        ),
+      +      ).toThrow("External navigation is not allowed");
+      +    },
+      +  );
+      +
+      +  it.each(EXPLICIT_EXTERNAL_URLS)(
+      +    "renders supported absolute Link destinations: %s",
+      +    (to) => {
+      +      expect(
+      +        renderToString(
+      +          <MemoryRouter>
+      +            <Link to={to}>Go</Link>
+      +          </MemoryRouter>,
+      +        ),
+      +      ).toContain(`href="${to}"`);
+      +    },
+      +  );
+      +
+      +  it("validates form actions during server rendering", async () => {
+      +    let routes = [
+      +      {
+      +        path: "/",
+      +        element: (
+      +          <Form reloadDocument action={"/\t/example.com/path"} method="post" />
+      +        ),
+      +      },
+      +    ];
+      +    let { query } = createStaticHandler(routes);
+      +    let context = await query(new Request("https://app.example/"));
+      +    let router = createStaticRouter(routes, context as StaticHandlerContext);
+      +    expect(() =>
+      +      renderToString(
+      +        <StaticRouterProvider
+      +          router={router}
+      +          context={context as StaticHandlerContext}
+      +        />,
+      +      ),
+      +    ).toThrow("External navigation is not allowed");
+      +  });
+      +
+      +  it.each(IMPLICIT_EXTERNAL_URLS)(
+      +    "validates redirect destinations: %s",
+      +    (to) => {
+      +      for (let fn of [redirect, redirectDocument, replace]) {
+      +        expect(() => fn(to)).toThrow("External navigation is not allowed");
+      +      }
+      +    },
+      +  );
+      +
+      +  it.each(EXPLICIT_EXTERNAL_URLS)(
+      +    "preserves redirect Location headers: %s",
+      +    (to) => {
+      +      expect(redirect(to).headers.get("Location")).toBe(to);
+      +    },
+      +  );
+      +});
+      ```
+    parents: [{ id: n10_redirect, rel: [tests, calls, uses] }, { id: n16_link, rel: [tests, calls, uses] }, { id: n17_implicit_external_urls, rel: [tests, uses] }, { id: n18_explicit_external_urls, rel: [tests, uses] }]
+    group: file_packages_react_router_tests_native_navigation_test_tsx
+  n20_normalizes_mixed_leading_separat:
+    title: "describe(\"redirects\") › it(\"normalizes mixed leading separators in redirects\")"
+    short_title: "normalizes mixed leading separators in redirects"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/router/redirects-test.ts:451-483 (removed)` · +0 −22
+
+      ```diff packages/react-router/__tests__/router/redirects-test.ts
+      @@ -448,5 +448,3 @@ packages/react-router/__tests__/router/redirects-test.ts
+           });
+         });
+       
+      -  it("normalizes mixed leading separators in redirects", async () => {
+      -    let locations = [
+      @@ -453,11 +453,3 @@ packages/react-router/__tests__/router/redirects-test.ts
+             "\\\\localhost/parent",
+             "/\\localhost/parent",
+             "\\/localhost/parent",
+      -    ];
+      -
+      -    for (let location of locations) {
+      -      let t = setup({ routes: REDIRECT_ROUTES });
+      -
+      -      let A = await t.navigate("/parent/child", {
+      -        formMethod: "post",
+      -        formData: createFormData({}),
+      @@ -464,7 +462,1 @@ packages/react-router/__tests__/router/redirects-test.ts
+             });
+      -
+      -      let B = await A.actions.child.redirectReturn(
+      -        location,
+      -        undefined,
+      -        undefined,
+      -        ["parent"],
+      @@ -471,10 +466,1 @@ packages/react-router/__tests__/router/redirects-test.ts
+             );
+      -      await B.loaders.parent.resolve("PARENT");
+      -      expect(t.router.state.location).toMatchObject({
+      -        hash: "",
+      -        pathname: "/parent",
+      -        search: "",
+      -        state: {
+      -          _isRedirect: true,
+      -        },
+      -      });
+      ```
+    parents: []
+    group: file_packages_react_router_tests_router_redirects_test_ts
+  n21_normalizes_same_origin_mixed_lea:
+    title: "describe(\"redirects\") › it(\"normalizes same-origin mixed leading separators i…\")"
+    short_title: "normalizes same-origin mixed leading separators i…"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/router/redirects-test.ts:451-470` · +12 −0
+
+      ```diff packages/react-router/__tests__/router/redirects-test.ts
+      @@ -453,3 +451,5 @@ packages/react-router/__tests__/router/redirects-test.ts
+      +  it("normalizes same-origin mixed leading separators in raw redirects", async () => {
+      +    for (let location of [
+             "\\\\localhost/parent",
+             "/\\localhost/parent",
+             "\\/localhost/parent",
+      @@ -464,1 +456,7 @@ packages/react-router/__tests__/router/redirects-test.ts
+      +    ]) {
+      +      let t = setup({
+      +        routes: [
+      +          { id: "start", path: "/start", loader: true },
+      +          { id: "parent", path: "/parent" },
+      +        ],
+             });
+      @@ -471,1 +463,4 @@ packages/react-router/__tests__/router/redirects-test.ts
+      +      let navigation = await t.navigate("/start");
+      +      await navigation.loaders.start.resolve(
+      +        new Response(null, { status: 302, headers: { Location: location } }),
+             );
+      @@ -481,3 +467,4 @@ packages/react-router/__tests__/router/redirects-test.ts
+      +      expect(t.router.state.location.pathname).toBe("/parent");
+             expect(t.window.location.assign).not.toHaveBeenCalled();
+           }
+         });
+      ```
+    parents: []
+    group: file_packages_react_router_tests_router_redirects_test_ts
+  n22_imports:
+    title: "navigation-targets-test.ts"
+    short_title: "navigation-targets-test.ts"
+    emoji: "🧪"
+    content: |
+      `integration/navigation-targets-test.ts:1-221` · +216 −0
+
+      ```diff integration/navigation-targets-test.ts
+      @@ -0,0 +1,221 @@ integration/navigation-targets-test.ts
+      +import { test, expect } from "@playwright/test";
+      +import {
+      +  createFixture,
+      +  createAppFixture,
+      +  js,
+      +} from "./helpers/create-fixture.js";
+      +import type { AppFixture } from "./helpers/create-fixture.js";
+      +import { PlaywrightFixture } from "./helpers/playwright-fixture.js";
+      +
+      +for (let templateName of ["vite-6-template", "rsc-vite-framework"] as const) {
+      +  test.describe(`navigation targets: ${templateName}`, () => {
+      +    let app: AppFixture;
+      +    test.beforeAll(async () => {
+      +      let fixture = await createFixture({
+      +        templateName,
+      +        files: {
+      +          "app/routes/_index.tsx": js`
+      +            "use client";
+      +            import * as React from "react";
+      +            import { useFetcher } from "react-router";
+      +            export default function Index() {
+      +              let fetcher = useFetcher();
+      +              let [target, setTarget] = React.useState("/target");
+      +              let [error, setError] = React.useState("");
+      +              async function run(submit) {
+      +                setError("");
+      +                try {
+      +                  if (submit) {
+      +                    await fetcher.submit({ message: "local form data" }, { method: "post", action: target });
+      +                  } else {
+      +                    await fetcher.load(target);
+      +                  }
+      +                } catch (error) {
+      +                  setError((submit ? "Submit" : "Load") + ": " + error.message);
+      +                }
+      +              }
+      +              return <>
+      +                <input aria-label="Target" value={target} onChange={e => setTarget(e.target.value)} />
+      +                <button onClick={() => run(false)}>Load</button>
+      +                <button onClick={() => run(true)}>Submit</button>
+      +                <p id="error">{error}</p>
+      +                <pre id="data">{JSON.stringify(fetcher.data)}</pre>
+      +              </>;
+      +            }
+      +          `,
+      +          "app/routes/target.tsx": js`
+      +            export function loader() { return { value: "local loader" }; }
+      +            export async function action({ request }) {
+      +              return { value: (await request.formData()).get("message") };
+      +            }
+      +            export default function Target({ loaderData, actionData }) {
+      +              return <h1>{actionData?.value || loaderData?.value}</h1>;
+      +            }
+      +          `,
+      +          "app/routes/paths.tsx": js`
+      +            import { Link, Form, href, generatePath } from "react-router";
+      +            export default function Paths() {
+      +              return <>
+      +                <Link id="href" reloadDocument to={href("/:lang?/*", { "*": "/target" })}>href</Link>
+      +                <Link id="generate" reloadDocument to={generatePath("/*", { "*": "/target" })}>generatePath</Link>
+      +                <Link id="generate-mixed" reloadDocument to={generatePath("/*", { "*": "\\target" })}>Mixed separators</Link>
+      +                <Link id="generate-query" reloadDocument to={generatePath("/*", { "*": "target?value=a%20b#top" })}>Query and hash</Link>
+      +                <Form reloadDocument method="post" action={href("/:first/:second", { first: "", second: "target" })}>
+      +                  <input name="message" defaultValue="native form data" />
+      +                  <button>Native submit</button>
+      +                </Form>
+      +              </>;
+      +            }
+      +          `,
+      +          "app/routes/native.tsx": js`
+      +            import { Link, Form } from "react-router";
+      +            export function loader({ request }) {
+      +              let url = new URL(request.url);
+      +              return { to: url.searchParams.get("to"), kind: url.searchParams.get("kind") };
+      +            }
+      +            export default function Native({ loaderData }) {
+      +              return loaderData.kind === "form"
+      +                ? <Form reloadDocument action={loaderData.to} method="post"><button>Submit</button></Form>
+      +                : <Link reloadDocument to={loaderData.to}>Native link</Link>;
+      +            }
+      +          `,
+      +          "app/routes/redirect.tsx": js`
+      +            import { redirect } from "react-router";
+      +            export function loader({ request }) {
+      +              let url = new URL(request.url);
+      +              let to = url.searchParams.get("to");
+      +              return url.searchParams.has("raw")
+      +                ? new Response(null, { status: 302, headers: { Location: to } })
+      +                : redirect(to);
+      +            }
+      +            export default function Redirect() { return <h1>Redirect</h1>; }
+      +          `,
+      +        },
+      +      });
+      +      app = await createAppFixture(fixture);
+      +    });
+      +    test.afterAll(() => app.close());
+      +
+      +    test("resolves generated link and form paths without JavaScript", async ({
+      +      browser,
+      +    }) => {
+      +      let context = await browser.newContext({ javaScriptEnabled: false });
+      +      try {
+      +        let page = await context.newPage();
+      +        let fixture = new PlaywrightFixture(app, page);
+      +        for (let id of [
+      +          "href",
+      +          "generate",
+      +          "generate-mixed",
+      +          "generate-query",
+      +        ]) {
+      +          await fixture.goto("/paths");
+      +          expect(
+      +            await page
+      +              .locator(`#${id}`)
+      +              .evaluate((a: HTMLAnchorElement) => a.origin),
+      +          ).toBe(app.serverUrl);
+      +          await page.locator(`#${id}`).click();
+      +          await expect(page.locator("h1")).toHaveText("local loader");
+      +          expect(new URL(page.url()).origin).toBe(app.serverUrl);
+      +          if (id === "generate-query") {
+      +            expect(new URL(page.url()).search).toBe("?value=a%20b");
+      +            expect(new URL(page.url()).hash).toBe("#top");
+      +          }
+      +        }
+      +        await fixture.goto("/paths");
+      +        await page.getByRole("button", { name: "Native submit" }).click();
+      +        await expect(page.locator("h1")).toHaveText("native form data");
+      +        expect(new URL(page.url()).origin).toBe(app.serverUrl);
+      +      } finally {
+      +        await context.close();
+      +      }
+      +    });
+      +
+      +    test("validates native link and form URLs without JavaScript", async ({
+      +      browser,
+      +    }) => {
+      +      let context = await browser.newContext({ javaScriptEnabled: false });
+      +      try {
+      +        let page = await context.newPage();
+      +        let fixture = new PlaywrightFixture(app, page);
+      +        for (let [kind, to] of [
+      +          ["link", "/\\destination.invalid/target"],
+      +          ["form", "/\t/destination.invalid/target"],
+      +        ]) {
+      +          await fixture.goto("/native?" + new URLSearchParams({ kind, to }));
+      +          await expect(page.locator("a, form")).toHaveCount(0);
+      +        }
+      +        let to = "http://destination.invalid/target";
+      +        await page.route(to, (route) =>
+      +          route.fulfill({ body: "Explicit external destination" }),
+      +        );
+      +        await fixture.goto(
+      +          "/native?" + new URLSearchParams({ kind: "link", to }),
+      +        );
+      +        await page.getByRole("link", { name: "Native link" }).click();
+      +        await expect(page.locator("body")).toHaveText(
+      +          "Explicit external destination",
+      +        );
+      +      } finally {
+      +        await context.close();
+      +      }
+      +    });
+      +
+      +    test("validates redirect responses and preserves supported URL formats", async ({
+      +      request,
+      +    }) => {
+      +      for (let raw of [false, true]) {
+      +        let query = new URLSearchParams({
+      +          to: "/\\destination.invalid/target",
+      +          ...(raw ? { raw: "1" } : {}),
+      +        });
+      +        let response = await request.get(app.serverUrl + "/redirect?" + query, {
+      +          maxRedirects: 0,
+      +        });
+      +        expect(response.status()).toBe(500);
+      +        expect(response.headers().location).toBeUndefined();
+      +      }
+      +      let to = "//destination.invalid/target";
+      +      let response = await request.get(
+      +        app.serverUrl + "/redirect?" + new URLSearchParams({ to }),
+      +        { maxRedirects: 0 },
+      +      );
+      +      expect(response.status()).toBe(302);
+      +      expect(response.headers().location).toBe(to);
+      +    });
+      +
+      +    test("applies fetcher path validation to loads and submissions", async ({
+      +      page,
+      +    }) => {
+      +      let externalRequests: string[] = [];
+      +      await page.route("http://destination.invalid/**", (route) => {
+      +        externalRequests.push(route.request().url());
+      +        return route.fulfill({
+      +          headers: { "Access-Control-Allow-Origin": "*" },
+      +          body: "External response",
+      +        });
+      +      });
+      +      let fixture = new PlaywrightFixture(app, page);
+      +      await fixture.goto("/", true);
+      +      await page.getByLabel("Target").fill("/\t/destination.invalid/target");
+      +      for (let name of ["Load", "Submit"]) {
+      +        await page.getByRole("button", { name, exact: true }).click();
+      +        await expect(page.locator("#error")).toHaveText(
+      +          name + ": External navigation is not allowed",
+      +        );
+      +      }
+      +      expect(externalRequests).toEqual([]);
+      +      await page.getByLabel("Target").fill("/target");
+      +      await page.getByRole("button", { name: "Load", exact: true }).click();
+      +      await expect(page.locator("#data")).toHaveText(
+      +        '{"value":"local loader"}',
+      +      );
+      +      await page.getByRole("button", { name: "Submit", exact: true }).click();
+      +      await expect(page.locator("#data")).toHaveText(
+      +        '{"value":"local form data"}',
+      +      );
+      +      await expect(page.locator("#error")).toBeEmpty();
+      +    });
+      +  });
+      +}
+      ```
+    parents: []
+    group: file_integration_navigation_targets_test_ts
+  n23_imports:
+    title: "href-test.ts"
+    short_title: "href-test.ts"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/href-test.ts:2` · +1 −0
+
+      ```diff packages/react-router/__tests__/href-test.ts
+      @@ -1,3 +1,4 @@ packages/react-router/__tests__/href-test.ts
+       import { href } from "../lib/href";
+      +import { matchPath } from "../lib/router/utils";
+       
+       describe("href", () => {
+      ```
+    parents: []
+    group: file_packages_react_router_tests_href_test_ts
+  n24_imports:
+    title: "native-navigation-test.tsx"
+    short_title: "native-navigation-test.tsx"
+    emoji: "🧪"
+    content: |
+      `packages/react-router/__tests__/native-navigation-test.tsx:2-13` · +12 −0
+
+      ```diff packages/react-router/__tests__/native-navigation-test.tsx
+      @@ -0,0 +1,13 @@ packages/react-router/__tests__/native-navigation-test.tsx
+      +/** @jest-environment node */
+      +import * as React from "react";
+      +import { renderToString } from "react-dom/server";
+      +import {
+      +  Form,
+      +  Link,
+      +  MemoryRouter,
+      +  createStaticHandler,
+      +  createStaticRouter,
+      +  StaticRouterProvider,
+      +  type StaticHandlerContext,
+      +} from "../index";
+      +import { redirect, redirectDocument, replace } from "../lib/router/utils";
+      ```
+    parents: [{ id: n10_redirect, rel: [tests, imports] }, { id: n16_link, rel: [tests, imports] }]
+    group: file_packages_react_router_tests_native_navigation_test_tsx
+  n25_generatepath:
+    title: "function generatePath"
+    short_title: "generatePath"
+    emoji: "⚙️"
+    content: |
+      `packages/react-router/lib/router/utils.ts:1436-1505` · +8 −1
+
+      ```diff packages/react-router/lib/router/utils.ts
+      @@ -1493,7 +1494,14 @@ packages/react-router/lib/router/utils.ts
+           // Remove empty segments
+           .filter((segment) => !!segment);
+       
+      -  return prefix + segments.join("/");
+      +  // Leading separators must not produce a protocol-relative URL.
+      +  let result = (prefix + segments.join("/")).replace(/^[\\/]{2,}/, "/");
+      +  if (!prefix && (path.startsWith(":") || path === "*")) {
+      +    // Escape a leading URL scheme introduced by a relative pattern's params.
+      +    result = result.replace(/^([a-z][a-z0-9+.-]*):/i, "$1%3A");
+      +  }
+      +  validateDocumentNavigationTarget(result);
+      +  return result;
+       }
+       
+       /**
+      ```
+    parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
+    group: file_packages_react_router_lib_router_utils_ts
+  n26_patch_navigation_path_handling_m:
+    title: "packages/react-router/.changes/patch.navigation-path-handling.md"
+    short_title: "patch.navigation-path-handling.md"
+    emoji: "📄"
+    content: |
+      `packages/react-router/.changes/patch.navigation-path-handling.md` · +1 −0
+
+      ```diff packages/react-router/.changes/patch.navigation-path-handling.md
+      @@ -0,0 +1,1 @@ packages/react-router/.changes/patch.navigation-path-handling.md
+      +Improve path generation and URL validation across `href()`, `generatePath()`, links, forms, fetchers, and redirects
+      ```
+    parents: [{ id: n25_generatepath, rel: [names], note: "in the text" }]
+    group: dir_packages_react_router_changes

@@ -1,0 +1,132 @@
+[
+  {
+    "repo": "drizzle-team/drizzle-orm",
+    "number": 6612,
+    "title": "Format Drizzle Postgres with dprint",
+    "url": "https://github.com/drizzle-team/drizzle-orm/pull/6612",
+    "base": "444e831278bab470af6885fd425e3a45b2be6094",
+    "head": "bb26ed552a6cc18399a157598572f6e8aba6e8b4",
+    "stresses": "size",
+    "note": "A formatter run over a whole package: every declaration in 377 files changes, none in meaning. The viewer takes about 8 s to open it."
+  },
+  {
+    "repo": "elysiajs/elysia",
+    "number": 1941,
+    "title": "operation sennen I",
+    "url": "https://github.com/elysiajs/elysia/pull/1941",
+    "base": "5ac9249f5819ccc1d3f37fe11f0898b89a545eae",
+    "head": "d03e69d829728f23aef195b8709ffaf110ec5b6c",
+    "stresses": "size",
+    "note": "A rewrite of most of the framework: 7,000+ dependencies, and over a third of its changes connect to nothing."
+  },
+  {
+    "repo": "honojs/hono",
+    "number": 5708,
+    "title": "v5",
+    "url": "https://github.com/honojs/hono/pull/5708",
+    "base": "2b188b91c732fd347cb05708d7f0002cf316c80f",
+    "head": "d2040891f9a9ece8ea61b7a6551fb112b9b54da0",
+    "stresses": "size",
+    "note": "A major version: 149 files, nearly 2,000 dependencies."
+  },
+  {
+    "repo": "Textualize/rich",
+    "number": 4253,
+    "title": "modern typing",
+    "url": "https://github.com/Textualize/rich/pull/4253",
+    "base": "7ceca93d4bb1435358ac7d247505692097fe4b47",
+    "head": "364ce24a3be6bb1e525a952c935b2532f06f7c7e",
+    "stresses": "mechanical",
+    "note": "Type annotations modernised across the library: hundreds of changes that are one line each, each with dependencies."
+  },
+  {
+    "repo": "unjs/h3",
+    "number": 1524,
+    "title": "feat: route rules",
+    "url": "https://github.com/h3js/h3/pull/1524",
+    "base": "5e8a31709b28dbebf2f2f8f1a3063250ec799b74",
+    "head": "c914b6355a85bd50175c69d00e0bd0f809115f76",
+    "stresses": "depth",
+    "note": "A feature built in layers: almost everything connected, chains 14 deep."
+  },
+  {
+    "repo": "trpc/trpc",
+    "number": 8125,
+    "title": "feat(client,server): experimental nested queries in one request",
+    "url": "https://github.com/trpc/trpc/pull/8125",
+    "base": "cc1312de11b573143688b4f565e0e286f2f554ae",
+    "head": "793d5cd7d0245981669812dfc0f61f19ed380643",
+    "stresses": "cycles",
+    "note": "The longest chain in the set (19) and a dozen changes in cycles."
+  },
+  {
+    "repo": "statelyai/xstate",
+    "number": 6004,
+    "title": "Reduce core xstate bundle size (~14.4% smaller minified, ~7% smaller gzip)",
+    "url": "https://github.com/statelyai/xstate/pull/6004",
+    "base": "b40d5a7830da41a46ae658702832883e5ceae0b8",
+    "head": "e7925c891712dc28dcdedb1871132b193ec4a6a2",
+    "stresses": "cycles",
+    "note": "A size refactor of the core: dense (736 dependencies) with cycles."
+  },
+  {
+    "repo": "pallets/click",
+    "number": 3924,
+    "title": "Parser rewrite 2",
+    "url": "https://github.com/pallets/click/pull/3924",
+    "base": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "head": "7a81527cb44fad28614e214b9c1089a6b0757659",
+    "stresses": "cycles",
+    "note": "A Python parser rewrite: 390 dependencies across 104 changes, with cycles; file order is already mostly right."
+  },
+  {
+    "repo": "TanStack/query",
+    "number": 12678,
+    "title": "feat: require query functions in framework adapters",
+    "url": "https://github.com/TanStack/query/pull/12678",
+    "base": "69a101f8b6a097b98fcfb9c237156c8a616aebfe",
+    "head": "d155a67fd06cea2d82e4ee7a8c8b9fb7c1517c59",
+    "stresses": "scattered",
+    "note": "One rule applied in every framework adapter: two thirds of its changes connect to nothing."
+  },
+  {
+    "repo": "withastro/astro",
+    "number": 19029,
+    "title": "chore: merge next into main",
+    "url": "https://github.com/withastro/astro/pull/19029",
+    "base": "7cb9f15bfb48cca611133fa840d43b66294df8e3",
+    "head": "1fc946e551ad82a84f1f3056095b911ad0d8d607",
+    "stresses": "scattered",
+    "note": "A merge of one branch into another: unrelated changes, almost none connected."
+  },
+  {
+    "repo": "colinhacks/zod",
+    "number": 6571,
+    "title": "feat(v4): add z.iban() string format with mod-97 checksum (#6565)",
+    "url": "https://github.com/colinhacks/zod/pull/6571",
+    "base": "e54716cb5676f812cefea686eb07e2df961a0cf8",
+    "head": "49fdc9e4ceddf103fdfbb1b27b0ae7a99a36218e",
+    "stresses": "scattered",
+    "note": "One string format, and its message in 60 locales."
+  },
+  {
+    "repo": "Textualize/rich",
+    "number": 3930,
+    "title": "Handle graphemes",
+    "url": "https://github.com/Textualize/rich/pull/3930",
+    "base": "53757bc234cf18977cade41a5b64f3abaccb0b85",
+    "head": "cbae9229af4391c0e8aea782956ce9b224cb80c2",
+    "stresses": "generated",
+    "note": "Generated Unicode tables, 12,000 added lines in a few huge declarations."
+  },
+  {
+    "repo": "huggingface/transformers",
+    "number": 51678,
+    "title": "Add qwen4",
+    "url": "https://github.com/huggingface/transformers/pull/51678",
+    "base": "cb8c218509de1d81d3d8521673a6cfc0b9b10fb1",
+    "head": "4906c77ca06737ecc56649c731cf105848224877",
+    "stresses": "order",
+    "note": "A model added whole: no use comes before what it uses in file order, so dependency order has nothing to fix."
+  }
+]

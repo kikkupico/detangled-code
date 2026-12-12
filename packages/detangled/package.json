@@ -38,7 +38,8 @@
     "start": "node dist/src/cli.js",
     "showcase": "npm run build && node scripts/showcase.mjs",
     "prepack": "npm run build && node scripts/bundle-viewer.mjs",
-    "postpack": "node -e \"require('fs').rmSync('viewer',{recursive:true,force:true})\""
+    "postpack": "node -e \"require('fs').rmSync('viewer',{recursive:true,force:true})\"",
+    "stress": "npm run build && node scripts/stress.mjs"
   },
   "engines": {
     "node": ">=20"

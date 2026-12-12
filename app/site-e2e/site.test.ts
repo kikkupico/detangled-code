@@ -88,7 +88,7 @@ test('a showcase card opens its pull request on the map', async ({ page }) => {
   await page.goto('/')
   await page.locator('a.pr').first().click()
   await expect(page).toHaveURL(new RegExp(`/map#g/${SHOWCASE[0].id}`))
-  await expect(page.locator('.map-details-title')).toContainText('composeHandlers()')
+  await expect(page.locator('.map-details-title')).toContainText(SHOWCASE[0].graphTitle.slice(0, 20))
 })
 
 test('an unknown path is a 404 page, not the app', async ({ page }) => {

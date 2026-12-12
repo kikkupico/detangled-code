@@ -1,0 +1,910 @@
+meta:
+  version: 2
+  title: "refactor(query-core): simplify optimistic fetch state (TanStack/query#12657)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "TanStack/query#12657"
+    base: "a6e62e22d7c01dbf975dfca835daa59a9b2fb0ec"
+    head: "ba352536037eb034b69268409c584930c031dfac"
+    repo: "TanStack/query"
+    number: 12657
+    url: "https://github.com/TanStack/query/pull/12657"
+    dependencies: 18
+    files:
+      - { path: ".changeset/observer-callback-results.md", status: added, added: 5, removed: 0, decls: 0, role: other, node: n12_observer_callback_results_md }
+      - { path: ".changeset/simplify-observer-fetch-state.md", status: added, added: 5, removed: 0, decls: 0, role: other, node: n13_simplify_observer_fetch_state_md }
+      - { path: "packages/query-core/src/__tests__/queryObserverProjection.test.ts", status: added, added: 226, removed: 0, decls: 3, role: test, node: file_packages_query_core_src_tests_queryobserverprojection_test_ts }
+      - { path: "packages/query-core/src/queryObserver.ts", status: modified, added: 170, removed: 155, decls: 7, role: source, node: file_packages_query_core_src_queryobserver_ts }
+      - { path: "packages/query-core/src/types.ts", status: modified, added: 2, removed: 0, decls: 1, role: types, node: file_packages_query_core_src_types_ts }
+  start: [n1_projectionfailure, n2_queryobserveroptions, n4_imports, n5_queryobserver_resultcontext, n12_observer_callback_results_md, n13_simplify_observer_fetch_state_md]
+  tours:
+    - title: "Bottom up"
+      nodes: [n1_projectionfailure, n2_queryobserveroptions, n3_queryobserverresultcontext, n4_imports, n5_queryobserver_resultcontext, n6_queryobserver_createresult, n7_queryobserver_createresultreader, n8_queryobserver_updateresult, n11_imports, n10_observer_callback_errors, n9_observer_data_outcome_after_rese, n12_observer_callback_results_md, n13_simplify_observer_fetch_state_md]
+    - title: "Top down"
+      nodes: [n7_queryobserver_createresultreader, n6_queryobserver_createresult, n8_queryobserver_updateresult, n5_queryobserver_resultcontext, n11_imports, n10_observer_callback_errors, n9_observer_data_outcome_after_rese, n4_imports, n3_queryobserverresultcontext, n1_projectionfailure, n2_queryobserveroptions, n12_observer_callback_results_md, n13_simplify_observer_fetch_state_md]
+    - title: "File order"
+      nodes: [n12_observer_callback_results_md, n13_simplify_observer_fetch_state_md, n11_imports, n9_observer_data_outcome_after_rese, n10_observer_callback_errors, n4_imports, n1_projectionfailure, n3_queryobserverresultcontext, n5_queryobserver_resultcontext, n7_queryobserver_createresultreader, n6_queryobserver_createresult, n8_queryobserver_updateresult, n2_queryobserveroptions]
+    - title: "Smallest first"
+      nodes: [n4_imports, n8_queryobserver_updateresult, n2_queryobserveroptions, n5_queryobserver_resultcontext, n11_imports, n1_projectionfailure, n12_observer_callback_results_md, n13_simplify_observer_fetch_state_md, n7_queryobserver_createresultreader, n3_queryobserverresultcontext, n9_observer_data_outcome_after_rese, n10_observer_callback_errors, n6_queryobserver_createresult]
+    - title: "Largest first"
+      nodes: [n6_queryobserver_createresult, n10_observer_callback_errors, n9_observer_data_outcome_after_rese, n3_queryobserverresultcontext, n7_queryobserver_createresultreader, n12_observer_callback_results_md, n13_simplify_observer_fetch_state_md, n1_projectionfailure, n11_imports, n2_queryobserveroptions, n5_queryobserver_resultcontext, n4_imports, n8_queryobserver_updateresult]
+nodes:
+  dir_packages_query_core_src:
+    title: "packages/query-core/src/"
+    short_title: "query-core/src/"
+    emoji: "📁"
+    kind: group
+    content: |
+      8 changes in 2 files: `queryObserver.ts`, `types.ts`.
+    parents: []
+  dir_changeset:
+    title: ".changeset/"
+    short_title: ".changeset/"
+    emoji: "📁"
+    kind: group
+    content: |
+      2 changes in 2 files: `observer-callback-results.md`, `simplify-observer-fetch-state.md`.
+    parents: []
+  file_packages_query_core_src_queryobserver_ts:
+    title: "packages/query-core/src/queryObserver.ts"
+    short_title: "queryObserver.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/query-core/src/queryObserver.ts`: 7 changed declarations, +169 −144.
+    parents: []
+    group: dir_packages_query_core_src
+  file_packages_query_core_src_types_ts:
+    title: "packages/query-core/src/types.ts"
+    short_title: "types.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/query-core/src/types.ts`: 1 changed declaration, +2 −0.
+    parents: []
+    group: dir_packages_query_core_src
+  file_packages_query_core_src_tests_queryobserverprojection_test_ts:
+    title: "packages/query-core/src/__tests__/queryObserverProjection.test.ts"
+    short_title: "__tests__/queryObserverProjection.test.ts"
+    emoji: "📄"
+    kind: group
+    content: |
+      `packages/query-core/src/__tests__/queryObserverProjection.test.ts`: 3 changed declarations, +205 −0.
+    parents: []
+  n1_projectionfailure:
+    title: "type ProjectionFailure"
+    short_title: "ProjectionFailure"
+    emoji: "🔷"
+    content: |
+      `packages/query-core/src/queryObserver.ts:46-49` · +4 −0
+
+      ```diff packages/query-core/src/queryObserver.ts
+      @@ -42,6 +43,11 @@ packages/query-core/src/queryObserver.ts
+         commit: () => void
+       }
+       
+      +type ProjectionFailure<TError> = {
+      +  error: TError
+      +  errorUpdatedAt: number
+      +}
+      +
+       /**
+        * Selection and placeholder computation state shared by reads of the same result.
+        * @internal
+      ```
+    parents: []
+    group: file_packages_query_core_src_queryobserver_ts
+  n2_queryobserveroptions:
+    title: "interface QueryObserverOptions"
+    short_title: "QueryObserverOptions"
+    emoji: "🧩"
+    content: |
+      `packages/query-core/src/types.ts:504-644` · +2 −0
+
+      ```diff packages/query-core/src/types.ts
+      @@ -617,6 +617,7 @@ packages/query-core/src/types.ts
+          * the returned `data` value, but does not affect what gets stored in the query cache.
+          * The `select` function will only run if `data` changed, or if the reference to the `select` function itself
+          * changes. To optimize, memoize the function so its reference stays stable across calls.
+      +   * If the selector throws, the observer reports the error and can keep the last valid selection.
+          */
+         select?: (data: TQueryData) => TData
+         /**
+      @@ -627,6 +628,7 @@ packages/query-core/src/types.ts
+         suspense?: boolean
+         /**
+          * If set, this value will be used as the placeholder data for this particular query observer while the query is still in the `loading` data and no initialData has been provided.
+      +   * If the placeholder function throws, the observer reports the error with no data. The query state in the cache is unaffected.
+          */
+         placeholderData?:
+           | NonFunctionGuard<TQueryData>
+      ```
+    parents: []
+    group: file_packages_query_core_src_types_ts
+  n3_queryobserverresultcontext:
+    title: "interface QueryObserverResultContext"
+    short_title: "QueryObserverResultContext"
+    emoji: "🧩"
+    content: |
+      `packages/query-core/src/queryObserver.ts:51-98` · +24 −25
+
+      ```diff packages/query-core/src/queryObserver.ts
+      @@ -53,27 +59,25 @@ packages/query-core/src/queryObserver.ts
+         TQueryData,
+         TQueryKey extends QueryKey,
+       > {
+      -  /** The options used for the most recent computation. */
+      -  options?: QueryObserverOptions<
+      -    TQueryFnData,
+      -    TError,
+      -    TData,
+      -    TQueryData,
+      -    TQueryKey
+      -  >
+      -  /** The selector used for the cached data. */
+      -  selectFn?: (data: TQueryData) => TData
+      -  /** The unselected data passed to the cached selector. */
+      -  selectData?: TQueryData
+      -  /** The cached value returned by the selector. */
+      -  selectResult?: TData
+      -  /** The error from the most recent selector call, if any. */
+      -  selectError: TError | null
+      -  /** The time of the most recent selector error. */
+      -  selectErrorUpdatedAt?: number
+      -  /** The cached placeholder and the inputs used to compute it. */
+      +  /** The memo key and failure of the most recent selection. */
+      +  selection?: {
+      +    input: TQueryData
+      +    select: (data: TQueryData) => TData
+      +    structuralSharing: QueryOptions<
+      +      TQueryFnData,
+      +      TError,
+      +      TQueryData,
+      +      TQueryKey
+      +    >['structuralSharing']
+      +    failure?: ProjectionFailure<TError>
+      +  }
+      +  /** The last successful selection, used if selection fails. */
+      +  selected?: {
+      +    data: TData
+      +    query?: Query<TQueryFnData, TError, TQueryData, TQueryKey>
+      +  }
+      +  /** The unselected placeholder or factory error. */
+         placeholder?: {
+      -    /** The options used to compute the placeholder. */
+           options: QueryObserverOptions<
+             TQueryFnData,
+             TError,
+      @@ -81,14 +85,15 @@ packages/query-core/src/queryObserver.ts
+             TQueryData,
+             TQueryKey
+           >
+      -    /** The last query with defined data. */
+           previousQuery:
+             | Query<TQueryFnData, TError, TQueryData, TQueryKey>
+             | undefined
+      -    /** The data from that previous query. */
+      -    previousData: TQueryData | undefined
+      -    /** The placeholder after structural sharing. */
+      -    data: TData | undefined
+      +    previousState: QueryState<TQueryData, TError> | undefined
+      +    previousOptions:
+      +      | QueryOptions<TQueryFnData, TError, TQueryData, TQueryKey>
+      +      | undefined
+      +    input: TQueryData | undefined
+      +    failure?: ProjectionFailure<TError>
+         }
+       }
+       
+      ```
+    parents: [{ id: n1_projectionfailure, rel: [uses-type] }, { id: n2_queryobserveroptions, rel: [uses-type] }]
+    group: file_packages_query_core_src_queryobserver_ts
+  n4_imports:
+    title: "queryObserver.ts"
+    short_title: "queryObserver.ts"
+    emoji: "📥"
+    content: |
+      `packages/query-core/src/queryObserver.ts:26` · +1 −0
+
+      ```diff packages/query-core/src/queryObserver.ts
+      @@ -23,6 +23,7 @@ packages/query-core/src/queryObserver.ts
+         QueryObserverBaseResult,
+         QueryObserverOptions,
+         QueryObserverResult,
+      +  QueryOptions,
+         RefetchOptions,
+       } from './types'
+       
+      ```
+    parents: []
+    group: file_packages_query_core_src_queryobserver_ts
+  n5_queryobserver_resultcontext:
+    title: "property QueryObserver.#resultContext"
+    short_title: "QueryObserver.#resultContext"
+    emoji: "🏷️"
+    content: |
+      `packages/query-core/src/queryObserver.ts:130-136` · +1 −1
+
+      ```diff packages/query-core/src/queryObserver.ts
+      @@ -128,7 +133,7 @@ packages/query-core/src/queryObserver.ts
+           TData,
+           TQueryData,
+           TQueryKey
+      -  > = { selectError: null }
+      +  > = {}
+         // This property keeps track of the last query with defined data.
+         // It will be used to pass the previous data and query to the placeholder function between renders.
+         #lastQueryWithDefinedData?: Query<TQueryFnData, TError, TQueryData, TQueryKey>
+      ```
+    parents: []
+    group: file_packages_query_core_src_queryobserver_ts
+  n6_queryobserver_createresult:
+    title: "method QueryObserver.createResult"
+    short_title: "QueryObserver.createResult"
+    emoji: "⚙️"
+    content: |
+      `packages/query-core/src/queryObserver.ts:656-859` · +120 −96
+
+      ```diff packages/query-core/src/queryObserver.ts
+      @@ -681,126 +684,140 @@ packages/query-core/src/queryObserver.ts
+             : this.#currentQueryInitialState
+       
+           const { state } = query
+      -    let newState = { ...state }
+      -    let isPlaceholderData = false
+      -    let data: TData | undefined
+      -
+      -    // Optimistically set result in fetching state if needed
+      -    if (options._optimisticResults) {
+      -      const mounted = this.hasListeners()
+      -
+      -      const fetchOnMount = !mounted && shouldFetchOnMount(query, options)
+      -
+      -      const fetchOptionally =
+      -        mounted && shouldFetchOptionally(query, prevQuery, options, prevOptions)
+      -
+      -      if (fetchOnMount || fetchOptionally) {
+      -        newState = {
+      -          ...newState,
+      -          ...fetchState(state.data, query.options),
+      -        }
+      -      }
+      -      if (options._optimisticResults === 'isRestoring') {
+      -        newState.fetchStatus = 'idle'
+      +    const fetchOptimistically =
+      +      options._optimisticResults &&
+      +      (this.hasListeners()
+      +        ? shouldFetchOptionally(query, prevQuery, options, prevOptions)
+      +        : shouldFetchOnMount(query, options))
+      +    const newState = fetchOptimistically
+      +      ? { ...state, ...fetchState(state.data, query.options) }
+      +      : state
+      +    const fetchStatus =
+      +      options._optimisticResults === 'isRestoring'
+      +        ? 'idle'
+      +        : newState.fetchStatus
+      +    const selectedQuery = context.selected?.query
+      +    if (selectedQuery && selectedQuery.state.data === undefined) {
+      +      context.selected = undefined
+      +      // Keep a cached error stable, but a successful selection needs its data.
+      +      if (!context.selection?.failure) {
+      +        context.selection = undefined
+             }
+           }
+       
+      -    let { error, errorUpdatedAt, status } = newState
+      -
+      -    // Per default, use query data
+      -    data = newState.data as unknown as TData
+      -
+      -    // Cache the unselected placeholder, including when selection throws. The
+      -    // result's isPlaceholderData flag is false after a selection error, so it
+      -    // cannot serve as the memo's validity check.
+      -    if (
+      -      options.placeholderData !== undefined &&
+      -      data === undefined &&
+      -      status === 'pending'
+      -    ) {
+      -      const previousQuery = this.#lastQueryWithDefinedData
+      -      const previousData = previousQuery?.state.data
+      -      const placeholder = context.placeholder
+      -
+      +    const usePlaceholder =
+      +      newState.data === undefined &&
+      +      newState.status === 'pending' &&
+      +      options.placeholderData !== undefined
+      +    const previousQuery = usePlaceholder
+      +      ? this.#lastQueryWithDefinedData
+      +      : undefined
+      +    const previousState = previousQuery?.state
+      +    const previousOptions = previousQuery?.options
+      +    let input = newState.data
+      +    let placeholderFailure: ProjectionFailure<TError> | undefined
+      +    if (usePlaceholder) {
+      +      const { placeholderData } = options
+      +      const memo = context.placeholder
+             if (
+      -        placeholder &&
+      -        placeholder.options.placeholderData === options.placeholderData &&
+      -        placeholder.options.structuralSharing === options.structuralSharing &&
+      -        placeholder.previousQuery === previousQuery &&
+      -        placeholder.previousData === previousData
+      +        memo &&
+      +        memo.options.placeholderData === placeholderData &&
+      +        memo.options.structuralSharing === options.structuralSharing &&
+      +        memo.previousQuery === previousQuery &&
+      +        memo.previousState === previousState &&
+      +        memo.previousOptions === previousOptions
+             ) {
+      -        data = placeholder.data
+      +        input = memo.input
+      +        placeholderFailure = memo.failure
+             } else {
+      -        const placeholderData =
+      -          typeof options.placeholderData === 'function'
+      -            ? (
+      -                options.placeholderData as unknown as PlaceholderDataFunction<TQueryData>
+      -              )(previousData, previousQuery as any)
+      -            : options.placeholderData
+      -
+      -        data =
+      -          placeholderData === undefined
+      -            ? undefined
+      -            : (replaceData(
+      -                prevResult?.data,
+      -                placeholderData as unknown,
+      -                options,
+      -              ) as TData)
+      +        try {
+      +          input =
+      +            typeof placeholderData === 'function'
+      +              ? (
+      +                  placeholderData as unknown as PlaceholderDataFunction<
+      +                    TQueryFnData,
+      +                    TError,
+      +                    TQueryData,
+      +                    TQueryKey
+      +                  >
+      +                )(previousState?.data, previousQuery)
+      +              : placeholderData
+      +        } catch (error) {
+      +          placeholderFailure = {
+      +            error: error as TError,
+      +            errorUpdatedAt: Date.now(),
+      +          }
+      +        }
+      +        if (input !== undefined) {
+      +          input = replaceData(
+      +            prevResult?.data,
+      +            input as unknown,
+      +            options,
+      +          ) as TQueryData
+      +        }
+               context.placeholder =
+      -          data === undefined
+      -            ? undefined
+      -            : { options, previousQuery, previousData, data }
+      -      }
+      -
+      -      if (data !== undefined) {
+      -        status = 'success'
+      -        isPlaceholderData = true
+      +          input !== undefined || placeholderFailure
+      +            ? {
+      +                options,
+      +                previousQuery,
+      +                previousState,
+      +                previousOptions,
+      +                input,
+      +                failure: placeholderFailure,
+      +              }
+      +            : undefined
+             }
+           } else {
+             context.placeholder = undefined
+           }
+       
+      -    // Select data if needed
+      -    // this also runs placeholderData through the select function
+      -    if (options.select && data !== undefined) {
+      -      // Memoize select result
+      -      if (
+      -        prevResult &&
+      -        data === context.selectData &&
+      -        options.select === context.selectFn
+      -      ) {
+      -        data = context.selectResult
+      -      } else {
+      -        try {
+      -          context.selectFn = options.select
+      -          context.selectData = data as unknown as TQueryData
+      -          data = options.select(data as any)
+      -          data = replaceData(prevResult?.data, data, options)
+      -          context.selectResult = data
+      -          context.selectError = null
+      -          context.selectErrorUpdatedAt = undefined
+      -        } catch (selectError) {
+      -          context.selectError = selectError as TError
+      -          context.selectErrorUpdatedAt = Date.now()
+      +    const { select, structuralSharing } = options
+      +    const memo = context.selection
+      +    if (!select || input === undefined) {
+      +      context.selection = undefined
+      +    } else if (
+      +      !memo ||
+      +      memo.input !== input ||
+      +      memo.select !== select ||
+      +      memo.structuralSharing !== structuralSharing
+      +    ) {
+      +      const selection = { input, select, structuralSharing }
+      +      try {
+      +        const data = replaceData(prevResult?.data, select(input), options)
+      +        const placeholderSource =
+      +          usePlaceholder &&
+      +          typeof options.placeholderData === 'function' &&
+      +          previousState?.data !== undefined
+      +            ? previousQuery
+      +            : undefined
+      +        context.selected = {
+      +          data,
+      +          query: usePlaceholder ? placeholderSource : query,
+      +        }
+      +        context.selection = selection
+      +      } catch (error) {
+      +        context.selection = {
+      +          ...selection,
+      +          failure: {
+      +            error: error as TError,
+      +            errorUpdatedAt: Date.now(),
+      +          },
+               }
+             }
+      -    } else if (data === undefined) {
+      -      // a stored select error belongs to previously selected data; once that
+      -      // data is gone (query switch or reset), it must not leak into this result
+      -      context.selectError = null
+      -      context.selectErrorUpdatedAt = undefined
+      -      context.selectData = undefined
+           }
+       
+      -    if (context.selectError) {
+      -      error = context.selectError
+      -      data = context.selectResult
+      -      errorUpdatedAt = context.selectErrorUpdatedAt ?? Date.now()
+      -      status = 'error'
+      -      isPlaceholderData = false
+      -    }
+      -
+      -    const isFetching = newState.fetchStatus === 'fetching'
+      +    const failure = placeholderFailure ?? context.selection?.failure
+      +    const data = context.selection
+      +      ? context.selected?.data
+      +      : (input as unknown as TData | undefined)
+      +    const isPlaceholderData = usePlaceholder && input !== undefined && !failure
+      +    const { error, errorUpdatedAt } = failure ?? newState
+      +    const status = failure
+      +      ? 'error'
+      +      : isPlaceholderData
+      +        ? 'success'
+      +        : newState.status
+      +    const isFetching = fetchStatus === 'fetching'
+           const isPending = status === 'pending'
+           const isError = status === 'error'
+       
+      @@ -809,7 +826,7 @@ packages/query-core/src/queryObserver.ts
+       
+           const result: QueryObserverBaseResult<TData, TError> = {
+             status,
+      -      fetchStatus: newState.fetchStatus,
+      +      fetchStatus,
+             isPending,
+             isSuccess: status === 'success',
+             isError,
+      @@ -828,7 +845,7 @@ packages/query-core/src/queryObserver.ts
+             isFetching,
+             isRefetching: isFetching && !isPending,
+             isLoadingError: isError && !hasData,
+      -      isPaused: newState.fetchStatus === 'paused',
+      +      isPaused: fetchStatus === 'paused',
+             isPlaceholderData,
+             isRefetchError: isError && hasData,
+             isStale: isStale(query, options),
+      ```
+    parents: [{ id: n1_projectionfailure, rel: [uses-type] }]
+    group: file_packages_query_core_src_queryobserver_ts
+  n7_queryobserver_createresultreader:
+    title: "method QueryObserver.createResultReader"
+    short_title: "QueryObserver.createResultReader"
+    emoji: "⚙️"
+    content: |
+      `packages/query-core/src/queryObserver.ts:331-392` · +19 −21
+
+      ```diff packages/query-core/src/queryObserver.ts
+      @@ -342,48 +347,46 @@ packages/query-core/src/queryObserver.ts
+             TQueryKey
+           >,
+         ): QueryObserverResultReader<QueryObserverResult<TData, TError>> {
+      -    options = { ...options }
+      +    const readerOptions = { ...options }
+           const context = { ...this.#resultContext }
+           let result = this.#currentResult
+       
+           const getSnapshot = () => {
+      -      const query = this.#client.getQueryCache().build(this.#client, options)
+      -      const committed = this.#resultContext
+      +      const query = this.#client
+      +        .getQueryCache()
+      +        .build(this.#client, readerOptions)
+      +      const { selection, selected } = this.#resultContext
+       
+      -      // A query update may already have selected this data. Copy its memo,
+      -      // without sharing the mutable computation context with this reader.
+      +      // A query update may already have selected this data.
+             if (
+               query.state.data !== undefined &&
+      -        committed.selectData === query.state.data &&
+      -        committed.selectFn === options.select &&
+      -        committed.options?.structuralSharing === options.structuralSharing
+      +        selection?.input === query.state.data &&
+      +        selection.select === readerOptions.select &&
+      +        selection.structuralSharing === readerOptions.structuralSharing
+             ) {
+      -        context.selectFn = committed.selectFn
+      -        context.selectData = committed.selectData
+      -        context.selectResult = committed.selectResult
+      -        context.selectError = committed.selectError
+      -        context.selectErrorUpdatedAt = committed.selectErrorUpdatedAt
+      +        context.selection = selection
+      +        context.selected = selected
+             }
+       
+      -      const nextResult = this.createResult(query, options, context, result)
+      +      const nextResult = this.createResult(
+      +        query,
+      +        readerOptions,
+      +        context,
+      +        result,
+      +      )
+             if (!shallowEqualObjects(nextResult, result)) {
+               result = nextResult
+             }
+      -      context.options = options
+             return result
+           }
+       
+           return {
+             getSnapshot,
+             commit: () => {
+      -        // Reuse any matching selection the observer computed after the last
+      -        // read, so adopting this reader's memo does not rerun the selector
+      -        // or replace the selected data reference during setOptions.
+      +        // Reuse selections computed since the last read.
+               getSnapshot()
+      -        // Reuse the computation while retaining the stored result for
+      -        // updateResult's comparison and subscriber notifications.
+               this.#resultContext = { ...context }
+      -        this.setOptions(options)
+      +        this.setOptions(readerOptions)
+             },
+           }
+         }
+      ```
+    parents: [{ id: n5_queryobserver_resultcontext, rel: [uses] }, { id: n6_queryobserver_createresult, rel: [calls] }]
+    group: file_packages_query_core_src_queryobserver_ts
+  n8_queryobserver_updateresult:
+    title: "method QueryObserver.updateResult"
+    short_title: "QueryObserver.updateResult"
+    emoji: "⚙️"
+    content: |
+      `packages/query-core/src/queryObserver.ts:861-936` · +0 −1
+
+      ```diff packages/query-core/src/queryObserver.ts
+      @@ -853,8 +870,6 @@ packages/query-core/src/queryObserver.ts
+       
+           const nextResult = this.createResult(this.#currentQuery, this.options)
+       
+      -    this.#resultContext.options = this.options
+      -
+           if (this.#currentQuery.state.data !== undefined) {
+             this.#lastQueryWithDefinedData = this.#currentQuery
+           }
+      ```
+    parents: [{ id: n5_queryobserver_resultcontext, rel: [uses] }]
+    group: file_packages_query_core_src_queryobserver_ts
+  n9_observer_data_outcome_after_rese:
+    title: "describe(\"observer data outcome after reset\")"
+    short_title: "observer data outcome after reset"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/queryObserverProjection.test.ts:5-92` · +79 −0
+
+      ```diff packages/query-core/src/__tests__/queryObserverProjection.test.ts
+      @@ -0,0 +4,89 @@ packages/query-core/src/__tests__/queryObserverProjection.test.ts
+      +
+      +describe('observer data outcome after reset', () => {
+      +  let queryClient: QueryClient
+      +
+      +  beforeEach(() => {
+      +    queryClient = new QueryClient()
+      +  })
+      +
+      +  afterEach(() => {
+      +    queryClient.clear()
+      +  })
+      +
+      +  it('should not restore removed data when select throws for placeholderData after reset', async () => {
+      +    const key = createKey()
+      +    queryClient.setQueryData(key, { label: 'first' })
+      +    const placeholder: { label: string | null } = { label: null }
+      +    const observer = new QueryObserver(queryClient, {
+      +      queryKey: key,
+      +      queryFn: () => new Promise<{ label: string | null }>(() => {}),
+      +      enabled: false,
+      +      placeholderData: placeholder,
+      +      select: (row) => {
+      +        if (row.label === null) throw new Error('label not ready')
+      +        return row.label
+      +      },
+      +    })
+      +    const unsubscribe = observer.subscribe(() => {})
+      +
+      +    expect(observer.getCurrentResult()).toMatchObject({
+      +      status: 'success',
+      +      data: 'first',
+      +      isPlaceholderData: false,
+      +    })
+      +
+      +    await queryClient.resetQueries({ queryKey: key })
+      +
+      +    expect(queryClient.getQueryData(key)).toBeUndefined()
+      +    expect(observer.getCurrentResult()).toMatchObject({
+      +      status: 'error',
+      +      data: undefined,
+      +      isPlaceholderData: false,
+      +    })
+      +    unsubscribe()
+      +  })
+      +
+      +  it('should drop removed data when the placeholder selector error was already memoized', async () => {
+      +    const key = createKey()
+      +    const error = new Error('label not ready')
+      +    const select = vi.fn<(row: { label: string | null }) => string>((row) => {
+      +      if (row.label === null) throw error
+      +      return row.label
+      +    })
+      +    const options = {
+      +      queryKey: key,
+      +      enabled: false,
+      +      placeholderData: { label: null },
+      +      select,
+      +    }
+      +    queryClient.setQueryData(key, { label: 'first' })
+      +    const observer = new QueryObserver(queryClient, options)
+      +    const unsubscribe = observer.subscribe(noop)
+      +    try {
+      +      const reader = observer.createResultReader(
+      +        queryClient.defaultQueryOptions({ ...options, queryKey: createKey() }),
+      +      )
+      +      expect(reader.getSnapshot()).toMatchObject({
+      +        status: 'error',
+      +        data: 'first',
+      +        error,
+      +      })
+      +      expect(select).toHaveBeenCalledTimes(2)
+      +
+      +      await queryClient.resetQueries({ queryKey: key })
+      +
+      +      expect(queryClient.getQueryData(key)).toBeUndefined()
+      +      const callsAfterReset = select.mock.calls.length
+      +      const afterReset = reader.getSnapshot()
+      +      expect(afterReset.error).toBe(error)
+      +      expect(select).toHaveBeenCalledTimes(callsAfterReset)
+      +      expect(afterReset).toMatchObject({
+      +        status: 'error',
+      +        data: undefined,
+      +        isPlaceholderData: false,
+      +      })
+      +    } finally {
+      +      unsubscribe()
+      +    }
+      +  })
+      +})
+      ```
+    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, calls] }, { id: n6_queryobserver_createresult, rel: [tests, calls] }, { id: n7_queryobserver_createresultreader, rel: [tests, calls] }, { id: n8_queryobserver_updateresult, rel: [tests, calls] }]
+    group: file_packages_query_core_src_tests_queryobserverprojection_test_ts
+  n10_observer_callback_errors:
+    title: "describe(\"observer callback errors\")"
+    short_title: "observer callback errors"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/queryObserverProjection.test.ts:94-226` · +123 −0
+
+      ```diff packages/query-core/src/__tests__/queryObserverProjection.test.ts
+      @@ -0,0 +93,134 @@ packages/query-core/src/__tests__/queryObserverProjection.test.ts
+      +
+      +describe('observer callback errors', () => {
+      +  it('should keep a factory error stable through repeated reads and commit', () => {
+      +    const client = new QueryClient()
+      +    const queryKey = createKey()
+      +    const options = client.defaultQueryOptions<number>({
+      +      queryKey,
+      +      enabled: false,
+      +    })
+      +    const observer = new QueryObserver(client, options)
+      +    const placeholderData = vi.fn<() => never>(() => {
+      +      throw new Error('placeholder failed')
+      +    })
+      +    const reader = observer.createResultReader({ ...options, placeholderData })
+      +
+      +    try {
+      +      const result = reader.getSnapshot()
+      +      expect(result).toMatchObject({
+      +        status: 'error',
+      +        error: new Error('placeholder failed'),
+      +        data: undefined,
+      +      })
+      +      expect(reader.getSnapshot()).toBe(result)
+      +      reader.commit()
+      +      expect(observer.getCurrentResult().error).toBe(result.error)
+      +      expect(placeholderData).toHaveBeenCalledExactlyOnceWith(
+      +        undefined,
+      +        undefined,
+      +      )
+      +      expect(client.getQueryState(queryKey)?.status).toBe('pending')
+      +
+      +      client.setQueryData(queryKey, 1)
+      +      expect(reader.getSnapshot()).toMatchObject({
+      +        status: 'success',
+      +        error: null,
+      +        data: 1,
+      +      })
+      +    } finally {
+      +      client.clear()
+      +    }
+      +  })
+      +
+      +  it('should report a falsy selector error and clear it when select is removed', () => {
+      +    const client = new QueryClient()
+      +    const options = { queryKey: createKey(), initialData: 1, enabled: false }
+      +    const observer = new QueryObserver(client, {
+      +      ...options,
+      +      select: () => {
+      +        throw undefined
+      +      },
+      +    })
+      +    try {
+      +      expect(observer.getCurrentResult()).toMatchObject({
+      +        status: 'error',
+      +        error: undefined,
+      +        data: undefined,
+      +      })
+      +      observer.setOptions(options)
+      +      expect(observer.getCurrentResult()).toMatchObject({
+      +        status: 'success',
+      +        error: null,
+      +        data: 1,
+      +      })
+      +    } finally {
+      +      client.clear()
+      +    }
+      +  })
+      +
+      +  it('should recompute a selection when structural sharing changes', () => {
+      +    const client = new QueryClient()
+      +    const options = client.defaultQueryOptions({
+      +      queryKey: createKey(),
+      +      initialData: 1,
+      +      enabled: false,
+      +      select: (value: number) => value * 2,
+      +    })
+      +    const observer = new QueryObserver(client, options)
+      +    const reader = observer.createResultReader({
+      +      ...options,
+      +      structuralSharing: (_previous, value) => Number(value) + 1,
+      +    })
+      +
+      +    try {
+      +      expect(observer.getCurrentResult().data).toBe(2)
+      +      const snapshot = reader.getSnapshot()
+      +      expect(snapshot.data).toBe(3)
+      +      expect(reader.getSnapshot()).toBe(snapshot)
+      +      reader.commit()
+      +      expect(observer.getCurrentResult().data).toBe(3)
+      +    } finally {
+      +      client.clear()
+      +    }
+      +  })
+      +
+      +  it('should reuse the placeholder across readers until the factory changes', () => {
+      +    const client = new QueryClient()
+      +    const placeholderData = vi.fn<() => { value: number }>(() => ({ value: 1 }))
+      +    const options = client.defaultQueryOptions<{ value: number }>({
+      +      queryKey: createKey(),
+      +      enabled: false,
+      +      placeholderData,
+      +      structuralSharing: false,
+      +    })
+      +    const observer = new QueryObserver(client, options)
+      +
+      +    try {
+      +      const firstReader = observer.createResultReader(options)
+      +      const first = firstReader.getSnapshot()
+      +      expect(firstReader.getSnapshot()).toBe(first)
+      +      expect(placeholderData).toHaveBeenCalledTimes(1)
+      +
+      +      const sameFactory = observer.createResultReader({ ...options })
+      +      expect(sameFactory.getSnapshot()).toBe(first)
+      +      expect(placeholderData).toHaveBeenCalledTimes(1)
+      +
+      +      const secondReader = observer.createResultReader({
+      +        ...options,
+      +        placeholderData: () => placeholderData(),
+      +      })
+      +      const second = secondReader.getSnapshot()
+      +      expect(secondReader.getSnapshot()).toBe(second)
+      +      expect(second.data).toStrictEqual(first.data)
+      +      expect(second.data).not.toBe(first.data)
+      +      expect(placeholderData).toHaveBeenCalledTimes(2)
+      +      expect(observer.getCurrentResult()).toBe(first)
+      +
+      +      secondReader.commit()
+      +      expect(observer.getCurrentResult().data).toBe(second.data)
+      +      expect(placeholderData).toHaveBeenCalledTimes(2)
+      +    } finally {
+      +      client.clear()
+      +    }
+      +  })
+      +})
+      ```
+    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, calls] }, { id: n6_queryobserver_createresult, rel: [tests, calls] }, { id: n7_queryobserver_createresultreader, rel: [tests, calls] }, { id: n8_queryobserver_updateresult, rel: [tests, calls] }]
+    group: file_packages_query_core_src_tests_queryobserverprojection_test_ts
+  n11_imports:
+    title: "queryObserverProjection.test.ts"
+    short_title: "queryObserverProjection.test.ts"
+    emoji: "🧪"
+    content: |
+      `packages/query-core/src/__tests__/queryObserverProjection.test.ts:1-3` · +3 −0
+
+      ```diff packages/query-core/src/__tests__/queryObserverProjection.test.ts
+      @@ -0,0 +1,3 @@ packages/query-core/src/__tests__/queryObserverProjection.test.ts
+      +import { createKey } from '@tanstack/query-test-utils'
+      +import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+      +import { QueryClient, QueryObserver, noop } from '..'
+      ```
+    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, imports] }, { id: n6_queryobserver_createresult, rel: [tests, imports] }, { id: n7_queryobserver_createresultreader, rel: [tests, imports] }, { id: n8_queryobserver_updateresult, rel: [tests, imports] }]
+    group: file_packages_query_core_src_tests_queryobserverprojection_test_ts
+  n12_observer_callback_results_md:
+    title: ".changeset/observer-callback-results.md"
+    short_title: "observer-callback-results.md"
+    emoji: "📄"
+    content: |
+      `.changeset/observer-callback-results.md` · +5 −0
+
+      ```diff .changeset/observer-callback-results.md
+      @@ -0,0 +1,5 @@ .changeset/observer-callback-results.md
+      +---
+      +'@tanstack/query-core': patch
+      +---
+      +
+      +Report placeholder factory and selector failures as observer errors. Keep those errors stable across repeated snapshot reads and drop selected data when a reset removes its source.
+      ```
+    parents: []
+    group: dir_changeset
+  n13_simplify_observer_fetch_state_md:
+    title: ".changeset/simplify-observer-fetch-state.md"
+    short_title: "simplify-observer-fetch-state.md"
+    emoji: "📄"
+    content: |
+      `.changeset/simplify-observer-fetch-state.md` · +5 −0
+
+      ```diff .changeset/simplify-observer-fetch-state.md
+      @@ -0,0 +1,5 @@ .changeset/simplify-observer-fetch-state.md
+      +---
+      +'@tanstack/query-core': patch
+      +---
+      +
+      +Simplify how query observers compute the optimistic fetch state.
+      ```
+    parents: []
+    group: dir_changeset
