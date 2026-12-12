@@ -98,7 +98,7 @@ function pump(): void {
         if (yaml === null) {
           failed.add(entry.id);
         } else if (want === "detail") {
-          const detail = computeDetail(yaml, entry.source);
+          const detail = computeDetail(yaml);
           cache.set(entry.id, detail);
           // Free: the parse this needed is the same parse the index would have done.
           index.set(entry.id, indexNodes(detail.graph));

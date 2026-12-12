@@ -2,20 +2,18 @@
 //
 // A map with a hundred places on it still needs a list of them, and the terrain is a bad
 // index: you cannot scan a blob field alphabetically. So this is the library as a list —
-// every graph the map knows about, grouped by where it came from.
+// every graph the map knows about, and the pull requests that could join them.
 //
 // It reads the map's OWN entries rather than storage, which is what keeps it honest: a
 // row is here exactly when there is a blob for it to fly to, so picking one can never
 // point the camera at nothing.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
-import { SOURCE_LABEL, SOURCE_TINT } from "./mapGeometry";
-import { byOpened, type MapEntry, type MapEntrySource } from "./mapData";
+import { LAND_TINT, LIBRARY_LABEL } from "./mapGeometry";
+import { byOpened, type MapEntry } from "./mapData";
 import type { RemovalNote } from "./useRemoval";
 import "./MapMenu.css";
 import "./wordmark.css";
-
-const SOURCE_ORDER: MapEntrySource[] = ["device"];
 
 interface Props {
   open: boolean;
@@ -119,21 +117,9 @@ export default function MapMenu({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  // Most recently opened first inside each group — the same order the search box's
-  // suggestions use, so the two lists agree about what "your graphs" looks like.
-  const groups = useMemo(() => {
-    const by = new Map<MapEntrySource, MapEntry[]>();
-    for (const e of entries) {
-      const list = by.get(e.source);
-      if (list) list.push(e); else by.set(e.source, [e]);
-    }
-    return SOURCE_ORDER
-      .filter((s) => by.has(s))
-      .map((s) => ({
-        source: s,
-        entries: (by.get(s) ?? []).slice().sort(byOpened(openedAt)),
-      }));
-  }, [entries, openedAt]);
+  // Most recently opened first — the same order the search box's suggestions use, so the
+  // two lists agree about what "your graphs" looks like.
+  const rows = useMemo(() => [...entries].sort(byOpened(openedAt)), [entries, openedAt]);
 
   return (
     <>
@@ -157,12 +143,12 @@ export default function MapMenu({
         </div>
 
         <nav className="map-menu-scroll">
-          {groups.length === 0 && <p className="map-menu-empty">Nothing on the map yet.</p>}
-          {groups.map(({ source, entries: rows }) => (
-            <section className="map-menu-section" key={source}>
+          {rows.length === 0 && <p className="map-menu-empty">Nothing on the map yet.</p>}
+          {rows.length > 0 && (
+            <section className="map-menu-section">
               <h3 className="map-menu-section-label">
-                <span className="map-menu-swatch" style={{ background: SOURCE_TINT[source] }} aria-hidden="true" />
-                {SOURCE_LABEL[source]}
+                <span className="map-menu-swatch" style={{ background: LAND_TINT }} aria-hidden="true" />
+                {LIBRARY_LABEL}
               </h3>
               {rows.map((e) => (
                 <div className="map-menu-row" key={e.id}>
@@ -190,7 +176,7 @@ export default function MapMenu({
                 </div>
               ))}
             </section>
-          ))}
+          )}
           {onOpenPr && <PullRequestLists open={open} onOpenPr={onOpenPr} />}
           {import.meta.env.MODE === "site" && (
             <p className="map-menu-empty">

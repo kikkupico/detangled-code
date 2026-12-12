@@ -9,12 +9,9 @@ import { computeSilhouette } from "./algorithms/silhouette";
 import { deriveViewGraph } from "./viewGraph";
 import { getCachedShape, setCachedShape } from "./shapeCache";
 
-export type MapEntrySource = "device";
-
 export interface MapEntry {
   id: string;
   title: string;
-  source: MapEntrySource;
   path: string;
   span: number;
   nodeCount: number;
@@ -49,12 +46,12 @@ function shapeOf(yaml: string): Shape {
 /** One device graph as a map entry, from the shape cache when it is current. */
 function entryFor(e: LocalGraphEntry): MapEntry | null {
   const cached = getCachedShape(e.id, e.updatedAt);
-  if (cached) return { id: e.id, title: e.title, source: "device", recency: e.createdAt, ...cached };
+  if (cached) return { id: e.id, title: e.title, recency: e.createdAt, ...cached };
   const yaml = loadLocalGraph(e.id);
   if (yaml === null) return null;
   const shape = shapeOf(yaml);
   setCachedShape(e.id, { ...shape, sourceUpdatedAt: e.updatedAt });
-  return { id: e.id, title: e.title, source: "device", recency: e.createdAt, ...shape };
+  return { id: e.id, title: e.title, recency: e.createdAt, ...shape };
 }
 
 /** Every graph on this device, most recently opened first, and the titles of any that

@@ -3,7 +3,7 @@
 // Pure, and slow enough (milliseconds to a tenth of a second) that graphDetail.ts keeps
 // the result.
 import { deriveViewGraph, familyTints, groupHatchAngles } from "./viewGraph";
-import { SOURCE_TINT } from "./mapGeometry";
+import { LAND_TINT } from "./mapGeometry";
 import { parseGraph } from "./parseGraph";
 import { computeActiveLayout } from "./algorithms/computeLayout";
 import { computeAdaptiveOpts } from "./algorithms/adaptive";
@@ -16,7 +16,6 @@ import {
 } from "./graphRoads";
 import type { Graph } from "./types";
 import { REL_STYLES } from "./edgeRelStyles";
-import type { MapEntry } from "./mapData";
 
 export interface DetailNode {
   id: string;
@@ -257,7 +256,7 @@ function rotatedPathBounds(
   return { x0: rx0, y0: ry0, x1: rx1, y1: ry1 };
 }
 
-export function computeDetail(yaml: string, source: MapEntry["source"]): GraphDetail {
+export function computeDetail(yaml: string): GraphDetail {
   const graph = parseGraph(yaml);
   // Nothing collapsed: every group becomes a box (not a node), so `view.graph` holds
   // exactly the content nodes and `view.boxes` describes the groups over them.
@@ -329,10 +328,10 @@ export function computeDetail(yaml: string, source: MapEntry["source"]): GraphDe
   // rides along and the renderer holds the inner ones back until the members that make
   // them read as containment are on screen too.
   // Never hand a group the same tint the map already draws this graph's own ground in —
-  // GROUP_TINTS' first few entries are exactly the SOURCE_TINT palette (the group palette
+  // GROUP_TINTS' first few entries are where LAND_TINT came from (the group palette
   // grew out of it), so without this a device graph's own most-likely-picked group colour
   // is the identical blue its landmass is already washed in.
-  const tints = familyTints(graph, SOURCE_TINT[source]);
+  const tints = familyTints(graph, LAND_TINT);
   const hatches = groupHatchAngles(graph);
   // Which island every member stands on, so a link can be asked the only question that
   // decides its mark: could you walk it?

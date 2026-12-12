@@ -9,8 +9,7 @@
 // The box itself keeps its old job of dimming non-matching terrain (MapView owns that);
 // this component owns only the typing and the list.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SOURCE_LABEL } from "./mapGeometry";
-import type { MapEntrySource } from "./mapData";
+import { LIBRARY_LABEL } from "./mapGeometry";
 import "./MapSearch.css";
 
 export interface GraphHit {
@@ -18,7 +17,6 @@ export interface GraphHit {
   entryId: string;
   nodeId: null;
   title: string;
-  source: MapEntrySource;
 }
 
 export interface NodeHit {
@@ -207,7 +205,7 @@ export default function MapSearch({ query, onQuery, sections, indexing, onPick, 
                       )}
                     </span>
                     {hit.kind === "graph" && (
-                      <span className="map-search-hit-meta">{SOURCE_LABEL[hit.source]}</span>
+                      <span className="map-search-hit-meta">{LIBRARY_LABEL}</span>
                     )}
                     {hit.kind === "pr" && <span className="map-search-hit-meta">GitHub</span>}
                   </button>

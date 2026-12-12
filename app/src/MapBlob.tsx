@@ -3,7 +3,7 @@
 // MapView.tsx — it is the whole of what a graph looks like from the air, and nothing in
 // it needs to know about the camera beyond the scale it is handed.
 import { memo, useId, useMemo } from "react";
-import { entryTint, inView, localView, overlaps, sameBox, SOURCE_LABEL, type Box, type Frame } from "./mapGeometry";
+import { inView, LAND_TINT, LIBRARY_LABEL, localView, overlaps, sameBox, type Box, type Frame } from "./mapGeometry";
 import { nodeInteriorFrom } from "./perf";
 
 /** How much of its width a road keeps at the end it arrives at, against the end it leaves
@@ -143,7 +143,7 @@ function MapBlob({ frame, scale, view, hovered, hoveredNodeId, faded, selectedNo
   selectedNodeId?: string | null;
 }) {
   const { entry, x, y, size, detail, groupAlpha, nodeAlpha, fit, dcx, dcy, dimmed } = frame;
-  const tint = entryTint(entry);
+  const tint = LAND_TINT;
   const isNodeSelected = Boolean(detail && selectedNodeId && detail.nodes.some((n) => n.id === selectedNodeId));
   const isGroupSelected = Boolean(detail && selectedNodeId && detail.groups.some((g) => g.id === selectedNodeId));
   const isGraphSelected = selectedNodeId === null;
@@ -195,7 +195,7 @@ function MapBlob({ frame, scale, view, hovered, hoveredNodeId, faded, selectedNo
       aria-label={entry.title}
       aria-hidden={dimmed}
     >
-      <title>{`${entry.title} — ${SOURCE_LABEL[entry.source]}`}</title>
+      <title>{`${entry.title} — ${LIBRARY_LABEL}`}</title>
       <g transform={`translate(${x}, ${y})`}>
         {outline ? (
           <path

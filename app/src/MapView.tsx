@@ -404,7 +404,7 @@ export default function MapView({
     if (!q) {
       if (!searchEngaged) return null;
       const out: SearchSection[] = [];
-      const asHit = (e: MapEntry): SearchHit => ({ kind: "graph", entryId: e.id, nodeId: null, title: e.title, source: e.source });
+      const asHit = (e: MapEntry): SearchHit => ({ kind: "graph", entryId: e.id, nodeId: null, title: e.title });
       const recent = [...entries]
         .sort(byOpened(openedAt))
         .slice(0, MAX_SUGGESTIONS);
@@ -424,7 +424,7 @@ export default function MapView({
       .filter((r) => r.rank >= 0)
       .sort((a, b) => a.rank - b.rank || a.e.title.length - b.e.title.length)
       .slice(0, MAX_GRAPH_HITS)
-      .map(({ e }): SearchHit => ({ kind: "graph", entryId: e.id, nodeId: null, title: e.title, source: e.source }));
+      .map(({ e }): SearchHit => ({ kind: "graph", entryId: e.id, nodeId: null, title: e.title }));
 
     // Every node hit in the library, ranked against each other, and only THEN cut to the
     // budget. Spending the budget graph by graph in load order — which is what this did —
@@ -1161,7 +1161,7 @@ export default function MapView({
       setQuery("");
       setMenuOpen(false);
       setStatus(null);
-      pickResult({ kind: "graph", entryId: g.id, nodeId: null, title: g.title, source: entry.source });
+      pickResult({ kind: "graph", entryId: g.id, nodeId: null, title: g.title });
     } catch (e) {
       const text = e instanceof ApiError && e.code === "logged-out"
           ? "gh is not logged in: run `gh auth login`, then try again."
@@ -1458,7 +1458,7 @@ export default function MapView({
         onPick={(entryId) => {
           setMenuOpen(false);
           stopTour();
-          pickResult({ kind: "graph", entryId, nodeId: null, title: "", source: "device" });
+          pickResult({ kind: "graph", entryId, nodeId: null, title: "" });
         }}
       />
       {detailsPanel}

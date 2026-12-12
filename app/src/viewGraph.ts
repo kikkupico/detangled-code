@@ -68,8 +68,7 @@ export function buildGroupPaths(graph: Graph): Map<string, string[]> {
  *  groups than this (see groupTints): the palette's size is the number of groups a graph
  *  can hold before any colour has to be used twice.
  *
- *  Several of these equal one of SOURCE_TINT's four hues exactly (this palette grew out of
- *  that one) — groupTints' `avoidHex` is what stops a group from landing on the same
+ *  The first is LAND_TINT, what the map washes a whole graph in — groupTints' `avoidHex` is what stops a group from landing on the same
  *  colour that already means "this whole graph" on the map. */
 export const GROUP_TINTS = [
   "#4477dd", // blue
@@ -195,7 +194,7 @@ const NEIGHBOUR_WEIGHT = 90;
  *      bunching up wherever the palette is densest.
  *
  * `avoidHex` takes one palette entry off the table entirely — used by the map, whose
- * landmass is already washed in this graph's own SOURCE_TINT, so a group must never
+ * landmass is already washed in LAND_TINT, so a group must never
  * repeat the one colour that already means "this whole graph".
  */
 export function groupTints(graph: Graph, avoidHex?: string): Map<string, string> {

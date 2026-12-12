@@ -8,19 +8,12 @@
 import type { GraphDetail } from "./detailLayout";
 import type { MapEntry } from "./mapData";
 
-export const SOURCE_TINT: Record<MapEntry["source"], string> = {
-  device: "#4477dd",
-};
+/** The colour a graph's landmass is drawn in, and no region of its own ever is. */
+export const LAND_TINT = "#4477dd";
 
-/** The colour a graph's landmass is drawn in. */
-export function entryTint(entry: Pick<MapEntry, "source">): string {
-  return SOURCE_TINT[entry.source];
-}
-/** One label for each source, used everywhere it is named — the drawer's section heads,
- *  the place card's subtitle and the search list's right-hand column. */
-export const SOURCE_LABEL: Record<MapEntry["source"], string> = {
-  device: import.meta.env.MODE === "site" ? "Showcase" : "From detangled",
-};
+/** What the graphs are called where they are listed: the drawer's section head, the search
+ *  list's right-hand column and a blob's tooltip. */
+export const LIBRARY_LABEL = import.meta.env.MODE === "site" ? "Showcase" : "From detangled";
 
 // ---------------------------------------------------------------------------
 // Camera and level-of-detail budget
