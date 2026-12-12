@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import { request } from 'node:http';
 import { connect } from 'node:net';
 import { serve, withKey } from '../src/serve.js';
-import { prApi } from '../src/api.js';
-import { parsePrRef, validRepo } from '../src/github.js';
+import { viewerApi } from '../src/api.js';
+import { parsePrRef, validRepo, prGraphId } from '../src/github.js';
+import { hiddenShowcase, listGraphs, saveGraph } from '../src/library.js';
 import { SHOWCASE } from '../src/showcase.js';
 
 function get(url: string, path: string, host?: string, headers: Record<string, string> = {}, method = 'GET', body?: string): Promise<{ status: number; type: string; body: string; cookie?: string; location?: string }> {
@@ -77,7 +78,7 @@ test('serve: a busy port is an error, not a move to another origin', async () =>
 test('serve: the API answers only the page it served', async () => {
   const root = mkdtempSync(join(tmpdir(), 'detangled-viewer-'));
   writeFileSync(join(root, 'index.html'), '<!doctype html><html><head><title>v</title></head></html>');
-  const server = await serve([], { port: 4802, root, api: prApi({ cache: join(root, 'cache'), library: join(root, 'library') }) });
+  const server = await serve([], { port: 4802, root, api: viewerApi({ cache: join(root, 'cache'), library: join(root, 'library') }) });
   const auth = { 'X-Detangled-Token': server.token };
   try {
     // The token is in the page, however the page is asked for.
@@ -104,6 +105,41 @@ test('serve: the API answers only the page it served', async () => {
     assert.equal((await get(server.url, '/api/prs?list=everything', undefined, auth)).status, 400);
 
     for (const p of SHOWCASE) assert.ok(validRepo(p.repo), p.repo);
+  } finally {
+    server.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('serve: a graph can be taken out of the library and put back', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'detangled-viewer-'));
+  const library = join(root, 'library');
+  writeFileSync(join(root, 'index.html'), '<!doctype html><html><head></head></html>');
+  const server = await serve(() => listGraphs(library), { port: 4827, root, api: viewerApi({ library }) });
+  const auth = { 'X-Detangled-Token': server.token, 'Content-Type': 'application/json' };
+  const post = async (what: string, id: unknown) => (await get(server.url, `/api/local/${what}`, undefined, auth, 'POST', JSON.stringify({ id }))).status;
+  const ids = () => listGraphs(library).map((g) => g.id);
+  try {
+    saveGraph({ id: 'pr-a-b-1', title: 'One', yaml: 'x: 1', savedAt: 2 }, library);
+    saveGraph({ id: 'pr-a-b-2', title: 'Two', yaml: 'x: 2', savedAt: 1 }, library);
+    assert.equal(await post('remove', 'pr-a-b-1'), 200);
+    assert.deepEqual(ids(), ['pr-a-b-2']);
+    assert.equal(await post('restore', 'pr-a-b-1'), 200);
+    assert.deepEqual(listGraphs(library)[0], { id: 'pr-a-b-1', title: 'One', yaml: 'x: 1' }, 'the same graph, in the same place');
+
+    assert.equal(await post('restore', 'pr-a-b-1'), 404, 'only what was removed');
+    assert.equal(await post('remove', 'pr-a-b-9'), 404);
+    for (const bad of ['../../etc/passwd', '', 7, undefined]) assert.equal(await post('remove', bad), 400, String(bad));
+    assert.equal(await post('nope', 'pr-a-b-1'), 404);
+    assert.equal(await post('opened', 'pr-a-b-1'), 200);
+
+    // One of the showcase is on the map without being in the library: taking it off is remembered.
+    const shown = prGraphId(SHOWCASE[0]);
+    assert.equal(await post('remove', shown), 200);
+    assert.deepEqual([...hiddenShowcase(library)], [shown]);
+    assert.deepEqual(ids(), ['pr-a-b-1', 'pr-a-b-2'], 'and the note of it is not a graph');
+    assert.equal(await post('restore', shown), 200);
+    assert.deepEqual([...hiddenShowcase(library)], []);
   } finally {
     server.close();
     rmSync(root, { recursive: true, force: true });

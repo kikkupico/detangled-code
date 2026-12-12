@@ -1419,8 +1419,20 @@ export function requestNodeIndex(entry: MapEntry, onReady: (id: string) => void)
   pump();
 }
 
-/** Drops everything, for when a graph has been replaced by a newer reading of itself: its
- *  old geometry and node index would otherwise stand. */
+/** Drops one graph, for when it has left the map or been replaced by a newer reading of
+ *  itself: its old geometry and node index would otherwise stand. */
+export function dropDetail(id: string): void {
+  cache.delete(id);
+  index.delete(id);
+  failed.delete(id);
+  for (let i = queue.length - 1; i >= 0; i--) {
+    if (queue[i].entry.id !== id) continue;
+    (queue[i].want === "detail" ? inFlight : indexInFlight).delete(id);
+    queue.splice(i, 1);
+  }
+}
+
+/** Drops everything. */
 export function clearDetail(): void {
   cache.clear();
   index.clear();

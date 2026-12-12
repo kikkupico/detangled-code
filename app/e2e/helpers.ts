@@ -14,6 +14,7 @@ export async function createGraph(page: Page, yaml: string): Promise<string> {
     served.set(page, list)
     const graphs = list
     await page.route('**/api/local/graphs', (route) => route.fulfill({ json: { graphs, replace: true } }))
+    await page.route('**/api/local/opened', (route) => route.fulfill({ json: {} }))
     // `detangled` writes a token into the page it serves, and the app only asks the API
     // for graphs when there is one. The dev server doesn't, so put one in before the
     // app's module scripts run (they run after the document reaches "interactive").

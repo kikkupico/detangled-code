@@ -11,7 +11,8 @@
 import { readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cacheDir, prGraph } from '../dist/src/github.js';
+import { cacheDir } from '../dist/src/cache.js';
+import { prGraph } from '../dist/src/github.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const filter = process.argv[2]?.toLowerCase();

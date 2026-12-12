@@ -70,8 +70,14 @@ nothing: every graph opened (ranges from `--open`, pull requests opened in the v
 saved in the CLI's library, `$XDG_DATA_HOME/detangled/library` (by default
 `~/.local/share/detangled/library`, or `DETANGLED_LIBRARY`), and the viewer reads the whole
 library on each load, so `detangled app` shows everything opened before. Each `--open` run
-replaces the ranges an earlier one saved, unless none of its own has any changes; pull requests stay until you delete their files.
-It uses port 4477, so its URL stays the same; if the port is taken it stops rather than
+replaces the ranges an earlier one saved, unless none of its own has any changes; pull requests stay.
+
+The map's drawer removes a graph from the library, with an undo. A graph nobody has opened
+for 90 days leaves by itself the next time the viewer starts: `DETANGLED_KEEP_DAYS` sets
+another number, and 0 keeps everything. Removing one of the showcase keeps it off the map
+until you open it again by its URL.
+
+The viewer uses port 4477, so its URL stays the same; if the port is taken it stops rather than
 moving to another. `--port` picks a different port, `--no-browser` prints the URL instead
 of opening it, and `DETANGLED_VIEWER` points at a viewer build somewhere else.
 
@@ -94,7 +100,8 @@ Opening a PR asks `gh` for its merge-base (for a merged PR, against the base as 
 when it merged), fetches just those two commits into `~/.cache/detangled/repos/<owner>/<name>`
 (git borrows `gh` as a credential helper, so private repositories work), analyses them like
 a local range, and caches the graph under `~/.cache/detangled/graphs`. Set `DETANGLED_CACHE`
-to keep it elsewhere.
+to keep it elsewhere. What goes unused there for 30 days is deleted; it can all be fetched
+again.
 
 The server runs git and gh with your credentials, so its API answers only the page it
 served: each launch mints a token, writes it into that page, and refuses any `/api/`

@@ -8,8 +8,9 @@ import { renderDetangled } from './detangled.js';
 import { renderHtml } from './html.js';
 import { renderDot, renderJson, renderList, renderMermaid, renderPatch, style, type Style } from './render.js';
 import { openBrowser, serve, withKey, type GraphSource, type LocalGraph } from './serve.js';
-import { listGraphs, removeGraphs, saveGraph } from './library.js';
-import { prApi } from './api.js';
+import { hiddenShowcase, keepDays, listGraphs, pruneLibrary, removeGraphs, saveGraph } from './library.js';
+import { pruneCache } from './cache.js';
+import { viewerApi } from './api.js';
 import { fetchPr, parsePrRef, pinPr, prGraph, prGraphId, prRange, prTitle, VERSION, type PrRef } from './github.js';
 import { SHOWCASE } from './showcase.js';
 
@@ -134,7 +135,7 @@ async function main(argv: string[]): Promise<number> {
   if (context !== undefined && !(Number.isInteger(context) && context >= 0)) throw new Error(`bad context: ${values.context}`);
   if (port !== undefined && !(Number.isInteger(port) && port > 0 && port < 65536)) throw new Error(`bad port: ${values.port}`);
   const launch = async (graphs: GraphSource, path: (url: string) => string) => {
-    const { url, remoteUrls, pairKey } = await serve(graphs, { port, host: values.host, api: prApi() });
+    const { url, remoteUrls, pairKey } = await serve(graphs, { port, host: values.host, api: viewerApi() });
     const target = withKey(path(url), pairKey);
     process.stderr.write(`detangled: viewing at ${target} (Ctrl-C to stop)\n`);
     if (pairKey) {
@@ -146,26 +147,40 @@ async function main(argv: string[]): Promise<number> {
     return new Promise<number>(() => {}); // serve until interrupted
   };
 
+  const cleanUp = () => {
+    pruneCache();
+    const gone = pruneLibrary();
+    if (gone) process.stderr.write(`detangled: ${gone} graph${gone === 1 ? '' : 's'} not opened for ${keepDays()} days left the library\n`);
+  };
+
   if (positionals[0] === 'app' && !values.open) {
     if (positionals.length > 1) throw new Error('`detangled app` takes no range');
+    cleanUp();
+    const hidden = hiddenShowcase();
+    const showcase = SHOWCASE.filter((pin) => !hidden.has(prGraphId(pin)));
     // The showcase goes on the map, so a browser that has never been here opens onto
     // places rather than an empty field. Analysed once, then read from the disk cache.
-    process.stderr.write(`detangled: preparing ${SHOWCASE.length} showcase pull requests\n`);
-    const settled = await Promise.allSettled(SHOWCASE.map((pin) => prGraph(pin)));
+    if (showcase.length) process.stderr.write(`detangled: preparing ${showcase.length} showcase pull requests\n`);
+    const settled = await Promise.allSettled(showcase.map((pin) => prGraph(pin)));
     const graphs: LocalGraph[] = [];
     settled.forEach((r, i) => {
       if (r.status === 'fulfilled') graphs.push(r.value);
-      else process.stderr.write(`detangled: skipping ${SHOWCASE[i].repo}#${SHOWCASE[i].number}: ${r.reason instanceof Error ? r.reason.message : r.reason}\n`);
+      else process.stderr.write(`detangled: skipping ${showcase[i].repo}#${showcase[i].number}: ${r.reason instanceof Error ? r.reason.message : r.reason}\n`);
     });
-    const first = graphs[0]?.id ?? prGraphId(SHOWCASE[0]);
-    // The library (everything opened before), then whichever showcase PRs it doesn't hold.
-    const all = () => { const lib = listGraphs(); const have = new Set(lib.map((g) => g.id)); return [...lib, ...graphs.filter((g) => !have.has(g.id))]; };
-    return launch(all, (url) => (graphs.length ? `${url}/map#g/${encodeURIComponent(first)}` : `${url}/map`));
+    // The library (everything opened before), then whichever showcase PRs it doesn't hold
+    // and nobody has taken off the map.
+    const all = () => {
+      const lib = listGraphs();
+      const without = new Set([...lib.map((g) => g.id), ...hiddenShowcase()]);
+      return [...lib, ...graphs.filter((g) => !without.has(g.id))];
+    };
+    return launch(all, (url) => (graphs.length ? `${url}/map#g/${encodeURIComponent(graphs[0].id)}` : `${url}/map`));
   }
 
   const options: SourceOptions = { dir: values.C ?? process.cwd(), worktree: !!values.worktree, untracked: !values['no-untracked'], context };
 
   if (values.open) {
+    cleanUp();
     const graphs: LocalGraph[] = [];
     for (const spec of positionals.length ? positionals : [undefined]) {
       const source = await analyze(spec, options);

@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { byOpened, loadMapEntries, localMapEntry, type MapEntry } from "./mapData";
 import { api, ApiError, hasApi, parsePrRef } from "./api";
 import { getLoadError, saveLocalGraph } from "./storage";
-import { getDetail, requestDetail, requestNodeIndex, getNodeIndex, nodeIndexSettled, clearDetail, type IndexedNode } from "./graphDetail";
+import { getDetail, requestDetail, requestNodeIndex, getNodeIndex, nodeIndexSettled, clearDetail, dropDetail, type IndexedNode } from "./graphDetail";
 import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
 import MapMenu from "./MapMenu";
+import { useRemoval } from "./useRemoval";
 import MapBlob from "./MapBlob";
 import MapLabels from "./MapLabels";
 import { useMapCamera } from "./useMapCamera";
@@ -382,7 +383,11 @@ export default function MapView({
    *  put it away, they didn't leave it. */
   const currentId = selection?.entryId ?? null;
   useEffect(() => {
-    if (currentId !== null) setOpenedAt((cur) => ({ ...cur, [currentId]: Date.now() }));
+    if (currentId === null) return;
+    setOpenedAt((cur) => ({ ...cur, [currentId]: Date.now() }));
+    // The library drops what goes unopened for months, so it has to hear of this. Nothing
+    // here waits on the answer, and a missed one costs a day of that.
+    if (hasApi()) api("/api/local/opened", { method: "POST", body: { id: currentId } }).catch(() => {});
   }, [currentId]);
 
   // What the reader could go to: what the graph in front of them says, then the graphs
@@ -1150,7 +1155,7 @@ export default function MapView({
       const entry = localMapEntry(g.id);
       if (!entry) throw new Error("the graph could not be read back");
       // Reopened after new commits: the old geometry and node index are stale.
-      if (entries.some((e) => e.id === g.id)) clearDetail();
+      dropDetail(g.id);
       setEntries((prev) => [...prev.filter((e) => e.id !== g.id), entry]);
       setQuery("");
       setMenuOpen(false);
@@ -1162,12 +1167,23 @@ export default function MapView({
           : `${label}: ${e instanceof Error ? e.message : String(e)}`;
       setStatus({ text, error: true });
     }
-  }, [pickResult, entries]);
+  }, [pickResult]);
 
   const onSearchPick = useCallback((hit: SearchHit) => {
     if (hit.kind === "pr") void openPr(hit as PrHit);
     else pickResult(hit);
   }, [openPr, pickResult]);
+
+  const { note: removalNote, clearNote: clearRemovalNote, remove: removeGraph } = useRemoval({
+    entries,
+    setEntries,
+    onRemoved: useCallback((id: string) => {
+      setPendingFocus((cur) => (cur?.entryId === id ? null : cur));
+      if (focusRef.current.selection?.entryId !== id) return;
+      setSelection(null);
+      stopTourRef.current();
+    }, []),
+  });
 
   // Picking a tour from the selector frames its first stop.
   const startTour = useCallback((entryId: string, tourId: string, title: string) => {
@@ -1431,7 +1447,9 @@ export default function MapView({
       )}
       <MapMenu
         open={menuOpen}
-        onClose={() => setMenuOpen(false)}
+        onClose={() => { setMenuOpen(false); clearRemovalNote(); }}
+        onRemove={hasApi() ? (id) => void removeGraph(id) : undefined}
+        note={removalNote}
         onOpenPr={hasApi() ? (ref) => void openPr(ref) : undefined}
         entries={entries}
         openedAt={openedAt}

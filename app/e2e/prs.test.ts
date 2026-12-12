@@ -42,6 +42,20 @@ async function serveApi(page: Page, gh: object = { state: 'ok', login: 'octo' })
     })
   })
   await page.route('**/api/local/graphs', (r) => r.fulfill({ json: { graphs: library } }))
+  // Removing keeps what it took, for restoring, as the CLI does while it runs.
+  const removed = new Map<string, Graph>()
+  await page.route('**/api/local/opened', (r) => r.fulfill({ json: {} }))
+  await page.route('**/api/local/remove', async (r) => {
+    const { id } = r.request().postDataJSON()
+    const at = library.findIndex((g) => g.id === id)
+    if (at < 0) return r.fulfill({ status: 404, json: { error: 'no such graph in the library' } })
+    removed.set(id, library.splice(at, 1)[0])
+    return r.fulfill({ json: {} })
+  })
+  await page.route('**/api/local/restore', async (r) => {
+    library.push(removed.get(r.request().postDataJSON().id)!)
+    await r.fulfill({ json: {} })
+  })
   await page.route('**/api/prs/status', (r) => r.fulfill({ json: gh }))
   await page.route('**/api/prs?list=review', (r) => r.fulfill({ json: { prs: [] } }))
   await page.route('**/api/prs?list=mine', (r) => r.fulfill({
@@ -186,6 +200,57 @@ test.describe('Pull requests on the map', () => {
     await page.goto('/map')
     await expect(page.locator('.map-blob', { hasText: 'Earlier' })).toBeVisible()
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
+  })
+
+  test('a graph can be taken out of the library from the drawer, and put back', async ({ page }) => {
+    await serveApi(page)
+    await seed(page, 'pr-acme-lib-8', 'Tests in the order (acme/lib#8)', TESTS_YAML)
+    await seed(page, 'detangled-earlier', 'Earlier', MINIMAL_YAML.replace('E2E Test Graph', 'Earlier'))
+    await page.goto('/map#g/detangled-earlier')
+    await expect(page.locator('.map-details-title')).toHaveText('Earlier')
+    const menu = page.locator('.map-menu')
+    const rows = menu.locator('.map-menu-row')
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await expect(rows).toHaveCount(2)
+
+    // The one being read: its column closes and its address goes with it.
+    await menu.getByRole('button', { name: 'Remove Earlier from your library' }).click()
+    await expect(rows).toHaveCount(1)
+    await expect(page.locator('.map-blob')).toHaveCount(1)
+    await expect(page).toHaveURL(/\/map$/)
+    await expect(page.locator('.map-details-title')).toHaveCount(0)
+    expect(libraries.get(page)!.map((g) => g.id)).toEqual(['pr-acme-lib-8'])
+
+    await menu.getByRole('button', { name: 'Undo' }).click()
+    await expect(rows).toHaveCount(2)
+    expect(libraries.get(page)!.map((g) => g.id)).toEqual(['pr-acme-lib-8', 'detangled-earlier'])
+    await menu.getByRole('button', { name: /^Earlier/ }).click()
+    await expect(page.locator('.map-details-title')).toHaveText('Earlier')
+
+    // Removed for good: a reload does not have it.
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await menu.getByRole('button', { name: 'Remove Earlier from your library' }).click()
+    await expect(rows).toHaveCount(1)
+    await page.reload()
+    await expect(page.locator('.map-blob')).toHaveCount(1)
+  })
+
+  test('a removal the server refuses changes nothing, and says so', async ({ page }) => {
+    await serveApi(page)
+    await seed(page, 'detangled-earlier', 'Earlier', MINIMAL_YAML)
+    await page.goto('/map')
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await page.route('**/api/local/remove', (r) => r.fulfill({ status: 500, json: { error: 'disk is read-only' } }))
+    await page.locator('.map-menu').getByRole('button', { name: 'Remove Earlier from your library' }).click()
+    await expect(page.locator('.map-menu-note')).toContainText('could not be removed: disk is read-only')
+    await expect(page.locator('.map-menu-row')).toHaveCount(1)
+  })
+
+  test('without the local server there is nothing to remove a graph from', async ({ page }) => {
+    await page.goto('/map')
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await expect(page.locator('.map-menu')).toBeVisible()
+    await expect(page.locator('.map-menu-remove')).toHaveCount(0)
   })
 
   test('an old explorer link lands on the same graph on the map', async ({ page }) => {

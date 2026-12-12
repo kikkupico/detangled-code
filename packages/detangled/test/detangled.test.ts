@@ -479,7 +479,8 @@ test('worktree mode with untracked files still sees an edit made in the second o
   const r = repo({ 'a.ts': 'export const a = 1;\n' });
   writeFileSync(join(r.dir, 'new.ts'), 'export const z = 1;\n');
   // Added and edited within one second, to the same size, and read in a later one: git
-  // knows to look at the file again only from the time its index was written.
+  // knows to look at the file again only from the time its index was written. (One built to
+  // compare nanoseconds, as Apple's is, sees the edit either way.)
   await new Promise((done) => setTimeout(done, 1020 - (Date.now() % 1000)));
   writeFileSync(join(r.dir, 'a.ts'), 'export const a = 2;\n');
   execFileSync('git', ['add', 'a.ts'], { cwd: r.dir });

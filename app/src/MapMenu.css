@@ -138,6 +138,85 @@
   transition: background var(--transition-fast);
 }
 
+/* A graph and the button that takes it out of the library, which shows itself when the row
+   is pointed at or reached with the keyboard, and always where there is no pointer. */
+.map-menu-row {
+  display: flex;
+  align-items: center;
+}
+
+.map-menu-row .map-menu-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-menu-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+.map-menu-row:hover .map-menu-remove,
+.map-menu-row:focus-within .map-menu-remove {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .map-menu-remove { opacity: 1; }
+}
+
+.map-menu-remove:hover {
+  background: var(--bg-color);
+  color: var(--text-primary);
+}
+
+.map-menu-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.map-menu-note:not(:empty) {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+
+.map-menu-note-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.map-menu-undo {
+  flex-shrink: 0;
+  padding: 4px var(--space-2);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.map-menu-undo:hover { background: var(--bg-color); }
+
 .map-menu-item:hover {
   background: var(--bg-color);
 }

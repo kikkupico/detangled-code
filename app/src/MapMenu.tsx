@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { SOURCE_LABEL, SOURCE_TINT } from "./mapGeometry";
 import { byOpened, type MapEntry, type MapEntrySource } from "./mapData";
+import type { RemovalNote } from "./useRemoval";
 import "./MapMenu.css";
 import "./wordmark.css";
 
@@ -28,6 +29,12 @@ interface Props {
   /** Which graph the panel is on, so its row reads as the current one. */
   activeEntryId?: string | null;
   onPick: (entryId: string) => void;
+  /** Takes a graph out of the library. Set when `detangled` serves the page: the website's
+   *  demo has no library to take one out of. */
+  onRemove?: (entryId: string) => void;
+  /** What came of the last removal, with the way back. Said in here because the drawer
+   *  covers the line under the search box. */
+  note?: RemovalNote | null;
 }
 
 interface Pr { repo: string; number: number; title: string; isDraft?: boolean }
@@ -101,7 +108,7 @@ function PullRequestLists({ open, onOpenPr }: { open: boolean; onOpenPr: (ref: {
 }
 
 export default function MapMenu({
-  open, onClose, onOpenPr, entries, openedAt, activeEntryId, onPick,
+  open, onClose, onOpenPr, entries, openedAt, activeEntryId, onPick, onRemove, note,
 }: Props) {
   const panelRef = useRef<HTMLElement>(null);
 
@@ -158,15 +165,29 @@ export default function MapMenu({
                 {SOURCE_LABEL[source]}
               </h3>
               {rows.map((e) => (
-                <button
-                  key={e.id}
-                  className={`map-menu-item${e.id === activeEntryId ? " map-menu-item--active" : ""}`}
-                  onClick={() => onPick(e.id)}
-                  title={e.title}
-                >
-                  <span className="map-menu-item-text">{e.title}</span>
-                  <span className="map-menu-item-count">{e.nodeCount}</span>
-                </button>
+                <div className="map-menu-row" key={e.id}>
+                  <button
+                    className={`map-menu-item${e.id === activeEntryId ? " map-menu-item--active" : ""}`}
+                    onClick={() => onPick(e.id)}
+                    title={e.title}
+                  >
+                    <span className="map-menu-item-text">{e.title}</span>
+                    <span className="map-menu-item-count">{e.nodeCount}</span>
+                  </button>
+                  {onRemove && (
+                    <button
+                      type="button"
+                      className="map-menu-remove"
+                      onClick={() => onRemove(e.id)}
+                      title="Remove from your library"
+                      aria-label={`Remove ${e.title} from your library`}
+                    >
+                      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <path d="M5 5 L15 15 M15 5 L5 15" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
               ))}
             </section>
           ))}
@@ -178,6 +199,14 @@ export default function MapMenu({
             </p>
           )}
         </nav>
+        <div className="map-menu-note" role="status">
+          {note && (
+            <>
+              <span className="map-menu-note-text">{note.text}</span>
+              {note.undo && <button type="button" className="map-menu-undo" onClick={note.undo}>Undo</button>}
+            </>
+          )}
+        </div>
       </aside>
     </>
   );

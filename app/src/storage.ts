@@ -35,6 +35,21 @@ export function saveLocalGraph(id: string, title: string, yaml: string): void {
   else index.push({ id, title, updatedAt: now, createdAt: now });
 }
 
+/** Takes a graph out of the list, and returns it for putting back. */
+export function takeLocalGraph(id: string): { entry: LocalGraphEntry; yaml: string } | null {
+  const entry = index.find((e) => e.id === id);
+  const yaml = graphs.get(id);
+  index = index.filter((e) => e.id !== id);
+  graphs.delete(id);
+  return entry && yaml !== undefined ? { entry, yaml } : null;
+}
+
+export function putBackLocalGraph({ entry, yaml }: { entry: LocalGraphEntry; yaml: string }): void {
+  if (graphs.has(entry.id)) return; // opened again in the meantime
+  graphs.set(entry.id, yaml);
+  index.push(entry);
+}
+
 // Why the list could not be read at startup, if it couldn't: the map says so instead of
 // saying there are no graphs.
 let loadError: string | null = null;

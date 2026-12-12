@@ -7,12 +7,12 @@
 // borrows it as a credential helper for private repositories.
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Repo, type Range } from './git.js';
 import { analyzeRange } from './analyze.js';
 import { renderDetangled } from './detangled.js';
+import { cacheDir, touch } from './cache.js';
 import { SHOWCASE } from './showcase.js';
 import type { LocalGraph } from './serve.js';
 
@@ -143,10 +143,6 @@ export const prTitle = (pin: PrPin): string => `${pin.title} (${pin.repo}#${pin.
 
 export const prRange = (pin: PrPin): Range => ({ base: pin.base, head: pin.head, label: `${pin.repo}#${pin.number}` });
 
-export function cacheDir(): string {
-  return process.env.DETANGLED_CACHE ?? join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'detangled');
-}
-
 export const VERSION: string = (() => {
   try {
     const here = dirname(fileURLToPath(import.meta.url));
@@ -178,6 +174,7 @@ async function fetchInto(pin: PrPin, root: string): Promise<Repo> {
     mkdirSync(dir, { recursive: true });
     await run('git', ['init', '-q'], { cwd: dir });
   }
+  touch(dir);
   const have = async (rev: string) => run('git', ['cat-file', '-e', `${rev}^{commit}`], { cwd: dir }).then(() => true, () => false);
   if (!(await have(pin.base)) || !(await have(pin.head))) {
     await run('git', ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential',
@@ -199,7 +196,10 @@ export async function prGraph(pin: PrPin, root = cacheDir()): Promise<LocalGraph
   const id = prGraphId(pin);
   const title = prTitle(pin);
   const cached = join(root, 'graphs', pin.repo, `${pin.number}-${pin.base.slice(0, 12)}-${pin.head.slice(0, 12)}-${VERSION}.yaml`);
-  if (existsSync(cached)) return { id, title, yaml: readFileSync(cached, 'utf8') };
+  if (existsSync(cached)) {
+    touch(cached);
+    return { id, title, yaml: readFileSync(cached, 'utf8') };
+  }
 
   return serially(pin.repo, async () => {
     const repo = await fetchInto(pin, root);
