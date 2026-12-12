@@ -7,7 +7,7 @@ import type { LocalGraphEntry } from "./storage";
 import { parseGraph } from "./parseGraph";
 import { computeSilhouette } from "./algorithms/silhouette";
 import { deriveViewGraph } from "./viewGraph";
-import { getCachedShape, setCachedShape, pruneShapeCache } from "./shapeCache";
+import { getCachedShape, setCachedShape } from "./shapeCache";
 
 export type MapEntrySource = "device";
 
@@ -19,8 +19,8 @@ export interface MapEntry {
   span: number;
   nodeCount: number;
   hasMultipleComponents: boolean;
-  /** When this graph was last opened (or, failing that, written), as an epoch ms. What
-   *  the search box sorts its "Recent" suggestions by. */
+  /** When this graph joined the list, as an epoch ms, newest for the one saved last. What
+   *  the map packs by, so it holds still while graphs are opened and closed. */
   recency: number;
 }
 
@@ -46,52 +46,31 @@ function shapeOf(yaml: string): Shape {
   return { path: s.path, span: s.span, nodeCount: s.nodeCount, hasMultipleComponents: s.hasMultipleComponents };
 }
 
-const recencyOf = (e: LocalGraphEntry) => e.lastOpenedAt ?? e.createdAt ?? e.updatedAt ?? 0;
-
 /** One device graph as a map entry, from the shape cache when it is current. */
 function entryFor(e: LocalGraphEntry): MapEntry | null {
   const cached = getCachedShape(e.id, e.updatedAt);
-  if (cached) return { id: e.id, title: e.title, source: "device", recency: recencyOf(e), ...cached };
+  if (cached) return { id: e.id, title: e.title, source: "device", recency: e.createdAt, ...cached };
   const yaml = loadLocalGraph(e.id);
   if (yaml === null) return null;
   const shape = shapeOf(yaml);
   setCachedShape(e.id, { ...shape, sourceUpdatedAt: e.updatedAt });
-  return { id: e.id, title: e.title, source: "device", recency: recencyOf(e), ...shape };
+  return { id: e.id, title: e.title, source: "device", recency: e.createdAt, ...shape };
 }
 
-/** The graphs the map shows first: all of them. A detangled run serves a handful of
- *  graphs, so there is no library large enough to be worth loading in tiers. */
-export async function loadPriorityMapEntries(
-  onEntry: (entry: MapEntry) => void,
-): Promise<{ recentId: string | null; loadedIds: Set<string> }> {
-  const entries = listLocalGraphEntries(); // most recently opened first
-  const loadedIds = new Set<string>();
-  const recentId = entries[0]?.id ?? null;
-  for (const e of entries) {
-    loadedIds.add(e.id);
-    const entry = entryFor(e);
-    if (entry) onEntry(entry);
-  }
-  return { recentId, loadedIds };
-}
-
-/** Everything else on the device. `tier` is kept for the map's zoom-out and search
- *  triggers; with one source both tiers load the same graphs. */
-export async function loadRemainingMapEntries(
-  onEntry: (entry: MapEntry) => void,
-  loadedIds: Set<string>,
-  _tier: "library" | "all",
-): Promise<void> {
-  void _tier;
-  const validIds = new Set<string>();
+/** Every graph on this device, most recently opened first, and the titles of any that
+ *  can't be read: one damaged graph is left off the map, and takes nothing else with it. */
+export function loadMapEntries(): { entries: MapEntry[]; unreadable: string[] } {
+  const entries: MapEntry[] = [];
+  const unreadable: string[] = [];
   for (const e of listLocalGraphEntries()) {
-    validIds.add(e.id);
-    if (loadedIds.has(e.id)) continue;
-    loadedIds.add(e.id);
-    const entry = entryFor(e);
-    if (entry) onEntry(entry);
+    try {
+      const entry = entryFor(e);
+      if (entry) entries.push(entry);
+    } catch {
+      unreadable.push(e.title);
+    }
   }
-  pruneShapeCache(validIds);
+  return { entries, unreadable };
 }
 
 /** The map entry for one graph on this device, read fresh: for a graph that has just been
@@ -100,3 +79,7 @@ export function localMapEntry(id: string): MapEntry | null {
   const e = listLocalGraphEntries().find((x) => x.id === id);
   return e ? entryFor(e) : null;
 }
+
+/** Most recently opened first, then most recently saved. */
+export const byOpened = (openedAt: Record<string, number>) => (a: MapEntry, b: MapEntry): number =>
+  (openedAt[b.id] ?? 0) - (openedAt[a.id] ?? 0) || b.recency - a.recency || a.title.localeCompare(b.title);

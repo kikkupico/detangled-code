@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { SOURCE_LABEL, SOURCE_TINT } from "./mapGeometry";
-import type { MapEntry, MapEntrySource } from "./mapData";
+import { byOpened, type MapEntry, type MapEntrySource } from "./mapData";
 import "./MapMenu.css";
 import "./wordmark.css";
 
@@ -27,6 +27,8 @@ interface Props {
    *  (through their gh login), and picking one opens it on the map. */
   onOpenPr?: (ref: { repo: string; number: number }) => void;
   entries: MapEntry[];
+  /** When each graph was last opened on this page (MapView). */
+  openedAt: Record<string, number>;
   /** Which graph the panel is on, so its row reads as the current one. */
   activeEntryId?: string | null;
   onPick: (entryId: string) => void;
@@ -103,7 +105,7 @@ function PullRequestLists({ open, onOpenPr }: { open: boolean; onOpenPr: (ref: {
 }
 
 export default function MapMenu({
-  open, onClose, onOpenPr, entries, activeEntryId, onPick,
+  open, onClose, onOpenPr, entries, openedAt, activeEntryId, onPick,
 }: Props) {
   const panelRef = useRef<HTMLElement>(null);
 
@@ -126,9 +128,9 @@ export default function MapMenu({
       .filter((s) => by.has(s))
       .map((s) => ({
         source: s,
-        entries: (by.get(s) ?? []).slice().sort((a, b) => b.recency - a.recency || a.title.localeCompare(b.title)),
+        entries: (by.get(s) ?? []).slice().sort(byOpened(openedAt)),
       }));
-  }, [entries]);
+  }, [entries, openedAt]);
 
   return (
     <>

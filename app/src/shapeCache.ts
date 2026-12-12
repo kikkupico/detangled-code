@@ -26,9 +26,3 @@ export function getCachedShape(id: string, sourceUpdatedAt: number): CachedShape
 export function setCachedShape(id: string, shape: Omit<CachedShape, "cachedAt">): void {
   memo[id] = { ...shape, cachedAt: Date.now() };
 }
-
-/** Drops cached shapes for graphs no longer in any list (deleted, unstarred-and-gone, etc.) —
-    called once per map load after every source has been enumerated. */
-export function pruneShapeCache(validIds: ReadonlySet<string>): void {
-  for (const id of Object.keys(memo)) if (!validIds.has(id)) delete memo[id];
-}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { loadPriorityMapEntries, loadRemainingMapEntries, localMapEntry, type MapEntry } from "./mapData";
+import { byOpened, loadMapEntries, localMapEntry, type MapEntry } from "./mapData";
 import { api, ApiError, hasApi, parsePrRef } from "./api";
-import { saveLocalGraph } from "./storage";
+import { getLoadError, saveLocalGraph } from "./storage";
 import { getDetail, requestDetail, requestNodeIndex, getNodeIndex, nodeIndexSettled, clearDetail, type IndexedNode } from "./graphDetail";
 import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
@@ -27,6 +27,9 @@ interface Props {
   /** Where the map was pointed when this route was entered, out of the URL. A graph, and
    *  optionally a node or region inside it. */
   initialSelection?: { entryId: string; nodeId: string | null } | null;
+  /** Goes up each time the route is arrived at again (Back, Forward), so that a place the
+   *  map was sent to before is somewhere it can be sent to twice. */
+  visit?: number;
   /** Report where the map is now pointed, so the route can carry it. `push` is set for a
    *  move the reader chose deliberately — a blob, a search result — and left off for one
    *  that merely followed something else, so Back walks the reading path rather than
@@ -176,15 +179,12 @@ interface ActiveTour {
 
 export default function MapView({
   initialSelection = null,
+  visit = 0,
   onSelectionChange,
 }: Props) {
   const [entries, setEntries] = useState<MapEntry[]>([]);
   const [recentId, setRecentId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const loadedIdsRef = useRef<Set<string>>(new Set());
-  const initialScaleRef = useRef<number | null>(null);
-  const tier1LoadedRef = useRef(false);
-  const tier2LoadedRef = useRef(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => ({
@@ -228,6 +228,10 @@ export default function MapView({
   // render pass to look again.
   const [detailTick, setDetailTick] = useState(0);
   const [selection, setSelection] = useState<MapSelection | null>(null);
+  /** When each graph was last opened on this page. "Recent" in the search box and the
+   *  drawer's order go by this first. Not the entry's own `recency`, which the terrain is
+   *  packed by: opening a graph must not move the map under the reader. */
+  const [openedAt, setOpenedAt] = useState<Record<string, number>>({});
   // Set when something should be flown to as soon as everything it needs exists: a newly
   // created graph, which has no place in the pack at the moment it's asked for, or a
   // search result inside a graph whose interior hasn't been loaded yet.
@@ -242,34 +246,24 @@ export default function MapView({
   // initializers parsing the same entry is two places for it to be decided.
   const [saved] = useState(readSplit);
   const [split, setSplit] = useState<MapSplit>(saved.state);
-  /** True while "show all graphs" is still waiting for the outer tiers to arrive, and the
-   *  framing should follow them out. */
-  const [refitting, setRefitting] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-     
-    setEntries([]);
-    setLoaded(false);
-    setRecentId(null);
-    clearDetail();
-    loadedIdsRef.current.clear();
-    tier1LoadedRef.current = false;
-    tier2LoadedRef.current = false;
-    initialScaleRef.current = null;
-    hasFitRef.current = false;
+  /** One line under the search box: a pull request being analysed, or what went wrong. */
+  const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
 
-    // Load the graphs on this device
-    void loadPriorityMapEntries((entry) => {
-      if (cancelled) return;
-      loadedIdsRef.current.add(entry.id);
-      setEntries((prev) => [...prev.filter((e) => e.id !== entry.id), entry]);
-    }).then(({ recentId: rId, loadedIds }) => {
-      if (cancelled) return;
-      setRecentId(rId);
-      for (const id of loadedIds) loadedIdsRef.current.add(id);
-      setLoaded(true);
-    });
-    return () => { cancelled = true; };
+  // The graphs on this device. After the first paint rather than before it: drawing the
+  // shape of each one takes a moment on a large library.
+  useEffect(() => {
+    clearDetail();
+    hasFitRef.current = false;
+    const { entries: all, unreadable } = loadMapEntries();
+    setEntries(all);
+    setRecentId(all[0]?.id ?? null);
+    setLoaded(true);
+    if (unreadable.length > 0) {
+      setStatus({
+        text: `${unreadable.length === 1 ? "A graph" : `${unreadable.length} graphs`} could not be read: ${unreadable.join(", ")}`,
+        error: true,
+      });
+    }
   }, []);
 
   useEffect(() => () => clearDetail(), []);
@@ -388,6 +382,9 @@ export default function MapView({
    *  above the rest of the library. Still set while the panel is collapsed: the reader
    *  put it away, they didn't leave it. */
   const currentId = selection?.entryId ?? null;
+  useEffect(() => {
+    if (currentId !== null) setOpenedAt((cur) => ({ ...cur, [currentId]: Date.now() }));
+  }, [currentId]);
 
   // What the reader could go to: what the graph in front of them says, then the graphs
   // whose names match, then every other node whose title or prose does — each grouped
@@ -403,9 +400,8 @@ export default function MapView({
       if (!searchEngaged) return null;
       const out: SearchSection[] = [];
       const asHit = (e: MapEntry): SearchHit => ({ kind: "graph", entryId: e.id, nodeId: null, title: e.title, source: e.source });
-      const recent = entries
-        .filter((e) => e.recency > 0)
-        .sort((a, b) => b.recency - a.recency)
+      const recent = [...entries]
+        .sort(byOpened(openedAt))
         .slice(0, MAX_SUGGESTIONS);
       if (recent.length > 0) out.push({ key: "recent", label: "Recent", hits: recent.map(asHit) });
       return out.length > 0 ? out : null;
@@ -487,7 +483,7 @@ export default function MapView({
     if (graphHits.length > 0) out.push({ key: "graphs", label: "Graphs", hits: graphHits });
     out.push(...nodeSections);
     return out;
-  }, [q, query, entries, detailTick, searchEngaged, currentId]);
+  }, [q, query, entries, detailTick, searchEngaged, currentId, openedAt]);
 
   // Search dims rather than removes non-matching blobs — pulling them out of `placed`
   // would repack the survivors and yank the camera's sense of "where things are";
@@ -571,14 +567,11 @@ export default function MapView({
   // Fit the whole pack once, the first time there's something to fit — later entries
   // streaming in don't re-fit (that would yank the camera out from under a reader who's
   // already started panning around). A camera saved earlier in the session wins over the
-  // fit: a reload should put the reader back where they were standing, and only the
-  // scale the fit WOULD have chosen is kept, as the reference the lazy-load tiers
-  // measure "has the reader zoomed out" against.
+  // fit: a reload should put the reader back where they were standing.
   useEffect(() => {
     if (hasFitRef.current || placed.length === 0) return;
     const fit = wholeMapTransform();
     if (!fit) return;
-    initialScaleRef.current = fit.scale;
     hasFitRef.current = true;
     // A URL that names a place beats a remembered camera: the route is about to fly there
     // anyway, and starting from where the last visit happened to end would make that one
@@ -599,43 +592,6 @@ export default function MapView({
     }, 350);
     return () => window.clearTimeout(handle);
   }, [transform]);
-
-  // Progressive lazy-loading: as the user zooms out or engages search, load remaining graphs
-  useEffect(() => {
-    if (!initialScaleRef.current || !loaded) return;
-    const initialScale = initialScaleRef.current;
-
-    // Search engages immediate load of all remaining graphs for complete indexing
-    if (searchEngaged) {
-      if (!tier1LoadedRef.current || !tier2LoadedRef.current) {
-        tier1LoadedRef.current = true;
-        tier2LoadedRef.current = true;
-        void loadRemainingMapEntries((entry) => {
-          loadedIdsRef.current.add(entry.id);
-          setEntries((prev) => [...prev.filter((e) => e.id !== entry.id), entry]);
-        }, loadedIdsRef.current, "all");
-      }
-      return;
-    }
-
-    // Zooming out: Tier 1 (user's library: remaining local & cloud)
-    if (transform.scale < initialScale * 0.88 && !tier1LoadedRef.current) {
-      tier1LoadedRef.current = true;
-      void loadRemainingMapEntries((entry) => {
-        loadedIdsRef.current.add(entry.id);
-        setEntries((prev) => [...prev.filter((e) => e.id !== entry.id), entry]);
-      }, loadedIdsRef.current, "library");
-    }
-
-    // Zooming out further: Tier 2 (visited shared graphs & curated demo graphs)
-    if (transform.scale < initialScale * 0.65 && !tier2LoadedRef.current) {
-      tier2LoadedRef.current = true;
-      void loadRemainingMapEntries((entry) => {
-        loadedIdsRef.current.add(entry.id);
-        setEntries((prev) => [...prev.filter((e) => e.id !== entry.id), entry]);
-      }, loadedIdsRef.current, "all");
-    }
-  }, [transform.scale, loaded, searchEngaged]);
 
   // Everything the camera decides about each graph this frame: which tier it's in, and
   // whether it's on screen at all. Off-screen graphs are dropped entirely — at the zoom
@@ -1110,9 +1066,6 @@ export default function MapView({
   // change identity.
   useEffect(() => {
     onTapRef.current = handleMapClick;
-    onGrabRef.current = () => {
-      setRefitting(false);
-    };
     onHoverRef.current = (x, y) => {
       pointerRef.current = { x, y };
       applyHover(x, y);
@@ -1158,43 +1111,15 @@ export default function MapView({
     if (targetEntryId) frameEntity(targetEntryId, null);
   }, [selection, recentId, entries, frameEntity]);
 
-  /** Back up to the whole library — the view the map opened on, and until now the one
-   *  view it could never be asked for again. Clears the selection on the way: "show me
-   *  everything" and "keep this one graph's card open" are different requests, and the
-   *  panel would otherwise cover a third of what was just asked for.
-   *
-   *  "All" has to mean all, so this also asks for the graphs the map has not reached for
-   *  yet — the outer tiers only load on the way out, and a fit computed over the two
-   *  priority graphs is a fit over the wrong library. The refit that follows each arrival
-   *  is what `refitting` is for. */
+  /** Back up to the whole library — the view the map opened on. Clears the selection on the
+   *  way: "show me everything" and "keep this one graph's card open" are different
+   *  requests, and the panel would otherwise cover a third of what was just asked for. */
   const showWholeMap = useCallback(() => {
     setSelection(null);
     stopTourRef.current();
-    setRefitting(true);
-    if (!tier2LoadedRef.current) {
-      tier1LoadedRef.current = true;
-      tier2LoadedRef.current = true;
-      void loadRemainingMapEntries((entry) => {
-        loadedIdsRef.current.add(entry.id);
-        setEntries((prev) => [...prev.filter((e) => e.id !== entry.id), entry]);
-      }, loadedIdsRef.current, "all");
-    }
     const fit = wholeMapTransform();
     if (fit) flyTo(fit);
   }, [wholeMapTransform, flyTo]);
-
-  // Hold the whole-library framing while the outer tiers arrive, then let go. Any grab of
-  // the map ends it: the reader has taken over, and a refit under their hand would be the
-  // camera arguing with them.
-  useEffect(() => {
-    if (!refitting) return;
-    const fit = wholeMapTransform();
-    if (fit) flyTo(fit);
-    // Long enough for a slow tier to land, short enough that it cannot surprise anyone
-    // who has wandered off and come back.
-    const handle = window.setTimeout(() => setRefitting(false), 4000);
-    return () => window.clearTimeout(handle);
-  }, [refitting, placed, wholeMapTransform, flyTo]);
 
   // A search result is a destination, so picking one flies there and opens its card —
   // the graph framed whole, a node centred at reading altitude. Both go through
@@ -1214,10 +1139,9 @@ export default function MapView({
   // A pull request, from the search box or the drawer: the local server fetches and
   // analyses it and saves it to its library, it joins the graphs in memory, and the map
   // goes to it.
-  const [prStatus, setPrStatus] = useState<{ text: string; error?: boolean } | null>(null);
   const openPr = useCallback(async (ref: { repo: string; number: number }) => {
     const label = `${ref.repo}#${ref.number}`;
-    setPrStatus({ text: `Analysing ${label}…` });
+    setStatus({ text: `Analysing ${label}…` });
     try {
       const g = await api<{ id: string; title: string; yaml: string }>("/api/prs/graph", {
         method: "POST",
@@ -1231,13 +1155,13 @@ export default function MapView({
       setEntries((prev) => [...prev.filter((e) => e.id !== g.id), entry]);
       setQuery("");
       setMenuOpen(false);
-      setPrStatus(null);
+      setStatus(null);
       pickResult({ kind: "graph", entryId: g.id, nodeId: null, title: g.title, source: entry.source });
     } catch (e) {
       const text = e instanceof ApiError && e.code === "logged-out"
           ? "gh is not logged in: run `gh auth login`, then try again."
           : `${label}: ${e instanceof Error ? e.message : String(e)}`;
-      setPrStatus({ text, error: true });
+      setStatus({ text, error: true });
     }
   }, [pickResult, entries]);
 
@@ -1310,10 +1234,14 @@ export default function MapView({
   // ---------------------------------------------------------------------------
   const selKey = selection ? `${selection.entryId}::${selection.nodeId ?? ""}` : "";
   const reportedRef = useRef<string | null>(null);
+  /** Set while the URL names a place the map has not gone to yet. Reporting "nothing
+   *  selected" then would wipe the address the map is about to be sent to, and leave an
+   *  extra entry for Back to stop at on every reload. */
+  const arrivingRef = useRef(initialSelection !== null);
   useEffect(() => {
     if (!onSelectionChange) return;
     const prev = reportedRef.current;
-    if (prev === selKey) return;
+    if (prev === selKey || (arrivingRef.current && selection === null)) return;
     reportedRef.current = selKey;
     // A new graph is somewhere the reader chose to go, and gets its own history entry so
     // Back walks the reading path. Moving between the nodes of a graph already open —
@@ -1323,42 +1251,36 @@ export default function MapView({
     onSelectionChange(selection, push);
   }, [selKey, selection, onSelectionChange]);
 
-  // The other direction: a URL arrived at (a fresh load, or Back) says where to point.
-  const appliedRouteRef = useRef<string | null>(null);
+  // The other direction: a URL arrived at (a fresh load, Back or Forward) says where to
+  // point. Once per arrival, and reported back only when it changes the address: what the
+  // URL already says is not a move of the reader's, and pushing it would cut off Forward.
+  const appliedVisitRef = useRef<number | null>(null);
   useEffect(() => {
-    const key = initialSelection ? `${initialSelection.entryId}::${initialSelection.nodeId ?? ""}` : "";
-    if (!key || appliedRouteRef.current === key || key === selKey) {
-      if (key) appliedRouteRef.current = key;
-      return;
-    }
-    if (!entries.some((e) => e.id === initialSelection!.entryId)) {
-      // The graph named in the URL may live in a tier the map hasn't reached for yet —
-      // a shared graph, a curated one. Ask for the rest of the library and try again on
-      // the render that brings it in.
-      if (loaded && !tier2LoadedRef.current) {
-        tier1LoadedRef.current = true;
-        tier2LoadedRef.current = true;
-        void loadRemainingMapEntries((entry) => {
-          loadedIdsRef.current.add(entry.id);
-          setEntries((prev) => [...prev.filter((e) => e.id !== entry.id), entry]);
-        }, loadedIdsRef.current, "all");
-      }
-      return;
-    }
-    appliedRouteRef.current = key;
-    // Suppress the report-back only when the URL already encodes this exact selection —
-    // a genuine #g/<entry> deep link, arriving here is not a move to report back. A
-    // share link (?share=<id>#<key>) does NOT start out in that form: its hash is an
-    // encryption key, not an entry id, and it still needs this one-time rewrite to the
-    // canonical #g/<entry> address — otherwise the report below never fires, and a
-    // stray onSelectionChange(null, …) from mount (see effect above) is left as the last
-    // word, stripping the key from the address bar with nothing valid put in its place.
-    const canonicalHash = `#g/${encodeURIComponent(initialSelection!.entryId)}`;
-    if (window.location.hash.startsWith(canonicalHash)) reportedRef.current = key;
+    if (!loaded || appliedVisitRef.current === visit) return;
+    appliedVisitRef.current = visit;
+    arrivingRef.current = false;
 
+    if (!initialSelection) {
+      // Back to the bare map. On a fresh load there is nothing to clear.
+      if (visit === 0) return;
+      reportedRef.current = "";
+      setSelection(null);
+      setPendingFocus(null);
+      stopTourRef.current();
+      return;
+    }
+    if (!entries.some((e) => e.id === initialSelection.entryId)) {
+      reportedRef.current = "";
+      setSelection(null);
+      onSelectionChange?.(null, false);
+      setStatus((cur) => cur ?? { text: "The graph this link names is not on this map.", error: true });
+      return;
+    }
+    reportedRef.current = `${initialSelection.entryId}::${initialSelection.nodeId ?? ""}`;
+    setTour((t) => (t?.entryId === initialSelection.entryId ? t : null));
     setSelection(initialSelection);
     setPendingFocus(initialSelection);
-  }, [initialSelection, selKey, entries, loaded]);
+  }, [initialSelection, visit, entries, loaded, onSelectionChange]);
 
   // ---------------------------------------------------------------------------
   // Search that moves the camera when it has to.
@@ -1481,11 +1403,11 @@ export default function MapView({
               placeholder={isMobile ? "Search…" : hasApi() ? "Search, or paste a pull request URL" : "Search graphs and nodes"}
               onMenu={() => { setSearchEngaged(true); setMenuOpen(true); }}
             />
-            {prStatus && (
-              <div className={`map-pr-status ambient amb-elevation-1 elevation-1${prStatus.error ? " map-pr-status--error" : ""}`} role="status">
-                <span>{prStatus.text}</span>
-                {prStatus.error && (
-                  <button type="button" className="map-pr-status-close" onClick={() => setPrStatus(null)} aria-label="Dismiss">×</button>
+            {status && (
+              <div className={`map-pr-status ambient amb-elevation-1 elevation-1${status.error ? " map-pr-status--error" : ""}`} role="status">
+                <span>{status.text}</span>
+                {status.error && (
+                  <button type="button" className="map-pr-status-close" onClick={() => setStatus(null)} aria-label="Dismiss">×</button>
                 )}
               </div>
             )}
@@ -1513,6 +1435,7 @@ export default function MapView({
         onClose={() => setMenuOpen(false)}
         onOpenPr={hasApi() ? (ref) => void openPr(ref) : undefined}
         entries={entries}
+        openedAt={openedAt}
         activeEntryId={selection?.entryId ?? null}
         onPick={(entryId) => {
           setMenuOpen(false);
@@ -1581,7 +1504,9 @@ export default function MapView({
       )}
       {!mobileFull && entries.length === 0 && loaded && (
         <div className="map-empty">
-          No graphs yet — paste a pull request URL into the search box, or run <code>detangled --open</code> in a git repository.
+          {getLoadError()
+            ? <>Your graphs could not be loaded ({getLoadError()}). Reload the page to try again.</>
+            : <>No graphs yet — paste a pull request URL into the search box, or run <code>detangled --open</code> in a git repository.</>}
         </div>
       )}
       {!mobileFull && entries.length > 0 && q !== "" && !entries.some(matches) && !indexing && (

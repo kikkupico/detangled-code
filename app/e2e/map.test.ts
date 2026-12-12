@@ -764,7 +764,10 @@ test.describe('Map: tours walk the terrain', () => {
     await expect(page.locator('.map-details-section--current')).toContainText('Intro')
     await expect(page.locator('.map-details-bar-position')).toHaveText(' · 1 of 3')
 
-    // Any other way of moving keeps the count: a node picked on the map.
+    // Any other way of moving keeps the count: a node picked on the map. Framed whole
+    // first, since closing in on one node can leave another under the zoom buttons.
+    await page.getByRole('button', { name: 'Fit to screen' }).click()
+    await settle(page)
     await page.locator('.map-svg .map-node[data-node-id="beta"]').click()
     await expect(page.locator('.map-details-section--current')).toContainText('Beta')
     await expect(page.locator('.map-details-bar-position')).toHaveText(' · 3 of 3')
@@ -1400,9 +1403,97 @@ test.describe('Map: the place is in the URL', () => {
     await expect(page.locator('.map-details-title')).toHaveText('Linkable Graph')
     await expect(page.locator('.map-details-section--current')).toContainText('Child')
 
-    // Back returns to the map itself, since only the graph was pushed.
+    // Back returns to the map itself, since only the graph was pushed, and the map follows.
     await page.goBack()
-    await expect(page).not.toHaveURL(graphUrl)
+    await expect(page).toHaveURL(/\/map$/)
+    await expect(page.locator('.map-details')).toHaveCount(0)
+    await page.goForward()
+    await expect(page).toHaveURL(`${graphUrl}/child`)
+    await expect(page.locator('.map-details-title')).toHaveText('Linkable Graph')
+    await expect(page.locator('.map-details-section--current')).toContainText('Child')
+  })
+
+  test('Back and Forward walk the graphs read, one already linked to included', async ({ page }) => {
+    const first = await createGraph(page, MINIMAL_YAML.replace('E2E Test Graph', 'First Read'))
+    const second = await createGraph(page, MINIMAL_YAML.replace('E2E Test Graph', 'Second Read'))
+    const title = page.locator('.map-details-title')
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await page.locator('.map-menu-item', { hasText: 'First Read' }).click()
+    await expect(page).toHaveURL(new RegExp(`#g/${first}$`))
+    for (let i = 0; i < 2; i++) {
+      await page.goBack()
+      await expect(page).toHaveURL(new RegExp(`#g/${second}$`))
+      await expect(title).toHaveText('Second Read')
+      await page.goForward()
+      await expect(page).toHaveURL(new RegExp(`#g/${first}$`))
+      await expect(title).toHaveText('First Read')
+    }
+  })
+
+  test('a reload leaves the history as it was', async ({ page }) => {
+    await createGraph(page, MINIMAL_YAML)
+    const length = () => page.evaluate(() => window.history.length)
+    const before = await length()
+    await page.reload()
+    await expect(page.locator('.map-details-title')).toHaveText('E2E Test Graph')
+    expect(await length()).toBe(before)
+  })
+
+  test('a link that names nothing opens the map, and says so', async ({ page }) => {
+    await createGraph(page, MINIMAL_YAML)
+    for (const [hash, says] of [['#g/%E0%A4%A', false], ['#g/pr-gone-1', true]] as const) {
+      await page.goto('about:blank')
+      await page.goto(`/map${hash}`)
+      await expect(page.locator('.map-blob')).toHaveCount(1)
+      await expect(page).toHaveURL(/\/map(#g\/%E0%A4%A)?$/)
+      await expect(page.getByText('The graph this link names is not on this map.')).toHaveCount(says ? 1 : 0)
+    }
+  })
+})
+
+test.describe('Map: graphs that cannot be read', () => {
+  const serve = async (page: Page, reply: object) => {
+    await createGraph(page, MINIMAL_YAML)
+    await page.unroute('**/api/local/graphs')
+    await page.route('**/api/local/graphs', (r) => r.fulfill(reply))
+    await page.goto('about:blank')
+    await page.goto('/map')
+  }
+
+  test('a damaged graph is named, and the rest are still on the map', async ({ page }) => {
+    await serve(page, { json: { graphs: [
+      { id: 'damaged', title: 'Damaged', yaml: 'nodes: [unclosed' },
+      { id: 'empty', title: 'Nothing Changed', yaml: 'meta:\n  version: 2\n  title: Nothing Changed\n  start: []\nnodes:\n' },
+      { id: 'good', title: 'Good Graph', yaml: MINIMAL_YAML },
+    ] } })
+    await expect(page.locator('.map-blob', { hasText: 'Good Graph' })).toBeVisible()
+    await expect(page.getByText('A graph could not be read: Damaged')).toBeVisible()
+    // One with no changes in it opens, with nothing to read.
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await page.locator('.map-menu-item', { hasText: 'Nothing Changed' }).click()
+    await expect(page.locator('.map-details-title')).toHaveText('Nothing Changed')
+    await expect(page.locator('.map-details-section')).toHaveCount(0)
+    await expect(page.locator('.map-details-pending')).toHaveCount(0)
+  })
+
+  test('a library that fails to load is not an empty one', async ({ page }) => {
+    await serve(page, { status: 500, json: { error: 'library unreadable' } })
+    await expect(page.getByText('Your graphs could not be loaded (library unreadable)')).toBeVisible()
+    await expect(page.getByText(/No graphs yet/)).toHaveCount(0)
+  })
+})
+
+test.describe('Map: recently opened', () => {
+  test('the search box and the drawer list what was opened last first', async ({ page }) => {
+    for (const t of ['Graph One', 'Graph Two', 'Graph Three']) await createGraph(page, MINIMAL_YAML.replace('E2E Test Graph', t))
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await page.locator('.map-menu-item', { hasText: 'Graph Two' }).click()
+    await expect(page.locator('.map-details-title')).toHaveText('Graph Two')
+    await page.getByRole('combobox', { name: 'Search graphs' }).click()
+    await expect(page.getByRole('option').first()).toContainText('Graph Two')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await expect(page.locator('.map-menu-item').first()).toContainText('Graph Two')
   })
 })
 

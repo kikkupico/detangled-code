@@ -141,7 +141,9 @@ export function parseGraph(yamlStr: string): Graph {
   let meta: GraphMeta;
   let rawNodes: Record<string, RawNode>;
 
-  if ("nodes" in raw && raw.nodes && typeof raw.nodes === "object") {
+  // `meta` beside an empty `nodes:` (null in YAML) is a graph with nothing in it, such as a
+  // range with no changes, not a flat one with a node called "meta".
+  if (("nodes" in raw && raw.nodes && typeof raw.nodes === "object") || ("meta" in raw && "nodes" in raw && raw.nodes === null)) {
     const r = raw as RawYaml;
     const rawStart = r.meta?.start;
 
@@ -179,7 +181,7 @@ export function parseGraph(yamlStr: string): Graph {
       // An undeclared version means the document predates versioning, not that it's current.
       version: declaredVersion(raw) ?? LEGACY_VERSION,
     };
-    rawNodes = r.nodes as Record<string, RawNode>;
+    rawNodes = r.nodes ?? {};
   } else {
     // Legacy flat format - all top-level keys are nodes
     meta = { title: "Untitled Graph", description: "", start: [], tours: [], links: [], version: LEGACY_VERSION };
@@ -214,7 +216,7 @@ export function parseGraph(yamlStr: string): Graph {
 
   // If meta.start is empty, default to roots
   if (meta.start.length === 0) {
-    meta.start = roots.length > 0 ? [roots[0]] : [Object.keys(nodes)[0]];
+    meta.start = (roots.length > 0 ? roots : Object.keys(nodes)).slice(0, 1);
   }
 
   return { meta, nodes, roots, leaves };

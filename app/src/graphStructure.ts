@@ -29,6 +29,7 @@ export function computeDerived(nodes: Record<string, GraphNode>): { roots: strin
     const d =
       1 +
       Math.max(
+        -1, // every parent dangling: a root in all but name
         ...node.parents
           .filter((p) => nodes[p])
           .map((p) => computeDepth(p, visited))
