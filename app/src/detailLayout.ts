@@ -146,8 +146,8 @@ export interface DetailGroupLink {
 export interface GraphDetail {
   /** The graph as authored — NOT the view graph the layout ran on. deriveViewGraph
    *  rewrites parents, empties children/members and zeroes depth, which is right for a
-   *  layout and useless to the details panel: NodePane renders its link rows from real
-   *  parents and children, and GroupDivider from real members. The panel reads here. */
+   *  layout and useless to the details panel: NodePane and MapDetails read real
+   *  parents, children and members. The panel reads here. */
   graph: Graph;
   /** The whole graph's outline in the same frame as `nodes` — drawn instead of the
    *  cached MapEntry.path once detail arrives, so zooming in doesn't morph the blob

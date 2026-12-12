@@ -34,9 +34,8 @@ interface Props {
    *  chips. The map moves to whatever is chosen, the way tapping a related place on a map
    *  pans to it — and the panel scrolls to its section. */
   onSelectNode: (nodeId: string | null) => void;
-  /** Absent wherever the divider is on screen — its document toggle is the close control
-   *  there. Supplied on mobile, where the panel is a bottom sheet with no divider beside
-   *  it, and is consumed only by the condensed dropdown's "Close this graph" item. */
+  /** Absent beside the map, where the collapse button next to the search box puts the panel
+   *  away. Supplied on mobile, where the panel is a bottom sheet, and is consumed only by the condensed dropdown's "Close this graph" item. */
   onClose?: () => void;
   /** Load one of the graph's tours: the camera frames its first stop. */
   onStartTour: (tourId: string) => void;
@@ -404,7 +403,7 @@ export default function MapDetails({
     // three-hundred-section column, so the forced layout stays a screenful's worth.
     //
     // CACHED positions from the observer, for everything between callbacks. A group's
-    // divider is a single short heading rather than a full section of prose, and on a
+    // heading is a single short heading rather than a full section of prose, and on a
     // brisk scroll it can cross the line and stop intersecting between two live
     // measurements — a plain "what is crossing the line right now" check would skip
     // straight over it and hand `current` back to whichever node was already selected.

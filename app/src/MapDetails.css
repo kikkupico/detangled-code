@@ -23,15 +23,13 @@
   transition: transform var(--transition-med), visibility var(--transition-med);
 }
 
-/* With a divider beside it the panel's own right border would double the seam's left
-   one; the seam draws that line for both of them. */
 .map-view[data-split] .map-details {
   border-right: none;
 }
 
-/* Put away by the divider's document toggle. It slides out rather than shrinking, and
-   stays mounted at its full width: the column keeps its scroll position, and its prose
-   isn't reflowed twice (once to nothing, once back) on the way. */
+/* Put away by the collapse button next to the search box. It slides out rather than
+   shrinking, and stays mounted at its full width: the column keeps its scroll position,
+   and its prose isn't reflowed twice (once to nothing, once back) on the way. */
 .map-view[data-split="map"] .map-details {
   transform: translateX(-100%);
   visibility: hidden;
@@ -72,9 +70,7 @@
   }
 
   /* Put away entirely: down and out, the way it came in. The desktop rule slides it
-     sideways, which on a bottom sheet would send it off the wrong edge of the screen.
-     Reached only by deselecting now — there is no seam left to carry a document toggle
-     of its own. */
+     sideways, which on a bottom sheet would send it off the wrong edge of the screen. */
   .map-view[data-split="map"] .map-details {
     transform: translateY(100%);
   }
@@ -107,9 +103,9 @@
     padding-bottom: var(--space-8, 32px);
   }
 
-  /* The one hint that the sheet is a thing you can pull, in place of the seam's own
-     collapse tab. The same grip at both heights: it is the sheet's whole transport, and
-     which way you pull it is what decides where the sheet goes. Full height used to
+  /* The one hint that the sheet is a thing you can pull. The same grip at both heights:
+     it is the sheet's whole transport, and which way you pull it is what decides where
+     the sheet goes. Full height used to
      carry an X here instead, which closed outright — a different control, doing a
      different thing, in the place the reader had just learned to pull. */
   .map-details-handle {
@@ -282,8 +278,7 @@
   transition: transform var(--transition-fast);
 }
 
-/* Open: the chevron turns to face the panel it just opened, the way the divider's own
-   collapse tab turns to say which way pressing it goes. */
+/* Open: the chevron turns to face the panel it just opened. */
 .map-details-dropdown-toggle--open svg {
   transform: rotate(180deg);
 }

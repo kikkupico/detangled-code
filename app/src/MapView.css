@@ -1,12 +1,10 @@
 .map-view {
   user-select: none;
-  /* The width the panel opens at, mirrored by MapView.tsx's panelWidth(). MapView writes
+  /* The width the panel opens at, mirrored by panesFor() in mapPanes.ts. MapView writes
      --map-panel-w onto this element from its own state whenever a graph is selected, so
-     this is only the fallback for the moments before that: no graph selected, or the
-     create form. Neither pane is resizable any more — there is no seam left on either
-     platform to drag one wider — so this single value is the panel's one width, half the
-     screen between a floor sized to stay legible and a ceiling sized to fit a diff line of
-     80 columns (see PANEL_MAX in MapView.tsx); past that a wider panel just pads the
+     this is only the fallback for the moments before that: no graph selected.
+     It is the panel's one width, a share of the screen between a floor sized to stay
+     legible and a ceiling sized to fit a diff line of 80 columns (see PANEL_MAX); past that a wider panel just pads the
      margins. */
   --map-panel-w: clamp(340px, 60vw, 800px);
   --map-panel-h: min(540px, 58vh);
@@ -66,8 +64,7 @@
   width: 100%;
 }
 
-/* Desktop's one way to put the panel away now that there is no seam beside it — pressing
-   it keeps the selection and hides the panel; picking anything brings it back. Bare, not
+/* Desktop's one way to put the panel away — pressing it keeps the selection and hides the panel; picking anything brings it back. Bare, not
    a disc of its own chrome: it reads as part of the column it sits above, the way the
    sheet's own handle and dropdown toggle are plain glyphs rather than a second button
    floating beside the search pill. */
@@ -561,10 +558,8 @@
   transition: bottom 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Past the seam, wherever the seam is. At left: 16 the badge was behind the panel while
-   it was open and half under the seam while it was collapsed — visible at neither of the
-   two widths the map actually has. `--map-inset-l` is where the visible map starts, which
-   is the only place a caption about the map belongs. */
+/* Past the panel, where the visible map starts (`--map-inset-l`): at left: 16 the badge
+   was behind the panel while it was open. */
 @media (min-width: 769px) {
   .map-view[data-split] .map-attribution {
     left: calc(var(--map-inset-l, 0px) + 16px);
