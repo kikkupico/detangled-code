@@ -7,6 +7,7 @@ import { getDetail, requestDetail, requestNodeIndex, getNodeIndex, nodeIndexSett
 import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
 import MapMenu from "./MapMenu";
+import { panesFor, readCamera, readSplit, saveCamera, saveSplit, type MapSplit } from "./mapPanes";
 import { useRemoval } from "./useRemoval";
 import MapBlob from "./MapBlob";
 import MapLabels from "./MapLabels";
@@ -39,93 +40,14 @@ interface Props {
   onSelectionChange?: (sel: { entryId: string; nodeId: string | null } | null, push: boolean) => void;
 }
 
-/** The details panel overlays the map's left edge rather than shrinking the canvas, so
- *  the terrain stays continuous underneath it. Everything that needs to know where the
- *  map is actually VISIBLE — the region labels, and where a focused node gets centred —
- *  works from the panel's width instead of the raw viewport.
- *
- *  There is no divider to drag any more — the panel opens at exactly one width, half the
- *  screen up to a ceiling sized for reading and down to a floor sized to stay legible.
- *  The render writes that number to `--map-panel-w` (and `--map-inset-l`) and the camera
- *  reads the same number from `insetLeft`, so the CSS and the camera cannot disagree
- *  about where the map starts. Anything computing an inset outside the render must read
- *  it back from `insetRef` rather than recomputing it from these constants. */
-/** Mirrored by `--map-panel-w` in MapView.css. Wide enough for a diff line of 80
- *  columns, the common limit code is formatted to (Prettier's default, PEP 8's 79): 80
- *  characters and the sign gutter at the code's 14.4px mono, the line's padding, and the
- *  section's margins come to just under 800px. */
-const PANEL_MAX = 800;
-/** The share of the screen it may take to get there, which leaves the map 40%. */
-const PANEL_VW = 0.6;
-/** How narrow the reading column may get before its share of the screen stops being readable —
- *  a physical floor in pixels, not a share, because the prose is sized against its own
- *  container (see the `--map-panel-w` note in MapView.css) and a share that is
- *  comfortable on a 27" screen is a cramped column on a laptop. */
-const PANEL_MIN_PX = 340;
-const panelWidth = (viewportW: number) => Math.max(PANEL_MIN_PX, Math.min(PANEL_MAX, viewportW * PANEL_VW));
+/** What the panel will cover once it opens, at the size it opens to. */
+function openInsets(viewport: { w: number; h: number }, isMobile: boolean) {
+  const { insetLeft, insetBottom } = panesFor(viewport, isMobile, true, "split");
+  return { l: insetLeft, b: insetBottom };
+}
 
-const PANEL_MAX_H = 540;
-const PANEL_VH = 0.58;
-const panelHeight = (viewportH: number) => Math.min(PANEL_MAX_H, viewportH * PANEL_VH);
-
+/** Less map than this beside the panel is not worth moving the camera for. */
 const MAP_MIN_PX = 120;
-
-/** The sheet's floor on a phone, where the bottom sheet has no seam or drag of its own —
- *  it opens straight to its one "peek" height (see `mobilePeekPx`) or all the way to
- *  "full" (the whole screen — see the sheetPx ternary below), and this is only how far a
- *  genuinely tiny viewport is still allowed to shrink that peek. */
-const SHEET_MIN_PX = 180;
-/** The sheet's other state on a phone: two thirds of the screen once something is
- *  selected, leaving the map the top third: enough map to see where you are, and enough
- *  sheet to read a stretch of the column without swiping up for it. Tapping the sheet is what gets to "full" from here (see
- *  MapDetails' `sheetState`); there is no dragging or in-between size to remember, so —
- *  unlike the desktop panel's width — nothing about this height is ever saved. */
-const MOBILE_PEEK_VH = 2 / 3;
-function mobilePeekPx(viewportH: number): number {
-  return Math.max(SHEET_MIN_PX, viewportH * MOBILE_PEEK_VH);
-}
-
-/** Which of the map's two panes are on screen: "map" is the panel put away, "split" is
- *  both side by side (or stacked, on a phone), "text" is a phone's sheet at full height —
- *  desktop never reaches "text" any more, with no seam left to drag it there. */
-export type MapSplit = "map" | "split" | "text";
-
-/** Pane arrangement, remembered for the tab. Not per graph, unlike the explore route's:
- *  the map is one surface you move around in, and re-deciding this at every graph would
- *  be the opposite of a map. Neither pane is resizable any more — no seam left to drag on
- *  either platform — so this is only ever "map" (collapsed), "split" (both), or "text"
- *  (a phone's sheet at full height); nothing about width or height needs saving with it. */
-const SPLIT_KEY = "map-split";
-/** Where the camera was, so a reload puts the reader back where they were standing
- *  rather than at the opening fit. Session-scoped like the split: it is about this visit,
- *  not a preference. */
-const CAMERA_KEY = "map-camera";
-
-function readSplit(): { state: MapSplit } {
-  try {
-    const saved = sessionStorage.getItem(SPLIT_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved) as { state?: MapSplit };
-      const state = parsed.state === "map" || parsed.state === "split" || parsed.state === "text" ? parsed.state : "split";
-      return { state };
-    }
-  } catch { /* fall through to the default */ }
-  return { state: "split" };
-}
-
-
-function readCamera(): Transform | null {
-  try {
-    const saved = sessionStorage.getItem(CAMERA_KEY);
-    if (!saved) return null;
-    const t = JSON.parse(saved) as Partial<Transform>;
-    if (typeof t.x !== "number" || typeof t.y !== "number" || typeof t.scale !== "number") return null;
-    if (!Number.isFinite(t.x) || !Number.isFinite(t.y) || !Number.isFinite(t.scale) || t.scale <= 0) return null;
-    return { x: t.x, y: t.y, scale: clamp(t.scale, MIN_SCALE, MAX_SCALE) };
-  } catch {
-    return null;
-  }
-}
 
 // How much of the search index reaches the list. Caps rather than a scroll of everything:
 // a one-letter query matches most of a library, and a list you have to read is not a
@@ -241,12 +163,7 @@ export default function MapView({
   // Where tests go in a reading order: after everything else, or each beside the code it
   // exercises. Tests last unless the reader switches, for this page; nothing is stored.
   const [testsLast, setTestsLast] = useState(true);
-  // Which panes are on screen, and how the width is split between them. The divider owns
-  // both, the way it does on the explore route.
-  // Read ONCE and split into the two pieces of state: they are one saved fact, and two
-  // initializers parsing the same entry is two places for it to be decided.
-  const [saved] = useState(readSplit);
-  const [split, setSplit] = useState<MapSplit>(saved.state);
+  const [split, setSplit] = useState<MapSplit>(readSplit);
   /** One line under the search box: a pull request being analysed, or what went wrong. */
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
 
@@ -289,39 +206,16 @@ export default function MapView({
   // of each edge is covered.
   const isMobile = viewport.w > 0 ? viewport.w <= 768 : (typeof window !== "undefined" ? window.innerWidth <= 768 : false);
   const panelOpen = selection !== null;
-  // The divider belongs to the reading column, so it appears with it — but not over a
-  // create form, whose only pane is itself. It shows at every width now: on a narrow
-  // screen it turns and becomes the seam ACROSS the top of the sheet, which is what the
-  // explore route's divider has always done below its own breakpoint. The sheet used to
-  // be a fixed 58vh with no way to grow it, no way to put it away without losing the
-  // selection, and its tour transport on a floating bar of its own.
-  const dividerOn = selection !== null;
   // The sheet at its full height, on a phone: the map underneath is not just covered but
   // entirely beside the point until the reader backs out of it, the way Google Maps'
   // detail page replaces the map screen rather than leaving a sliver of it in view. Both
   // the header (the search box would otherwise float above the sheet regardless of its
   // height, since it stacks above the sheet's own z-index) and the map canvas itself skip
   // rendering here, for that reason and to stop paying for a scene that cannot be seen.
-  const mobileFull = isMobile && dividerOn && split === "text";
-  // The column's one width, and the sheet's one height on a phone — neither pane is
-  // resizable on either platform any more, so both are simple functions of the viewport
-  // and which of "map" / "split" / "text" is current, nothing else.
-  const panelPx = panelWidth(viewport.w);
-  const sheetPx = !dividerOn ? panelHeight(viewport.h)
-    // Full is the WHOLE screen on a phone — there is no seam of its own left to reserve
-    // room for, and the map underneath is hidden outright (see the header and canvas
-    // below), the way Google Maps' own full detail page replaces the map screen entirely
-    // rather than leaving a strip of it showing.
-    : split === "text" ? viewport.h
-    : mobilePeekPx(viewport.h);
-  const insetLeft = isMobile ? 0
-    : dividerOn ? (split === "map" ? 0 : panelPx)
-    : panelOpen ? panelPx : 0;
-  const insetBottom = !isMobile ? 0
-    : dividerOn ? (split === "map" ? 0 : sheetPx)
-    : panelOpen ? panelHeight(viewport.h) : 0;
-  // Read by anything computing a camera move outside the render pass, which must NOT
-  // reconstruct an inset from the constants: a camera move started before this render
+  const mobileFull = isMobile && panelOpen && split === "text";
+  const { panelPx, sheetPx, insetLeft, insetBottom } = panesFor(viewport, isMobile, panelOpen, split);
+  // Read by anything computing a camera move outside the render pass, which must NOT work
+  // the insets out again: a camera move started before this render
   // committed must still centre against whatever was actually on screen a moment ago.
   // Declared above every effect that reads it, so it is current by the time they run.
   const insetRef = useRef({ l: insetLeft, b: insetBottom });
@@ -330,7 +224,7 @@ export default function MapView({
   useEffect(() => { viewportRef.current = viewport; });
 
   useEffect(() => {
-    sessionStorage.setItem(SPLIT_KEY, JSON.stringify({ state: split }));
+    saveSplit(split);
   }, [split]);
 
   // Mirrors `isMobile` into a ref so callbacks that must stay referentially stable (see
@@ -590,11 +484,7 @@ export default function MapView({
   // sessionStorage write per frame is a write per frame.
   useEffect(() => {
     if (!hasFitRef.current) return;
-    const handle = window.setTimeout(() => {
-      try {
-        sessionStorage.setItem(CAMERA_KEY, JSON.stringify(transform));
-      } catch { /* a full or blocked store is not worth failing a render over */ }
-    }, 350);
+    const handle = window.setTimeout(() => saveCamera(transform), 350);
     return () => window.clearTimeout(handle);
   }, [transform]);
 
@@ -858,10 +748,7 @@ export default function MapView({
     // is about to appear lands its target off to one side for the length of the slide.
     const { viewport: vp, isMobile: stacked, selection: cur, split: curSplit } = focusRef.current;
     const opening = cur === null || curSplit === "map";
-    const predictedInsetL = stacked ? 0 : panelWidth(vp.w);
-    const predictedInsetB = stacked ? mobilePeekPx(vp.h) : 0;
-    const curInsetL = opening ? predictedInsetL : insetRef.current.l;
-    const curInsetB = opening ? predictedInsetB : insetRef.current.b;
+    const { l: curInsetL, b: curInsetB } = opening ? openInsets(vp, stacked) : insetRef.current;
 
     const visW = Math.max(1, vp.w - curInsetL);
     const visH = Math.max(1, vp.h - curInsetB);
@@ -1360,7 +1247,7 @@ export default function MapView({
         // side, so the title bar carries no second one. On a narrow screen the sheet
         // keeps its own: dismissing the card outright and shrinking it to nothing are
         // different intentions there, and the toggle only does the second.
-        onClose={dividerOn && !isMobile ? undefined : () => { setSelection(null); stopTour(); }}
+        onClose={panelOpen && !isMobile ? undefined : () => { setSelection(null); stopTour(); }}
         onStartTour={(tourId, title) => startTour(selection.entryId, tourId, title)}
         // No stepper dock on a phone: the sheet is already the thumb's whole surface, and
         // scrolling the column is how a reader moves through it there.
@@ -1369,21 +1256,21 @@ export default function MapView({
         // Mobile only: the sheet's own two states with content on screen, and the steps
         // between them now that there's no seam left to drag it there. The grip walks
         // the pair in both directions — full is a step down to peek, not a way out.
-        sheetState={isMobile && dividerOn ? (split === "text" ? "full" : split === "split" ? "peek" : undefined) : undefined}
+        sheetState={isMobile && panelOpen ? (split === "text" ? "full" : split === "split" ? "peek" : undefined) : undefined}
         onExpandSheet={() => setSplit("text")}
         onCollapseSheet={() => setSplit("split")}
         // Both platforms, whenever the map and the column are actually on screen
         // together — a phone's peek height counts same as the desktop split, and full
         // height (map gone) or collapsed (column gone) don't, since there is nothing
         // left for a tether to move relative to the other.
-        tetherAvailable={dividerOn && split === "split"}
+        tetherAvailable={panelOpen && split === "split"}
         onTetherNode={tetherNodeHere}
         testsLast={testsLast}
         onToggleTestsLast={toggleTestsLast}
       />
     );
 
-  }, [selection, selectedEntry, detailTick, dividerOn, isMobile, tour, readingPosition,
+  }, [selection, selectedEntry, detailTick, panelOpen, isMobile, tour, readingPosition,
       selectNodeHere, startTour, stopTour, split, tetherNodeHere, testsLast, toggleTestsLast]);
 
   const gridTransform = `translate(${transform.x} ${transform.y}) rotate(${GRID_ANGLE})`;
@@ -1391,7 +1278,7 @@ export default function MapView({
   return (
     <div
       className="map-view"
-      data-split={dividerOn ? split : undefined}
+      data-split={panelOpen ? split : undefined}
       // The panel's size and where the visible map starts, in one place, for everything
       // that has to agree about them: the panel, and the header that lines up above it.
       style={panelOpen ? ({
@@ -1430,7 +1317,7 @@ export default function MapView({
             {/* Desktop's one collapse control now — there is no seam beside the panel any
                 more to carry it. Put away here means "map" (selection kept, panel off
                 screen); picking anything brings it back (see openColumn). */}
-            {!isMobile && dividerOn && split !== "map" && (
+            {!isMobile && panelOpen && split !== "map" && (
               <button
                 type="button"
                 className="map-collapse-btn"
