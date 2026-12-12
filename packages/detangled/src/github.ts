@@ -49,12 +49,14 @@ function sha(value: unknown, what: string): string {
   return value;
 }
 
-/** `owner/name#123`, `owner/name/pull/123`, or a github.com pull request URL. */
+/** `owner/name#123`, `owner/name/pull/123`, or the URL of any page of a github.com pull
+ *  request (its files, one commit, a comment). The viewer reads its search box by the same
+ *  rule: app/src/api.ts. */
 export function parsePrRef(text: string): PrRef | null {
-  const t = text.trim().replace(/^(https?:\/\/(www\.)?github\.com\/[^?#]*).*$/, '$1').replace(/^https?:\/\/(www\.)?github\.com\//, '').replace(/\/(files|commits|checks)\/?$/, '');
-  const m = /^([^/\s#]+\/[^/\s#]+)(?:#|\/pull\/|\/pulls\/)(\d+)\/?$/.exec(t);
+  const t = text.trim().replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '');
+  const m = /^([^/\s#]+\/[^/\s#]+)(?:#(\d+)|\/pulls?\/(\d+)(?:[/?#].*)?)$/.exec(t);
   if (!m) return null;
-  const ref = { repo: m[1], number: Number(m[2]) };
+  const ref = { repo: m[1], number: Number(m[2] ?? m[3]) };
   return validRepo(ref.repo) && validNumber(ref.number) ? ref : null;
 }
 
@@ -74,20 +76,21 @@ function run(cmd: string, args: string[], opts: { cwd?: string } = {}): Promise<
       const e = err as NodeJS.ErrnoException;
       if (e.code === 'ENOENT') { fail(new GhError(`${cmd} is not installed`, 'missing')); return; }
       const msg = String(stderr || err.message).trim().split('\n').filter(Boolean).pop() ?? `${cmd} failed`;
-      fail(new GhError(msg, /auth login|not logged in/i.test(String(stderr)) ? 'logged-out' : 'failed'));
+      fail(new GhError(msg, /auth login|not logged in|bad credentials/i.test(String(stderr)) ? 'logged-out' : 'failed'));
     });
   });
 }
 
 const gh = (args: string[]) => run('gh', args);
 
-export async function ghStatus(): Promise<{ state: 'ok' | 'missing' | 'logged-out'; login?: string }> {
+export async function ghStatus(): Promise<{ state: 'ok' | 'missing' | 'logged-out' | 'failed'; login?: string; error?: string }> {
   try {
     const login = (await gh(['api', 'user', '--jq', '.login'])).trim();
     return { state: 'ok', login };
   } catch (e) {
-    if (e instanceof GhError && e.code === 'missing') return { state: 'missing' };
-    return { state: 'logged-out' };
+    // Being offline is not being logged out, and logging in again would not help.
+    if (e instanceof GhError && e.code !== 'failed') return { state: e.code };
+    return { state: 'failed', error: e instanceof Error ? e.message : String(e) };
   }
 }
 

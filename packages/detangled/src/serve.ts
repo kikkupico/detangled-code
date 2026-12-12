@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { hostname, networkInterfaces } from 'node:os';
 
-/** The viewer's one origin. Changing it orphans every graph stored under the old one. */
+/** The viewer's port, the same from run to run, so its URL can be kept. */
 export const DEFAULT_PORT = 4477;
 
 /** What an API route answers: a status and a JSON body. */

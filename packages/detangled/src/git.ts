@@ -89,6 +89,8 @@ export function resolveRange(repo: Repo, spec: string | undefined, worktree: boo
     return sha;
   };
   if (spec) {
+    const end = /\.\.\.?(.+)$/.exec(spec)?.[1];
+    if (worktree && end) throw new Error(`--worktree compares with the working tree, so the range can't also end at ${end}; pass only its base`);
     const three = spec.split('...');
     if (three.length === 2) {
       const a = need(three[0] || 'HEAD');

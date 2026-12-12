@@ -20,8 +20,8 @@ Usage: detangled [<base> | <base>..<head> | <base>...<head>] [options]
        detangled app [--port <n>] [--no-browser]
 
 \`detangled app\` opens the viewer's map with a showcase of open-source pull requests on
-it. The drawer's "Open a pull request" adds your own (through your \`gh\` login) or any
-PR by URL. It needs no repository.
+it. Its drawer lists your own (through your \`gh\` login), and any PR's URL pasted into the
+search box opens that one. It needs no repository.
 
 With no range, compares HEAD with its merge-base on origin/main, main or master.
 

@@ -33,7 +33,7 @@ interface Props {
 }
 
 interface Pr { repo: string; number: number; title: string; isDraft?: boolean }
-type Gh = { state: "ok"; login: string } | { state: "missing" } | { state: "logged-out" };
+type Gh = { state: "ok"; login: string } | { state: "missing" } | { state: "logged-out" } | { state: "failed"; error?: string };
 const PR_LISTS = [
   { id: "review", label: "Waiting for your review" },
   { id: "mine", label: "Your pull requests" },
@@ -57,10 +57,13 @@ function PullRequestLists({ open, onOpenPr }: { open: boolean; onOpenPr: (ref: {
           (e: unknown) => setLists((x) => ({ ...x, [l.id]: e instanceof Error ? e.message : String(e) })),
         );
       }
-    }, () => setGh({ state: "missing" }));
+    }, (e: unknown) => setGh({ state: "failed", error: e instanceof Error ? e.message : undefined }));
   }, [open]);
 
   if (!gh) return null;
+  if (gh.state === "failed") {
+    return <p className="map-menu-empty">Your pull requests could not be listed{gh.error ? `: ${gh.error}` : "."}</p>;
+  }
   if (gh.state !== "ok") {
     return (
       <p className="map-menu-empty">

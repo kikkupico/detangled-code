@@ -37,9 +37,11 @@ export async function api<T>(path: string, init: { method?: "GET" | "POST"; body
   return data;
 }
 
-/** `owner/name#123`, `owner/name/pull/123`, or a github.com pull request URL. */
+/** `owner/name#123`, `owner/name/pull/123`, or the URL of any page of a github.com pull
+ *  request (its files, one commit, a comment). The same rule as the CLI's:
+ *  packages/detangled/src/github.ts. */
 export function parsePrRef(text: string): { repo: string; number: number } | null {
-  const t = text.trim().replace(/^(https?:\/\/(www\.)?github\.com\/[^?#]*).*$/, "$1").replace(/^https?:\/\/(www\.)?github\.com\//, "").replace(/\/(files|commits|checks)\/?$/, "");
-  const m = /^([A-Za-z0-9-]+\/[A-Za-z0-9_.-]+)(?:#|\/pull\/|\/pulls\/)(\d+)\/?$/.exec(t);
-  return m ? { repo: m[1], number: Number(m[2]) } : null;
+  const t = text.trim().replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "");
+  const m = /^([A-Za-z0-9-]+\/[A-Za-z0-9_.-]+)(?:#(\d+)|\/pulls?\/(\d+)(?:[/?#].*)?)$/.exec(t);
+  return m ? { repo: m[1], number: Number(m[2] ?? m[3]) } : null;
 }

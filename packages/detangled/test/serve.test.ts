@@ -114,7 +114,11 @@ test('parsePrRef: URLs and short forms, nothing else', () => {
   assert.deepEqual(parsePrRef('https://github.com/honojs/hono/pull/5693'), { repo: 'honojs/hono', number: 5693 });
   assert.deepEqual(parsePrRef('https://github.com/honojs/hono/pull/5693/files?w=1'), { repo: 'honojs/hono', number: 5693 });
   assert.deepEqual(parsePrRef('  trpc/trpc#8236 '), { repo: 'trpc/trpc', number: 8236 });
+  for (const page of ['/changes', '/files/0a1b2c3..4d5e6f7', '/commits/0a1b2c3', '/#issuecomment-1', '?diff=split']) {
+    assert.deepEqual(parsePrRef(`github.com/honojs/hono/pull/5693${page}`), { repo: 'honojs/hono', number: 5693 }, page);
+  }
   assert.equal(parsePrRef('https://github.com/honojs/hono/issues/5693'), null);
+  assert.equal(parsePrRef('trpc/trpc#8236abc'), null);
   assert.equal(parsePrRef('../x#1'), null);
   assert.equal(parsePrRef('a/b#0'), null);
   assert.equal(parsePrRef('--upload-pack=x/y#1'), null);

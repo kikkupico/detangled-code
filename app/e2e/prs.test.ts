@@ -10,7 +10,11 @@ test.describe('Pull requests: references', () => {
     expect(parsePrRef('https://github.com/honojs/hono/pull/5693')).toEqual({ repo: 'honojs/hono', number: 5693 })
     expect(parsePrRef('https://github.com/honojs/hono/pull/5693/files#diff-1')).toEqual({ repo: 'honojs/hono', number: 5693 })
     expect(parsePrRef(' trpc/trpc#8236 ')).toEqual({ repo: 'trpc/trpc', number: 8236 })
+    for (const page of ['/changes', '/files/0a1b2c3..4d5e6f7', '/commits/0a1b2c3', '/#issuecomment-1', '?diff=split']) {
+      expect(parsePrRef(`github.com/honojs/hono/pull/5693${page}`), page).toEqual({ repo: 'honojs/hono', number: 5693 })
+    }
     expect(parsePrRef('https://github.com/honojs/hono/issues/1')).toBeNull()
+    expect(parsePrRef('trpc/trpc#8236abc')).toBeNull()
     expect(parsePrRef('just words')).toBeNull()
   })
 })
@@ -160,6 +164,14 @@ test.describe('Pull requests on the map', () => {
     await page.goto('/map')
     await page.getByRole('button', { name: 'Open your library' }).click()
     await expect(page.locator('.map-menu').getByText('gh auth login')).toBeVisible()
+  })
+
+  test('a failure to reach GitHub is not reported as being logged out', async ({ page }) => {
+    await serveApi(page, { state: 'failed', error: 'error connecting to api.github.com' })
+    await page.goto('/map')
+    await page.getByRole('button', { name: 'Open your library' }).click()
+    await expect(page.locator('.map-menu').getByText('error connecting to api.github.com')).toBeVisible()
+    await expect(page.locator('.map-menu').getByText('gh auth login')).toHaveCount(0)
   })
 
   test('without the local server a PR URL is just a search', async ({ page }) => {

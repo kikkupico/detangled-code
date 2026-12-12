@@ -423,6 +423,7 @@ test('says what is wrong in plain words', () => {
   execFileSync('git', ['checkout', '-q', '--orphan', 'other'], { cwd: r.dir });
   r.commit({ 'b.ts': 'export const b = 1;\n' }, 'other');
   assert.match(fails(r.dir, 'main...other'), /^detangled: no common commit between main and other/);
+  assert.match(fails(r.dir, '-w', 'main..other'), /the range can't also end at other/);
   assert.match(fails(r.dir, 'https://github.com/honojs/hono/pull/5693'), /honojs\/hono#5693 is a pull request: run `detangled app`/);
 
   assert.match(execFileSync('node', [CLI, '--version'], { encoding: 'utf8' }), /^\d+\.\d+\.\d+\n$/);
