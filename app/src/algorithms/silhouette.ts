@@ -43,9 +43,11 @@ const EMPTY_SILHOUETTE: Silhouette = { path: "", span: 0, nodeCount: 0, hasMulti
  *  still read as individual bulges rather than one blob per row. */
 const DISC_SCALE = 0.75;
 const MIN_RADIUS = 8;
-/** Grid resolution cap (cells along the longer bbox axis) — bounds cost on large
- *  graphs; this runs once per group/graph and is meant to be cached, not per-frame. */
-const GRID_MAX = 200;
+/** Grid resolution cap (cells along the longer bbox axis) — bounds cost on large graphs.
+ *  As fine as TERRITORY_GRID_MAX, which the same graph is traced with once it is zoomed
+ *  into: at a coarser cap a long graph gets too few cells per disc, and a row of dots
+ *  collapses into a spike. */
+const GRID_MAX = 512;
 /** Minimum cells across one disc's diameter. A coarse grid relative to a disc's
  *  curvature produces spurious saddle-ambiguous cells even for a single smooth
  *  circle — cutting a clean boundary into several small fragments instead of one
@@ -197,22 +199,29 @@ function gridFor(entities: Entity[], resolutionRadius: number, gridMax: number):
   return { minX, minY, cols, rows, cellW: spanX / cols, cellH: spanY / rows };
 }
 
-/** Distance to the nearest disc's boundary at every grid point — negative inside the
- *  union. That sign convention is shared by every field in this file and is what
- *  `marchLoops` reads. */
+/** Distance to the nearest disc's boundary at every grid point near one — negative inside
+ *  the union, and a large positive number further out. That sign convention is shared by
+ *  every field in this file and is what `marchLoops` reads.
+ *
+ *  Each disc fills in only the points within two cells of its rim. The contour reads the
+ *  corners of the cells it crosses and no others, so this gives the same outline as
+ *  measuring every point against every disc, at a cost that follows the discs and not the
+ *  area they are spread over. */
 function unionField(entities: Entity[], grid: Grid): Float64Array {
   const { minX, minY, cols, rows, cellW, cellH } = grid;
-  const field = new Float64Array((cols + 1) * (rows + 1));
-  for (let row = 0; row <= rows; row++) {
-    const y = minY + row * cellH;
-    for (let col = 0; col <= cols; col++) {
-      const x = minX + col * cellW;
-      let best = Infinity;
-      for (const e of entities) {
-        const d = Math.hypot(x - e.x, y - e.y) - e.r;
-        if (d < best) best = d;
+  const field = new Float64Array((cols + 1) * (rows + 1)).fill(NO_RIVAL);
+  const margin = 2 * Math.hypot(cellW, cellH);
+  for (const e of entities) {
+    const reach = e.r + margin;
+    const row1 = Math.min(rows, Math.ceil((e.y + reach - minY) / cellH));
+    const col1 = Math.min(cols, Math.ceil((e.x + reach - minX) / cellW));
+    for (let row = Math.max(0, Math.floor((e.y - reach - minY) / cellH)); row <= row1; row++) {
+      const y = minY + row * cellH;
+      for (let col = Math.max(0, Math.floor((e.x - reach - minX) / cellW)); col <= col1; col++) {
+        const at = row * (cols + 1) + col;
+        const d = Math.hypot(minX + col * cellW - e.x, y - e.y) - e.r;
+        if (d < field[at]) field[at] = d;
       }
-      field[row * (cols + 1) + col] = best;
     }
   }
   return field;
