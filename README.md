@@ -23,7 +23,7 @@ detangled  bf6e60a~1..bf6e60a (e33b194..bf6e60a) · 25 changes in 3 files · 23 
    2  type NextPrefix             src/middleware/devtools.ts:87-89    +3
    3  type FunctionPaths          src/middleware/devtools.ts:91-101   +11  ← 1 Join; 2 NextPrefix
    4  type ActionCreators         src/middleware/devtools.ts:103-110  +8   ← 3 FunctionPaths
-   7  interface DevtoolsOptions   src/middleware/devtools.ts:126-134  +4 -1  ← 4 ActionCreators
+   5  interface DevtoolsOptions   src/middleware/devtools.ts:126-134  +4 -1  ← 4 ActionCreators
   ...
 graph: 25 nodes · 23 edges · 6 isolated · longest chain 6
 ```

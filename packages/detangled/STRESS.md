@@ -64,6 +64,7 @@ dependency cycles, not the changes in them.
   change, but `models/__init__.py` re-exports every model, so resolving one name read 2,300
   files, each with its own `git show`, and took 28 s in 0.2.8. Files are now read in
   batches, parsed once when both sides have them, and read for declarations only unless
-  they changed; what is left of its time is mostly parsing.
-- **In a monorepo, most of what was missing crossed packages.** Following workspace
-  packages took query#12678 from 191 dependencies to 330 and hono#5708 from 1,914 to 2,082.
+  they changed; what is left of its time is mostly tree-sitter's.
+- **In a monorepo, packages that import each other by name looked unrelated.** Following
+  workspace packages added 139 dependencies to query#12678, which had 191, and 172 to
+  hono#5708, which had 1,914.

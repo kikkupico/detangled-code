@@ -76,7 +76,7 @@ export const SHOWCASE: readonly PrPin[] = [
     base: "11af25c0ae06c8275ebb8def8b8ca777a5660ed6",
     head: "24145597a836a4fbb5ae182e494fb98a9e432537",
   },
-  // Python CLIs, a parser rewrite: dense (390 dependencies across 104 changes), with cycles.
+  // Python CLIs, a parser rewrite: dense (392 dependencies across 98 changes), with cycles.
   {
     repo: "pallets/click",
     number: 3924,

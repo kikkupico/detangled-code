@@ -13,12 +13,12 @@ detangled  bf6e60a~1..bf6e60a (e33b194..bf6e60a) · 25 changes in 3 files · 23 
    2  type NextPrefix                               src/middleware/devtools.ts:87-89  +3
    3  type FunctionPaths                            src/middleware/devtools.ts:91-101  +11  ← 1 Join; 2 NextPrefix
    4  type ActionCreators                           src/middleware/devtools.ts:103-110  +8  ← 3 FunctionPaths
-   5  type ActionCreatorObject                      src/middleware/devtools.ts:113-117  +5
-   6  type DropdownAction                           src/middleware/devtools.ts:120-124  +5
-   7  interface DevtoolsOptions                     src/middleware/devtools.ts:126-134  +4 -1  ← 4 ActionCreators
-   8  type Devtools                                 src/middleware/devtools.ts:136-144  +1 -1  ← 7 DevtoolsOptions
+   5  interface DevtoolsOptions                     src/middleware/devtools.ts:126-134  +4 -1  ← 4 ActionCreators
+   6  type Devtools                                 src/middleware/devtools.ts:136-144  +1 -1  ← 5 DevtoolsOptions
+   7  type ActionCreatorObject                      src/middleware/devtools.ts:113-117  +5
   ...
-  20  function devtoolsImpl                         src/middleware/devtools.ts:237-561  +118 -43  ← 11 extractConnectionInformation; 18 getActionCreatorObjects; 19 parseDropdownArgs
+  19  function devtoolsImpl                         src/middleware/devtools.ts:237-561  +118 -43  ← 8 extractConnectionInformation; 16 getActionCreatorObjects; 18 parseDropdownArgs
+  ...
   21  it("rehydrates persist with a synchronous s…  tests/devtools.test.tsx:248-267  +19
   ...
 
