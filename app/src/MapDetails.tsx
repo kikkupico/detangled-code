@@ -39,7 +39,7 @@ interface Props {
    *  it, and is consumed only by the condensed dropdown's "Close this graph" item. */
   onClose?: () => void;
   /** Load one of the graph's tours: the camera frames its first stop. */
-  onStartTour: (tourId: string, title: string) => void;
+  onStartTour: (tourId: string) => void;
   /** Which change the reader is on, out of how many. Null outside a selection. */
   position?: ReadingPosition | null;
   activeTourId?: string;
@@ -254,7 +254,7 @@ export default function MapDetails({
   const meta = detail?.graph.meta;
   const handleTourChange = useCallback((id: string) => {
     setSelectedTourId(id);
-    if (graph) onStartTour(id, tourTitle(graph, id));
+    if (graph) onStartTour(id);
   }, [graph, onStartTour]);
 
   // Everything the actions row and the fact rows need, gathered once: the card renders

@@ -15,9 +15,6 @@ import { noteCameraFrame } from "./perf";
 export interface CameraCallbacks {
   /** A press and release that never became a drag: a click on the terrain. */
   onTap: (clientX: number, clientY: number) => void;
-  /** The reader has taken hold of the map. Anything driving itself, such as a
-   *  fly-to, should stand down. */
-  onGrab: () => void;
   /** Pointer moved with no button down. */
   onHover: (clientX: number, clientY: number) => void;
 }
@@ -383,7 +380,6 @@ export function useMapCamera(
         const dy = e.clientY - drag.startY;
         if (Math.hypot(dx, dy) >= 5 && !drag.moved) {
           drag.moved = true;
-          cbRef.current.onGrab();
         }
         trail.current.push({ x: e.clientX, y: e.clientY, t: performance.now() });
         if (trail.current.length > 12) trail.current.shift();
@@ -431,7 +427,6 @@ export function useMapCamera(
         if (!singleDrag.current.moved) {
           // Short move is a tap/click
           lastTap.current = { x: e.clientX, y: e.clientY, time: Date.now() };
-          cbRef.current.onGrab();
           cbRef.current.onTap(e.clientX, e.clientY);
         } else {
           // A flick throws the map and it coasts to a stop. Terrain that stops dead

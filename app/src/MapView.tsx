@@ -1,21 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { loadMapEntries, localMapEntry, type MapEntry } from "./mapData";
-import { api, ApiError, hasApi } from "./api";
-import { getLoadError, saveLocalGraph } from "./storage";
-import { getDetail, requestDetail, requestNodeIndex, nodeIndexSettled, clearDetail, dropDetail } from "./graphDetail";
+import { loadMapEntries, type MapEntry } from "./mapData";
+import { api, hasApi } from "./api";
+import { getLoadError } from "./storage";
+import { getDetail, requestDetail, requestNodeIndex, nodeIndexSettled, clearDetail } from "./graphDetail";
 import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
 import MapMenu from "./MapMenu";
 import { fitAround, frameGraph, framePlace, wholeMapFit } from "./mapFraming";
 import { clickTarget, cullRectFor, gridPitch, placeAt, placeTitles, titleSeedsFor, visibleFrames } from "./mapScene";
 import { panesFor, readCamera, readSplit, saveCamera, saveSplit, type MapSplit } from "./mapPanes";
+import { useMapRoute } from "./useMapRoute";
+import { useOpenPr, type Status } from "./useOpenPr";
 import { useRemoval } from "./useRemoval";
+import { useTour } from "./useTour";
 import MapBlob from "./MapBlob";
 import MapLabels from "./MapLabels";
 import { useMapCamera } from "./useMapCamera";
 import { DETAIL_FROM_PX, GRID_ANGLE, packEntries, type Frame, type Transform } from "./mapGeometry";
 import { graphsMatching, normalized, searchSections, suggestions } from "./searchSections";
-import { defaultTourId, tourStops } from "./tours";
 import { isLite } from "./perf";
 
 import "./MapView.css";
@@ -43,15 +45,6 @@ function openInsets(viewport: { w: number; h: number }, isMobile: boolean) {
 /** Less map than this beside the panel is not worth moving the camera for. */
 const MAP_MIN_PX = 120;
 
-/** A tour being stepped through: which graph, which stops, and where in them. */
-interface ActiveTour {
-  entryId: string;
-  tourId?: string;
-  title: string;
-  stops: string[];
-  index: number;
-}
-
 export default function MapView({
   initialSelection = null,
   visit = 0,
@@ -68,15 +61,13 @@ export default function MapView({
   }));
   const hasFitRef = useRef(false);
 
-  // The gesture handlers the camera hands back are stable, so the tap and grab it reports
+  // The gesture handlers the camera hands back are stable, so the tap and hover it reports
   // are routed through refs rather than named as dependencies. Assigned below, once the
   // things they call exist.
   const onTapRef = useRef<(x: number, y: number) => void>(() => {});
-  const onGrabRef = useRef<() => void>(() => {});
   const onHoverRef = useRef<(x: number, y: number) => void>(() => {});
   const camera = useMapCamera(containerRef, {
     onTap: (x, y) => onTapRef.current(x, y),
-    onGrab: () => onGrabRef.current(),
     onHover: (x, y) => onHoverRef.current(x, y),
   });
   const { transform, transformRef, jumpTo, flyTo, zoomAbout, dragging } = camera;
@@ -110,13 +101,8 @@ export default function MapView({
   // created graph, which has no place in the pack at the moment it's asked for, or a
   // search result inside a graph whose interior hasn't been loaded yet.
   const [pendingFocus, setPendingFocus] = useState<MapSelection | null>(null);
-  const [tour, setTour] = useState<ActiveTour | null>(null);
-  // Where tests go in a reading order: after everything else, or each beside the code it
-  // exercises. Tests last unless the reader switches, for this page; nothing is stored.
-  const [testsLast, setTestsLast] = useState(true);
   const [split, setSplit] = useState<MapSplit>(readSplit);
-  /** One line under the search box: a pull request being analysed, or what went wrong. */
-  const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
 
   // The graphs on this device. After the first paint rather than before it: drawing the
   // shape of each one takes a moment on a large library.
@@ -426,6 +412,10 @@ export default function MapView({
     frameEntity(entryId, nodeId);
   }, [openColumn, frameEntity]);
 
+  const {
+    tour, testsLast, readingPosition, startTour, stopTour, stopTourElsewhere, toggleTestsLast,
+  } = useTour(selection, detailTick, focusEntity);
+
   /** "Go to this node of whatever graph the panel is showing" — stable, because it reads
    *  the selection out of the same ref focusEntity does.
    *
@@ -471,9 +461,9 @@ export default function MapView({
     // Off the graph and onto open ground: let go of it and step back a little. Ends any
     // running tour too: with the card gone there is nothing left to control it by.
     setSelection(null);
-    stopTourRef.current();
+    stopTour();
     zoomOut();
-  }, [selection, hitTest, focusEntity, zoomOut]);
+  }, [selection, hitTest, focusEntity, stopTour, zoomOut]);
 
   const applyHover = useCallback((x: number, y: number) => {
     const hit = hitTest(x, y);
@@ -488,7 +478,7 @@ export default function MapView({
     if (p) applyHover(p.x, p.y);
   }, [applyHover, transform, detailTick]);
 
-  // The gestures themselves live in useMapCamera; these are the three things it hands
+  // The gestures themselves live in useMapCamera; these are the two things it hands
   // back to the view, wired through the refs the hook reads so its own handlers never
   // change identity.
   useEffect(() => {
@@ -514,7 +504,6 @@ export default function MapView({
         requestDetail(target.entry, () => setDetailTick((n) => n + 1));
         return;
       }
-       
       focusEntity(pendingFocus.entryId, pendingFocus.nodeId);
       setPendingFocus(null);
       return;
@@ -523,12 +512,6 @@ export default function MapView({
     focusEntity(pendingFocus.entryId, null);
     setPendingFocus(null);
   }, [pendingFocus, placed, detailTick, focusEntity]);
-
-  const stopTour = useCallback(() => { setTour(null); }, []);
-  // showWholeMap is declared before this and has to be able to end a tour; a ref keeps
-  // the two from having to be ordered around each other.
-  const stopTourRef = useRef(stopTour);
-  useEffect(() => { stopTourRef.current = stopTour; });
 
   // [ ] always shows the whole pull request: the open graph, or with none open the one
   // last opened. Only the camera moves. The reader is still on the node they were reading,
@@ -543,10 +526,10 @@ export default function MapView({
    *  requests, and the panel would otherwise cover a third of what was just asked for. */
   const showWholeMap = useCallback(() => {
     setSelection(null);
-    stopTourRef.current();
+    stopTour();
     const fit = wholeMapTransform();
     if (fit) flyTo(fit);
-  }, [wholeMapTransform, flyTo]);
+  }, [wholeMapTransform, stopTour, flyTo]);
 
   // A search result is a destination, so picking one flies there and opens its card —
   // the graph framed whole, a node centred at reading altitude. Both go through
@@ -563,34 +546,12 @@ export default function MapView({
     setPendingFocus({ entryId: hit.entryId, nodeId: hit.nodeId });
   }, [openColumn]);
 
-  // A pull request, from the search box or the drawer: the local server fetches and
-  // analyses it and saves it to its library, it joins the graphs in memory, and the map
-  // goes to it.
-  const openPr = useCallback(async (ref: { repo: string; number: number }) => {
-    const label = `${ref.repo}#${ref.number}`;
-    setStatus({ text: `Analysing ${label}…` });
-    try {
-      const g = await api<{ id: string; title: string; yaml: string }>("/api/prs/graph", {
-        method: "POST",
-        body: { repo: ref.repo, number: ref.number },
-      });
-      saveLocalGraph(g.id, g.title, g.yaml);
-      const entry = localMapEntry(g.id);
-      if (!entry) throw new Error("the graph could not be read back");
-      // Reopened after new commits: the old geometry and node index are stale.
-      dropDetail(g.id);
-      setEntries((prev) => [...prev.filter((e) => e.id !== g.id), entry]);
-      setQuery("");
-      setMenuOpen(false);
-      setStatus(null);
-      pickResult({ kind: "graph", entryId: g.id, nodeId: null, title: g.title });
-    } catch (e) {
-      const text = e instanceof ApiError && e.code === "logged-out"
-          ? "gh is not logged in: run `gh auth login`, then try again."
-          : `${label}: ${e instanceof Error ? e.message : String(e)}`;
-      setStatus({ text, error: true });
-    }
-  }, [pickResult]);
+  const openPr = useOpenPr(setStatus, useCallback((entry: MapEntry) => {
+    setEntries((prev) => [...prev.filter((e) => e.id !== entry.id), entry]);
+    setQuery("");
+    setMenuOpen(false);
+    pickResult({ kind: "graph", entryId: entry.id, nodeId: null, title: entry.title });
+  }, [pickResult]));
 
   const onSearchPick = useCallback((hit: SearchHit) => {
     if (hit.kind === "pr") void openPr(hit as PrHit);
@@ -604,33 +565,9 @@ export default function MapView({
       setPendingFocus((cur) => (cur?.entryId === id ? null : cur));
       if (focusRef.current.selection?.entryId !== id) return;
       setSelection(null);
-      stopTourRef.current();
-    }, []),
+      stopTour();
+    }, [stopTour]),
   });
-
-  // Picking a tour from the selector frames its first stop.
-  const startTour = useCallback((entryId: string, tourId: string, title: string) => {
-    const detail = getDetail(entryId);
-    if (!detail) return;
-    const stops = tourStops(detail.graph, tourId, { testsLast });
-    if (stops.length === 0) return;
-    setTour({ entryId, tourId, title, stops, index: 0 });
-    focusEntity(entryId, stops[0]);
-  }, [focusEntity, testsLast]);
-
-  // Moving the tests moves the stops of a tour already under way with them, so the
-  // transport keeps walking the column the reader sees. Where the reader is stays put:
-  // the transport reads its position off the selection.
-  const toggleTestsLast = useCallback(() => {
-    const next = !testsLast;
-    setTestsLast(next);
-    setTour((t) => {
-      const detail = t?.tourId ? getDetail(t.entryId) : null;
-      if (!t || !t.tourId || !detail) return t;
-      const stops = tourStops(detail.graph, t.tourId, { testsLast: next });
-      return { ...t, stops, index: Math.max(0, stops.indexOf(t.stops[t.index])) };
-    });
-  }, [testsLast]);
 
   // A selected graph loads its interior whatever the altitude: the panel's card is built
   // from the graph's own meta, which only arrives with the detail.
@@ -643,75 +580,25 @@ export default function MapView({
   const selectedEntry = selection ? entries.find((e) => e.id === selection.entryId) ?? null : null;
 
   const gridPx = useMemo(() => gridPitch(transform.scale), [transform.scale]);
-  // Where the reader is along the column's order: the selected change, counted in the
-  // loaded tour's order, or the default tour's when none is loaded. The column reads in
-  // that same order (tourReadingOrder), so the count matches what the reader sees.
-  const readingPosition = useMemo(() => {
-    void detailTick;
-    if (!selection) return null;
-    const detail = getDetail(selection.entryId);
-    if (!detail) return null;
-    const currentTour = (tour && tour.entryId === selection.entryId) ? tour : null;
-    const stops = currentTour ? currentTour.stops : tourStops(detail.graph, defaultTourId(detail.graph), { testsLast });
-    return { index: selection.nodeId ? stops.indexOf(selection.nodeId) : -1, total: stops.length };
-  }, [selection, tour, detailTick, testsLast]);
 
-  // ---------------------------------------------------------------------------
-  // The route, both ways.
-  //
-  // The map is the app's home, and until now nothing about where you were standing on it
-  // was addressable: Back didn't undo a fly-to, a reload dumped you at the opening fit,
-  // and there was no way to send anyone "look at this region".
-  // ---------------------------------------------------------------------------
-  const selKey = selection ? `${selection.entryId}::${selection.nodeId ?? ""}` : "";
-  const reportedRef = useRef<string | null>(null);
-  /** Set while the URL names a place the map has not gone to yet. Reporting "nothing
-   *  selected" then would wipe the address the map is about to be sent to, and leave an
-   *  extra entry for Back to stop at on every reload. */
-  const arrivingRef = useRef(initialSelection !== null);
-  useEffect(() => {
-    if (!onSelectionChange) return;
-    const prev = reportedRef.current;
-    if (prev === selKey || (arrivingRef.current && selection === null)) return;
-    reportedRef.current = selKey;
-    // A new graph is somewhere the reader chose to go, and gets its own history entry so
-    // Back walks the reading path. Moving between the nodes of a graph already open —
-    // every stop of a tour, every link followed in the column — replaces instead: a tour
-    // of forty stops should not cost forty presses of Back to leave.
-    const push = selection !== null && (prev === null || prev.split("::")[0] !== selection.entryId);
-    onSelectionChange(selection, push);
-  }, [selKey, selection, onSelectionChange]);
-
-  // The other direction: a URL arrived at (a fresh load, Back or Forward) says where to
-  // point. Once per arrival, and reported back only when it changes the address: what the
-  // URL already says is not a move of the reader's, and pushing it would cut off Forward.
-  const appliedVisitRef = useRef<number | null>(null);
-  useEffect(() => {
-    if (!loaded || appliedVisitRef.current === visit) return;
-    appliedVisitRef.current = visit;
-    arrivingRef.current = false;
-
-    if (!initialSelection) {
-      // Back to the bare map. On a fresh load there is nothing to clear.
-      if (visit === 0) return;
-      reportedRef.current = "";
+  useMapRoute({
+    selection, initialSelection, visit, loaded, onSelectionChange,
+    hasGraph: useCallback((entryId: string) => entries.some((e) => e.id === entryId), [entries]),
+    onArrive: useCallback((sel: MapSelection) => {
+      stopTourElsewhere(sel.entryId);
+      setSelection(sel);
+      setPendingFocus(sel);
+    }, [stopTourElsewhere]),
+    onBareMap: useCallback(() => {
       setSelection(null);
       setPendingFocus(null);
-      stopTourRef.current();
-      return;
-    }
-    if (!entries.some((e) => e.id === initialSelection.entryId)) {
-      reportedRef.current = "";
+      stopTour();
+    }, [stopTour]),
+    onMissing: useCallback(() => {
       setSelection(null);
-      onSelectionChange?.(null, false);
       setStatus((cur) => cur ?? { text: "The graph this link names is not on this map.", error: true });
-      return;
-    }
-    reportedRef.current = `${initialSelection.entryId}::${initialSelection.nodeId ?? ""}`;
-    setTour((t) => (t?.entryId === initialSelection.entryId ? t : null));
-    setSelection(initialSelection);
-    setPendingFocus(initialSelection);
-  }, [initialSelection, visit, entries, loaded, onSelectionChange]);
+    }, []),
+  });
 
   // ---------------------------------------------------------------------------
   // Search that moves the camera when it has to.
@@ -761,11 +648,11 @@ export default function MapView({
         // keeps its own: dismissing the card outright and shrinking it to nothing are
         // different intentions there, and the toggle only does the second.
         onClose={panelOpen && !isMobile ? undefined : () => { setSelection(null); stopTour(); }}
-        onStartTour={(tourId, title) => startTour(selection.entryId, tourId, title)}
+        onStartTour={(tourId) => startTour(selection.entryId, tourId)}
         // No stepper dock on a phone: the sheet is already the thumb's whole surface, and
         // scrolling the column is how a reader moves through it there.
         position={readingPosition}
-        activeTourId={tour?.entryId === selectedEntry.id ? (tour.tourId ?? tour.title) : undefined}
+        activeTourId={tour?.entryId === selectedEntry.id ? tour.tourId : undefined}
         // Mobile only: the sheet's own two states with content on screen, and the steps
         // between them now that there's no seam left to drag it there. The grip walks
         // the pair in both directions — full is a step down to peek, not a way out.
