@@ -141,13 +141,22 @@ a.cs-range:hover { color: var(--text-primary); text-decoration: underline; }
 }
 
 .cs-emoji { font-size: 13px; line-height: 1; text-align: center; }
-.cs-where { flex: 0 0 auto; margin-left: 0.6em; font-family: var(--font-mono); font-size: 12px; }
+/* When the row is short of room, the file and lines give way before the name does:
+   both shrink, the file four times as fast. */
+.cs-where {
+  flex: 0 4 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 0.6em;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
 button.cs-file { cursor: pointer; }
 button.cs-file:hover { background: var(--bg-color); }
 button.cs-file:hover .cs-name { text-decoration: underline; }
 
-/* A change's name, then its file and lines. A long name gives way first: the file and
-   lines tell two same-named changes apart. */
+/* A change's name, then its file and lines (see `.cs-where` for which gives way). */
 .cs-path {
   display: flex;
   align-items: baseline;

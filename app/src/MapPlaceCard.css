@@ -167,6 +167,27 @@
 
 .map-place-pill--on .map-place-pill-icon { color: #fff; }
 
+/* Tether sits at the right end of the row, against the edge the map is on, and reads as
+   a latch on that edge. Tethered, it runs out through the card's padding to the edge
+   itself and squares off there, joined to the map. Untethered, it stands a few pixels off
+   the edge with both ends round, free. Moved by transform, so the row never reflows. */
+.map-place-tether {
+  margin-left: auto;
+  margin-right: calc(-1 * var(--space-5));
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.22s ease,
+    background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.map-place-tether:not(.map-place-pill--on) {
+  transform: translateX(-8px);
+  border-radius: var(--radius-full);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-place-tether { transition: none; }
+}
+
 /* The menus hang from their pill's left edge. */
 .map-place-toolbar .header-menu,
 .map-place-toolbar .header-menu.header-menu--selector {
@@ -180,6 +201,12 @@
 @media (max-width: 768px) {
   .map-place-card {
     padding: 0 var(--space-4) var(--space-3);
+  }
+
+  /* On a phone the map is above the sheet, not beside it: tether hangs from the sheet's
+     top edge instead (`.map-details-tether-tab`). */
+  .map-place-tether {
+    display: none;
   }
 
   .map-place-head {

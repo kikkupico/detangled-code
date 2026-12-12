@@ -1672,6 +1672,45 @@ test.describe('Map: the tether is on by default', () => {
   })
 })
 
+test.describe('Map: the tether latches onto the edge the map is on', () => {
+  // The toggle is drawn as a latch: tethered, it runs into the edge between text and map;
+  // untethered, it stands off that edge. Beside the map on a wide screen, so the edge is
+  // the panel's right one; above the map on a phone, so it is the sheet's top one.
+  test('on a wide screen it meets the right edge when on, and stands off it when off', async ({ page }) => {
+    await createGraph(page, MAP_TOUR_YAML)
+    await page.goto('/map')
+    await page.locator('.map-blob').first().click()
+    const panel = page.locator('.map-details')
+    await expect.poll(async () => (await panel.boundingBox())?.x).toBe(0)
+    const edge = async () => { const b = (await panel.boundingBox())!; return b.x + b.width }
+    const right = async (name: string) => { const b = (await page.getByRole('button', { name, exact: true }).boundingBox())!; return b.x + b.width }
+
+    await expect.poll(async () => Math.round(await right('Tethered'))).toBe(Math.round(await edge()))
+    await page.getByRole('button', { name: 'Tethered', exact: true }).click()
+    await expect.poll(async () => (await edge()) - (await right('Tether'))).toBeGreaterThan(4)
+  })
+
+  test('on a phone it hangs from the sheet\'s top edge, and drops clear of it when off', async ({ page }) => {
+    await createGraph(page, MAP_TOUR_YAML)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/map')
+    await page.locator('.map-blob').first().click()
+    const sheet = page.locator('.map-details')
+    await expect(sheet).toBeVisible()
+    // One tether on a phone: the tab. The card's own pill is not offered as well.
+    await expect(page.getByRole('button', { name: 'Untether the map from the text' })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Tethered', exact: true })).toHaveCount(0)
+    const tab = page.locator('.map-details-tether-tab')
+    await expect(tab).toHaveAttribute('aria-pressed', 'true')
+    const top = async () => (await sheet.boundingBox())!.y
+
+    await expect.poll(async () => (await tab.boundingBox())!.y - (await top())).toBeLessThan(2)
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-pressed', 'false')
+    await expect.poll(async () => (await tab.boundingBox())!.y - (await top())).toBeGreaterThan(4)
+  })
+})
+
 test.describe('Map: the condensed dropdown', () => {
   // The dropdown reopens the SAME controls component the card renders, and the card is
   // still mounted underneath it — scrolled out of sight, but not gone, because its height

@@ -84,6 +84,14 @@ let tetherPref = true;
 /** See the note at the call site. */
 const LONG_COLUMN = 40;
 
+/** A chain link: the tether toggles' icon, in the bar and on a phone's sheet. */
+const TETHER_ICON = (
+  <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8.6 11.4a3.4 3.4 0 0 0 4.8 0l2.6-2.6a3.4 3.4 0 0 0-4.8-4.8l-1.1 1.1" />
+    <path d="M11.4 8.6a3.4 3.4 0 0 0-4.8 0L4 11.2a3.4 3.4 0 0 0 4.8 4.8l1.1-1.1" />
+  </svg>
+);
+
 export default function MapDetails({
   entry,
   detail,
@@ -593,6 +601,26 @@ export default function MapDetails({
         <span className="map-details-grip amb-groove" aria-hidden="true" />
       </button>
 
+      {/* On a phone the map is above the sheet, so tether hangs from the sheet's top edge,
+          the line between the two: one tab at both scroll positions, in place of the
+          card's pill and the bar's (which a phone hides). Tethered, it is flush with that
+          edge and square there; untethered, it drops clear of it, round all the way. Only
+          on a phone's sheet (which has a `sheetState`); tether is on offer there only at
+          the sheet's half height, where the map is on screen above it. */}
+      {sheetState && tetherAvailable && onTetherNode && (
+        <button
+          type="button"
+          className={`map-details-tether-tab${tethered ? " map-details-tether-tab--on" : ""}`}
+          onClick={() => setTethered((t) => !t)}
+          aria-pressed={tethered}
+          title={tethered ? "Untether the map from the text" : "Tether the map to the text"}
+          aria-label={tethered ? "Untether the map from the text" : "Tether the map to the text"}
+        >
+          {TETHER_ICON}
+          {tethered ? "Tethered" : "Tether"}
+        </button>
+      )}
+
       {/* The bar that lies over the top of the column.
        *
        *  It carries the graph's name once the card holding that name has scrolled out of
@@ -617,10 +645,23 @@ export default function MapDetails({
             )}
           </span>
         </div>
-        {/* Pans and rescales the map onto whatever the reader has scrolled to. In the
-            bar's own flex row rather than floating in its own corner — the graph-controls
-            toggle already claims that corner once the bar condenses, and the two would
-            otherwise sit on top of each other.
+        {condensed && (
+          <button
+            type="button"
+            className={`map-details-dropdown-toggle${dropdownOpen ? " map-details-dropdown-toggle--open" : ""}`}
+            onClick={() => setDropdownOpen((o) => !o)}
+            aria-expanded={dropdownOpen}
+            title="Graph controls"
+            aria-label="Graph controls"
+          >
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 8 L10 13 L15 8" />
+            </svg>
+          </button>
+        )}
+        {/* Pans and rescales the map onto whatever the reader has scrolled to. Last in the
+            bar, against the edge the map is on, where it reads as a latch on that edge
+            (see `.map-details-tether-toggle`).
 
             Gated on `condensed` like everything else the bar carries. The bar is
             transparent and inert until then, but this pill draws its own background and
@@ -636,25 +677,8 @@ export default function MapDetails({
             title={tethered ? "Untether the map from the text" : "Tether the map to the text"}
             aria-label={tethered ? "Untether the map from the text" : "Tether the map to the text"}
           >
-            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-<path d="M8.6 11.4a3.4 3.4 0 0 0 4.8 0l2.6-2.6a3.4 3.4 0 0 0-4.8-4.8l-1.1 1.1" />
-              <path d="M11.4 8.6a3.4 3.4 0 0 0-4.8 0L4 11.2a3.4 3.4 0 0 0 4.8 4.8l1.1-1.1" />
-            </svg>
-            Tether
-          </button>
-        )}
-        {condensed && (
-          <button
-            type="button"
-            className={`map-details-dropdown-toggle${dropdownOpen ? " map-details-dropdown-toggle--open" : ""}`}
-            onClick={() => setDropdownOpen((o) => !o)}
-            aria-expanded={dropdownOpen}
-            title="Graph controls"
-            aria-label="Graph controls"
-          >
-            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 8 L10 13 L15 8" />
-            </svg>
+            {TETHER_ICON}
+            {tethered ? "Tethered" : "Tether"}
           </button>
         )}
       </div>

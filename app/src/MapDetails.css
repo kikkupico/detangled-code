@@ -315,10 +315,11 @@
 }
 
 /* Tether: pans and rescales the map onto whatever the reader has scrolled to (see
-   `tetherAvailable` at the call site — either platform, whenever the map and the column
-   are actually on screen together). A flex child of the bar itself rather than floating
-   in its own corner — the graph-controls toggle already claims that corner once the bar
-   condenses, and the two would otherwise sit on top of each other. */
+   `tetherAvailable` at the call site — whenever the map and the column are actually on
+   screen together). Last in the bar, against the edge the map is on, and drawn as a
+   latch on that edge, like the card's (`.map-place-tether`): tethered, it runs out
+   through the bar's padding to the edge and squares off there; untethered, it stands a
+   few pixels off it, round at both ends. */
 .map-details-tether-toggle {
   flex-shrink: 0;
   display: inline-flex;
@@ -335,12 +336,81 @@
   font-size: 11.5px;
   font-weight: 500;
   pointer-events: auto;
+  margin-right: calc(-1 * var(--space-4));
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.22s ease,
+    background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.map-details-tether-toggle:not(.map-details-tether-toggle--on) {
+  transform: translateX(-8px);
+  border-radius: var(--radius-full);
 }
 
 .map-details-tether-toggle--on {
   background: var(--text-primary);
   border-color: var(--text-primary);
   color: var(--bg-color);
+}
+
+/* A phone's tether: a tab on the sheet's top edge, the line between map and text, at the
+   right. Tethered, it hangs flush from that edge, square along it and round below, joined
+   to the map. Untethered, it drops a few pixels clear, round all the way. Over the pull
+   handle's strip, which spans the sheet's width, so a tap here is the tab's. */
+.map-details-tether-tab {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .map-details-tether-tab {
+    position: absolute;
+    top: 0;
+    right: var(--space-4);
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 12px 0 10px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-med);
+    border-top-width: 0;
+    /* Half the height, the curve of a pill's end. Not --radius-full: with the top
+       corners square, a "full" bottom radius may grow as tall as the whole tab, and
+       rounds it into a deep oval rather than the other tether pills' ends. */
+    border-radius: 0 0 14px 14px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.22s ease,
+      background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .map-details-tether-tab:not(.map-details-tether-tab--on) {
+    transform: translateY(6px);
+    border-top-width: 1px;
+    border-radius: 14px;
+  }
+
+  .map-details-tether-tab--on {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--bg-color);
+  }
+
+  /* The tab stands in for the bar's pill on a phone. */
+  .map-details-tether-toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-details-tether-toggle,
+  .map-details-tether-tab {
+    transition: none;
+  }
 }
 
 .map-details-dropdown-close {

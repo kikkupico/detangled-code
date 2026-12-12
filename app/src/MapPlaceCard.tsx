@@ -123,23 +123,10 @@ export function PlaceCardControls({
       : "Full walkthrough";
 
   return (
-    // One row of controls for the graph: following it on the map, the order it is read
-    // in, where its tests go in that order, and what it links to. It wraps rather than scrolls, because the menus
-    // hang below their buttons and a scroller would clip them.
+    // One row of controls for the graph: the order it is read in, where its tests go in
+    // that order, what it links to, and following it on the map. It wraps rather than
+    // scrolls, because the menus hang below their buttons and a scroller would clip them.
     <div className="map-place-toolbar" role="group" aria-label="Reading controls">
-      {tether && (
-        <button
-          type="button"
-          className={`map-place-pill${tether.on ? " map-place-pill--on" : ""}`}
-          onClick={tether.onToggle}
-          aria-pressed={tether.on}
-          title={tether.on ? "Untether the map from the text" : "Tether the map to the text: it moves to whatever you scroll to"}
-        >
-          <span className="map-place-pill-icon">{icons.tether}</span>
-          {tether.on ? "Tethered" : "Tether"}
-        </button>
-      )}
-
       <div className="map-place-menu-wrap header-tour-selector">
         <button
           type="button"
@@ -205,6 +192,21 @@ export function PlaceCardControls({
             </div>
           )}
         </div>
+      )}
+
+      {/* Last, at the right end of the row, against the edge the map is on: tethered, it
+          runs into that edge and joins the map; untethered, it stands off it. */}
+      {tether && (
+        <button
+          type="button"
+          className={`map-place-pill map-place-tether${tether.on ? " map-place-pill--on" : ""}`}
+          onClick={tether.onToggle}
+          aria-pressed={tether.on}
+          title={tether.on ? "Untether the map from the text" : "Tether the map to the text: it moves to whatever you scroll to"}
+        >
+          <span className="map-place-pill-icon">{icons.tether}</span>
+          {tether.on ? "Tethered" : "Tether"}
+        </button>
       )}
     </div>
   );
