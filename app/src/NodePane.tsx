@@ -2,6 +2,7 @@ import { useMemo, forwardRef, lazy, Suspense } from "react";
 import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import type { EdgeRel, Graph, GraphNode } from "./types";
 import { REL_STYLES } from "./edgeRelStyles";
+import { splitWhere } from "./changeRows";
 import "./NodePane.css";
 
 // Widgets (```widget fences) are rare, and WidgetBlock pulls in DOMPurify —
@@ -195,28 +196,6 @@ function NodeContent({
           </a>
         );
       },
-      // The line the CLI opens each change with: `path:lines` · +added −removed. The counts
-      // are set like the path (same face and size) and in the diff's green and red, rather
-      // than as body text trailing a code chip.
-      p({ node, children, ...rest }) {
-        const kids = node?.children ?? [];
-        const [first, second] = kids;
-        const counts = kids.length === 2 && first.type === "element" && first.tagName === "code"
-          && second.type === "text" ? /^ · \+(\d+) −(\d+)$/.exec(second.value) : null;
-        if (counts) {
-          const head = Array.isArray(children) ? children[0] : children;
-          return (
-            <p className="node-where" {...rest}>
-              {head}{" "}
-              <span className="node-where-counts">
-                <span className="node-where-add">+{counts[1]}</span>{" "}
-                <span className="node-where-del">−{counts[2]}</span>
-              </span>
-            </p>
-          );
-        }
-        return <p {...rest}>{children}</p>;
-      },
       // Fences arrive as <pre><code class="language-x">raw source</code></pre>.
       // ```widget fences route to the sanitized inline or sandboxed widget
       // renderer. Overriding `pre` (not `code`) avoids invalid div-in-pre nesting. A block
@@ -291,6 +270,11 @@ const NodePane = forwardRef<HTMLElement, Props>(function NodePane(
   // reader arrived from. When a node has neither, there is no head.
   const head = groupPath.length + parents.length;
 
+  // A change's size goes beside its title. Its path isn't repeated here: the breadcrumb
+  // names the file and the diff's hunk headers give the path and lines. Hovering the
+  // counts gives it exactly.
+  const change = node.isGroup ? null : splitWhere(node.content);
+
   return (
     <section
       className="node-section"
@@ -312,8 +296,17 @@ const NodePane = forwardRef<HTMLElement, Props>(function NodePane(
         <h2 className="node-title">
           {node.emoji && <span className="node-emoji">{node.emoji}</span>}
           {node.title}
+          {change && (
+            <>
+              {" "}
+              <span className="node-counts" title={change.where}>
+                <span className="node-counts-add">+{change.added}</span>{" "}
+                <span className="node-counts-del">−{change.removed}</span>
+              </span>
+            </>
+          )}
         </h2>
-        <NodeContent content={node.content} graph={graph} onSelect={onSelect} />
+        <NodeContent content={change ? change.rest : node.content} graph={graph} onSelect={onSelect} />
         <NavRow nodes={children} direction="down" self={node} onSelect={onSelect} />
       </div>
     </section>

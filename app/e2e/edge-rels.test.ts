@@ -133,9 +133,10 @@ test.describe('Edge kinds: in the column', () => {
   })
 })
 
-// Each change opens with `path:lines` · +added −removed. The counts are set like the path
-// and coloured like the diff, and anything else after a code chip is left as prose.
-test('a change\'s line counts are set like its path, in green and red', async ({ page }) => {
+// The CLI opens each change with `path:lines` · +added −removed. The counts go beside the
+// title, coloured like the diff, and the line itself isn't shown: the breadcrumb and the
+// diff already give the path. Anything else after a code chip is left as prose.
+test('a change\'s line counts are beside its title, in green and red', async ({ page }) => {
   const id = await createGraph(page, `meta:
   title: Counts test
 nodes:
@@ -147,15 +148,12 @@ nodes:
     content: "\`a.ts\` · and some words."
 `)
   await page.goto(`/map#g/${id}`)
-  const where = page.locator('.node-where')
-  await expect(where).toHaveCount(1)
-  await expect(where).toHaveText('src/make.ts:1-9 +9 −7')
-  const [path, add, del] = await Promise.all(['code', '.node-where-add', '.node-where-del'].map((sel) =>
-    where.locator(sel).evaluate((el) => ({ size: getComputedStyle(el).fontSize, font: getComputedStyle(el).fontFamily, color: getComputedStyle(el).color }))))
-  expect(add.size).toBe(path.size)
-  expect(add.font).toBe(path.font)
-  expect(del.size).toBe(path.size)
-  expect(add.color).toBe('rgb(26, 127, 55)')
-  expect(del.color).toBe('rgb(207, 34, 46)')
+  const make = page.locator('.map-details-section', { hasText: 'Makes it.' })
+  await expect(page.locator('.node-counts')).toHaveCount(1)
+  await expect(make.locator('.node-title')).toHaveText('function make +9 −7')
+  await expect(make.locator('.node-counts')).toHaveAttribute('title', 'src/make.ts:1-9')
+  await expect(make.locator('.node-content')).toHaveText('Makes it.')
+  await expect(make.locator('.node-counts-add')).toHaveCSS('color', 'rgb(26, 127, 55)')
+  await expect(make.locator('.node-counts-del')).toHaveCSS('color', 'rgb(207, 34, 46)')
   await expect(page.locator('.node-content p', { hasText: 'and some words.' })).toHaveCount(1)
 })
