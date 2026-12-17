@@ -63,6 +63,11 @@ export default function ChangeSummary({ change, onOpenNode, changes }: {
     return { added, removed, byRole };
   }, [change.files]);
 
+  const otherFiles = useMemo(() => {
+    const other = new Set(change.files.filter((f) => f.decls === 0 && f.node).map((f) => f.node));
+    return changes.filter((c) => other.has(c.id)).length;
+  }, [change.files, changes]);
+
   const lines = totals.added + totals.removed;
   const compare = change.pr && isSha(change.base) && isSha(change.head)
     ? `https://github.com/${change.pr.repo}/compare/${change.base}...${change.head}`
@@ -98,8 +103,11 @@ export default function ChangeSummary({ change, onOpenNode, changes }: {
           <span className="cs-del">−{totals.removed.toLocaleString()}</span>
           <DiffBlocks added={totals.added} removed={totals.removed} />
         </span>
-        {/* Counted as the list below counts them. */}
-        <span className="cs-fact">{plural(changes.length, "change")}</span>
+        {/* Counted as the CLI and the landing page count them: changed declarations. The
+            files read as other than code (docs, notes) are listed below too, and counted
+            apart. */}
+        <span className="cs-fact">{plural(changes.length - otherFiles, "change")}</span>
+        {otherFiles > 0 && <span className="cs-fact">{plural(otherFiles, "other file")}</span>}
         {change.dependencies !== undefined && <span className="cs-fact">{change.dependencies.toLocaleString()} {change.dependencies === 1 ? "dependency" : "dependencies"}</span>}
       </div>
 
@@ -161,7 +169,7 @@ export default function ChangeSummary({ change, onOpenNode, changes }: {
         </ul>
         {changes.length > CHANGES_SHOWN && (
           <button type="button" className="cs-more" onClick={() => setAllChanges((v) => !v)} aria-expanded={allChanges}>
-            {allChanges ? "Show fewer changes" : `Show all ${changes.length} changes`}
+            {allChanges ? "Show fewer" : `Show all ${changes.length}`}
           </button>
         )}
     </section>

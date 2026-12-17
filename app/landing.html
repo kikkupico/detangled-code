@@ -145,7 +145,7 @@
                 <li><span class="n">19</span><span class="decl">the tests, last</span><span class="where">up-migrations.test.ts</span></li>
               </ol>
             </div>
-            <p class="order-note">Centred on <code>matchMigrationRows</code>: what it uses comes before it, and everything that uses it after. 27 changes, 27 dependencies.</p>
+            <p class="order-note">Centred on <code>matchMigrationRows</code>: what it uses comes before it, and everything that uses it after. 26 changes, 27 dependencies.</p>
           </figure>
         </div>
         <p class="orders-more">
@@ -173,7 +173,7 @@
         <a class="shot" href="/map#g/pr-tanstack-query-12657" aria-label="Open this pull request in the demo">
           <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
           <img src="%SHOT_pr%" width="2880" height="1800" loading="lazy"
-            alt="TanStack Query pull request 12657: its summary (13 changes, 18 dependencies) and its changes in reading order, beside the map, where each changed declaration sits in its folder's region, linked by lines to what it uses." />
+            alt="TanStack Query pull request 12657: its summary (11 changes, 2 other files, 18 dependencies) and its changes in reading order, beside the map, where each changed declaration sits in its folder's region, linked by lines to what it uses." />
         </a>
       </section>
 
@@ -271,6 +271,7 @@
 
 <span class="prompt">$</span> detangled                   <span class="dim"># this branch against its merge-base with main</span>
 <span class="prompt">$</span> detangled main..feature     <span class="dim"># any range; -w for uncommitted changes</span>
+<span class="prompt">$</span> detangled &lt;PR URL&gt;          <span class="dim"># a GitHub pull request, with no clone needed</span>
 <span class="prompt">$</span> detangled -p | less -R      <span class="dim"># the diff itself, sliced per declaration, in order</span>
 <span class="prompt">$</span> detangled -f html > pr.html <span class="dim"># one self-contained page</span>
 <span class="prompt">$</span> detangled --open            <span class="dim"># explore it in the graph viewer</span>
@@ -291,7 +292,7 @@
         <div>
           <h2>Languages</h2>
           <p>
-            TypeScript and JavaScript (<code>.ts .tsx .js .jsx .mts .cts</code>), parsed with
+            TypeScript and JavaScript (<code>.ts .tsx .js .jsx .mts .cts .mjs .cjs</code>), parsed with
             the TypeScript compiler API. Python (<code>.py .pyi</code>), parsed with
             tree-sitter. Other files are listed, unordered, at the end.
           </p>

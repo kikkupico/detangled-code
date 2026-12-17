@@ -24,7 +24,7 @@ stored. **detangled** shows a pull request as that graph: the declarations it ch
 (functions, classes, members, types, variables, test blocks), each linked to what it uses.
 It finds those links by parsing the code, not by asking a model.
 
-<a href="https://detangled.dev/map#g/pr-trpc-trpc-8236/n6_retrylink"><img src="https://assets.detangled.dev/landing/node-c209aeb66e.jpg" alt="The detangled viewer on tRPC pull request 8236: the function retryLink with the two types it uses and its diff, beside a map of the change with edges from retryLink to what it uses and what uses it." /></a>
+<a href="https://detangled.dev/map#g/pr-trpc-trpc-8236/n6_retrylink"><img src="https://assets.detangled.dev/landing/node-18ef79cfc5.jpg" alt="The detangled viewer on tRPC pull request 8236: the function retryLink with the two types it uses and its diff, beside a map of the change with edges from retryLink to what it uses and what uses it." /></a>
 
 **[Try the demo](https://detangled.dev/map)**: ten merged pull requests from Drizzle, tRPC,
 hono, Vitest, TanStack Query, React Router, Django, Click, Transformers and Zod, analysed
@@ -61,7 +61,7 @@ uses it. The shape of a change shows at a glance: what it touches, where the wor
 hangs together. The whole change scrolls beside it as one page, and the map follows your
 place as you read.
 
-<a href="https://detangled.dev/map#g/pr-tanstack-query-12657"><img src="https://assets.detangled.dev/readme/map-035fa88519.jpg" alt="TanStack Query pull request 12657 in the viewer: its summary (13 changes, 18 dependencies) and its changes in reading order, beside the map, where each changed declaration, such as ProjectionFailure, QueryObserver.createResult and the tests, sits in its folder's region, linked by lines to what it uses." /></a>
+<a href="https://detangled.dev/map#g/pr-tanstack-query-12657"><img src="https://assets.detangled.dev/landing/pr-bc712808d4.jpg" alt="TanStack Query pull request 12657 in the viewer: its summary (11 changes, 2 other files, 18 dependencies) and its changes in reading order, beside the map, where each changed declaration, such as ProjectionFailure, QueryObserver.createResult and the tests, sits in its folder's region, linked by lines to what it uses." /></a>
 
 Every pull request you open becomes a place on the same map. Search finds any graph or any
 declaration by name, and `detangled app` lists your pull requests and those waiting for
@@ -125,7 +125,7 @@ works.
 
 ## Languages and limits
 
-- **TypeScript and JavaScript** (`.ts .tsx .js .jsx .mts .cts`), parsed with the
+- **TypeScript and JavaScript** (`.ts .tsx .js .jsx .mts .cts .mjs .cjs`), parsed with the
   TypeScript compiler API.
 - **Python** (`.py .pyi`), parsed with tree-sitter.
 - Other files are listed, unordered, at the end.
