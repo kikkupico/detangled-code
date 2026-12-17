@@ -29,10 +29,18 @@ last.
 
 ## Why
 
-[drizzle-orm#6787](https://github.com/drizzle-team/drizzle-orm/pull/6787) adds one helper,
-`matchMigrationRows`, and calls it from seven migration files. GitHub lists the files by
-where they live, so you read all seven callers before you reach the helper. detangled puts
-the helper first, then its callers.
+Code review tools show a pull request file by file, sorted by path. That order says
+nothing about the change itself, so you often read code that uses something before you've
+seen the thing it uses, and have to hold it in your head or jump around to make sense of it.
+The bigger the pull request, the more of that jumping there is.
+
+detangled orders the change by what uses what instead: each piece comes after the pieces
+it depends on, so what you're reading builds on what you've already read.
+
+For example, [drizzle-orm#6787](https://github.com/drizzle-team/drizzle-orm/pull/6787) adds
+one helper, `matchMigrationRows`, and calls it from seven migration files. GitHub lists the
+files by where they live, so you read all seven callers before you reach the helper.
+detangled shows the helper first, then its callers.
 
 The [demo](https://detangled.dev/map) has ten merged pull requests from Drizzle, tRPC, hono,
 Vitest, TanStack Query, React Router, Django, Click, Transformers and Zod, analysed ahead of
