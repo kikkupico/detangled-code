@@ -1,4 +1,9 @@
-<p align="center"><img src="app/public/logo.svg" alt="detangled" width="320" /></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="app/public/logo-dark.svg" />
+    <img src="app/public/logo.svg" alt="detangled" width="320" />
+  </picture>
+</p>
 
 <p align="center"><b>Review a pull request in dependency order.</b></p>
 
