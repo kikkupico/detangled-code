@@ -2,31 +2,49 @@
 
 <p align="center"><b>Review a pull request in dependency order.</b></p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/detangled"><img src="https://img.shields.io/npm/v/detangled" alt="npm version" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A520-brightgreen" alt="Node.js 20 or later" />
+</p>
+
+<p align="center">
+  <a href="https://detangled.dev/map"><b>Try the demo</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="https://detangled.dev">Website</a>
+</p>
+
 A diff lists files by path, but a change doesn't happen that way. **detangled** breaks
 a pull request into the declarations it changes (functions, classes, members, types,
 variables, test blocks), links each one to what it uses, and orders them topologically: you
-meet a type before the function that takes it, and a helper beside its caller.
+meet a type before the function that takes it, a helper beside its caller, and the tests
+last.
 
-Read the order in the terminal, as one self-contained HTML page, or in the graph viewer: a
-map of your pull requests that you can search, read and zoom from a whole PR down to a
-single hunk.
+<a href="https://detangled.dev/map#g/pr-trpc-trpc-8236/n6_retrylink"><img src="https://assets.detangled.dev/landing/node-c209aeb66e.jpg" alt="The detangled viewer on tRPC pull request 8236: the function retryLink with the two types it uses and its diff, beside a map of the change with edges from retryLink to what it uses and what uses it." /></a>
 
-**[Try the demo](https://detangled.dev/map)**: ten merged pull requests from Drizzle,
-tRPC, hono, Vitest, TanStack Query, React Router, Django, Click, Transformers and Zod,
-analysed ahead of time.
+## Why
 
-```
-$ detangled bf6e60a~1..bf6e60a     # in a clone of pmndrs/zustand; output trimmed
-detangled  bf6e60a~1..bf6e60a (e33b194..bf6e60a) · 25 changes in 3 files · 23 dependencies
+[drizzle-orm#6787](https://github.com/drizzle-team/drizzle-orm/pull/6787) adds one helper,
+`matchMigrationRows`, and calls it from seven migration files. GitHub lists the files by
+where they live, so you read all seven callers before you reach the helper. detangled puts
+the helper first, then its callers.
 
-   1  type Join                   src/middleware/devtools.ts:83-85    +3
-   2  type NextPrefix             src/middleware/devtools.ts:87-89    +3
-   3  type FunctionPaths          src/middleware/devtools.ts:91-101   +11  ← 1 Join; 2 NextPrefix
-   4  type ActionCreators         src/middleware/devtools.ts:103-110  +8   ← 3 FunctionPaths
-   5  interface DevtoolsOptions   src/middleware/devtools.ts:126-134  +4 -1  ← 4 ActionCreators
-  ...
-graph: 25 nodes · 23 edges · 6 isolated · longest chain 6
-```
+The [demo](https://detangled.dev/map) has ten merged pull requests from Drizzle, tRPC, hono,
+Vitest, TanStack Query, React Router, Django, Click, Transformers and Zod, analysed ahead of
+time. Nothing to install to try it.
+
+## No AI. Just static analysis.
+
+detangled parses each file (with the TypeScript compiler API, or tree-sitter for Python),
+finds the declarations a diff touches, and resolves what each one refers to through imports,
+re-exports and `tsconfig` paths. There is no model anywhere in it.
+
+- **The same answer every time.** The same diff always gives the same graph and the same
+  order.
+- **Every edge is in the code.** Each link is a name your code uses, resolved to the
+  declaration it means.
+- **No key, no account, no bill.** A local diff is analysed offline; only opening a GitHub
+  PR goes through the GitHub CLI.
 
 ## Install
 
@@ -46,13 +64,49 @@ detangled --open             # explore it in the graph viewer
 detangled app                # the viewer on its own: open any GitHub PR by its URL
 ```
 
-`detangled app` lists your pull requests and those waiting for your review through the
-GitHub CLI (`gh`), and opens any other by URL, private repositories included.
+In the terminal it looks like this:
 
-It reads TypeScript and JavaScript (with the TypeScript compiler API) and Python (with
-tree-sitter). Edges are syntactic, found without a type checker; the
-[package README](packages/detangled/README.md) covers every option, how the analysis works
-and its known limits.
+```
+$ detangled bf6e60a~1..bf6e60a     # in a clone of pmndrs/zustand; output trimmed
+detangled  bf6e60a~1..bf6e60a (e33b194..bf6e60a) · 25 changes in 3 files · 23 dependencies
+
+   1  type Join                   src/middleware/devtools.ts:83-85    +3
+   2  type NextPrefix             src/middleware/devtools.ts:87-89    +3
+   3  type FunctionPaths          src/middleware/devtools.ts:91-101   +11  ← 1 Join; 2 NextPrefix
+   4  type ActionCreators         src/middleware/devtools.ts:103-110  +8   ← 3 FunctionPaths
+   5  interface DevtoolsOptions   src/middleware/devtools.ts:126-134  +4 -1  ← 4 ActionCreators
+  ...
+graph: 25 nodes · 23 edges · 6 isolated · longest chain 6
+```
+
+It also prints JSON, Graphviz or Mermaid. The [package README](packages/detangled/README.md)
+covers every option and how the analysis works.
+
+## The viewer
+
+`detangled --open` and `detangled app` serve a viewer: the whole change on one scrolling
+page, beside a map of your pull requests that follows your place as you read.
+
+<a href="https://detangled.dev/map#g/pr-honojs-hono-5693"><img src="https://assets.detangled.dev/landing/pr-1f51ab1c52.jpg" alt="The summary of hono pull request 5693: 512 lines added and 82 removed, 38 changes and 52 dependencies, the first of those changes in reading order, and the pull request drawn as colored regions on the map." /></a>
+
+- Five reading orders: bottom up (the default), top down, by file, smallest or largest
+  first.
+- Tests after the code, or each test beside the code it exercises.
+- Every diff syntax-highlighted and sliced to the declaration it belongs to.
+- Search across every graph and every declaration.
+- `detangled app` lists your pull requests and those waiting for your review through the
+  GitHub CLI (`gh`), and opens any other by URL, private repositories included.
+
+## Languages and limits
+
+- **TypeScript and JavaScript** (`.ts .tsx .js .jsx .mts .cts`), parsed with the
+  TypeScript compiler API.
+- **Python** (`.py .pyi`), parsed with tree-sitter.
+- Other files are listed, unordered, at the end.
+
+Edges are syntactic, found without a type checker: calls through object properties,
+dependency injection and dynamic dispatch are invisible. The package README lists the
+[known limits](packages/detangled/README.md#known-limits).
 
 ## Private by design
 
@@ -69,7 +123,8 @@ into that page.
 | [`packages/detangled`](packages/detangled) | The CLI, published to npm as `detangled`: analysis, output formats and the local server |
 | [`app`](app) | The graph viewer the CLI serves, and the website (landing page and demo) built from it |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to build and test it.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build and test it. Bug reports and ideas are
+welcome in [issues](https://github.com/kikkupico/detangled-code/issues).
 
 ## License
 
