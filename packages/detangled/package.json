@@ -1,6 +1,6 @@
 {
   "name": "detangled",
-  "version": "0.2.8",
+  "version": "0.1.0",
   "description": "Review a pull request in dependency order: changed declarations as a DAG, sorted topologically.",
   "keywords": [
     "code-review",
