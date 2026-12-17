@@ -168,6 +168,7 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
 .section-head { max-width: 44rem; margin-bottom: 2rem; }
 .section-head h2 { font-size: 2rem; letter-spacing: -0.03em; line-height: 1.15; }
 .section-head p { margin: 0; color: var(--muted); }
+.section-head p + p { margin-top: 0.8rem; }
 
 .orders-grid {
   display: grid;
@@ -244,6 +245,7 @@ h2 { margin: 0 0 0.5rem; font-size: 1.1rem; letter-spacing: -0.01em; }
 .ftree .t-dir { color: var(--muted); }
 .ftree .t-dir .t-icon { fill: #dbe1ea; stroke: #94a3b8; }
 .order-note { margin: 0.9rem 0 0; color: var(--muted); font-size: 0.88rem; }
+.orders-more { max-width: 44rem; margin: 1.6rem 0 0; color: var(--muted); }
 
 /* The gutter draws the dependencies of one row, the highlighted one, and only its circle
    is joined to the lines. Each thing it uses is a small circle on the left whose line

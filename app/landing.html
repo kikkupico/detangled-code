@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
-    <title>detangled: review a pull request in dependency order</title>
-    <meta name="description" content="detangled breaks a diff into the declarations it changes, links each one to what it uses, and orders them so you read what a change depends on before what depends on it. No AI: static analysis only. A CLI and a graph viewer for TypeScript, JavaScript and Python." />
-    <meta property="og:title" content="detangled: review a pull request in dependency order" />
-    <meta property="og:description" content="Changed declarations as a dependency graph, read in topological order. No AI, static analysis only. TypeScript, JavaScript and Python." />
+    <title>detangled: read a pull request as a graph, not a file tree</title>
+    <meta name="description" content="detangled shows a pull request as a graph: the declarations it changes, each linked to what it uses, to read in dependency order and explore as a map. No AI: static analysis only. A CLI and a graph viewer for TypeScript, JavaScript and Python." />
+    <meta property="og:title" content="detangled: read a pull request as a graph, not a file tree" />
+    <meta property="og:description" content="A pull request as a graph of the declarations it changes: read in dependency order, explored as a map. No AI, static analysis only. TypeScript, JavaScript and Python." />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -29,12 +29,12 @@
     <main>
       <section class="hero">
         <div class="hero-text">
-          <h1>Review a pull request in dependency order.</h1>
+          <h1>Read a pull request as a graph, not a file tree.</h1>
           <p class="lede">
-            A diff lists files by path. <b>detangled</b> breaks a pull request into the
-            declarations it changes, links each one to what it uses, and lays them out as one
-            page to read top to bottom: a type before the function that takes it, a helper
-            beside its caller, the tests last.
+            Code is a graph of declarations that use each other. The file tree is only where
+            they're stored. <b>detangled</b> shows a pull request as that graph: the
+            declarations it changes, each linked to what it uses, in an order you can read
+            and on a map you can explore.
           </p>
           <div class="actions">
             <a class="button button--primary" href="/map">Explore the demo</a>
@@ -62,13 +62,19 @@
 
       <section class="orders">
         <div class="section-head">
-          <h2>Ordered by dependency, not folder structure</h2>
+          <h2>Different orders to read in</h2>
+          <p>
+            Review tools list a pull request by path, so you often read code that uses
+            something before you've seen the thing it uses. A graph can be walked in whatever
+            order suits the review. The default goes bottom up: each declaration after the
+            ones it depends on, so what you're reading builds on what you've already read.
+          </p>
           <p>
             <a href="https://github.com/drizzle-team/drizzle-orm/pull/6787">drizzle-orm#6787</a>
             adds one helper, <code>matchMigrationRows</code>, and calls it from seven migration
             files. GitHub lists the files by where they live, so you read all seven callers
-            before you reach the helper. detangled lists the changes by what uses what:
-            the helper first, then everything that depends on it.
+            before you reach the helper. detangled shows the helper first, then everything
+            that depends on it.
           </p>
         </div>
         <div class="orders-grid">
@@ -142,7 +148,56 @@
             <p class="order-note">Centred on <code>matchMigrationRows</code>: what it uses comes before it, and everything that uses it after. 27 changes, 27 dependencies.</p>
           </figure>
         </div>
+        <p class="orders-more">
+          Or read top down, each declaration before what it uses, for the big picture first;
+          by file; or smallest or largest change first. Tests go after the code, or each one
+          beside the code it exercises.
+        </p>
       </section>
+
+      <section class="feature">
+        <div class="feature-text">
+          <h2>A map you can see</h2>
+          <p>
+            The viewer draws the graph as a map. A pull request is a region, its folders and
+            files are regions inside it, and each declaration is a point, with lines to what
+            it uses and what uses it. Every pull request you open joins the same map.
+          </p>
+          <ul class="checks">
+            <li>The whole change on one scrolling page, and a map that follows your place</li>
+            <li>Search across every graph and every declaration</li>
+            <li>Your PRs and review requests, through the GitHub CLI</li>
+            <li>Graphs stay on your machine; nothing is uploaded</li>
+          </ul>
+        </div>
+        <a class="shot" href="/map#g/pr-tanstack-query-12657" aria-label="Open this pull request in the demo">
+          <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
+          <img src="%SHOT_pr%" width="2880" height="1800" loading="lazy"
+            alt="TanStack Query pull request 12657: its summary (13 changes, 18 dependencies) and its changes in reading order, beside the map, where each changed declaration sits in its folder's region, linked by lines to what it uses." />
+        </a>
+      </section>
+
+      <section class="feature feature--flip">
+        <div class="feature-text">
+          <h2>Each change with its context</h2>
+          <p>
+            Each diff is sliced to the declaration it belongs to, with what that declaration
+            uses above it and what uses it below. You review a function together with the
+            types it takes and the code that calls it, not a hunk cut out of a file.
+          </p>
+          <ul class="checks">
+            <li>Every diff syntax-highlighted, sliced to its declaration</li>
+            <li>What it uses and what uses it, one click away</li>
+            <li>Its lines lit up on the map</li>
+          </ul>
+        </div>
+        <a class="shot" href="/map#g/pr-tanstack-query-12657/n8_queryobserver_updateresult" aria-label="Open this change in the demo">
+          <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
+          <img src="%SHOT_context%" width="2880" height="1800" loading="lazy"
+            alt="The method QueryObserver.updateResult in TanStack Query pull request 12657: the property it uses above its diff, the tests that use it below, and its lines to both lit on the map." />
+        </a>
+      </section>
+
       <section class="noai" id="no-ai">
         <div class="section-head">
           <h2>No AI. Just static analysis.</h2>
@@ -172,54 +227,11 @@
 
       <section class="feature">
         <div class="feature-text">
-          <h2>See the whole change first</h2>
+          <h2>Works on the terminal too</h2>
           <p>
-            Every pull request opens on a summary: how much changed, how much of it is tests,
-            and which files carry it. Beside it, the change is a place on a map, with folders
-            and files as regions and each declaration as a point inside them.
-          </p>
-          <ul class="checks">
-            <li>The whole change on one scrolling page, and a map that follows your place</li>
-            <li>Five reading orders: bottom up (the default), top down, by file, smallest or largest first</li>
-            <li>Tests after the code, or each test beside the code it exercises</li>
-            <li>Every diff syntax-highlighted, sliced to the declaration it belongs to</li>
-          </ul>
-        </div>
-        <a class="shot" href="/map#g/pr-honojs-hono-5693" aria-label="Open this pull request in the demo">
-          <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
-          <img src="%SHOT_pr%" width="2880" height="1800" loading="lazy"
-            alt="The summary of hono pull request 5693: 512 lines added and 82 removed, 38 changes and 52 dependencies, the first of those changes in reading order, and the pull request drawn as colored regions on the map." />
-        </a>
-      </section>
-
-      <section class="feature feature--flip">
-        <div class="feature-text">
-          <h2>All your pull requests, one map</h2>
-          <p>
-            Each pull request is a place you can fly to. Search finds any graph or
-            declaration by name. <code>detangled app</code> lists the PRs waiting for your
-            review and opens any other by its URL, private repositories included.
-          </p>
-          <ul class="checks">
-            <li>Search across every graph and every declaration</li>
-            <li>Your PRs and review requests, through the GitHub CLI</li>
-            <li>Graphs stay on your machine; nothing is uploaded</li>
-          </ul>
-        </div>
-        <a class="shot" href="/map" aria-label="Open the demo map">
-          <span class="shot-bar"><i></i><i></i><i></i><span>detangled.dev/map</span></span>
-          <img src="%SHOT_map%" width="2880" height="1800" loading="lazy"
-            alt="The demo map with ten pull requests as places on it, the larger ones labelled: transformers, click, drizzle-orm, django and zod." />
-        </a>
-      </section>
-
-      <section class="feature">
-        <div class="feature-text">
-          <h2>Or stay in the terminal</h2>
-          <p>
-            The same order prints as a list, as the diff itself sliced per declaration
-            (<code>-p</code>), as JSON, Graphviz or Mermaid, or as one self-contained HTML
-            page you can attach to a review.
+            detangled CLI prints the diff as an ordered list, as the hunks themselves sliced
+            per declaration (<code>-p</code>), as JSON, Graphviz or Mermaid, or as one
+            self-contained HTML page you can attach to a review.
           </p>
         </div>
         <div class="term" aria-label="Example output">
@@ -296,7 +308,7 @@
       </section>
 
       <section class="cta">
-        <h2>Read your next review in order.</h2>
+        <h2>Read your next PR as a graph</h2>
         <div class="actions">
           <a class="button button--primary" href="/map">Explore the demo</a>
           <a class="button" href="#install">Install the CLI</a>

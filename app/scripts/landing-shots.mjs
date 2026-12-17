@@ -24,14 +24,16 @@ const ASSETS = 'https://assets.detangled.dev';
 const PORT = 5319;
 const ORIGIN = `http://localhost:${PORT}`;
 
-/** name → where to go, and how many steps to zoom out once there. */
+/** name → where to go, how many steps to zoom in or out once there, and how far to drag
+ *  the map after (in CSS pixels; the map moves further than the drag). */
 const SHOTS = [
   // A change, with what it uses and what uses it, and its edges on the map.
   { name: 'node', path: '/map#g/pr-trpc-trpc-8236/n6_retrylink', zoomOut: 1 },
-  // A whole pull request: its summary beside its place on the map.
-  { name: 'pr', path: '/map#g/pr-honojs-hono-5693', zoomIn: 3 },
-  // Every pull request on one map.
-  { name: 'map', path: '/map' },
+  // A whole pull request: its summary beside its graph, small enough that every link can be
+  // followed.
+  { name: 'pr', path: '/map#g/pr-tanstack-query-12657', zoomIn: 2, pan: [-55, -10] },
+  // One change with its context: what it uses, its diff, and what uses it.
+  { name: 'context', path: '/map#g/pr-tanstack-query-12657/n8_queryobserver_updateresult', zoomOut: 1 },
 ];
 
 execSync('npx vite build --mode site', { cwd: app, stdio: 'inherit' });
@@ -51,6 +53,13 @@ try {
         await page.getByRole('button', { name }).first().click();
         await page.waitForTimeout(800);
       }
+    }
+    if (s.pan) {
+      await page.waitForTimeout(1200);
+      await page.mouse.move(1100, 150);
+      await page.mouse.down();
+      await page.mouse.move(1100 + s.pan[0], 150 + s.pan[1], { steps: 20 });
+      await page.mouse.up();
     }
     await page.waitForTimeout(1500);
     await page.screenshot({ path: join(out, `${s.name}.jpg`), type: 'jpeg', quality: 72 });

@@ -19,7 +19,7 @@ const ASSETS = 'https://assets.detangled.dev'
 test('the landing page lists every showcase pull request, linked into the demo', async ({ page, baseURL }) => {
   const offsite = offsiteRequests(page, baseURL!, [ASSETS])
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('dependency order')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('as a graph')
   const cards = page.locator('a.pr')
   await expect(cards).toHaveCount(SHOWCASE.length)
   await expect(cards.first()).toHaveAttribute('href', `/map#g/${SHOWCASE[0].id}`)
