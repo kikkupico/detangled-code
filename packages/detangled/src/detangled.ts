@@ -261,8 +261,9 @@ function block(text: string, indent = '      '): string[] {
   return clean(text).split('\n').map((l) => (l ? indent + l : ''));
 }
 
-/** YAML refuses most C0 control characters, even in a block scalar. */
+/** YAML refuses most C0 control characters, even in a block scalar, and takes a carriage
+ *  return inside a line for the end of it. */
 function clean(s: string): string {
   // eslint-disable-next-line no-control-regex
-  return s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f﻿]/g, '�');
+  return s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f﻿]|\r(?!\n|$)/g, '�');
 }

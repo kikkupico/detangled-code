@@ -212,6 +212,14 @@ test('a link that comes from naming a class says so, and one that names the memb
   assert.match(parentsOf('function opened'), /^\{ id: \w+_open, rel: \[calls\] \}, \{ id: \w+_get, rel: \[calls\], via: "Store" \}$/);
 });
 
+test('terminal output in a diff does not break the graph file', () => {
+  const r = repo({ 'out.golden': 'a\n' });
+  r.commit({ 'out.golden': 'x\u001b[2K\rmore\nwindows line\r\n' }, 'change');
+  const yaml = execFileSync('node', [CLI, '--format', 'yaml', 'HEAD~1'], { cwd: r.dir, encoding: 'utf8' });
+  assert.doesNotMatch(yaml, /\u001b|\r(?!\n)/, 'YAML ends a line at a lone carriage return');
+  assert.match(yaml, /^ {6}\+x�\[2K�more$/m);
+});
+
 test('splits a modified class by member and tracks removals', () => {
   const r = repo({
     'src/store.ts': 'export class Store {\n  get(k: string) {\n    return k;\n  }\n\n  put(k: string) {\n    return k;\n  }\n}\n',
