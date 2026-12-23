@@ -38,6 +38,8 @@ export interface Ref {
   self?: boolean;
   /** Means the member and nothing else: without a change to it there is no link to its type */
   exact?: boolean;
+  /** The member as the type's parents have it: `super.save()`, or what an override overrides */
+  inherited?: boolean;
   /** Set when the name is imported inside the function that uses it, not at the top of the file */
   from?: Binding;
 }
@@ -51,11 +53,15 @@ export interface FileInfo {
   starExports: string[];
   /** Imports that bring names in without listing them (Haskell's `import Foo`), searched for
    *  a name nothing else explains; `as` is what a qualified use of them writes. With `types`,
-   *  `a.b` is member `b` of an imported `a`, not `b` of a module called `a`. */
-  open?: { spec: string; as: string; qualified: boolean; hiding: string[]; types?: boolean }[];
+   *  `a.b` is member `b` of an imported `a`, not `b` of a module called `a`; with `package`, each of its
+   *  names is a module, called after it. */
+  open?: { spec: string; as: string; qualified: boolean; hiding: string[]; types?: boolean; package?: boolean }[];
   /** Declarations that are members of a type declared elsewhere, perhaps in another file:
    *  `on` is that type, as a reference from here. */
   members?: { on: Pick<Ref, 'name' | 'member' | 'from'>; member: string; decl: Decl }[];
+  /** What each type extends, in languages whose members are looked up through it. A member
+   *  is then found by its declaration, not only among what changed. */
+  supers?: Map<string, Pick<Ref, 'name' | 'member' | 'from'>[]>;
   /** Names that stand for part of a declaration, and the declaration: in languages with a
    *  `scope`, `Type.field` -> `Type`. Looked up when nothing changed has the name itself. */
   parts?: Map<string, string>;

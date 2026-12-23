@@ -9,16 +9,17 @@ import { analyzeRange } from '../src/analyze.js';
 import { Repo, resolveRange } from '../src/git.js';
 import { prepareLanguages } from '../src/languages/index.js';
 
-/** Adds `files` in one commit: each change, as `kind name <- kind-of-use name, …`. */
-async function links(files: Record<string, string>): Promise<string[]> {
+/** Commits `files` over `before`: each change, as `kind name <- kind-of-use name, …`. */
+async function links(files: Record<string, string>, before: Record<string, string> = {}): Promise<string[]> {
   const dir = mkdtempSync(join(tmpdir(), 'detangled-'));
   try {
     const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' });
     git('init', '-q');
-    git('commit', '-q', '--allow-empty', '-m', 'base');
-    for (const [p, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), text); }
-    git('add', '.');
-    git('commit', '-qm', 'head');
+    for (const [name, state] of [['base', before], ['head', files]] as const) {
+      for (const [p, text] of Object.entries(state)) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), text); }
+      git('add', '.');
+      git('commit', '-q', '--allow-empty', '-m', name);
+    }
     const repo = Repo.open(dir);
     const a = await analyzeRange(repo, resolveRange(repo, 'HEAD~1..HEAD', false));
     const by = new Map(a.nodes.map((n) => [n.id, n]));
@@ -109,5 +110,30 @@ test('Rust: methods in another file, trait impls, modules, crates, macros and in
     'interface Load <-', 'macro show <-',
     'method Store.check <-', 'method Store.open <- calls limit, uses-type Store',
     'type Store <-',
+  ]);
+});
+
+test('Java: packages, inherited members, overrides, nested types, enums and shadowing', async () => {
+  const shape = (v: number) => `package com.x.base;\n\npublic abstract class Shape {\n    protected int size = ${v};\n\n    public int area() {\n        return ${v};\n    }\n\n    protected int scale(int n) {\n        return n * ${v};\n    }\n\n    int untouched() {\n        return 0;\n    }\n}\n`;
+  const box = (v: number) => `package com.x.app;\n\nimport com.x.base.*;\n\npublic class Box extends Shape {\n    private final Kind kind = Kind.BIG;\n\n    @Override public int area() { return super.area() + ${v}; }\n\n    int twice(int size) {\n        return scale(${v}) + size + untouched();\n    }\n\n    int own() {\n        return this.size + ${v} + kind.rank();\n    }\n\n    static class Part {\n        int n() { return ${v}; }\n    }\n}\n`;
+  assert.deepEqual(await links({
+    'base/src/main/java/com/x/base/Shape.java': shape(2),
+    'app/src/main/java/com/x/app/Box.java': box(2),
+    'app/src/main/java/com/x/app/Kind.java': 'package com.x.app;\n\nenum Kind {\n    BIG, SMALL;\n\n    int rank() { return 1; }\n}\n',
+    'app/src/main/java/com/x/app/Main.java': 'package com.x.app;\n\nimport static com.x.app.Util.go;\n\nclass Main {\n    void run(Box b) {\n        b.scale(1);\n        go();\n        new Box.Part().n();\n        Runnable r = () -> b.untouched();\n    }\n}\n',
+    'app/src/main/java/com/x/app/Util.java': 'package com.x.app;\n\nclass Util {\n    static void go() {}\n}\n',
+    'app/src/test/java/com/x/app/BoxTest.java': 'package com.x.app;\n\nclass BoxTest {\n    @Test void area() { new Box().area(); }\n}\n',
+  }, {
+    'base/src/main/java/com/x/base/Shape.java': shape(1),
+    'app/src/main/java/com/x/app/Box.java': box(1),
+  }), [
+    'class BoxTest <- calls Box.area, calls Box.own, calls Box.twice',
+    'class Main <- calls Box.Part.n, calls Shape.scale, calls Util, uses-type Box.area, uses-type Box.own, uses-type Box.twice',
+    'class Util <-', 'enum Kind <-',
+    'method Box.Part.n <-',
+    'method Box.area <- calls+extends Shape.area',
+    'method Box.own <- calls Kind, uses Shape.size',
+    'method Box.twice <- calls Shape.scale',
+    'method Shape.area <-', 'method Shape.scale <-', 'property Shape.size <-',
   ]);
 });

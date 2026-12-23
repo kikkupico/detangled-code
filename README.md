@@ -129,6 +129,8 @@ works.
 - **TypeScript and JavaScript** (`.ts .tsx .js .jsx .mts .cts .mjs .cjs`), parsed with the
   TypeScript compiler API.
 - **Python** (`.py .pyi`), parsed with tree-sitter.
+- **Java** (`.java`), parsed with tree-sitter. Inherited members and overrides are followed
+  through the repo's own classes.
 - **Go** (`.go`), parsed with tree-sitter. Interfaces a type satisfies without saying so
   are not linked.
 - **Rust** (`.rs`), **Haskell** (`.hs`) and **Clojure** (`.clj .cljs .cljc .bb`), all early.

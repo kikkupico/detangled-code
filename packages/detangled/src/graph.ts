@@ -129,6 +129,8 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
   /** Where a declaration is looked up: in its file, or in all that share its names. */
   const topKey = (file: string, top: string) => `${languageOf(file)?.scope?.(file) ?? file}#${top}`;
   const parts = new Map<string, string>();
+  /** Declarations only one side has: a change to a member of one is a change to all of it. */
+  const oneSided = new Set<string>();
 
   const getNode = (file: string, fileIdx: number, decl: Decl | null, code: boolean, line: number): ChangeNode => {
     const symbol = decl ? decl.name : code ? '(module)' : '(file)';
@@ -174,6 +176,11 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
     const hText = code && d.newPath ? head.read(d.newPath) : null;
     const bInfo = bText !== null && d.oldPath ? base.resolver.changed(d.oldPath) : null;
     const hInfo = hText !== null && d.newPath ? head.resolver.changed(d.newPath) : null;
+    for (const [info, other] of [[bInfo, hInfo], [hInfo, bInfo]]) {
+      if (!info?.supers) continue;
+      const there = new Set(other?.decls.map((x) => x.name));
+      for (const x of info.decls) if (!there.has(x.name)) oneSided.add(`${d.path}#${x.name}`);
+    }
     for (const info of [bInfo, hInfo]) for (const [part, whole] of info?.parts ?? []) parts.set(topKey(d.path, part), whole);
     if (contextLines > 0 && !d.binary && d.hunks.length) {
       // The new file when there is one; a deleted file only has its old side.
@@ -282,13 +289,57 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
       for (const o of info.open ?? []) {
         const type = !!o.types && !!ref.member;
         if (ref.member && !type ? o.as !== ref.name : o.qualified || o.hiding.includes(ref.name)) continue;
-        const mod = r.resolveModule(path, o.spec);
+        const mod = o.package ? r.submodule(path, o.spec, ref.name) : r.resolveModule(path, o.spec);
         target = mod ? r.resolveExport(mod, type ? ref.name : ref.member ?? ref.name) : null;
         if (target && type) target = { ...target, member: ref.member };
         if (target) break;
       }
     }
     return target;
+  };
+
+  /** The change to a member of a type, looked for as the language does: on the type, then on
+   *  what it extends. Null when the member is declared nowhere in the repo. */
+  const findMember = (r: Resolver, side: 'base' | 'head', target: Target, inherited: boolean): ChangeNode[] | null => {
+    const seen = new Set<string>();
+    const look = (file: string, type: string, member: string, up: boolean): ChangeNode[] | null => {
+      if (seen.has(`${file}#${type}.${member}`)) return null;
+      seen.add(`${file}#${type}.${member}`);
+      const info = r.info(file);
+      const own = info?.decls.find((d) => d.name === type);
+      if (!info || !own) return null;
+      const inFile = keyOf(side, file);
+      const near = (d: Decl): ChangeNode[] => {
+        for (let p: Decl | undefined = d; p; p = p.parent) {
+          const n = nodes.get(`${inFile}#${p.name}`);
+          if (n && (p === d || oneSided.has(n.id))) return [n];
+        }
+        return [];
+      };
+      if (!up) {
+        const d = info.decls.find((x) => x.name === `${type}.${member}`);
+        // A nested type is what changed in it, when it is not one change itself.
+        if (d) {
+          const hit = near(d);
+          return hit.length ? hit : (byTop.get(topKey(inFile, d.top)) ?? []).filter((x) => x.symbol.startsWith(`${d.name}.`));
+        }
+        // Made with the constructor every class has unless it says otherwise.
+        if (member === 'constructor') {
+          const hit = near(own);
+          return hit.length ? hit : (byTop.get(topKey(inFile, own.top)) ?? []).filter((x) => x.symbol.startsWith(`${type}.`) && x.symbol.lastIndexOf('.') <= type.length);
+        }
+        // An enum's constants and a record's components are part of it.
+        if (own.kind === 'enum' || own.kind === 'type') return near(own);
+      }
+      for (const s of info.supers?.get(type) ?? []) {
+        const t = locate(r, file, info, s);
+        const hit = t && look(t.file, t.member ? `${t.name}.${t.member}` : t.name, member, false);
+        if (hit) return hit;
+      }
+      return null;
+    };
+    const dot = target.member!.lastIndexOf('.');
+    return look(target.file, dot < 0 ? target.name : `${target.name}.${target.member!.slice(0, dot)}`, target.member!.slice(dot + 1), inherited);
   };
 
   /** Changed members by the type they are on: `file#Type.member`, the file being the type's. */
@@ -320,9 +371,14 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
     const whole = all ? undefined : parts.get(topKey(inFile, target.name));
     if (whole) all = byTop.get(topKey(inFile, target.name = whole));
     all ??= [];
-    const exact = target.member
+    const nests = !!languageOf(target.file)?.nests;
+    // A type is its own members, not those of the types written inside it.
+    if (nests) all = all.filter((n) => n.symbol.lastIndexOf('.') <= target.name.length);
+    const found = target.member && nests ? findMember(r, side, target, !!ref.inherited) : undefined;
+    const exact = found !== undefined ? found ?? [] : target.member
       ? [...all.filter((n) => n.symbol === `${target.name}.${target.member}`), ...members.get(`${topKey(inFile, target.name)}.${target.member}`) ?? []] : [];
-    const deps = ref.self || ref.exact || exact.length ? exact : all;
+    // Declared, and not changed: then nothing here depends on a change.
+    const deps = ref.self || ref.exact || exact.length || found ? exact : all;
     for (const dep of deps) {
       if (dep === node) continue;
       // Members of one class order each other only through an exact `this.member` / `Class.member` reference.

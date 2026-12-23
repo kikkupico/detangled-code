@@ -42,7 +42,7 @@ export class Resolver {
   }
 
   /** Any other file: what it declares, imports and exports. */
-  private info(path: string): FileInfo | null {
+  info(path: string): FileInfo | null {
     if (!this.infos.has(path)) this.infos.set(path, this.parse(path, false));
     return this.infos.get(path)!;
   }
