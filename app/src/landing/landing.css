@@ -339,7 +339,10 @@ pre b { font-weight: 600; }
 }
 .pr:hover { border-color: var(--ink); transform: translateY(-1px); }
 .pr-repo { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
-.pr-title { font-weight: 600; line-height: 1.35; flex: 1; }
+.pr-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.8rem; }
+.pr-lang { font-size: 0.78rem; color: var(--muted); }
+.pr-title { font-weight: 600; line-height: 1.35; }
+.pr-about { font-size: 0.92rem; line-height: 1.45; flex: 1; }
 .pr-title code { font-size: 0.85em; }
 .pr-stats { font-size: 0.82rem; color: var(--muted); }
 .pr-source { margin: 0.4rem 0 0 1.2rem; font-size: 0.82rem; color: var(--muted); }

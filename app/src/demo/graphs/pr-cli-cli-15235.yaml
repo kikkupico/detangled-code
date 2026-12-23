@@ -1,0 +1,1726 @@
+meta:
+  version: 2
+  title: "Support SHA-256 repositories in `repo create`, `extension create` and `pr create` (cli/cli#15235)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "cli/cli#15235"
+    base: "9171e63e7e6028db976bd064d9f65ce62c93d2ff"
+    head: "68490104a4ab560da96a228155a13a61a6cece1e"
+    repo: "cli/cli"
+    number: 15235
+    url: "https://github.com/cli/cli/pull/15235"
+    dependencies: 37
+    files:
+      - { path: "cmd/gen-docs/main.go", status: modified, added: 1, removed: 1, decls: 1, role: source, node: file_cmd_gen_docs_main_go }
+      - { path: "git/client.go", status: modified, added: 1, removed: 1, decls: 1, role: source, node: file_git_client_go }
+      - { path: "git/client_test.go", status: modified, added: 31, removed: 3, decls: 5, role: test, node: file_git_client_test_go }
+      - { path: "pkg/cmd/extension/command.go", status: modified, added: 11, removed: 1, decls: 1, role: source, node: file_pkg_cmd_extension_command_go }
+      - { path: "pkg/cmd/extension/command_test.go", status: modified, added: 47, removed: 6, decls: 1, role: test, node: file_pkg_cmd_extension_command_test_go }
+      - { path: "pkg/cmd/extension/manager.go", status: modified, added: 12, removed: 2, decls: 1, role: source, node: file_pkg_cmd_extension_manager_go }
+      - { path: "pkg/cmd/extension/manager_test.go", status: modified, added: 22, removed: 0, decls: 1, role: test, node: file_pkg_cmd_extension_manager_test_go }
+      - { path: "pkg/cmd/repo/create/create.go", status: modified, added: 81, removed: 3, decls: 8, role: source, node: file_pkg_cmd_repo_create_create_go }
+      - { path: "pkg/cmd/repo/create/create_test.go", status: modified, added: 259, removed: 70, decls: 2, role: test, node: file_pkg_cmd_repo_create_create_test_go }
+      - { path: "pkg/cmd/repo/create/http.go", status: modified, added: 16, removed: 1, decls: 3, role: source, node: file_pkg_cmd_repo_create_http_go }
+      - { path: "pkg/cmd/repo/create/http_test.go", status: modified, added: 91, removed: 0, decls: 1, role: test, node: file_pkg_cmd_repo_create_http_test_go }
+      - { path: "pkg/extensions/extension.go", status: modified, added: 18, removed: 1, decls: 4, role: source, node: file_pkg_extensions_extension_go }
+      - { path: "pkg/extensions/manager_mock.go", status: modified, added: 10, removed: 4, decls: 3, role: source, node: file_pkg_extensions_manager_mock_go }
+  start: [n1_extensionmanager, n5_commitlogre, n8_createoptions, n10_repocreateinput, n11_checkhashalgorithmflag, n12_localinit, n14_localobjectformat, n16_createrepositoryinputv3, n20_imports, n21_newtestrepowithmode]
+  tours:
+    - title: "Bottom up"
+      nodes: [n1_extensionmanager, n2_createoptions, n3_createoption, n4_em_create, n5_commitlogre, n6_withhashalgorithm, n7_newcmdextension, n8_createoptions, n31_test_createrun, n30_testnewcmdcreate, n9_newcmdcreate, n10_repocreateinput, n32_test_repocreate, n11_checkhashalgorithmflag, n12_localinit, n13_createfromscratch, n14_localobjectformat, n15_createfromlocal, n16_createrepositoryinputv3, n17_repocreate, n18_extensionmanagermock, n19_extensionmanagermock_create, n20_imports, n26_extensionmanagermock_createcalls, n27_testnewcmdextension, n28_manager_create, n29_testmanager_create_hash_algorith, n21_newtestrepowithmode, n25_newbaretestrepo, n24_newtestrepo, n22_newsha256testrepo, n23_testclientcommitsreturnssha256co]
+    - title: "Top down"
+      nodes: [n4_em_create, n5_commitlogre, n7_newcmdextension, n6_withhashalgorithm, n28_manager_create, n29_testmanager_create_hash_algorith, n9_newcmdcreate, n13_createfromscratch, n12_localinit, n15_createfromlocal, n8_createoptions, n31_test_createrun, n30_testnewcmdcreate, n11_checkhashalgorithmflag, n14_localobjectformat, n17_repocreate, n10_repocreateinput, n32_test_repocreate, n16_createrepositoryinputv3, n19_extensionmanagermock_create, n18_extensionmanagermock, n26_extensionmanagermock_createcalls, n20_imports, n2_createoptions, n1_extensionmanager, n3_createoption, n27_testnewcmdextension, n23_testclientcommitsreturnssha256co, n24_newtestrepo, n22_newsha256testrepo, n25_newbaretestrepo, n21_newtestrepowithmode]
+    - title: "File order"
+      nodes: [n4_em_create, n5_commitlogre, n23_testclientcommitsreturnssha256co, n24_newtestrepo, n22_newsha256testrepo, n25_newbaretestrepo, n21_newtestrepowithmode, n7_newcmdextension, n27_testnewcmdextension, n28_manager_create, n29_testmanager_create_hash_algorith, n20_imports, n8_createoptions, n9_newcmdcreate, n13_createfromscratch, n15_createfromlocal, n11_checkhashalgorithmflag, n14_localobjectformat, n12_localinit, n30_testnewcmdcreate, n31_test_createrun, n10_repocreateinput, n16_createrepositoryinputv3, n17_repocreate, n32_test_repocreate, n2_createoptions, n3_createoption, n6_withhashalgorithm, n1_extensionmanager, n18_extensionmanagermock, n19_extensionmanagermock_create, n26_extensionmanagermock_createcalls]
+    - title: "Smallest first"
+      nodes: [n8_createoptions, n10_repocreateinput, n16_createrepositoryinputv3, n20_imports, n1_extensionmanager, n3_createoption, n4_em_create, n5_commitlogre, n25_newbaretestrepo, n26_extensionmanagermock_createcalls, n22_newsha256testrepo, n24_newtestrepo, n21_newtestrepowithmode, n2_createoptions, n6_withhashalgorithm, n13_createfromscratch, n18_extensionmanagermock, n19_extensionmanagermock_create, n11_checkhashalgorithmflag, n12_localinit, n7_newcmdextension, n9_newcmdcreate, n28_manager_create, n17_repocreate, n23_testclientcommitsreturnssha256co, n29_testmanager_create_hash_algorith, n15_createfromlocal, n14_localobjectformat, n30_testnewcmdcreate, n27_testnewcmdextension, n32_test_repocreate, n31_test_createrun]
+    - title: "Largest first"
+      nodes: [n31_test_createrun, n32_test_repocreate, n27_testnewcmdextension, n30_testnewcmdcreate, n14_localobjectformat, n15_createfromlocal, n23_testclientcommitsreturnssha256co, n29_testmanager_create_hash_algorith, n17_repocreate, n9_newcmdcreate, n28_manager_create, n7_newcmdextension, n12_localinit, n11_checkhashalgorithmflag, n2_createoptions, n6_withhashalgorithm, n13_createfromscratch, n18_extensionmanagermock, n19_extensionmanagermock_create, n21_newtestrepowithmode, n22_newsha256testrepo, n24_newtestrepo, n1_extensionmanager, n3_createoption, n4_em_create, n5_commitlogre, n25_newbaretestrepo, n26_extensionmanagermock_createcalls, n8_createoptions, n10_repocreateinput, n16_createrepositoryinputv3, n20_imports]
+nodes:
+  dir_pkg_extensions:
+    title: "pkg/extensions/"
+    short_title: "pkg/extensions/"
+    emoji: "📁"
+    kind: group
+    content: |
+      7 changes in 2 files: `extension.go`, `manager_mock.go`.
+    parents: []
+  dir_git:
+    title: "git/"
+    short_title: "git/"
+    emoji: "📁"
+    kind: group
+    content: |
+      6 changes in 2 files: `client.go`, `client_test.go`.
+    parents: []
+  dir_pkg_cmd_extension:
+    title: "pkg/cmd/extension/"
+    short_title: "cmd/extension/"
+    emoji: "📁"
+    kind: group
+    content: |
+      4 changes in 4 files: `command.go`, `command_test.go`, `manager.go`, `manager_test.go`.
+    parents: []
+  dir_pkg_cmd_repo_create:
+    title: "pkg/cmd/repo/create/"
+    short_title: "repo/create/"
+    emoji: "📁"
+    kind: group
+    content: |
+      14 changes in 4 files: `create.go`, `http.go`, `create_test.go`, `http_test.go`.
+    parents: []
+  file_pkg_extensions_extension_go:
+    title: "pkg/extensions/extension.go"
+    short_title: "extension.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/extensions/extension.go`: 4 changed declarations, +15 −1.
+    parents: []
+    group: dir_pkg_extensions
+  file_cmd_gen_docs_main_go:
+    title: "cmd/gen-docs/main.go"
+    short_title: "gen-docs/main.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `cmd/gen-docs/main.go`: 1 changed declaration, +1 −1.
+    parents: []
+  file_git_client_go:
+    title: "git/client.go"
+    short_title: "client.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `git/client.go`: 1 changed declaration, +1 −1.
+    parents: []
+    group: dir_git
+  file_pkg_cmd_extension_command_go:
+    title: "pkg/cmd/extension/command.go"
+    short_title: "command.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/cmd/extension/command.go`: 1 changed declaration, +10 −1.
+    parents: []
+    group: dir_pkg_cmd_extension
+  file_pkg_cmd_repo_create_create_go:
+    title: "pkg/cmd/repo/create/create.go"
+    short_title: "create.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/cmd/repo/create/create.go`: 8 changed declarations, +72 −3.
+    parents: []
+    group: dir_pkg_cmd_repo_create
+  file_pkg_cmd_repo_create_http_go:
+    title: "pkg/cmd/repo/create/http.go"
+    short_title: "http.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/cmd/repo/create/http.go`: 3 changed declarations, +15 −1.
+    parents: []
+    group: dir_pkg_cmd_repo_create
+  file_pkg_extensions_manager_mock_go:
+    title: "pkg/extensions/manager_mock.go"
+    short_title: "manager_mock.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/extensions/manager_mock.go`: 3 changed declarations, +10 −4.
+    parents: []
+    group: dir_pkg_extensions
+  file_git_client_test_go:
+    title: "git/client_test.go"
+    short_title: "client_test.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `git/client_test.go`: 5 changed declarations, +27 −3.
+    parents: []
+    group: dir_git
+  file_pkg_cmd_extension_command_test_go:
+    title: "pkg/cmd/extension/command_test.go"
+    short_title: "command_test.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/cmd/extension/command_test.go`: 1 changed declaration, +44 −6.
+    parents: []
+    group: dir_pkg_cmd_extension
+  file_pkg_cmd_extension_manager_go:
+    title: "pkg/cmd/extension/manager.go"
+    short_title: "manager.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/cmd/extension/manager.go`: 1 changed declaration, +11 −2.
+    parents: []
+    group: dir_pkg_cmd_extension
+  file_pkg_cmd_extension_manager_test_go:
+    title: "pkg/cmd/extension/manager_test.go"
+    short_title: "manager_test.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/cmd/extension/manager_test.go`: 1 changed declaration, +17 −0.
+    parents: []
+    group: dir_pkg_cmd_extension
+  file_pkg_cmd_repo_create_create_test_go:
+    title: "pkg/cmd/repo/create/create_test.go"
+    short_title: "create_test.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/cmd/repo/create/create_test.go`: 2 changed declarations, +259 −70.
+    parents: []
+    group: dir_pkg_cmd_repo_create
+  file_pkg_cmd_repo_create_http_test_go:
+    title: "pkg/cmd/repo/create/http_test.go"
+    short_title: "http_test.go"
+    emoji: "📄"
+    kind: group
+    content: |
+      `pkg/cmd/repo/create/http_test.go`: 1 changed declaration, +91 −0.
+    parents: []
+    group: dir_pkg_cmd_repo_create
+  n1_extensionmanager:
+    title: "interface ExtensionManager"
+    short_title: "ExtensionManager"
+    emoji: "🧩"
+    content: |
+      `pkg/extensions/extension.go:48-59` · +1 −1
+
+      Also uses (not drawn: it would close a dependency cycle): [CreateOption](node:n3_createoption).
+
+      ```diff pkg/extensions/extension.go
+      @@ -36,7 +53,7 @@ pkg/extensions/extension.go
+       	Upgrade(name string, force bool) error
+       	Remove(name string) error
+       	Dispatch(args []string, stdin io.Reader, stdout, stderr io.Writer) (bool, error)
+      -	Create(name string, tmplType ExtTemplateType) error
+      +	Create(name string, tmplType ExtTemplateType, opts ...CreateOption) error
+       	EnableDryRunMode()
+       	UpdateDir(name string) string
+       }
+      ```
+    parents: []
+    group: file_pkg_extensions_extension_go
+    outside: { use: 1, type: 9, test: 5 }
+    outside_uses:
+      - { as: use, rel: extends, path: "pkg/extensions/manager_mock.go", line: 14, in: "ExtensionManagerMock is ExtensionManager", code: "var _ ExtensionManager = &ExtensionManagerMock{}" }
+      - { as: type, rel: calls, path: "internal/update/update.go", line: 58, in: "CheckForExtensionUpdate", code: "stateFilePath := filepath.Join(em.UpdateDir(ext.Name()), \"state.yml\")" }
+      - { as: type, rel: uses-type, path: "pkg/cmd/extension/browse/browse.go", line: 27, in: "ExtBrowseOpts", code: "Em           extensions.ExtensionManager" }
+      - { as: type, rel: calls, path: "pkg/cmd/extension/browse/browse.go", line: 65, in: "getExtensions", code: "installed := opts.Em.List()" }
+      - { as: type, rel: calls, path: "pkg/cmd/extension/command.go", line: 714, in: "checkValidExtension", code: "for _, ext := range m.List() {" }
+      - { as: type, rel: calls, path: "pkg/cmd/root/extension.go", line: 45, in: "NewCmdExtension", code: "if _, err := em.Dispatch(args, io.In, io.Out, io.ErrOut); err != nil {" }
+      - { as: type, rel: uses-type, path: "pkg/cmd/root/extension.go", line: 93, in: "checkForExtensionUpdate", code: "func checkForExtensionUpdate(em extensions.ExtensionManager, ext extensions.Extension) (*update.ReleaseInfo, error) {" }
+      - { as: type, rel: uses-type, path: "pkg/cmd/root/official_extension_stub.go", line: 20, in: "NewCmdOfficialExtensionStub", code: "func NewCmdOfficialExtensionStub(io *iostreams.IOStreams, p prompter.Prompter, em extensions.ExtensionManager, ext *extensions.OfficialExtension) *cobra.Comman…" }
+      - { as: type, rel: calls, path: "pkg/cmd/root/official_extension_stub.go", line: 68, in: "officialExtensionStubRun", code: "installErr := em.Install(repo, \"\")" }
+      - { as: type, rel: uses-type, path: "pkg/cmdutil/factory.go", line: 23, in: "Factory", code: "ExtensionManager  extensions.ExtensionManager" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/command_test.go", line: 1040, in: "Test_checkValidExtension", code: "manager  extensions.ExtensionManager" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/command_test.go", line: 1135, in: "Test_checkValidExtensionWithLocalExtension", code: "manager extensions.ExtensionManager" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/root/extension_test.go", line: 158, in: "TestNewCmdExtension_Updates", code: "checkFunc := func(em extensions.ExtensionManager, ext extensions.Extension) (*update.ReleaseInfo, error) {" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/root/extension_test.go", line: 218, in: "TestNewCmdExtension_UpdateCheckIsNonblocking", code: "checkFunc := func(em extensions.ExtensionManager, ext extensions.Extension) (*update.ReleaseInfo, error) {" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/root/extension_test.go", line: 292, in: "TestNewCmdExtension_TelemetryEnabledForOfficialExtensions", code: "cmd := root.NewCmdExtension(ios, em, ext, func(extensions.ExtensionManager, extensions.Extension) (*update.ReleaseInfo, error) {" }
+  n2_createoptions:
+    title: "type CreateOptions"
+    short_title: "CreateOptions"
+    emoji: "🔷"
+    content: |
+      `pkg/extensions/extension.go:17-22` · +6 −0
+
+      ```diff pkg/extensions/extension.go
+      @@ -14,3 +14,9 @@ pkg/extensions/extension.go
+       	OtherBinTemplateType ExtTemplateType = 2
+       )
+       
+      +// CreateOptions holds the optional settings for ExtensionManager.Create.
+      +type CreateOptions struct {
+      +	// HashAlgorithm is the Git object hash algorithm of the extension repository (e.g. "sha1" or "sha256").
+      +	// When empty, git's default is used.
+      +	HashAlgorithm string
+      +}
+      ```
+    parents: [{ id: n1_extensionmanager, rel: [names], note: "in a comment" }]
+    group: file_pkg_extensions_extension_go
+  n3_createoption:
+    title: "type CreateOption"
+    short_title: "CreateOption"
+    emoji: "🔷"
+    content: |
+      `pkg/extensions/extension.go:24-25` · +2 −0
+
+      ```diff pkg/extensions/extension.go
+      @@ -16,0 +23,3 @@ pkg/extensions/extension.go
+      +
+      +// CreateOption sets an optional setting for ExtensionManager.Create.
+      +type CreateOption func(*CreateOptions)
+      ```
+    parents: [{ id: n2_createoptions, rel: [uses-type] }]
+    group: file_pkg_extensions_extension_go
+  n4_em_create:
+    title: "method em.Create"
+    short_title: "em.Create"
+    emoji: "⚙️"
+    content: |
+      `cmd/gen-docs/main.go:126-128` · +1 −1
+
+      ```diff cmd/gen-docs/main.go
+      @@ -123,7 +123,7 @@ cmd/gen-docs/main.go
+       	return false, nil
+       }
+       
+      -func (e *em) Create(_ string, _ extensions.ExtTemplateType) error {
+      +func (e *em) Create(_ string, _ extensions.ExtTemplateType, _ ...extensions.CreateOption) error {
+       	return nil
+       }
+       
+      ```
+    parents: [{ id: n3_createoption, rel: [uses-type] }]
+    group: file_cmd_gen_docs_main_go
+    outside: { use: 0, type: 0, test: 0 }
+  n5_commitlogre:
+    title: "variable commitLogRE"
+    short_title: "commitLogRE"
+    emoji: "📦"
+    content: |
+      `git/client.go:28-46` · +1 −1
+
+      ```diff git/client.go
+      @@ -43,7 +43,7 @@ git/client.go
+       // match as few characters as possible while still satisfying the rest of the regexp.
+       // This is important because it allows us to match the first null byte after the title and body,
+       // rather than the last null byte in the entire string.
+      -var commitLogRE = regexp.MustCompile(`(?m)^[0-9a-fA-F]{7,40}\x00.*?\x00[\S\s]*?\x00$`)
+      +var commitLogRE = regexp.MustCompile(`(?m)^[0-9a-fA-F]{7,64}\x00.*?\x00[\S\s]*?\x00$`)
+       
+       type errWithExitCode interface {
+       	error
+      ```
+    parents: []
+    group: file_git_client_go
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: uses, path: "git/client.go", line: 377, in: "Client.Commits", code: "commitLogs := commitLogRE.FindAllString(string(out), -1)" }
+  n6_withhashalgorithm:
+    title: "function WithHashAlgorithm"
+    short_title: "WithHashAlgorithm"
+    emoji: "⚙️"
+    content: |
+      `pkg/extensions/extension.go:27-32` · +6 −0
+
+      ```diff pkg/extensions/extension.go
+      @@ -17,3 +26,11 @@ pkg/extensions/extension.go
+      +
+      +// WithHashAlgorithm sets the Git object hash algorithm of the extension repository.
+      +func WithHashAlgorithm(algorithm string) CreateOption {
+      +	return func(o *CreateOptions) {
+      +		o.HashAlgorithm = algorithm
+      +	}
+      +}
+      +
+       //go:generate moq -rm -out extension_mock.go . Extension
+       type Extension interface {
+       	Name() string // Extension Name without gh-
+      ```
+    parents: [{ id: n2_createoptions, rel: [uses, uses-type] }, { id: n3_createoption, rel: [uses-type] }]
+    group: file_pkg_extensions_extension_go
+  n7_newcmdextension:
+    title: "function NewCmdExtension"
+    short_title: "NewCmdExtension"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/extension/command.go:28-702` · +10 −1
+
+      ```diff pkg/cmd/extension/command.go
+      @@ -577,6 +577,7 @@ pkg/cmd/extension/command.go
+       				return extName, extensions.ExtTemplateType(extTmplType), err
+       			}
+       			var flagType string
+      +			var hashAlgorithm string
+       			cmd := &cobra.Command{
+       				Use:   "create [<name>]",
+       				Short: "Create a new extension",
+      @@ -592,6 +593,9 @@ pkg/cmd/extension/command.go
+       
+       					# Create a non-Go precompiled extension
+       					$ gh extension create --precompiled=other foobar
+      +
+      +					# Create an extension whose git repository uses SHA-256 object IDs
+      +					$ gh extension create --hash-algorithm sha256 foobar
+       				`),
+       				Args: cobra.MaximumNArgs(1),
+       				RunE: func(cmd *cobra.Command, args []string) error {
+      @@ -631,7 +635,12 @@ pkg/cmd/extension/command.go
+       					cs := io.ColorScheme()
+       
+       					commitIcon := cs.SuccessIcon()
+      -					if err := m.Create(fullName, tmplType); err != nil {
+      +					var createOpts []extensions.CreateOption
+      +					if hashAlgorithm != "" {
+      +						// The enum flag accepts any letter case, but git only accepts lowercase names.
+      +						createOpts = append(createOpts, extensions.WithHashAlgorithm(strings.ToLower(hashAlgorithm)))
+      +					}
+      +					if err := m.Create(fullName, tmplType, createOpts...); err != nil {
+       						if errors.Is(err, ErrInitialCommitFailed) {
+       							commitIcon = cs.FailureIcon()
+       						} else {
+      @@ -684,6 +693,7 @@ pkg/cmd/extension/command.go
+       				},
+       			}
+       			cmd.Flags().StringVar(&flagType, "precompiled", "", "Create a precompiled extension. Possible values: go, other")
+      +			cmdutil.StringEnumFlag(cmd, &hashAlgorithm, "hash-algorithm", "", "", []string{"sha1", "sha256"}, "Git object hash algorithm for the extension repository")
+       			return cmd
+       		}(),
+       	)
+      ```
+    parents: [{ id: n3_createoption, rel: [uses-type] }, { id: n6_withhashalgorithm, rel: [calls] }]
+    group: file_pkg_cmd_extension_command_go
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "pkg/cmd/root/root.go", line: 146, in: "NewCmdRoot", code: "cmd.AddCommand(extensionCmd.NewCmdExtension(f))" }
+  n8_createoptions:
+    title: "type CreateOptions"
+    short_title: "CreateOptions"
+    emoji: "🔷"
+    content: |
+      `pkg/cmd/repo/create/create.go:40-69` · +1 −0
+
+      ```diff pkg/cmd/repo/create/create.go
+      @@ -64,6 +65,7 @@ pkg/cmd/repo/create/create.go
+       	Interactive        bool
+       	IncludeAllBranches bool
+       	AddReadme          bool
+      +	HashAlgorithm      string
+       }
+       
+       func NewCmdCreate(f *cmdutil.Factory, runF func(*CreateOptions) error) *cobra.Command {
+      ```
+    parents: []
+    group: file_pkg_cmd_repo_create_create_go
+    outside: { use: 0, type: 3, test: 0 }
+    outside_uses:
+      - { as: type, rel: calls, path: "pkg/cmd/repo/create/create.go", line: 285, in: "createRun", code: "cfg, err := opts.Config()" }
+      - { as: type, rel: calls, path: "pkg/cmd/repo/create/create.go", line: 464, in: "createFromTemplate", code: "httpClient, err := opts.HttpClient()" }
+      - { as: type, rel: uses-type, path: "pkg/cmd/repo/create/create.go", line: 754, in: "cloneWithRetry", code: "func cloneWithRetry(opts *CreateOptions, remoteURL, branch string) error {" }
+  n9_newcmdcreate:
+    title: "function NewCmdCreate"
+    short_title: "NewCmdCreate"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/repo/create/create.go:71-281` · +13 −0
+
+      ```diff pkg/cmd/repo/create/create.go
+      @@ -101,6 +103,13 @@ pkg/cmd/repo/create/create.go
+       
+       			For license keywords to use with %[1]s--license%[1]s, run %[1]sgh repo license list%[1]s or visit <https://choosealicense.com>.
+       
+      +			Pass %[1]s--hash-algorithm%[1]s to choose the Git object hash algorithm of the new repository. When omitted, the
+      +			host's default is used. The hash algorithm cannot be changed after the repository is created. This option is
+      +			only supported on github.com and GHE.com.
+      +
+      +			With %[1]s--source%[1]s, the new repository always uses the object format of the local repository, and
+      +			%[1]s--hash-algorithm%[1]s, if given, must match it.
+      +
+       			The repo is created with the configured repository default branch, see <https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-user-account-settings/managing-the-default-branch-name-for-your-repositories>.
+       		`, "`"),
+       		Example: heredoc.Doc(`
+      @@ -115,6 +124,9 @@ pkg/cmd/repo/create/create.go
+       
+       			# Create a remote repository from the current directory
+       			$ gh repo create my-project --private --source=. --remote=upstream
+      +
+      +			# Create a new remote repository that uses SHA-256 object IDs
+      +			$ gh repo create my-project --private --hash-algorithm sha256
+       		`),
+       		Args:    cobra.MaximumNArgs(1),
+       		Aliases: []string{"new"},
+      @@ -172,6 +184,12 @@ pkg/cmd/repo/create/create.go
+       				return cmdutil.FlagErrorf("the `--add-readme` option is not supported with `--template`")
+       			}
+       
+      +			// The enum flag accepts any letter case, but git and the API only accept lowercase names.
+      +			opts.HashAlgorithm = strings.ToLower(opts.HashAlgorithm)
+      +			if opts.Template != "" && opts.HashAlgorithm != "" {
+      +				return cmdutil.FlagErrorf("the `--hash-algorithm` option is not supported with `--template`")
+      +			}
+      +
+       			if cmd.Flags().Changed("enable-issues") {
+       				opts.DisableIssues = !enableIssues
+       			}
+      @@ -210,6 +228,7 @@ pkg/cmd/repo/create/create.go
+       	cmd.Flags().BoolVar(&opts.DisableWiki, "disable-wiki", false, "Disable wiki in the new repository")
+       	cmd.Flags().BoolVar(&opts.IncludeAllBranches, "include-all-branches", false, "Include all branches from template repository")
+       	cmd.Flags().BoolVar(&opts.AddReadme, "add-readme", false, "Add a README file to the new repository")
+      +	cmdutil.StringEnumFlag(cmd, &opts.HashAlgorithm, "hash-algorithm", "", "", []string{"sha1", "sha256"}, "Git object hash algorithm for the new repository")
+       
+       	// deprecated flags
+       	cmd.Flags().BoolP("confirm", "y", false, "Skip the confirmation prompt")
+      ```
+    parents: [{ id: n8_createoptions, rel: [uses] }]
+    group: file_pkg_cmd_repo_create_create_go
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "pkg/cmd/repo/repo.go", line: 51, in: "NewCmdRepo", code: "repoCreateCmd.NewCmdCreate(f, nil)," }
+  n10_repocreateinput:
+    title: "type repoCreateInput"
+    short_title: "repoCreateInput"
+    emoji: "🔷"
+    content: |
+      `pkg/cmd/repo/create/http.go:15-31` · +1 −0
+
+      ```diff pkg/cmd/repo/create/http.go
+      @@ -18,6 +18,7 @@ pkg/cmd/repo/create/http.go
+       	HomepageURL          string
+       	Description          string
+       	Visibility           string
+      +	HashAlgorithm        string
+       	OwnerLogin           string
+       	TeamSlug             string
+       	TemplateRepositoryID string
+      ```
+    parents: []
+    group: file_pkg_cmd_repo_create_http_go
+    outside: { use: 0, type: 1, test: 0 }
+    outside_uses:
+      - { as: type, rel: uses-type, path: "pkg/cmd/repo/create/create.go", line: 497, in: "createFromTemplate", code: "input := repoCreateInput{" }
+  n11_checkhashalgorithmflag:
+    title: "function checkHashAlgorithmFlag"
+    short_title: "checkHashAlgorithmFlag"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/repo/create/create.go:847-854` · +8 −0
+
+      ```diff pkg/cmd/repo/create/create.go
+      @@ -800,3 +844,11 @@ pkg/cmd/repo/create/create.go
+       	}
+       }
+       
+      +// checkHashAlgorithmFlag rejects --hash-algorithm on GHES. GHES accepts the field but silently creates a SHA-1
+      +// repository, so a successful request would not mean the requested algorithm was used.
+      +func checkHashAlgorithmFlag(hashAlgorithm, host string) error {
+      +	if hashAlgorithm != "" && ghauth.IsEnterprise(host) {
+      +		return fmt.Errorf("the `--hash-algorithm` option is not supported on %s; it is only available on github.com and GHE.com", host)
+      +	}
+      +	return nil
+      +}
+      ```
+    parents: []
+    group: file_pkg_cmd_repo_create_create_go
+  n12_localinit:
+    title: "function localInit"
+    short_title: "localInit"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/repo/create/create.go:876-907` · +7 −2
+
+      ```diff pkg/cmd/repo/create/create.go
+      @@ -803,7 +876,12 @@ pkg/cmd/repo/create/create.go
+       // clone the checkout branch to specified path
+      -func localInit(gitClient *git.Client, remoteURL, path string) error {
+      +func localInit(gitClient *git.Client, remoteURL, path, objectFormat string) error {
+       	ctx := context.Background()
+      -	gitInit, err := gitClient.Command(ctx, "init", path)
+      +	args := []string{"init"}
+      +	if objectFormat != "" {
+      +		args = append(args, "--object-format="+objectFormat)
+      +	}
+      +	args = append(args, path)
+      +	gitInit, err := gitClient.Command(ctx, args...)
+       	if err != nil {
+       		return err
+       	}
+      ```
+    parents: []
+    group: file_pkg_cmd_repo_create_create_go
+    outside: { use: 0, type: 0, test: 0 }
+  n13_createfromscratch:
+    title: "function createFromScratch"
+    short_title: "createFromScratch"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/repo/create/create.go:314-460` · +5 −1
+
+      ```diff pkg/cmd/repo/create/create.go
+      @@ -349,6 +368,10 @@ pkg/cmd/repo/create/create.go
+       		repoToCreate = ghrepo.NewWithHost("", opts.Name, host)
+       	}
+       
+      +	if err := checkHashAlgorithmFlag(opts.HashAlgorithm, repoToCreate.RepoHost()); err != nil {
+      +		return err
+      +	}
+      +
+       	input := repoCreateInput{
+       		Name:               repoToCreate.RepoName(),
+       		Visibility:         opts.Visibility,
+      @@ -362,6 +385,7 @@ pkg/cmd/repo/create/create.go
+       		LicenseTemplate:    opts.LicenseTemplate,
+       		IncludeAllBranches: opts.IncludeAllBranches,
+       		InitReadme:         opts.AddReadme,
+      +		HashAlgorithm:      opts.HashAlgorithm,
+       	}
+       
+       	var templateRepoMainBranch string
+      @@ -423,7 +447,7 @@ pkg/cmd/repo/create/create.go
+       
+       		if !opts.AddReadme && opts.LicenseTemplate == "" && opts.GitIgnoreTemplate == "" && opts.Template == "" {
+       			// cloning empty repository or template
+      -			if err := localInit(opts.GitClient, remoteURL, repo.RepoName()); err != nil {
+      +			if err := localInit(opts.GitClient, remoteURL, repo.RepoName(), opts.HashAlgorithm); err != nil {
+       				return err
+       			}
+       		} else if err := cloneWithRetry(opts, remoteURL, templateRepoMainBranch); err != nil {
+      ```
+    parents: [{ id: n8_createoptions, rel: [uses] }, { id: n10_repocreateinput, rel: [uses] }, { id: n11_checkhashalgorithmflag, rel: [calls] }, { id: n12_localinit, rel: [calls] }]
+    group: file_pkg_cmd_repo_create_create_go
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "pkg/cmd/repo/create/create.go", line: 300, in: "createRun", code: "return createFromScratch(opts)" }
+  n14_localobjectformat:
+    title: "function localObjectFormat"
+    short_title: "localObjectFormat"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/repo/create/create.go:856-874` · +19 −0
+
+      ```diff pkg/cmd/repo/create/create.go
+      @@ -803,1 +855,22 @@ pkg/cmd/repo/create/create.go
+      +
+      +// localObjectFormat returns the object format (e.g. "sha1" or "sha256") of the local repository.
+      +func localObjectFormat(gitClient *git.Client) (string, error) {
+      +	cmd, err := gitClient.Command(context.Background(), "rev-parse", "--show-object-format")
+      +	if err != nil {
+      +		return "", err
+      +	}
+      +	out, err := cmd.Output()
+      +	if err != nil {
+      +		return "", fmt.Errorf("failed to determine the object format of the local repository: %w", err)
+      +	}
+      +	format := strings.TrimSpace(string(out))
+      +	// `git rev-parse` passes options it does not recognize through to its output (exit code 0), so Git versions
+      +	// without SHA-256 support print "--show-object-format" here. Those versions can only have SHA-1 repositories.
+      +	// Any other value is returned as is, so a format unknown to gh is never mistaken for SHA-1.
+      +	if format == "--show-object-format" {
+      +		return "sha1", nil
+      +	}
+      +	return format, nil
+      +}
+      +
+       // clone the checkout branch to specified path
+      ```
+    parents: []
+    group: file_pkg_cmd_repo_create_create_go
+  n15_createfromlocal:
+    title: "function createFromLocal"
+    short_title: "createFromLocal"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/repo/create/create.go:557-752` · +18 −0
+
+      ```diff pkg/cmd/repo/create/create.go
+      @@ -581,6 +605,15 @@ pkg/cmd/repo/create/create.go
+       		return fmt.Errorf("%s is not a git repository. Run `git -C \"%s\" init` to initialize it", absPath, repoPath)
+       	}
+       
+      +	// The new repository must use the local repository's object format, otherwise it cannot accept the push.
+      +	localFormat, err := localObjectFormat(opts.GitClient)
+      +	if err != nil {
+      +		return err
+      +	}
+      +	if opts.HashAlgorithm != "" && opts.HashAlgorithm != localFormat {
+      +		return fmt.Errorf("cannot create a %s repository from %s, which uses %s", opts.HashAlgorithm, absPath, localFormat)
+      +	}
+      +
+       	committed, err := hasCommits(opts.GitClient)
+       	if err != nil {
+       		return err
+      @@ -614,6 +647,16 @@ pkg/cmd/repo/create/create.go
+       		repoToCreate = ghrepo.NewWithHost("", opts.Name, host)
+       	}
+       
+      +	if err := checkHashAlgorithmFlag(opts.HashAlgorithm, repoToCreate.RepoHost()); err != nil {
+      +		return err
+      +	}
+      +	// The local format is always sent explicitly so a host default never decides it. GHES ignores the field and
+      +	// creates a SHA-1 repository, which is right for SHA-1 sources but cannot work for any other format.
+      +	if localFormat != "sha1" && ghauth.IsEnterprise(repoToCreate.RepoHost()) {
+      +		return fmt.Errorf("cannot create a repository from %s, which uses %s: %s does not support %s repositories",
+      +			absPath, localFormat, repoToCreate.RepoHost(), localFormat)
+      +	}
+      +
+       	input := repoCreateInput{
+       		Name:              repoToCreate.RepoName(),
+       		Visibility:        opts.Visibility,
+      @@ -625,6 +668,7 @@ pkg/cmd/repo/create/create.go
+       		HasWikiEnabled:    !opts.DisableWiki,
+       		GitIgnoreTemplate: opts.GitIgnoreTemplate,
+       		LicenseTemplate:   opts.LicenseTemplate,
+      +		HashAlgorithm:     localFormat,
+       	}
+       
+       	repo, err := repoCreate(httpClient, repoToCreate.RepoHost(), input)
+      ```
+    parents: [{ id: n8_createoptions, rel: [uses] }, { id: n10_repocreateinput, rel: [uses] }, { id: n11_checkhashalgorithmflag, rel: [calls] }, { id: n14_localobjectformat, rel: [calls] }]
+    group: file_pkg_cmd_repo_create_create_go
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "pkg/cmd/repo/create/create.go", line: 304, in: "createRun", code: "return createFromLocal(opts)" }
+  n16_createrepositoryinputv3:
+    title: "type createRepositoryInputV3"
+    short_title: "createRepositoryInputV3"
+    emoji: "🔷"
+    content: |
+      `pkg/cmd/repo/create/http.go:33-47` · +1 −0
+
+      ```diff pkg/cmd/repo/create/http.go
+      @@ -34,6 +35,7 @@ pkg/cmd/repo/create/http.go
+       	Name              string `json:"name"`
+       	HomepageURL       string `json:"homepage,omitempty"`
+       	Description       string `json:"description,omitempty"`
+      +	HashAlgorithm     string `json:"hash_algorithm,omitempty"`
+       	IsPrivate         bool   `json:"private"`
+       	Visibility        string `json:"visibility,omitempty"`
+       	TeamID            uint64 `json:"team_id,omitempty"`
+      ```
+    parents: []
+    group: file_pkg_cmd_repo_create_http_go
+  n17_repocreate:
+    title: "function repoCreate"
+    short_title: "repoCreate"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/repo/create/http.go:78-266` · +13 −1
+
+      ```diff pkg/cmd/repo/create/http.go
+      @@ -173,11 +175,24 @@ pkg/cmd/repo/create/http.go
+       		return api.InitRepoHostname(&response.CloneTemplateRepository.Repository, hostname), nil
+       	}
+       
+      -	if input.GitIgnoreTemplate != "" || input.LicenseTemplate != "" || input.InitReadme {
+      +	if input.HashAlgorithm != "" || input.GitIgnoreTemplate != "" || input.LicenseTemplate != "" || input.InitReadme {
+      +		// POST /user/repos always creates the repository for the authenticated user, so an explicit personal owner
+      +		// must be that user. Otherwise the repository would silently be created under a different account.
+      +		if input.OwnerLogin != "" && !isOrg {
+      +			login, err := api.CurrentLoginName(apiClient, hostname)
+      +			if err != nil {
+      +				return nil, err
+      +			}
+      +			if !strings.EqualFold(login, input.OwnerLogin) {
+      +				return nil, fmt.Errorf("cannot create a repository for %s: repositories can only be created for the authenticated user or an organization", input.OwnerLogin)
+      +			}
+      +		}
+      +
+       		inputv3 := createRepositoryInputV3{
+       			Name:              input.Name,
+       			HomepageURL:       input.HomepageURL,
+       			Description:       input.Description,
+      +			HashAlgorithm:     input.HashAlgorithm,
+       			IsPrivate:         strings.EqualFold(input.Visibility, "PRIVATE"),
+       			TeamID:            teamIDv3,
+       			HasIssuesEnabled:  input.HasIssuesEnabled,
+      ```
+    parents: [{ id: n10_repocreateinput, rel: [uses] }, { id: n16_createrepositoryinputv3, rel: [uses] }]
+    group: file_pkg_cmd_repo_create_http_go
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "pkg/cmd/repo/create/create.go", line: 527, in: "createFromTemplate", code: "repo, err := repoCreate(httpClient, repoToCreate.RepoHost(), input)" }
+  n18_extensionmanagermock:
+    title: "type ExtensionManagerMock"
+    short_title: "ExtensionManagerMock"
+    emoji: "🔷"
+    content: |
+      `pkg/extensions/manager_mock.go:16-150` · +4 −2
+
+      ```diff pkg/extensions/manager_mock.go
+      @@ -19,7 +19,7 @@ pkg/extensions/manager_mock.go
+       //
+       //		// make and configure a mocked ExtensionManager
+       //		mockedExtensionManager := &ExtensionManagerMock{
+      -//			CreateFunc: func(name string, tmplType ExtTemplateType) error {
+      +//			CreateFunc: func(name string, tmplType ExtTemplateType, opts ...CreateOption) error {
+       //				panic("mock out the Create method")
+       //			},
+       //			DispatchFunc: func(args []string, stdin io.Reader, stdout io.Writer, stderr io.Writer) (bool, error) {
+      @@ -54,7 +54,7 @@ pkg/extensions/manager_mock.go
+       //	}
+       type ExtensionManagerMock struct {
+       	// CreateFunc mocks the Create method.
+      -	CreateFunc func(name string, tmplType ExtTemplateType) error
+      +	CreateFunc func(name string, tmplType ExtTemplateType, opts ...CreateOption) error
+       
+       	// DispatchFunc mocks the Dispatch method.
+       	DispatchFunc func(args []string, stdin io.Reader, stdout io.Writer, stderr io.Writer) (bool, error)
+      @@ -88,6 +88,8 @@ pkg/extensions/manager_mock.go
+       			Name string
+       			// TmplType is the tmplType argument value.
+       			TmplType ExtTemplateType
+      +			// Opts is the opts argument value.
+      +			Opts []CreateOption
+       		}
+       		// Dispatch holds details about calls to the Dispatch method.
+       		Dispatch []struct {
+      ```
+    parents: [{ id: n3_createoption, rel: [uses-type] }]
+    group: file_pkg_extensions_manager_mock_go
+    outside: { use: 0, type: 17, test: 20 }
+    outside_uses:
+      - { as: type, rel: uses-type, path: "pkg/extensions/manager_mock.go", line: 14, in: "ExtensionManagerMock is ExtensionManager", code: "var _ ExtensionManager = &ExtensionManagerMock{}" }
+      - { as: type, rel: calls, path: "pkg/extensions/manager_mock.go", line: 211, in: "ExtensionManagerMock.Dispatch", code: "return mock.DispatchFunc(args, stdin, stdout, stderr)" }
+      - { as: type, rel: uses-type, path: "pkg/extensions/manager_mock.go", line: 218, in: "ExtensionManagerMock.DispatchCalls", code: "func (mock *ExtensionManagerMock) DispatchCalls() []struct {" }
+      - { as: type, rel: calls, path: "pkg/extensions/manager_mock.go", line: 246, in: "ExtensionManagerMock.EnableDryRunMode", code: "mock.EnableDryRunModeFunc()" }
+      - { as: type, rel: uses-type, path: "pkg/extensions/manager_mock.go", line: 253, in: "ExtensionManagerMock.EnableDryRunModeCalls", code: "func (mock *ExtensionManagerMock) EnableDryRunModeCalls() []struct {" }
+      - { as: type, rel: calls, path: "pkg/extensions/manager_mock.go", line: 278, in: "ExtensionManagerMock.Install", code: "return mock.InstallFunc(interfaceMoqParam, s)" }
+      - { as: type, rel: uses-type, path: "pkg/extensions/manager_mock.go", line: 285, in: "ExtensionManagerMock.InstallCalls", code: "func (mock *ExtensionManagerMock) InstallCalls() []struct {" }
+      - { as: type, rel: calls, path: "pkg/extensions/manager_mock.go", line: 312, in: "ExtensionManagerMock.InstallLocal", code: "return mock.InstallLocalFunc(dir)" }
+      - { as: type, rel: uses-type, path: "pkg/extensions/manager_mock.go", line: 319, in: "ExtensionManagerMock.InstallLocalCalls", code: "func (mock *ExtensionManagerMock) InstallLocalCalls() []struct {" }
+      - { as: type, rel: calls, path: "pkg/extensions/manager_mock.go", line: 341, in: "ExtensionManagerMock.List", code: "return mock.ListFunc()" }
+      - { as: test, rel: uses-type, path: "internal/update/update_test.go", line: 307, in: "TestCheckForExtensionUpdate", code: "em := &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/browse_test.go", line: 65, in: "TestGetExtensionsReturnsBrowsableMetadata", code: "manager := &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/browse_test.go", line: 128, in: "TestExtBrowseRunsBubbleTeaModel", code: "manager := &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/model_test.go", line: 660, in: "TestBrowseModelInstallsSelectedExtension", code: "manager := &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/model_test.go", line: 691, in: "TestBrowseModelDoesNotStartDuplicateInstall", code: "Em: &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/model_test.go", line: 714, in: "TestBrowseModelDoesNotQuitWhileInstallIsRunning", code: "Em: &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/model_test.go", line: 736, in: "TestBrowseModelPreservesActionResultWhenLeavingHelp", code: "Em: &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/model_test.go", line: 759, in: "TestBrowseModelRemovesSelectedExtension", code: "manager := &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/model_test.go", line: 790, in: "TestBrowseModelKeepsExtensionUninstalledWhenInstallationFails", code: "manager := &extensions.ExtensionManagerMock{" }
+      - { as: test, rel: uses-type, path: "pkg/cmd/extension/browse/model_test.go", line: 822, in: "TestBrowseModelShowsCompleteMultilineInstallationError", code: "Em: &extensions.ExtensionManagerMock{" }
+  n19_extensionmanagermock_create:
+    title: "method ExtensionManagerMock.Create"
+    short_title: "ExtensionManagerMock.Create"
+    emoji: "⚙️"
+    content: |
+      `pkg/extensions/manager_mock.go:152-170` · +4 −2
+
+      ```diff pkg/extensions/manager_mock.go
+      @@ -148,21 +150,23 @@ pkg/extensions/manager_mock.go
+       }
+       
+       // Create calls CreateFunc.
+      -func (mock *ExtensionManagerMock) Create(name string, tmplType ExtTemplateType) error {
+      +func (mock *ExtensionManagerMock) Create(name string, tmplType ExtTemplateType, opts ...CreateOption) error {
+       	if mock.CreateFunc == nil {
+       		panic("ExtensionManagerMock.CreateFunc: method is nil but ExtensionManager.Create was just called")
+       	}
+       	callInfo := struct {
+       		Name     string
+       		TmplType ExtTemplateType
+      +		Opts     []CreateOption
+       	}{
+       		Name:     name,
+       		TmplType: tmplType,
+      +		Opts:     opts,
+       	}
+       	mock.lockCreate.Lock()
+       	mock.calls.Create = append(mock.calls.Create, callInfo)
+       	mock.lockCreate.Unlock()
+      -	return mock.CreateFunc(name, tmplType)
+      +	return mock.CreateFunc(name, tmplType, opts...)
+       }
+       
+       // CreateCalls gets all the calls that were made to Create.
+      ```
+    parents: [{ id: n3_createoption, rel: [uses-type] }, { id: n18_extensionmanagermock, rel: [calls, uses-type] }]
+    group: file_pkg_extensions_manager_mock_go
+    outside: { use: 0, type: 0, test: 0 }
+  n20_imports:
+    title: "create.go"
+    short_title: "create.go"
+    emoji: "📥"
+    content: |
+      `pkg/cmd/repo/create/create.go:25` · +1 −0
+
+      ```diff pkg/cmd/repo/create/create.go
+      @@ -22,6 +22,7 @@ pkg/cmd/repo/create/create.go
+       	"github.com/cli/cli/v2/pkg/cmd/repo/shared"
+       	"github.com/cli/cli/v2/pkg/cmdutil"
+       	"github.com/cli/cli/v2/pkg/iostreams"
+      +	ghauth "github.com/cli/go-gh/v2/pkg/auth"
+       	"github.com/spf13/cobra"
+       )
+       
+      ```
+    parents: []
+    group: file_pkg_cmd_repo_create_create_go
+  n21_newtestrepowithmode:
+    title: "function newTestRepoWithMode"
+    short_title: "newTestRepoWithMode"
+    emoji: "🧪"
+    content: |
+      `git/client_test.go:1590-1619` · +4 −1
+
+      ```diff git/client_test.go
+      @@ -1563,6 +1588,6 @@ git/client_test.go
+       }
+       
+      -func newTestRepoWithMode(t *testing.T, bare bool) *testRepo {
+      +func newTestRepoWithMode(t *testing.T, bare bool, objectFormat string) *testRepo {
+       	t.Helper()
+       	IsolateConfig(t)
+       	// Fail instead of waiting for terminal input if Git requests credentials.
+      @@ -1582,6 +1607,9 @@ git/client_test.go
+       	if bare {
+       		initArgs = append(initArgs, "--bare")
+       	}
+      +	if objectFormat != "" {
+      +		initArgs = append(initArgs, "--object-format="+objectFormat)
+      +	}
+       	repo.run(t, initArgs...)
+       	if !bare {
+       		repo.run(t, "config", "user.name", "GitHub CLI Test")
+      ```
+    parents: []
+    group: file_git_client_test_go
+  n22_newsha256testrepo:
+    title: "function newSHA256TestRepo"
+    short_title: "newSHA256TestRepo"
+    emoji: "🧪"
+    content: |
+      `git/client_test.go:1580-1583` · +3 −0
+
+      ```diff git/client_test.go
+      @@ -1558,3 +1579,7 @@ git/client_test.go
+      +
+      +func newSHA256TestRepo(t *testing.T) *testRepo {
+      +	t.Helper()
+      +	return newTestRepoWithMode(t, false, "sha256")
+       }
+       
+       func newBareTestRepo(t *testing.T) *testRepo {
+      ```
+    parents: [{ id: n21_newtestrepowithmode, rel: [tests, calls] }]
+    group: file_git_client_test_go
+  n23_testclientcommitsreturnssha256co:
+    title: "function TestClientCommitsReturnsSHA256CommitMetadata"
+    short_title: "TestClientCommitsReturnsSHA256CommitMetadata"
+    emoji: "🧪"
+    content: |
+      `git/client_test.go:415-433` · +17 −0
+
+      ```diff git/client_test.go
+      @@ -412,6 +412,26 @@ git/client_test.go
+       	}, commits)
+       }
+       
+      +func TestClientCommitsReturnsSHA256CommitMetadata(t *testing.T) {
+      +	// Given a SHA-256 repository with a feature branch commit
+      +	repo := newSHA256TestRepo(t)
+      +	repo.run(t, "commit", "--quiet", "--allow-empty", "-m", "base")
+      +	baseRef := repo.run(t, "rev-parse", "HEAD")
+      +	repo.run(t, "checkout", "--quiet", "-b", "feature")
+      +	repo.run(t, "commit", "--quiet", "--allow-empty", "-m", "feature commit", "-m", "body")
+      +	featureSHA := repo.run(t, "rev-parse", "HEAD")
+      +	require.Len(t, featureSHA, 64)
+      +
+      +	// When commits unique to the feature branch are requested
+      +	commits, err := repo.client.Commits(t.Context(), baseRef, "feature")
+      +
+      +	// Then the commit is returned with its full 64-character object ID
+      +	require.NoError(t, err)
+      +	assert.Equal(t, []*Commit{
+      +		{Sha: featureSHA, Title: "feature commit", Body: "body\n"},
+      +	}, commits)
+      +}
+      +
+       func TestClientCommitsReportsNoCommitsBetweenRefs(t *testing.T) {
+       	// Given two refs that identify the same commit
+       	repo := newTestRepo(t)
+      ```
+    parents: [{ id: n22_newsha256testrepo, rel: [tests, calls] }]
+    group: file_git_client_test_go
+  n24_newtestrepo:
+    title: "function newTestRepo"
+    short_title: "newTestRepo"
+    emoji: "🧪"
+    content: |
+      `git/client_test.go:1575-1578` · +2 −1
+
+      ```diff git/client_test.go
+      @@ -1554,4 +1574,5 @@ git/client_test.go
+       
+       func newTestRepo(t *testing.T) *testRepo {
+       	t.Helper()
+      -	return newTestRepoWithMode(t, false)
+      +	return newTestRepoWithMode(t, false, "")
+      +}
+      ```
+    parents: [{ id: n21_newtestrepowithmode, rel: [tests, calls] }]
+    group: file_git_client_test_go
+  n25_newbaretestrepo:
+    title: "function newBareTestRepo"
+    short_title: "newBareTestRepo"
+    emoji: "🧪"
+    content: |
+      `git/client_test.go:1585-1588` · +1 −1
+
+      ```diff git/client_test.go
+      @@ -1559,6 +1584,6 @@ git/client_test.go
+       
+       func newBareTestRepo(t *testing.T) *testRepo {
+       	t.Helper()
+      -	return newTestRepoWithMode(t, true)
+      +	return newTestRepoWithMode(t, true, "")
+       }
+       
+      ```
+    parents: [{ id: n21_newtestrepowithmode, rel: [tests, calls] }]
+    group: file_git_client_test_go
+  n26_extensionmanagermock_createcalls:
+    title: "method ExtensionManagerMock.CreateCalls"
+    short_title: "ExtensionManagerMock.CreateCalls"
+    emoji: "⚙️"
+    content: |
+      `pkg/extensions/manager_mock.go:172-190` · +2 −0
+
+      ```diff pkg/extensions/manager_mock.go
+      @@ -172,10 +176,12 @@ pkg/extensions/manager_mock.go
+       func (mock *ExtensionManagerMock) CreateCalls() []struct {
+       	Name     string
+       	TmplType ExtTemplateType
+      +	Opts     []CreateOption
+       } {
+       	var calls []struct {
+       		Name     string
+       		TmplType ExtTemplateType
+      +		Opts     []CreateOption
+       	}
+       	mock.lockCreate.RLock()
+       	calls = mock.calls.Create
+      ```
+    parents: [{ id: n3_createoption, rel: [uses-type] }]
+    group: file_pkg_extensions_manager_mock_go
+  n27_testnewcmdextension:
+    title: "function TestNewCmdExtension"
+    short_title: "TestNewCmdExtension"
+    emoji: "🧪"
+    content: |
+      `pkg/cmd/extension/command_test.go:29-1012` · +44 −6
+
+      ```diff pkg/cmd/extension/command_test.go
+      @@ -633,7 +633,7 @@ pkg/cmd/extension/command_test.go
+       			name: "create extension interactive",
+       			args: []string{"create"},
+       			managerStubs: func(em *extensions.ExtensionManagerMock) func(*testing.T) {
+      -				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType) error {
+      +				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType, opts ...extensions.CreateOption) error {
+       					return nil
+       				}
+       				return func(t *testing.T) {
+      @@ -670,11 +670,52 @@ pkg/cmd/extension/command_test.go
+       				https://docs.github.com/github-cli/github-cli/creating-github-cli-extensions
+       			`),
+       		},
+      +		{
+      +			name: "create extension with arg, --hash-algorithm=SHA256",
+      +			args: []string{"create", "test", "--hash-algorithm", "SHA256"},
+      +			managerStubs: func(em *extensions.ExtensionManagerMock) func(*testing.T) {
+      +				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType, opts ...extensions.CreateOption) error {
+      +					return nil
+      +				}
+      +				return func(t *testing.T) {
+      +					calls := em.CreateCalls()
+      +					assert.Equal(t, 1, len(calls))
+      +					assert.Equal(t, "gh-test", calls[0].Name)
+      +					var got extensions.CreateOptions
+      +					for _, opt := range calls[0].Opts {
+      +						opt(&got)
+      +					}
+      +					assert.Equal(t, "sha256", got.HashAlgorithm)
+      +				}
+      +			},
+      +			isTTY: true,
+      +			wantStdout: heredoc.Doc(`
+      +				✓ Created directory gh-test
+      +				✓ Initialized git repository
+      +				✓ Made initial commit
+      +				✓ Set up extension scaffolding
+      +
+      +				gh-test is ready for development!
+      +
+      +				Next Steps
+      +				- run 'cd gh-test; gh extension install .; gh test' to see your new extension in action
+      +				- run 'gh repo create' to share your extension with others
+      +
+      +				For more information on writing extensions:
+      +				https://docs.github.com/github-cli/github-cli/creating-github-cli-extensions
+      +			`),
+      +		},
+      +		{
+      +			name:    "create extension with invalid --hash-algorithm",
+      +			args:    []string{"create", "test", "--hash-algorithm", "md5"},
+      +			wantErr: true,
+      +			errMsg:  "invalid argument \"md5\" for \"--hash-algorithm\" flag: valid values are {sha1|sha256}",
+      +		},
+       		{
+       			name: "create extension with arg, --precompiled=go",
+       			args: []string{"create", "test", "--precompiled", "go"},
+       			managerStubs: func(em *extensions.ExtensionManagerMock) func(*testing.T) {
+      -				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType) error {
+      +				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType, opts ...extensions.CreateOption) error {
+       					return nil
+       				}
+       				return func(t *testing.T) {
+      @@ -707,7 +748,7 @@ pkg/cmd/extension/command_test.go
+       			name: "create extension with arg, --precompiled=other",
+       			args: []string{"create", "test", "--precompiled", "other"},
+       			managerStubs: func(em *extensions.ExtensionManagerMock) func(*testing.T) {
+      -				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType) error {
+      +				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType, opts ...extensions.CreateOption) error {
+       					return nil
+       				}
+       				return func(t *testing.T) {
+      @@ -739,7 +780,7 @@ pkg/cmd/extension/command_test.go
+       			name: "create extension tty with argument",
+       			args: []string{"create", "test"},
+       			managerStubs: func(em *extensions.ExtensionManagerMock) func(*testing.T) {
+      -				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType) error {
+      +				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType, opts ...extensions.CreateOption) error {
+       					return nil
+       				}
+       				return func(t *testing.T) {
+      @@ -769,7 +810,7 @@ pkg/cmd/extension/command_test.go
+       			name: "create extension tty with argument commit fails",
+       			args: []string{"create", "test"},
+       			managerStubs: func(em *extensions.ExtensionManagerMock) func(*testing.T) {
+      -				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType) error {
+      +				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType, opts ...extensions.CreateOption) error {
+       					return ErrInitialCommitFailed
+       				}
+       				return func(t *testing.T) {
+      @@ -799,7 +840,7 @@ pkg/cmd/extension/command_test.go
+       			name: "create extension notty",
+       			args: []string{"create", "gh-test"},
+       			managerStubs: func(em *extensions.ExtensionManagerMock) func(*testing.T) {
+      -				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType) error {
+      +				em.CreateFunc = func(name string, tmplType extensions.ExtTemplateType, opts ...extensions.CreateOption) error {
+       					return nil
+       				}
+       				return func(t *testing.T) {
+      ```
+    parents: [{ id: n2_createoptions, rel: [tests, uses, uses-type] }, { id: n3_createoption, rel: [tests, uses-type] }, { id: n18_extensionmanagermock, rel: [tests, uses, uses-type] }, { id: n26_extensionmanagermock_createcalls, rel: [tests, calls] }]
+    group: file_pkg_cmd_extension_command_test_go
+  n28_manager_create:
+    title: "method Manager.Create"
+    short_title: "Manager.Create"
+    emoji: "⚙️"
+    content: |
+      `pkg/cmd/extension/manager.go:618-654` · +11 −2
+
+      ```diff pkg/cmd/extension/manager.go
+      @@ -615,8 +615,18 @@ pkg/cmd/extension/manager.go
+       //go:embed ext_tmpls/buildScript.sh
+       var buildScript []byte
+       
+      -func (m *Manager) Create(name string, tmplType extensions.ExtTemplateType) error {
+      -	if _, err := m.gitClient.CommandOutput([]string{"init", "--quiet", name}); err != nil {
+      +func (m *Manager) Create(name string, tmplType extensions.ExtTemplateType, opts ...extensions.CreateOption) error {
+      +	var createOpts extensions.CreateOptions
+      +	for _, opt := range opts {
+      +		opt(&createOpts)
+      +	}
+      +
+      +	initArgs := []string{"init", "--quiet"}
+      +	if createOpts.HashAlgorithm != "" {
+      +		initArgs = append(initArgs, "--object-format="+createOpts.HashAlgorithm)
+      +	}
+      +	initArgs = append(initArgs, name)
+      +	if _, err := m.gitClient.CommandOutput(initArgs); err != nil {
+       		return err
+       	}
+       
+      ```
+    parents: [{ id: n2_createoptions, rel: [uses, uses-type] }, { id: n3_createoption, rel: [uses-type] }]
+    group: file_pkg_cmd_extension_manager_go
+    outside: { use: 0, type: 0, test: 3 }
+    outside_uses:
+      - { as: test, rel: calls, path: "pkg/cmd/extension/manager_test.go", line: 1379, in: "TestManager_Create", code: "err = m.Create(\"gh-test\", extensions.GitTemplateType)" }
+      - { as: test, rel: calls, path: "pkg/cmd/extension/manager_test.go", line: 1436, in: "TestManager_Create_go_binary", code: "err = m.Create(\"gh-test\", extensions.GoBinTemplateType)" }
+      - { as: test, rel: calls, path: "pkg/cmd/extension/manager_test.go", line: 1482, in: "TestManager_Create_other_binary", code: "err = m.Create(\"gh-test\", extensions.OtherBinTemplateType)" }
+  n29_testmanager_create_hash_algorith:
+    title: "function TestManager_Create_hash_algorithm"
+    short_title: "TestManager_Create_hash_algorithm"
+    emoji: "🧪"
+    content: |
+      `pkg/cmd/extension/manager_test.go:1391-1411` · +17 −0
+
+      ```diff pkg/cmd/extension/manager_test.go
+      @@ -1388,6 +1388,28 @@ pkg/cmd/extension/manager_test.go
+       	gcOne.AssertExpectations(t)
+       }
+       
+      +func TestManager_Create_hash_algorithm(t *testing.T) {
+      +	tempDir := t.TempDir()
+      +	t.Chdir(tempDir)
+      +	err := os.MkdirAll("gh-test", 0755)
+      +	require.NoError(t, err)
+      +
+      +	ios, _, _, _ := iostreams.Test()
+      +
+      +	gc, gcOne := &mockGitClient{}, &mockGitClient{}
+      +	gc.On("ForRepo", "gh-test").Return(gcOne).Once()
+      +	gc.On("CommandOutput", []string{"init", "--quiet", "--object-format=sha256", "gh-test"}).Return("", nil).Once()
+      +	gcOne.On("CommandOutput", []string{"add", "gh-test", "--chmod=+x"}).Return("", nil).Once()
+      +	gcOne.On("CommandOutput", []string{"commit", "-m", "initial commit"}).Return("", nil).Once()
+      +
+      +	m := newTestManager(".", t.TempDir(), nil, gc, ios)
+      +
+      +	err = m.Create("gh-test", extensions.GitTemplateType, extensions.WithHashAlgorithm("sha256"))
+      +	assert.NoError(t, err)
+      +	gc.AssertExpectations(t)
+      +	gcOne.AssertExpectations(t)
+      +}
+      +
+       func TestManager_Create_go_binary(t *testing.T) {
+       	tempDir := t.TempDir()
+       	t.Chdir(tempDir)
+      ```
+    parents: [{ id: n6_withhashalgorithm, rel: [tests, calls] }, { id: n28_manager_create, rel: [tests, calls] }]
+    group: file_pkg_cmd_extension_manager_test_go
+  n30_testnewcmdcreate:
+    title: "function TestNewCmdCreate"
+    short_title: "TestNewCmdCreate"
+    emoji: "🧪"
+    content: |
+      `pkg/cmd/repo/create/create_test.go:24-209` · +22 −0
+
+      ```diff pkg/cmd/repo/create/create_test.go
+      @@ -72,6 +72,27 @@ pkg/cmd/repo/create/create_test.go
+       				Private: true,
+       				Source:  "/path/to/repo"},
+       		},
+      +		{
+      +			name: "new remote with hash algorithm in upper case",
+      +			cli:  "NEWREPO --public --hash-algorithm SHA256",
+      +			wantsOpts: CreateOptions{
+      +				Name:          "NEWREPO",
+      +				Public:        true,
+      +				HashAlgorithm: "sha256",
+      +			},
+      +		},
+      +		{
+      +			name:     "invalid hash algorithm",
+      +			cli:      "NEWREPO --public --hash-algorithm md5",
+      +			wantsErr: true,
+      +			errMsg:   "invalid argument \"md5\" for \"--hash-algorithm\" flag: valid values are {sha1|sha256}",
+      +		},
+      +		{
+      +			name:     "template with hash algorithm",
+      +			cli:      "NEWREPO --public --template OWNER/REPO --hash-algorithm sha256",
+      +			wantsErr: true,
+      +			errMsg:   "the `--hash-algorithm` option is not supported with `--template`",
+      +		},
+       		{
+       			name: "new remote from local with remote",
+       			cli:  "--source=/path/to/repo --public --remote upstream",
+      @@ -182,6 +203,7 @@ pkg/cmd/repo/create/create_test.go
+       			assert.Equal(t, tt.wantsOpts.Internal, opts.Internal)
+       			assert.Equal(t, tt.wantsOpts.Private, opts.Private)
+       			assert.Equal(t, tt.wantsOpts.Clone, opts.Clone)
+      +			assert.Equal(t, tt.wantsOpts.HashAlgorithm, opts.HashAlgorithm)
+       		})
+       	}
+       }
+      ```
+    parents: [{ id: n8_createoptions, rel: [tests, uses, uses-type] }]
+    group: file_pkg_cmd_repo_create_create_test_go
+  n31_test_createrun:
+    title: "function Test_createRun"
+    short_title: "Test_createRun"
+    emoji: "🧪"
+    content: |
+      `pkg/cmd/repo/create/create_test.go:211-1322` · +237 −70
+
+      ```diff pkg/cmd/repo/create/create_test.go
+      @@ -469,23 +491,15 @@ pkg/cmd/repo/create/create_test.go
+       					httpmock.GraphQL(`query UserCurrent\b`),
+       					httpmock.StringResponse(`{"data":{"viewer":{"login":"someuser","organizations":{"nodes": []}}}}`))
+       				reg.Register(
+      -					httpmock.GraphQL(`mutation RepositoryCreate\b`),
+      -					httpmock.StringResponse(`
+      -					{
+      -						"data": {
+      -							"createRepository": {
+      -								"repository": {
+      -									"id": "REPOID",
+      -									"name": "REPO",
+      -									"owner": {"login":"OWNER"},
+      -									"url": "https://github.com/OWNER/REPO"
+      -								}
+      -							}
+      -						}
+      -					}`))
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`,
+      +						func(payload map[string]any) {
+      +							assert.Equal(t, "sha1", payload["hash_algorithm"])
+      +						}))
+       			},
+       			execStubs: func(cs *run.CommandStubber) {
+       				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha1")
+       				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+       			},
+       			wantStdout: "✓ Created repository OWNER/REPO on github.com\n  https://github.com/OWNER/REPO\n",
+      @@ -535,23 +549,15 @@ pkg/cmd/repo/create/create_test.go
+       					httpmock.GraphQL(`query UserCurrent\b`),
+       					httpmock.StringResponse(`{"data":{"viewer":{"login":"someuser","organizations":{"nodes": []}}}}`))
+       				reg.Register(
+      -					httpmock.GraphQL(`mutation RepositoryCreate\b`),
+      -					httpmock.StringResponse(`
+      -					{
+      -						"data": {
+      -							"createRepository": {
+      -								"repository": {
+      -									"id": "REPOID",
+      -									"name": "REPO",
+      -									"owner": {"login":"OWNER"},
+      -									"url": "https://github.com/OWNER/REPO"
+      -								}
+      -							}
+      -						}
+      -					}`))
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`,
+      +						func(payload map[string]any) {
+      +							assert.Equal(t, "sha1", payload["hash_algorithm"])
+      +						}))
+       			},
+       			execStubs: func(cs *run.CommandStubber) {
+       				cs.Register(`git -C . rev-parse --git-dir`, 0, ".")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha1")
+       				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+       				cs.Register(`git -C . remote add origin https://github.com/OWNER/REPO`, 0, "")
+       				cs.Register(`git -C . push origin --mirror`, 0, "")
+      @@ -603,23 +609,15 @@ pkg/cmd/repo/create/create_test.go
+       					httpmock.GraphQL(`query UserCurrent\b`),
+       					httpmock.StringResponse(`{"data":{"viewer":{"login":"someuser","organizations":{"nodes": []}}}}`))
+       				reg.Register(
+      -					httpmock.GraphQL(`mutation RepositoryCreate\b`),
+      -					httpmock.StringResponse(`
+      -					{
+      -						"data": {
+      -							"createRepository": {
+      -								"repository": {
+      -									"id": "REPOID",
+      -									"name": "REPO",
+      -									"owner": {"login":"OWNER"},
+      -									"url": "https://github.com/OWNER/REPO"
+      -								}
+      -							}
+      -						}
+      -					}`))
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`,
+      +						func(payload map[string]any) {
+      +							assert.Equal(t, "sha1", payload["hash_algorithm"])
+      +						}))
+       			},
+       			execStubs: func(cs *run.CommandStubber) {
+       				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha1")
+       				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+       				cs.Register(`git -C . remote add origin https://github.com/OWNER/REPO`, 0, "")
+       				cs.Register(`git -C . push --set-upstream origin HEAD`, 0, "")
+      @@ -789,23 +787,15 @@ pkg/cmd/repo/create/create_test.go
+       			tty: false,
+       			httpStubs: func(reg *httpmock.Registry) {
+       				reg.Register(
+      -					httpmock.GraphQL(`mutation RepositoryCreate\b`),
+      -					httpmock.StringResponse(`
+      -					{
+      -						"data": {
+      -							"createRepository": {
+      -								"repository": {
+      -									"id": "REPOID",
+      -									"name": "REPO",
+      -									"owner": {"login":"OWNER"},
+      -									"url": "https://github.com/OWNER/REPO"
+      -								}
+      -							}
+      -						}
+      -					}`))
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`,
+      +						func(payload map[string]any) {
+      +							assert.Equal(t, "sha1", payload["hash_algorithm"])
+      +						}))
+       			},
+       			execStubs: func(cs *run.CommandStubber) {
+       				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha1")
+       				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+       				cs.Register(`git -C . remote add origin https://github.com/OWNER/REPO`, 0, "")
+       			},
+      @@ -823,23 +813,15 @@ pkg/cmd/repo/create/create_test.go
+       			tty: false,
+       			httpStubs: func(reg *httpmock.Registry) {
+       				reg.Register(
+      -					httpmock.GraphQL(`mutation RepositoryCreate\b`),
+      -					httpmock.StringResponse(`
+      -						{
+      -							"data": {
+      -								"createRepository": {
+      -									"repository": {
+      -										"id": "REPOID",
+      -										"name": "REPO",
+      -										"owner": {"login":"OWNER"},
+      -										"url": "https://github.com/OWNER/REPO"
+      -									}
+      -								}
+      -							}
+      -						}`))
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`,
+      +						func(payload map[string]any) {
+      +							assert.Equal(t, "sha1", payload["hash_algorithm"])
+      +						}))
+       			},
+       			execStubs: func(cs *run.CommandStubber) {
+       				cs.Register(`git -C . rev-parse --git-dir`, 0, ".")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha1")
+       				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+       				cs.Register(`git -C . remote add origin https://github.com/OWNER/REPO`, 0, "")
+       				cs.Register(`git -C . push origin --mirror`, 0, "")
+      @@ -937,6 +919,213 @@ pkg/cmd/repo/create/create_test.go
+       			},
+       			wantStdout: "https://github.com/OWNER/ElliotAlderson\n",
+       		},
+      +		{
+      +			name: "noninteractive clone from scratch with sha256",
+      +			opts: &CreateOptions{
+      +				Interactive:   false,
+      +				Name:          "REPO",
+      +				Visibility:    "PRIVATE",
+      +				Clone:         true,
+      +				HashAlgorithm: "sha256",
+      +			},
+      +			tty: false,
+      +			httpStubs: func(reg *httpmock.Registry) {
+      +				reg.Register(
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.StringResponse(`{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`))
+      +			},
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git init --object-format=sha256 REPO`, 0, "")
+      +				cs.Register(`git -C REPO remote add origin https://github.com/OWNER/REPO`, 0, "")
+      +			},
+      +			wantStdout: "https://github.com/OWNER/REPO\n",
+      +		},
+      +		{
+      +			name: "noninteractive create from source with matching hash algorithm",
+      +			opts: &CreateOptions{
+      +				Interactive:   false,
+      +				Source:        ".",
+      +				Name:          "REPO",
+      +				Visibility:    "PRIVATE",
+      +				HashAlgorithm: "sha256",
+      +			},
+      +			tty: false,
+      +			httpStubs: func(reg *httpmock.Registry) {
+      +				reg.Register(
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.StringResponse(`{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`))
+      +			},
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha256\n")
+      +				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+      +				cs.Register(`git -C . remote add origin https://github.com/OWNER/REPO`, 0, "")
+      +			},
+      +			wantStdout: "https://github.com/OWNER/REPO\n",
+      +		},
+      +		{
+      +			name: "noninteractive create from SHA-256 source without hash algorithm",
+      +			opts: &CreateOptions{
+      +				Interactive: false,
+      +				Source:      ".",
+      +				Name:        "REPO",
+      +				Visibility:  "PRIVATE",
+      +			},
+      +			tty: false,
+      +			httpStubs: func(reg *httpmock.Registry) {
+      +				reg.Register(
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`,
+      +						func(payload map[string]any) {
+      +							assert.Equal(t, "sha256", payload["hash_algorithm"])
+      +						}))
+      +			},
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha256\n")
+      +				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+      +				cs.Register(`git -C . remote add origin https://github.com/OWNER/REPO`, 0, "")
+      +			},
+      +			wantStdout: "https://github.com/OWNER/REPO\n",
+      +		},
+      +		{
+      +			name: "noninteractive create from SHA-256 source on GHES",
+      +			opts: &CreateOptions{
+      +				Interactive: false,
+      +				Source:      ".",
+      +				Name:        "example.com/OWNER/REPO",
+      +				Visibility:  "PRIVATE",
+      +			},
+      +			tty: false,
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha256\n")
+      +				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+      +			},
+      +			wantErr: true,
+      +			errMsg:  "which uses sha256: example.com does not support sha256 repositories",
+      +		},
+      +		{
+      +			name: "noninteractive create from SHA-1 source on GHES",
+      +			opts: &CreateOptions{
+      +				Interactive: false,
+      +				Source:      ".",
+      +				Name:        "example.com/OWNER/REPO",
+      +				Visibility:  "PRIVATE",
+      +			},
+      +			tty: false,
+      +			httpStubs: func(reg *httpmock.Registry) {
+      +				reg.Register(
+      +					httpmock.REST("GET", "api/v3/users/OWNER"),
+      +					httpmock.StringResponse(`{ "node_id": "OWNERID", "type": "User" }`))
+      +				reg.Register(
+      +					httpmock.GraphQL(`query UserCurrent\b`),
+      +					httpmock.StringResponse(`{"data": {"viewer": {"login": "OWNER"}}}`))
+      +				reg.Register(
+      +					httpmock.REST("POST", "api/v3/user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://example.com/OWNER/REPO"}`,
+      +						func(payload map[string]any) {
+      +							assert.Equal(t, "sha1", payload["hash_algorithm"])
+      +						}))
+      +			},
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha1\n")
+      +				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+      +				cs.Register(`git -C . remote add origin https://example.com/OWNER/REPO`, 0, "")
+      +			},
+      +			wantStdout: "https://example.com/OWNER/REPO\n",
+      +		},
+      +		{
+      +			name: "noninteractive create from source with hash algorithm on GHES",
+      +			opts: &CreateOptions{
+      +				Interactive:   false,
+      +				Source:        ".",
+      +				Name:          "example.com/OWNER/REPO",
+      +				Visibility:    "PRIVATE",
+      +				HashAlgorithm: "sha1",
+      +			},
+      +			tty: false,
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha1\n")
+      +				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+      +			},
+      +			wantErr: true,
+      +			errMsg:  "the `--hash-algorithm` option is not supported on example.com; it is only available on github.com and GHE.com",
+      +		},
+      +		{
+      +			name: "noninteractive create from scratch with hash algorithm on GHES",
+      +			opts: &CreateOptions{
+      +				Interactive:   false,
+      +				Name:          "example.com/OWNER/REPO",
+      +				Visibility:    "PRIVATE",
+      +				HashAlgorithm: "sha256",
+      +			},
+      +			tty:     false,
+      +			wantErr: true,
+      +			errMsg:  "the `--hash-algorithm` option is not supported on example.com; it is only available on github.com and GHE.com",
+      +		},
+      +		{
+      +			name: "noninteractive create from source with git that does not know object formats",
+      +			opts: &CreateOptions{
+      +				Interactive:   false,
+      +				Source:        ".",
+      +				Name:          "REPO",
+      +				Visibility:    "PRIVATE",
+      +				HashAlgorithm: "sha1",
+      +			},
+      +			tty: false,
+      +			httpStubs: func(reg *httpmock.Registry) {
+      +				reg.Register(
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"REPO", "owner":{"login": "OWNER"}, "html_url":"https://github.com/OWNER/REPO"}`,
+      +						func(payload map[string]any) {
+      +							assert.Equal(t, "sha1", payload["hash_algorithm"])
+      +						}))
+      +			},
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "--show-object-format\n")
+      +				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+      +				cs.Register(`git -C . remote add origin https://github.com/OWNER/REPO`, 0, "")
+      +			},
+      +			wantStdout: "https://github.com/OWNER/REPO\n",
+      +		},
+      +		{
+      +			name: "noninteractive create from source with unknown object format on GHES",
+      +			opts: &CreateOptions{
+      +				Interactive: false,
+      +				Source:      ".",
+      +				Name:        "example.com/OWNER/REPO",
+      +				Visibility:  "PRIVATE",
+      +			},
+      +			tty: false,
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "newhash\n")
+      +				cs.Register(`git -C . rev-parse HEAD`, 0, "commithash")
+      +			},
+      +			wantErr: true,
+      +			errMsg:  "which uses newhash: example.com does not support newhash repositories",
+      +		},
+      +		{
+      +			name: "noninteractive create from source with mismatched hash algorithm",
+      +			opts: &CreateOptions{
+      +				Interactive:   false,
+      +				Source:        ".",
+      +				Name:          "REPO",
+      +				Visibility:    "PRIVATE",
+      +				HashAlgorithm: "sha256",
+      +			},
+      +			tty: false,
+      +			execStubs: func(cs *run.CommandStubber) {
+      +				cs.Register(`git -C . rev-parse --git-dir`, 0, ".git")
+      +				cs.Register(`git -C . rev-parse --show-object-format`, 0, "sha1\n")
+      +			},
+      +			wantErr: true,
+      +			errMsg:  "which uses sha1",
+      +		},
+       		{
+       			name: "noninteractive create from template with retry",
+       			opts: &CreateOptions{
+      ```
+    parents: [{ id: n8_createoptions, rel: [tests, uses, uses-type] }]
+    group: file_pkg_cmd_repo_create_create_test_go
+  n32_test_repocreate:
+    title: "function Test_repoCreate"
+    short_title: "Test_repoCreate"
+    emoji: "🧪"
+    content: |
+      `pkg/cmd/repo/create/http_test.go:12-841` · +91 −0
+
+      ```diff pkg/cmd/repo/create/http_test.go
+      @@ -589,6 +589,97 @@ pkg/cmd/repo/create/http_test.go
+       			},
+       			wantRepo: "https://github.com/snacks-inc/crisps",
+       		},
+      +		{
+      +			name:     "create with SHA-256 hash algorithm",
+      +			hostname: "github.com",
+      +			input: repoCreateInput{
+      +				Name:             "crisps",
+      +				Visibility:       "private",
+      +				HashAlgorithm:    "sha256",
+      +				HasIssuesEnabled: true,
+      +				HasWikiEnabled:   true,
+      +			},
+      +			stubs: func(t *testing.T, r *httpmock.Registry) {
+      +				r.Register(
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"crisps", "owner":{"login": "snacks-inc"}, "html_url":"the://URL"}`, func(payload map[string]any) {
+      +						assert.Equal(t, map[string]any{
+      +							"name":           "crisps",
+      +							"private":        true,
+      +							"hash_algorithm": "sha256",
+      +							"has_issues":     true,
+      +							"has_wiki":       true,
+      +						}, payload)
+      +					}))
+      +				r.Exclude(
+      +					t,
+      +					httpmock.GraphQL(`mutation RepositoryCreate\b`),
+      +				)
+      +			},
+      +			wantRepo: "https://github.com/snacks-inc/crisps",
+      +		},
+      +		{
+      +			name:     "create with SHA-256 hash algorithm on GHE.com",
+      +			hostname: "tenant.ghe.com",
+      +			input: repoCreateInput{
+      +				Name:          "crisps",
+      +				Visibility:    "private",
+      +				HashAlgorithm: "sha256",
+      +			},
+      +			stubs: func(t *testing.T, r *httpmock.Registry) {
+      +				r.Register(
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"crisps", "owner":{"login": "snacks-inc"}, "html_url":"the://URL"}`, func(payload map[string]any) {
+      +						assert.Equal(t, "sha256", payload["hash_algorithm"])
+      +					}))
+      +			},
+      +			wantRepo: "https://tenant.ghe.com/snacks-inc/crisps",
+      +		},
+      +		{
+      +			name:     "create through REST for another user",
+      +			hostname: "github.com",
+      +			input: repoCreateInput{
+      +				Name:          "crisps",
+      +				Visibility:    "private",
+      +				OwnerLogin:    "other-user",
+      +				HashAlgorithm: "sha256",
+      +			},
+      +			stubs: func(t *testing.T, r *httpmock.Registry) {
+      +				r.Register(
+      +					httpmock.REST("GET", "users/other-user"),
+      +					httpmock.StringResponse(`{ "node_id": "OTHERID", "type": "User" }`))
+      +				r.Register(
+      +					httpmock.GraphQL(`query UserCurrent\b`),
+      +					httpmock.StringResponse(`{"data": {"viewer": {"login": "monalisa"}}}`))
+      +				r.Exclude(t, httpmock.REST("POST", "user/repos"))
+      +			},
+      +			wantErr: true,
+      +			errMsg:  "cannot create a repository for other-user: repositories can only be created for the authenticated user or an organization",
+      +		},
+      +		{
+      +			name:     "create through REST for the authenticated user named explicitly",
+      +			hostname: "github.com",
+      +			input: repoCreateInput{
+      +				Name:          "crisps",
+      +				Visibility:    "private",
+      +				OwnerLogin:    "MonaLisa",
+      +				HashAlgorithm: "sha256",
+      +			},
+      +			stubs: func(t *testing.T, r *httpmock.Registry) {
+      +				r.Register(
+      +					httpmock.REST("GET", "users/MonaLisa"),
+      +					httpmock.StringResponse(`{ "node_id": "MONAID", "type": "User" }`))
+      +				r.Register(
+      +					httpmock.GraphQL(`query UserCurrent\b`),
+      +					httpmock.StringResponse(`{"data": {"viewer": {"login": "monalisa"}}}`))
+      +				r.Register(
+      +					httpmock.REST("POST", "user/repos"),
+      +					httpmock.RESTPayload(201, `{"name":"crisps", "owner":{"login": "monalisa"}, "html_url":"the://URL"}`, func(payload map[string]any) {
+      +						assert.Equal(t, "sha256", payload["hash_algorithm"])
+      +					}))
+      +			},
+      +			wantRepo: "https://github.com/monalisa/crisps",
+      +		},
+       		{
+       			name:     "create with license and gitignore on Enterprise",
+       			hostname: "example.com",
+      ```
+    parents: [{ id: n10_repocreateinput, rel: [tests, uses, uses-type] }]
+    group: file_pkg_cmd_repo_create_http_test_go
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "git/client.go", line: 377, in: "Client.Commits", uses: [n5_commitlogre], code: "commitLogs := commitLogRE.FindAllString(string(out), -1)" }
+    - { id: r2, ring: 1, path: "pkg/cmd/repo/create/create.go", line: 527, in: "createFromTemplate", uses: [n17_repocreate], code: "repo, err := repoCreate(httpClient, repoToCreate.RepoHost(), input)" }
+    - { id: r3, ring: 1, path: "pkg/cmd/repo/create/create.go", line: 300, in: "createRun", uses: [n13_createfromscratch, n15_createfromlocal], code: "return createFromScratch(opts)" }
+    - { id: r4, ring: 1, path: "pkg/cmd/repo/repo.go", line: 51, in: "NewCmdRepo", uses: [n9_newcmdcreate], code: "repoCreateCmd.NewCmdCreate(f, nil)," }
+    - { id: r5, ring: 1, path: "pkg/cmd/root/root.go", line: 146, in: "NewCmdRoot", uses: [n7_newcmdextension], code: "cmd.AddCommand(extensionCmd.NewCmdExtension(f))" }
+    - { id: r6, ring: 1, path: "pkg/extensions/manager_mock.go", line: 14, in: "ExtensionManagerMock is ExtensionManager", uses: [n1_extensionmanager], code: "var _ ExtensionManager = &ExtensionManagerMock{}" }
+    - { id: r7, ring: 2, path: "cmd/gen-docs/main.go", line: 50, in: "run", uses: [r5], code: "rootCmd, _ := root.NewCmdRoot(&cmdutil.Factory{" }
+    - { id: r8, ring: 2, path: "internal/ghcmd/cmd.go", line: 178, in: "Main", uses: [r5], code: "rootCmd, err := root.NewCmdRoot(cmdFactory, telemetryService, buildVersion, buildDate)" }
+    - { id: r9, ring: 2, path: "pkg/cmd/pr/create/create.go", line: 707, in: "initDefaultTitleBody", uses: [r1], code: "commits, err := ctx.GitClient.Commits(context.Background(), ctx.BaseTrackingBranch, ctx.PRRefs.UnqualifiedHeadRef())" }
+    - { id: r10, ring: 3, path: "cmd/gen-docs/main.go", line: 23, in: "main", uses: [r7], code: "if err := run(os.Args); err != nil {" }
+    - { id: r11, ring: 3, path: "cmd/gh/main.go", line: 10, in: "main", uses: [r8], code: "code := ghcmd.Main()" }
+    - { id: r12, ring: 3, path: "pkg/cmd/pr/create/create.go", line: 762, in: "NewIssueState", uses: [r9], code: "err := initDefaultTitleBody(ctx, state, opts.FillFirst, opts.FillVerbose)" }

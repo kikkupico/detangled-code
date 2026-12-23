@@ -1,0 +1,2463 @@
+meta:
+  version: 2
+  title: "Add `ValueRenderer` plugin (mockito/mockito#3870)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+
+    1 dependency cycle: edges that would close a cycle are listed in the node text rather than drawn.
+  change:
+    label: "mockito/mockito#3870"
+    base: "116a4d6231dc35f90543060af41dcde00fe4e2ae"
+    head: "93d9827157e4089b63f4e53015391bbe84afb8b6"
+    repo: "mockito/mockito"
+    number: 3870
+    url: "https://github.com/mockito/mockito/pull/3870"
+    dependencies: 86
+    files:
+      - { path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java", status: modified, added: 13, removed: 0, decls: 2, role: source, node: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginfilereader_java }
+      - { path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java", status: modified, added: 8, removed: 8, decls: 2, role: source, node: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginfinder_java }
+      - { path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java", status: modified, added: 15, removed: 0, decls: 3, role: source, node: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginregistry_java }
+      - { path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java", status: modified, added: 12, removed: 0, decls: 2, role: source, node: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_plugins_java }
+      - { path: "mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java", status: modified, added: 4, removed: 12, decls: 4, role: source, node: file_mockito_core_src_main_java_org_mockito_internal_matchers_arrayequals_java }
+      - { path: "mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java", status: added, added: 213, removed: 0, decls: 2, role: source, node: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_defaultvaluerenderer_java }
+      - { path: "mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java", status: modified, added: 44, removed: 183, decls: 15, role: source, node: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java }
+      - { path: "mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java", status: added, added: 40, removed: 0, decls: 2, role: source, node: file_mockito_core_src_main_java_org_mockito_plugins_valuerenderer_java }
+      - { path: "mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java", status: modified, added: 12, removed: 0, decls: 2, role: test, node: file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfilereadertest_java }
+      - { path: "mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java", status: modified, added: 58, removed: 0, decls: 4, role: test, node: file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfindertest_java }
+      - { path: "mockito-core/src/test/java/org/mockito/internal/matchers/MatchersToStringTest.java", status: modified, added: 8, removed: 0, decls: 1, role: test, node: file_mockito_core_src_test_java_org_mockito_internal_matchers_matcherstostringtest_java }
+      - { path: "mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java", status: added, added: 130, removed: 0, decls: 2, role: test, node: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_defaultvaluerenderertest_java }
+      - { path: "mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java", status: modified, added: 9, removed: 115, decls: 13, role: test, node: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java }
+      - { path: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java", status: modified, added: 7, removed: 2, decls: 2, role: test, node: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_switcher_pluginswitchtest_java }
+      - { path: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java", status: added, added: 35, removed: 0, decls: 2, role: test, node: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_myannotationvaluerenderer_java }
+      - { path: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java", status: added, added: 37, removed: 0, decls: 2, role: test, node: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_mydebugvaluerenderer1_java }
+      - { path: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java", status: added, added: 34, removed: 0, decls: 2, role: test, node: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_mydebugvaluerenderer2_java }
+      - { path: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java", status: added, added: 185, removed: 0, decls: 2, role: test, node: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_valuerenderertest_java }
+      - { path: "mockito-integration-tests/extensions-tests/src/test/resources/mockito-extensions/org.mockito.plugins.ValueRenderer", status: added, added: 10, removed: 0, decls: 0, role: other, node: n65_org_mockito_plugins_valuerendere }
+  start: [n1_imports, n2_imports, n3_valuerenderer, n9_valueprinter_printchar, n10_valueprinter_declaresowntostring, n11_valueprinter_fields, n12_valueprinter_max_field_value_len, n23_valueprinter_constructor, n27_imports, n28_pluginfilereader_readpluginclass, n40_valueprintertest_tostring, n41_valueprintertest_unsafetostring, n44_valueprintertest_notostring, n47_valueprintertest_credentials, n56_imports, n57_imports, n58_imports]
+  tours:
+    - title: "Bottom up"
+      nodes: [n1_imports, n2_imports, n3_valuerenderer, n63_imports, n62_imports, n61_imports, n53_mydebugvaluerenderer2, n52_mydebugvaluerenderer1, n51_myannotationvaluerenderer, n64_imports, n60_imports, n55_valuerenderertest, n54_pluginswitchtest_plugin_switcher, n4_imports, n5_imports, n6_pluginregistry_valuerenderers, n7_valueprinter_renderers, n8_valueprinter_printvalues, n43_valueprintertest_printvalues_wit, n9_valueprinter_printchar, n10_valueprinter_declaresowntostring, n11_valueprinter_fields, n12_valueprinter_max_field_value_len, n13_valueprinter_truncate, n14_valueprinter_fieldvalue, n15_valueprinter_reflectivetostring, n16_valueprinter_descriptionof, n17_valueprinter_print, n59_imports, n50_valueprintertest_prints_chars, n39_valueprintertest_values_are_pass, n18_valueprinter_printmap, n19_defaultvaluerenderer, n38_defaultvaluerenderertest, n20_pluginregistry_getvaluerenderers, n21_plugins_getvaluerenderers, n22_valueprinter, n23_valueprinter_constructor, n24_imports, n25_imports, n26_imports, n27_imports, n28_pluginfilereader_readpluginclass, n29_pluginfilereadertest_reads_multi, n30_pluginfinder_findpluginclasses, n33_pluginfindertest_multiple_implem, n32_pluginfindertest_multiple_implem, n31_pluginfindertest_multiple_implem, n34_arrayequals_appendarray, n35_arrayequals_printarray, n36_arrayequals_tostring, n37_matcherstostringtest_arrayequals, n40_valueprintertest_tostring, n41_valueprintertest_unsafetostring, n42_valueprintertest_prints_values, n44_valueprintertest_notostring, n49_valueprintertest_truncates_long_, n45_valueprintertest_childwithouttos, n46_valueprintertest_prints_fields_r, n47_valueprintertest_credentials, n48_valueprintertest_callstostring_w, n56_imports, n57_imports, n58_imports, n65_org_mockito_plugins_valuerendere]
+    - title: "Top down"
+      nodes: [n30_pluginfinder_findpluginclasses, n33_pluginfindertest_multiple_implem, n32_pluginfindertest_multiple_implem, n31_pluginfindertest_multiple_implem, n28_pluginfilereader_readpluginclass, n29_pluginfilereadertest_reads_multi, n36_arrayequals_tostring, n37_matcherstostringtest_arrayequals, n34_arrayequals_appendarray, n22_valueprinter, n21_plugins_getvaluerenderers, n20_pluginregistry_getvaluerenderers, n6_pluginregistry_valuerenderers, n19_defaultvaluerenderer, n38_defaultvaluerenderertest, n17_valueprinter_print, n50_valueprintertest_prints_chars, n49_valueprintertest_truncates_long_, n48_valueprintertest_callstostring_w, n46_valueprintertest_prints_fields_r, n42_valueprintertest_prints_values, n39_valueprintertest_values_are_pass, n18_valueprinter_printmap, n7_valueprinter_renderers, n9_valueprinter_printchar, n16_valueprinter_descriptionof, n10_valueprinter_declaresowntostring, n15_valueprinter_reflectivetostring, n11_valueprinter_fields, n14_valueprinter_fieldvalue, n13_valueprinter_truncate, n12_valueprinter_max_field_value_len, n35_arrayequals_printarray, n8_valueprinter_printvalues, n59_imports, n43_valueprintertest_printvalues_wit, n3_valuerenderer, n63_imports, n62_imports, n61_imports, n53_mydebugvaluerenderer2, n52_mydebugvaluerenderer1, n51_myannotationvaluerenderer, n64_imports, n60_imports, n55_valuerenderertest, n23_valueprinter_constructor, n1_imports, n2_imports, n4_imports, n5_imports, n24_imports, n25_imports, n26_imports, n27_imports, n40_valueprintertest_tostring, n41_valueprintertest_unsafetostring, n44_valueprintertest_notostring, n45_valueprintertest_childwithouttos, n47_valueprintertest_credentials, n54_pluginswitchtest_plugin_switcher, n56_imports, n57_imports, n58_imports, n65_org_mockito_plugins_valuerendere]
+    - title: "File order"
+      nodes: [n1_imports, n28_pluginfilereader_readpluginclass, n2_imports, n30_pluginfinder_findpluginclasses, n4_imports, n6_pluginregistry_valuerenderers, n20_pluginregistry_getvaluerenderers, n5_imports, n21_plugins_getvaluerenderers, n24_imports, n36_arrayequals_tostring, n34_arrayequals_appendarray, n35_arrayequals_printarray, n25_imports, n19_defaultvaluerenderer, n26_imports, n22_valueprinter, n7_valueprinter_renderers, n23_valueprinter_constructor, n17_valueprinter_print, n8_valueprinter_printvalues, n18_valueprinter_printmap, n9_valueprinter_printchar, n12_valueprinter_max_field_value_len, n16_valueprinter_descriptionof, n10_valueprinter_declaresowntostring, n15_valueprinter_reflectivetostring, n11_valueprinter_fields, n14_valueprinter_fieldvalue, n13_valueprinter_truncate, n27_imports, n3_valuerenderer, n56_imports, n29_pluginfilereadertest_reads_multi, n57_imports, n31_pluginfindertest_multiple_implem, n32_pluginfindertest_multiple_implem, n33_pluginfindertest_multiple_implem, n37_matcherstostringtest_arrayequals, n58_imports, n38_defaultvaluerenderertest, n59_imports, n39_valueprintertest_values_are_pass, n42_valueprintertest_prints_values, n43_valueprintertest_printvalues_wit, n46_valueprintertest_prints_fields_r, n48_valueprintertest_callstostring_w, n49_valueprintertest_truncates_long_, n50_valueprintertest_prints_chars, n40_valueprintertest_tostring, n41_valueprintertest_unsafetostring, n44_valueprintertest_notostring, n45_valueprintertest_childwithouttos, n47_valueprintertest_credentials, n60_imports, n54_pluginswitchtest_plugin_switcher, n61_imports, n51_myannotationvaluerenderer, n62_imports, n52_mydebugvaluerenderer1, n63_imports, n53_mydebugvaluerenderer2, n64_imports, n55_valuerenderertest, n65_org_mockito_plugins_valuerendere]
+    - title: "Smallest first"
+      nodes: [n4_imports, n5_imports, n7_valueprinter_renderers, n12_valueprinter_max_field_value_len, n23_valueprinter_constructor, n24_imports, n56_imports, n1_imports, n2_imports, n6_pluginregistry_valuerenderers, n35_arrayequals_printarray, n36_arrayequals_tostring, n57_imports, n27_imports, n60_imports, n62_imports, n63_imports, n43_valueprintertest_printvalues_wit, n61_imports, n13_valueprinter_truncate, n40_valueprintertest_tostring, n41_valueprintertest_unsafetostring, n48_valueprintertest_callstostring_w, n54_pluginswitchtest_plugin_switcher, n39_valueprintertest_values_are_pass, n46_valueprintertest_prints_fields_r, n49_valueprintertest_truncates_long_, n8_valueprinter_printvalues, n10_valueprinter_declaresowntostring, n14_valueprinter_fieldvalue, n37_matcherstostringtest_arrayequals, n45_valueprintertest_childwithouttos, n50_valueprintertest_prints_chars, n58_imports, n59_imports, n18_valueprinter_printmap, n44_valueprintertest_notostring, n11_valueprinter_fields, n20_pluginregistry_getvaluerenderers, n21_plugins_getvaluerenderers, n28_pluginfilereader_readpluginclass, n29_pluginfilereadertest_reads_multi, n65_org_mockito_plugins_valuerendere, n34_arrayequals_appendarray, n64_imports, n47_valueprintertest_credentials, n22_valueprinter, n25_imports, n30_pluginfinder_findpluginclasses, n31_pluginfindertest_multiple_implem, n32_pluginfindertest_multiple_implem, n26_imports, n33_pluginfindertest_multiple_implem, n15_valueprinter_reflectivetostring, n16_valueprinter_descriptionof, n9_valueprinter_printchar, n51_myannotationvaluerenderer, n53_mydebugvaluerenderer2, n52_mydebugvaluerenderer1, n42_valueprintertest_prints_values, n3_valuerenderer, n17_valueprinter_print, n38_defaultvaluerenderertest, n55_valuerenderertest, n19_defaultvaluerenderer]
+    - title: "Largest first"
+      nodes: [n19_defaultvaluerenderer, n55_valuerenderertest, n38_defaultvaluerenderertest, n17_valueprinter_print, n3_valuerenderer, n42_valueprintertest_prints_values, n52_mydebugvaluerenderer1, n9_valueprinter_printchar, n51_myannotationvaluerenderer, n53_mydebugvaluerenderer2, n15_valueprinter_reflectivetostring, n16_valueprinter_descriptionof, n26_imports, n33_pluginfindertest_multiple_implem, n31_pluginfindertest_multiple_implem, n32_pluginfindertest_multiple_implem, n25_imports, n30_pluginfinder_findpluginclasses, n22_valueprinter, n47_valueprintertest_credentials, n34_arrayequals_appendarray, n64_imports, n11_valueprinter_fields, n20_pluginregistry_getvaluerenderers, n21_plugins_getvaluerenderers, n28_pluginfilereader_readpluginclass, n29_pluginfilereadertest_reads_multi, n65_org_mockito_plugins_valuerendere, n18_valueprinter_printmap, n44_valueprintertest_notostring, n8_valueprinter_printvalues, n10_valueprinter_declaresowntostring, n14_valueprinter_fieldvalue, n37_matcherstostringtest_arrayequals, n45_valueprintertest_childwithouttos, n50_valueprintertest_prints_chars, n58_imports, n59_imports, n39_valueprintertest_values_are_pass, n46_valueprintertest_prints_fields_r, n49_valueprintertest_truncates_long_, n13_valueprinter_truncate, n40_valueprintertest_tostring, n41_valueprintertest_unsafetostring, n48_valueprintertest_callstostring_w, n54_pluginswitchtest_plugin_switcher, n43_valueprintertest_printvalues_wit, n61_imports, n27_imports, n60_imports, n62_imports, n63_imports, n1_imports, n2_imports, n6_pluginregistry_valuerenderers, n35_arrayequals_printarray, n36_arrayequals_tostring, n57_imports, n4_imports, n5_imports, n7_valueprinter_renderers, n12_valueprinter_max_field_value_len, n23_valueprinter_constructor, n24_imports, n56_imports]
+nodes:
+  dir_mockito_core_src_main_java_org_mockito_internal_configuration_plugins:
+    title: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/"
+    short_title: "configuration/plugins/"
+    emoji: "📁"
+    kind: group
+    content: |
+      9 changes in 4 files: `PluginFileReader.java`, `PluginFinder.java`, `PluginRegistry.java`, `Plugins.java`.
+    parents: []
+  dir_mockito_core_src_main_java_org_mockito_internal_matchers_text:
+    title: "mockito-core/src/main/java/org/mockito/internal/matchers/text/"
+    short_title: "matchers/text/"
+    emoji: "📁"
+    kind: group
+    content: |
+      17 changes in 2 files: `ValuePrinter.java`, `DefaultValueRenderer.java`.
+    parents: []
+  dir_mockito_core_src_test_java_org_mockito_internal_configuration_plugins:
+    title: "mockito-core/src/test/java/org/mockito/internal/configuration/plugins/"
+    short_title: "configuration/plugins/"
+    emoji: "📁"
+    kind: group
+    content: |
+      6 changes in 2 files: `PluginFileReaderTest.java`, `PluginFinderTest.java`.
+    parents: []
+  dir_mockito_core_src_test_java_org_mockito_internal_matchers_text:
+    title: "mockito-core/src/test/java/org/mockito/internal/matchers/text/"
+    short_title: "matchers/text/"
+    emoji: "📁"
+    kind: group
+    content: |
+      15 changes in 2 files: `DefaultValueRendererTest.java`, `ValuePrinterTest.java`.
+    parents: []
+  dir_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer:
+    title: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/"
+    short_title: "plugins/valuerenderer/"
+    emoji: "📁"
+    kind: group
+    content: |
+      8 changes in 4 files: `MyAnnotationValueRenderer.java`, `MyDebugValueRenderer1.java`, `MyDebugValueRenderer2.java`, `ValueRendererTest.java`.
+    parents: []
+  dir_mockito_integration_tests_extensions_tests_src_test_resources_mockito_extensions:
+    title: "mockito-integration-tests/extensions-tests/src/test/resources/mockito-extensions/"
+    short_title: "resources/mockito-extensions/"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `org.mockito.plugins.ValueRenderer`.
+    parents: []
+  file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginfilereader_java:
+    title: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java"
+    short_title: "PluginFileReader.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java`: 2 changed declarations, +12 −0.
+    parents: []
+    group: dir_mockito_core_src_main_java_org_mockito_internal_configuration_plugins
+  file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginfinder_java:
+    title: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java"
+    short_title: "PluginFinder.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java`: 2 changed declarations, +8 −8.
+    parents: []
+    group: dir_mockito_core_src_main_java_org_mockito_internal_configuration_plugins
+  file_mockito_core_src_main_java_org_mockito_plugins_valuerenderer_java:
+    title: "mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java"
+    short_title: "plugins/ValueRenderer.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java`: 2 changed declarations, +32 −0.
+    parents: []
+  file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginregistry_java:
+    title: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java"
+    short_title: "PluginRegistry.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java`: 3 changed declarations, +13 −0.
+    parents: []
+    group: dir_mockito_core_src_main_java_org_mockito_internal_configuration_plugins
+  file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_plugins_java:
+    title: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java"
+    short_title: "Plugins.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java`: 2 changed declarations, +11 −0.
+    parents: []
+    group: dir_mockito_core_src_main_java_org_mockito_internal_configuration_plugins
+  file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java:
+    title: "mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java"
+    short_title: "ValuePrinter.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java`: 15 changed declarations, +38 −164.
+    parents: []
+    group: dir_mockito_core_src_main_java_org_mockito_internal_matchers_text
+  file_mockito_core_src_main_java_org_mockito_internal_matchers_text_defaultvaluerenderer_java:
+    title: "mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java"
+    short_title: "DefaultValueRenderer.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java`: 2 changed declarations, +168 −0.
+    parents: []
+    group: dir_mockito_core_src_main_java_org_mockito_internal_matchers_text
+  file_mockito_core_src_main_java_org_mockito_internal_matchers_arrayequals_java:
+    title: "mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java"
+    short_title: "matchers/ArrayEquals.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java`: 4 changed declarations, +4 −12.
+    parents: []
+  file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfilereadertest_java:
+    title: "mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java"
+    short_title: "PluginFileReaderTest.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java`: 2 changed declarations, +11 −0.
+    parents: []
+    group: dir_mockito_core_src_test_java_org_mockito_internal_configuration_plugins
+  file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfindertest_java:
+    title: "mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java"
+    short_title: "PluginFinderTest.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java`: 4 changed declarations, +49 −0.
+    parents: []
+    group: dir_mockito_core_src_test_java_org_mockito_internal_configuration_plugins
+  file_mockito_core_src_test_java_org_mockito_internal_matchers_matcherstostringtest_java:
+    title: "mockito-core/src/test/java/org/mockito/internal/matchers/MatchersToStringTest.java"
+    short_title: "matchers/MatchersToStringTest.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/MatchersToStringTest.java`: 1 changed declaration, +7 −0.
+    parents: []
+  file_mockito_core_src_test_java_org_mockito_internal_matchers_text_defaultvaluerenderertest_java:
+    title: "mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java"
+    short_title: "DefaultValueRendererTest.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java`: 2 changed declarations, +104 −0.
+    parents: []
+    group: dir_mockito_core_src_test_java_org_mockito_internal_matchers_text
+  file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java:
+    title: "mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java"
+    short_title: "ValuePrinterTest.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java`: 13 changed declarations, +9 −97.
+    parents: []
+    group: dir_mockito_core_src_test_java_org_mockito_internal_matchers_text
+  file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_myannotationvaluerenderer_java:
+    title: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java"
+    short_title: "MyAnnotationValueRenderer.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java`: 2 changed declarations, +26 −0.
+    parents: []
+    group: dir_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer
+  file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_mydebugvaluerenderer1_java:
+    title: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java"
+    short_title: "MyDebugValueRenderer1.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java`: 2 changed declarations, +28 −0.
+    parents: []
+    group: dir_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer
+  file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_mydebugvaluerenderer2_java:
+    title: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java"
+    short_title: "MyDebugValueRenderer2.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java`: 2 changed declarations, +25 −0.
+    parents: []
+    group: dir_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer
+  file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_switcher_pluginswitchtest_java:
+    title: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java"
+    short_title: "switcher/PluginSwitchTest.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java`: 2 changed declarations, +7 −1.
+    parents: []
+  file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_valuerenderertest_java:
+    title: "mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java"
+    short_title: "ValueRendererTest.java"
+    emoji: "📄"
+    kind: group
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java`: 2 changed declarations, +149 −0.
+    parents: []
+    group: dir_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer
+  n1_imports:
+    title: "PluginFileReader.java"
+    short_title: "PluginFileReader.java"
+    emoji: "📥"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java:8-9` · +2 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java
+      @@ -5,6 +5,8 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java
+       package org.mockito.internal.configuration.plugins;
+       
+       import java.io.InputStream;
+      +import java.util.ArrayList;
+      +import java.util.List;
+       
+       import org.mockito.internal.util.io.IOUtil;
+       
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginfilereader_java
+  n2_imports:
+    title: "PluginFinder.java"
+    short_title: "PluginFinder.java"
+    emoji: "📥"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java:10-12` · +2 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java
+      @@ -7,7 +7,9 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java
+       import java.io.InputStream;
+       import java.net.URL;
+       import java.util.ArrayList;
+      +import java.util.LinkedHashSet;
+       import java.util.List;
+      +import java.util.Set;
+       
+       import org.mockito.exceptions.base.MockitoException;
+       import org.mockito.internal.util.io.IOUtil;
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginfinder_java
+  n3_valuerenderer:
+    title: "interface ValueRenderer"
+    short_title: "ValueRenderer"
+    emoji: "🧩"
+    content: |
+      `mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java:10-40` · +29 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java
+      @@ -0,0 +9,32 @@ mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java
+      +
+      +/**
+      + * Prints a Java object value in a way humans can read it neatly.
+      + * Used for printing arguments in verification errors.
+      + *
+      + * @since 5.25.0
+      + */
+      +@NullMarked
+      +public interface ValueRenderer {
+      +    int DEFAULT_PRIORITY = 0;
+      +
+      +    /**
+      +     * Determines the order in which renders will be tried, if multiple renderers are available.
+      +     * A higher number will be tried first.  Renderers with the same priority will be ordered be classname.
+      +     * <p>
+      +     * An internal fallback renderer will always be tried last, which can always render any object.
+      +     *
+      +     * @return a number indicating the priority of this renderer.
+      +     */
+      +    default int getPluginPriority() {
+      +        return DEFAULT_PRIORITY;
+      +    }
+      +
+      +    /**
+      +     * Prints given value so that it is neatly readable by humans.
+      +     * Must handle explosive toString() implementations.
+      +     * If a renderer implementation determines it cannot render this object, it indicates this by returning null.
+      +     *
+      +     * @return A string rendering of {@code value}, or {@code null} if the current renderer does not support this type of value.
+      +     */
+      +    @Nullable String print(@Nullable final Object value);
+      +}
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_plugins_valuerenderer_java
+  n4_imports:
+    title: "PluginRegistry.java"
+    short_title: "PluginRegistry.java"
+    emoji: "📥"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java:19` · +1 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java
+      @@ -16,6 +16,7 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java
+       import org.mockito.plugins.MockitoLogger;
+       import org.mockito.plugins.PluginSwitch;
+       import org.mockito.plugins.StackTraceCleanerProvider;
+      +import org.mockito.plugins.ValueRenderer;
+       
+       class PluginRegistry {
+       
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [imports] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginregistry_java
+  n5_imports:
+    title: "Plugins.java"
+    short_title: "Plugins.java"
+    emoji: "📥"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java:10` · +1 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java
+      @@ -7,6 +7,7 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java
+       import java.util.List;
+       
+       import org.mockito.DoNotMock;
+      +import org.mockito.plugins.ValueRenderer;
+       import org.mockito.plugins.AnnotationEngine;
+       import org.mockito.plugins.DoNotMockEnforcer;
+       import org.mockito.plugins.DoNotMockEnforcerWithType;
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [imports] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_plugins_java
+  n6_pluginregistry_valuerenderers:
+    title: "property PluginRegistry.valueRenderers"
+    short_title: "PluginRegistry.valueRenderers"
+    emoji: "🏷️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java:56-57` · +2 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java
+      @@ -52,6 +53,9 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java
+                   new PluginLoader(pluginSwitch)
+                           .loadPlugin(DoNotMockEnforcerWithType.class, DoNotMockEnforcer.class);
+       
+      +    private final List<ValueRenderer> valueRenderers =
+      +            new PluginLoader(pluginSwitch).loadPlugins(ValueRenderer.class);
+      +
+           PluginRegistry() {
+               instantiatorProvider =
+                       new PluginLoader(pluginSwitch).loadPlugin(InstantiatorProvider2.class);
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [uses-type] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginregistry_java
+  n7_valueprinter_renderers:
+    title: "property ValuePrinter.RENDERERS"
+    short_title: "ValuePrinter.RENDERERS"
+    emoji: "🏷️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:20` · +1 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -25,0 +20,1 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      +    private static final List<? extends ValueRenderer> RENDERERS;
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [uses-type] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n8_valueprinter_printvalues:
+    title: "method ValuePrinter.printValues"
+    short_title: "ValuePrinter.printValues"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:58-91` · +5 −2
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -100,7 +56,7 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+           }
+       
+           /**
+      -     * Print values in a nice format, e.g. (1, 2, 3)
+      +     * Print multiple values in a nice format, e.g. (1, 2, 3).  Values are printed by a {@link ValueRenderer}.
+            *
+            * @param start the beginning of the values, e.g. "("
+            * @param separator the separator of values, e.g. ", "
+      @@ -110,7 +66,10 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+            * @return neatly formatted value list
+            */
+           public static String printValues(
+      -            String start, String separator, String end, Iterator<?> values) {
+      +            @Nullable String start,
+      +            @Nullable String separator,
+      +            @Nullable String end,
+      +            Iterator<? extends @Nullable Object> values) {
+               if (start == null) {
+                   start = "(";
+               }
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [names], note: "in a comment" }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+    outside: { use: 2, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "mockito-core/src/main/java/org/mockito/internal/matchers/text/MatchersPrinter.java", line: 20, in: "MatchersPrinter.getArgumentsLine", code: "return ValuePrinter.printValues(\"(\", \", \", \");\", args);" }
+      - { as: use, rel: calls, path: "mockito-core/src/main/java/org/mockito/internal/matchers/text/MatchersPrinter.java", line: 25, in: "MatchersPrinter.getArgumentsBlock", code: "return ValuePrinter.printValues(\"(\\n    \", \",\\n    \", \"\\n);\", args);" }
+  n9_valueprinter_printchar:
+    title: "method ValuePrinter.printChar"
+    short_title: "ValuePrinter.printChar"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:134-155 (removed)` · +0 −22
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -130,26 +89,3 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+               }
+               return sb.append(end).toString();
+           }
+      -
+      -    private static String printChar(char value) {
+      -        StringBuilder sb = new StringBuilder();
+      -        sb.append('\'');
+      -        switch (value) {
+      -            case '"':
+      -                sb.append("\\\"");
+      -                break;
+      -            case '\n':
+      -                sb.append("\\n");
+      -                break;
+      -            case '\r':
+      -                sb.append("\\r");
+      -                break;
+      -            case '\t':
+      -                sb.append("\\t");
+      -                break;
+      -            default:
+      -                sb.append(value);
+      -        }
+      -        sb.append('\'');
+      -        return sb.toString();
+      -    }
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n10_valueprinter_declaresowntostring:
+    title: "method ValuePrinter.declaresOwnToString"
+    short_title: "ValuePrinter.declaresOwnToString"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:179-185 (removed)` · +0 −7
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -178,8 +91,0 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -    private static boolean declaresOwnToString(Class<?> type) {
+      -        try {
+      -            return type.getMethod("toString").getDeclaringClass() != Object.class;
+      -        } catch (NoSuchMethodException neverHappensBecauseObjectDeclaresToString) {
+      -            return false;
+      -        }
+      -    }
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n11_valueprinter_fields:
+    title: "method ValuePrinter.fields"
+    short_title: "ValuePrinter.fields"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:207-216 (removed)` · +0 −10
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -206,11 +91,0 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -    /**
+      -     * Sorts fields by name - this guarantees the same output every time, thus avoiding flaky tests.
+      -     */
+      -    private static Iterable<Field> fields(Class<?> type) {
+      -        return Arrays.stream(type.getDeclaredFields())
+      -                .filter(field -> !Modifier.isStatic(field.getModifiers()))
+      -                .filter(field -> !field.isSynthetic())
+      -                .sorted(comparing(Field::getName))
+      -                .collect(Collectors.toList());
+      -    }
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n12_valueprinter_max_field_value_len:
+    title: "property ValuePrinter.MAX_FIELD_VALUE_LENGTH"
+    short_title: "ValuePrinter.MAX_FIELD_VALUE_LENGTH"
+    emoji: "🏷️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:157 (removed)` · +0 −1
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -156,2 +91,0 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -    private static final int MAX_FIELD_VALUE_LENGTH = 100;
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n13_valueprinter_truncate:
+    title: "method ValuePrinter.truncate"
+    short_title: "ValuePrinter.truncate"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:226-230 (removed)` · +0 −5
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -225,7 +92,1 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -    private static String truncate(String text) {
+      -        return text.length() > MAX_FIELD_VALUE_LENGTH
+      -                ? text.substring(0, MAX_FIELD_VALUE_LENGTH) + "..."
+      -                : text;
+      -    }
+       }
+      ```
+    parents: [{ id: n12_valueprinter_max_field_value_len, rel: [uses] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n14_valueprinter_fieldvalue:
+    title: "method ValuePrinter.fieldValue"
+    short_title: "ValuePrinter.fieldValue"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:218-224 (removed)` · +0 −7
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -217,8 +91,0 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -    private static String fieldValue(MemberAccessor accessor, Field field, Object target) {
+      -        try {
+      -            return truncate(String.valueOf(accessor.get(field, target)));
+      -        } catch (RuntimeException | IllegalAccessException fieldNotReadable) {
+      -            return "<unavailable>";
+      -        }
+      -    }
+      ```
+    parents: [{ id: n13_valueprinter_truncate, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n15_valueprinter_reflectivetostring:
+    title: "method ValuePrinter.reflectiveToString"
+    short_title: "ValuePrinter.reflectiveToString"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:187-205 (removed)` · +0 −19
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -186,20 +91,0 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -    private static String reflectiveToString(Object value) {
+      -        MemberAccessor accessor = Plugins.getMemberAccessor();
+      -        StringBuilder result = new StringBuilder(value.getClass().getSimpleName()).append('[');
+      -        boolean first = true;
+      -        for (Class<?> type = value.getClass();
+      -                type != null && type != Object.class;
+      -                type = type.getSuperclass()) {
+      -            for (Field field : fields(type)) {
+      -                if (!first) {
+      -                    result.append(", ");
+      -                }
+      -                first = false;
+      -                result.append(field.getName())
+      -                        .append('=')
+      -                        .append(fieldValue(accessor, field, value));
+      -            }
+      -        }
+      -        return result.append(']').toString();
+      -    }
+      ```
+    parents: [{ id: n11_valueprinter_fields, rel: [calls] }, { id: n14_valueprinter_fieldvalue, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n16_valueprinter_descriptionof:
+    title: "method ValuePrinter.descriptionOf"
+    short_title: "ValuePrinter.descriptionOf"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:159-177 (removed)` · +0 −19
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -158,20 +91,0 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -    /**
+      -     * Return string representation of given object.
+      -     * If 'value' has its own {@code toString()} method, it's called.
+      -     * If 'value' does not declare its own {@code toString()} then {@code Object.toString()} is useless for a
+      -     * human-readable diff, so fields are printed reflectively instead.
+      -     *
+      -     * @param value any java object
+      -     * @return String representation of this object (non-nullable)
+      -     */
+      -    private static String descriptionOf(Object value) {
+      -        try {
+      -            if (!declaresOwnToString(value.getClass())) {
+      -                return reflectiveToString(value);
+      -            }
+      -            return String.valueOf(value);
+      -        } catch (RuntimeException e) {
+      -            return value.getClass().getName() + "@" + Integer.toHexString(value.hashCode());
+      -        }
+      -    }
+      ```
+    parents: [{ id: n10_valueprinter_declaresowntostring, rel: [calls] }, { id: n15_valueprinter_reflectivetostring, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n17_valueprinter_print:
+    title: "method ValuePrinter.print"
+    short_title: "ValuePrinter.print"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:37-56` · +12 −52
+
+      In dependency cycle 1.
+
+      Also uses (not drawn: it would close a dependency cycle): [ValuePrinter.printMap](node:n18_valueprinter_printmap).
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -26,62 +36,12 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+       
+           /**
+            * Prints given value so that it is neatly readable by humans.
+      -     * Handles explosive toString() implementations.
+      +     * Tries all {@link org.mockito.plugins.ValueRenderer} classes declared through the extension mechanism, and falls back to {@link DefaultValueRenderer}.
+      +     *
+      +     * @param value Any object to be rendered
+      +     * @return A non-null string representing the object that can be read by humans.
+            */
+      -    public static String print(final Object value) {
+      -        if (value == null) {
+      -            return "null";
+      -        }
+      -        if (value instanceof String) {
+      -            return '"' + value.toString() + '"';
+      -        }
+      -        if (value instanceof Character) {
+      -            return printChar((Character) value);
+      -        }
+      -        if (value instanceof Long) {
+      -            return value + "L";
+      -        }
+      -        if (value instanceof Double) {
+      -            return value + "d";
+      -        }
+      -        if (value instanceof Float) {
+      -            return value + "f";
+      -        }
+      -        if (value instanceof Short) {
+      -            return "(short) " + value;
+      -        }
+      -        if (value instanceof Byte) {
+      -            return String.format("(byte) 0x%02X", (Byte) value);
+      -        }
+      -        if (value instanceof Map) {
+      -            return printMap((Map<?, ?>) value);
+      -        }
+      -        if (value.getClass().isArray()) {
+      -            return printValues(
+      -                    "[",
+      -                    ", ",
+      -                    "]",
+      -                    new Iterator<Object>() {
+      -                        private int currentIndex = 0;
+      -
+      -                        @Override
+      -                        public boolean hasNext() {
+      -                            return currentIndex < Array.getLength(value);
+      -                        }
+      -
+      -                        public Object next() {
+      -                            return Array.get(value, currentIndex++);
+      -                        }
+      -
+      -                        public void remove() {
+      -                            throw new UnsupportedOperationException(
+      -                                    "cannot remove items from an array");
+      -                        }
+      -                    });
+      -        }
+      +    public static String print(@Nullable final Object value) {
+               if (value instanceof FormattedText) {
+      -            return (((FormattedText) value).getText());
+      +            return ((FormattedText) value).getText();
+               }
+      -
+      -        return descriptionOf(value);
+      -    }
+      @@ -97,2 +48,6 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      +        for (ValueRenderer valueRenderer : RENDERERS) {
+      +            String output = valueRenderer.print(value);
+      +            if (output != null) {
+      +                return output;
+                   }
+               }
+      @@ -100,3 +54,5 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      +        throw new IllegalStateException(
+      +                "No value printer returned a value.  This should never happen as the DefaultValuePrinter is always included in the list of renderers.");
+           }
+       
+           /**
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [calls, uses-type] }, { id: n7_valueprinter_renderers, rel: [uses] }, { id: n8_valueprinter_printvalues, rel: [calls] }, { id: n9_valueprinter_printchar, rel: [calls] }, { id: n16_valueprinter_descriptionof, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+    outside: { use: 5, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "mockito-core/src/main/java/org/mockito/internal/listeners/VerificationStartedNotifier.java", line: 52, in: "VerificationStartedNotifier.Event.setMock", code: "+ ValuePrinter.print(mock)" }
+      - { as: use, rel: calls, path: "mockito-core/src/main/java/org/mockito/internal/listeners/VerificationStartedNotifier.java", line: 77, in: "VerificationStartedNotifier.assertCompatibleTypes", code: "+ ValuePrinter.print(mock)" }
+      - { as: use, rel: calls, path: "mockito-core/src/main/java/org/mockito/internal/matchers/Equals.java", line: 36, in: "Equals.describe", code: "return ValuePrinter.print(object);" }
+      - { as: use, rel: calls, path: "mockito-core/src/main/java/org/mockito/internal/matchers/Same.java", line: 32, in: "Same.toString", code: "return \"same(\" + ValuePrinter.print(wanted) + \")\";" }
+      - { as: use, rel: calls, path: "mockito-core/src/main/java/org/mockito/internal/matchers/apachecommons/ReflectionEquals.java", line: 29, in: "ReflectionEquals.toString", code: "return \"refEq(\" + ValuePrinter.print(wanted) + \")\";" }
+  n18_valueprinter_printmap:
+    title: "method ValuePrinter.printMap"
+    short_title: "ValuePrinter.printMap"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:89-100 (removed)` · +0 −9
+
+      In dependency cycle 1.
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -88,9 +47,0 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -    private static String printMap(Map<?, ?> map) {
+      -        StringBuilder result = new StringBuilder();
+      -        Iterator<? extends Map.Entry<?, ?>> iterator = map.entrySet().iterator();
+      -        while (iterator.hasNext()) {
+      -            Map.Entry<?, ?> entry = iterator.next();
+      -            result.append(print(entry.getKey())).append(" = ").append(print(entry.getValue()));
+      -            if (iterator.hasNext()) {
+      -                result.append(", ");
+      @@ -97,3 +52,2 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+                   }
+               }
+      -        return "{" + result + "}";
+      ```
+    parents: [{ id: n17_valueprinter_print, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n19_defaultvaluerenderer:
+    title: "class DefaultValueRenderer"
+    short_title: "DefaultValueRenderer"
+    emoji: "🏛️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java:22-213` · +154 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java
+      @@ -0,0 +21,193 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java
+      +
+      +/**
+      + * Prints a Java object value in a way humans can read it neatly.
+      + * Inspired on hamcrest. Used for printing arguments in verification errors.
+      + */
+      +public class DefaultValueRenderer implements ValueRenderer {
+      +
+      +    static final DefaultValueRenderer INSTANCE = new DefaultValueRenderer();
+      +
+      +    private DefaultValueRenderer() {}
+      +
+      +    @Override
+      +    public int getPluginPriority() {
+      +        return Integer.MIN_VALUE;
+      +    }
+      +
+      +    /**
+      +     * Prints given value so that it is neatly readable by humans.
+      +     * Handles explosive {@code toString()} implementations.
+      +     * Will always return a non-null string, so can be used as a backstop for the plugin chain.
+      +     */
+      +    @Override
+      +    public @NonNull String print(@Nullable final Object value) {
+      +        if (value == null) {
+      +            return "null";
+      +        }
+      +        if (value instanceof String) {
+      +            return '"' + value.toString() + '"';
+      +        }
+      +        if (value instanceof Character) {
+      +            return printChar((Character) value);
+      +        }
+      +        if (value instanceof Long) {
+      +            return value + "L";
+      +        }
+      +        if (value instanceof Double) {
+      +            return value + "d";
+      +        }
+      +        if (value instanceof Float) {
+      +            return value + "f";
+      +        }
+      +        if (value instanceof Short) {
+      +            return "(short) " + value;
+      +        }
+      +        if (value instanceof Byte) {
+      +            return String.format("(byte) 0x%02X", (Byte) value);
+      +        }
+      +        if (value instanceof Map) {
+      +            return printMap((Map<?, ?>) value);
+      +        }
+      +        if (value.getClass().isArray()) {
+      +            return ValuePrinter.printValues(
+      +                    "[",
+      +                    ", ",
+      +                    "]",
+      +                    new Iterator<Object>() {
+      +                        private int currentIndex = 0;
+      +
+      +                        @Override
+      +                        public boolean hasNext() {
+      +                            return currentIndex < Array.getLength(value);
+      +                        }
+      +
+      +                        public Object next() {
+      +                            return Array.get(value, currentIndex++);
+      +                        }
+      +
+      +                        public void remove() {
+      +                            throw new UnsupportedOperationException(
+      +                                    "cannot remove items from an array");
+      +                        }
+      +                    });
+      +        }
+      +        if (value instanceof FormattedText) {
+      +            return (((FormattedText) value).getText());
+      +        }
+      +
+      +        return descriptionOf(value);
+      +    }
+      +
+      +    private static String printMap(Map<?, ?> map) {
+      +        StringBuilder result = new StringBuilder();
+      +        Iterator<? extends Map.Entry<?, ?>> iterator = map.entrySet().iterator();
+      +        while (iterator.hasNext()) {
+      +            Map.Entry<?, ?> entry = iterator.next();
+      +            result.append(ValuePrinter.print(entry.getKey()))
+      +                    .append(" = ")
+      +                    .append(ValuePrinter.print(entry.getValue()));
+      +            if (iterator.hasNext()) {
+      +                result.append(", ");
+      +            }
+      +        }
+      +        return "{" + result + "}";
+      +    }
+      +
+      +    private static String printChar(char value) {
+      +        StringBuilder sb = new StringBuilder();
+      +        sb.append('\'');
+      +        switch (value) {
+      +            case '"':
+      +                sb.append("\\\"");
+      +                break;
+      +            case '\n':
+      +                sb.append("\\n");
+      +                break;
+      +            case '\r':
+      +                sb.append("\\r");
+      +                break;
+      +            case '\t':
+      +                sb.append("\\t");
+      +                break;
+      +            default:
+      +                sb.append(value);
+      +        }
+      +        sb.append('\'');
+      +        return sb.toString();
+      +    }
+      +
+      +    private static final int MAX_FIELD_VALUE_LENGTH = 100;
+      +
+      +    /**
+      +     * Return string representation of given object.
+      +     * If 'value' has its own {@code toString()} method, it's called.
+      +     * If 'value' does not declare its own {@code toString()} then {@code Object.toString()} is useless for a
+      +     * human-readable diff, so fields are printed reflectively instead.
+      +     *
+      +     * @param value any java object
+      +     * @return String representation of this object (non-nullable)
+      +     */
+      +    private static String descriptionOf(Object value) {
+      +        try {
+      +            if (!declaresOwnToString(value.getClass())) {
+      +                return reflectiveToString(value);
+      +            }
+      +            return String.valueOf(value);
+      +        } catch (RuntimeException e) {
+      +            return value.getClass().getName() + "@" + Integer.toHexString(value.hashCode());
+      +        }
+      +    }
+      +
+      +    private static boolean declaresOwnToString(Class<?> type) {
+      +        try {
+      +            return type.getMethod("toString").getDeclaringClass() != Object.class;
+      +        } catch (NoSuchMethodException neverHappensBecauseObjectDeclaresToString) {
+      +            return false;
+      +        }
+      +    }
+      +
+      +    private static String reflectiveToString(Object value) {
+      +        MemberAccessor accessor = Plugins.getMemberAccessor();
+      +        StringBuilder result = new StringBuilder(value.getClass().getSimpleName()).append('[');
+      +        boolean first = true;
+      +        for (Class<?> type = value.getClass();
+      +                type != null && type != Object.class;
+      +                type = type.getSuperclass()) {
+      +            for (Field field : fields(type)) {
+      +                if (!first) {
+      +                    result.append(", ");
+      +                }
+      +                first = false;
+      +                result.append(field.getName())
+      +                        .append('=')
+      +                        .append(fieldValue(accessor, field, value));
+      +            }
+      +        }
+      +        return result.append(']').toString();
+      +    }
+      +
+      +    /**
+      +     * Sorts fields by name - this guarantees the same output every time, thus avoiding flaky tests.
+      +     */
+      +    private static Iterable<Field> fields(Class<?> type) {
+      +        return Arrays.stream(type.getDeclaredFields())
+      +                .filter(field -> !Modifier.isStatic(field.getModifiers()))
+      +                .filter(field -> !field.isSynthetic())
+      +                .sorted(comparing(Field::getName))
+      +                .collect(Collectors.toList());
+      +    }
+      +
+      +    private static String fieldValue(MemberAccessor accessor, Field field, Object target) {
+      +        try {
+      +            return truncate(String.valueOf(accessor.get(field, target)));
+      +        } catch (RuntimeException | IllegalAccessException fieldNotReadable) {
+      +            return "<unavailable>";
+      +        }
+      +    }
+      +
+      +    private static String truncate(String text) {
+      +        return text.length() > MAX_FIELD_VALUE_LENGTH
+      +                ? text.substring(0, MAX_FIELD_VALUE_LENGTH) + "..."
+      +                : text;
+      +    }
+      +}
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [extends] }, { id: n8_valueprinter_printvalues, rel: [calls] }, { id: n17_valueprinter_print, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_defaultvaluerenderer_java
+  n20_pluginregistry_getvaluerenderers:
+    title: "method PluginRegistry.getValueRenderers"
+    short_title: "PluginRegistry.getValueRenderers"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java:142-151` · +10 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java
+      @@ -134,4 +138,15 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java
+           List<MockResolver> getMockResolvers() {
+               return mockResolvers;
+           }
+      +
+      +    /**
+      +     * Returns a list of available value renderers, excluding the default renderer
+      +     * {@link org.mockito.internal.matchers.text.DefaultValueRenderer}.
+      +     *
+      +     * @return A list of available value renderers, in the order they were loaded (not necessarily
+      +     * the order they should be tried).
+      +     */
+      +    List<ValueRenderer> getValueRenderers() {
+      +        return valueRenderers;
+      +    }
+       }
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [uses-type] }, { id: n6_pluginregistry_valuerenderers, rel: [uses] }, { id: n19_defaultvaluerenderer, rel: [names], note: "in a comment" }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginregistry_java
+  n21_plugins_getvaluerenderers:
+    title: "method Plugins.getValueRenderers"
+    short_title: "Plugins.getValueRenderers"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java:114-123` · +10 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java
+      @@ -110,5 +111,16 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/Plugins.java
+               return registry.getDoNotMockEnforcer();
+           }
+       
+      +    /**
+      +     * Returns a list of available value renderers, excluding the default renderer
+      +     * {@link org.mockito.internal.matchers.text.DefaultValueRenderer}.
+      +     *
+      +     * @return A list of available value renderers, in the order they were loaded (not necessarily
+      +     * the order they should be tried).
+      +     */
+      +    public static List<ValueRenderer> getValueRenderers() {
+      +        return registry.getValueRenderers();
+      +    }
+      +
+           private Plugins() {}
+       }
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [uses-type] }, { id: n20_pluginregistry_getvaluerenderers, rel: [calls] }, { id: n19_defaultvaluerenderer, rel: [names], note: "in a comment" }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_plugins_java
+  n22_valueprinter:
+    title: "class ValuePrinter"
+    short_title: "ValuePrinter"
+    emoji: "🏛️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:18-92` · +12 −1
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -18,6 +10,0 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      -
+      -/**
+      - * Prints a Java object value in a way humans can read it neatly.
+      - * Inspired on hamcrest. Used for printing arguments in verification errors.
+      - */
+      -public class ValuePrinter {
+      @@ -25,0 +17,3 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      +
+      +@NullMarked
+      +public final class ValuePrinter {
+      @@ -26,3 +21,18 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      +
+      +    static {
+      +        ArrayList<ValueRenderer> renderers = new ArrayList<>(Plugins.getValueRenderers());
+      +        renderers.sort(
+      +                Comparator.comparingInt(ValueRenderer::getPluginPriority)
+      +                        .reversed()
+      +                        .thenComparing(it -> it.getClass().getSimpleName()));
+      +        renderers.removeIf(it -> it instanceof DefaultValueRenderer);
+      +        // The default renderer should always be last because it will always successfully render any
+      +        // input, so no renderer can follow it.  There is an argument this could be pulled from
+      +        // `DefaultMockitoPlugins`, but that would require `PluginLoader` to be able to source a
+      +        // list of loaded plugins _and_ a default, which it currently does not do.
+      +        renderers.add(DefaultValueRenderer.INSTANCE);
+      +        RENDERERS = Collections.unmodifiableList(renderers);
+      +    }
+       
+           /**
+            * Prints given value so that it is neatly readable by humans.
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [uses, uses-type] }, { id: n7_valueprinter_renderers, rel: [uses] }, { id: n19_defaultvaluerenderer, rel: [uses, uses-type] }, { id: n21_plugins_getvaluerenderers, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+    outside: { use: 0, type: 0, test: 0 }
+  n23_valueprinter_constructor:
+    title: "constructor ValuePrinter.constructor"
+    short_title: "ValuePrinter.constructor"
+    emoji: "🏗️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:25 (removed)` · +0 −1
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -24,2 +12,1 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+       
+      -    private ValuePrinter() {}
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n24_imports:
+    title: "ArrayEquals.java"
+    short_title: "ArrayEquals.java"
+    emoji: "📥"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java:7` · +1 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java
+      @@ -4,6 +4,7 @@ mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java
+        */
+       package org.mockito.internal.matchers;
+       
+      +import org.mockito.internal.matchers.text.ValuePrinter;
+       import java.lang.reflect.Array;
+       import java.util.Arrays;
+       
+      ```
+    parents: [{ id: n7_valueprinter_renderers, rel: [imports], via: "ValuePrinter" }, { id: n8_valueprinter_printvalues, rel: [imports], via: "ValuePrinter" }, { id: n9_valueprinter_printchar, rel: [imports], via: "ValuePrinter" }, { id: n10_valueprinter_declaresowntostring, rel: [imports], via: "ValuePrinter" }, { id: n11_valueprinter_fields, rel: [imports], via: "ValuePrinter" }, { id: n12_valueprinter_max_field_value_len, rel: [imports], via: "ValuePrinter" }, { id: n13_valueprinter_truncate, rel: [imports], via: "ValuePrinter" }, { id: n14_valueprinter_fieldvalue, rel: [imports], via: "ValuePrinter" }, { id: n15_valueprinter_reflectivetostring, rel: [imports], via: "ValuePrinter" }, { id: n16_valueprinter_descriptionof, rel: [imports], via: "ValuePrinter" }, { id: n17_valueprinter_print, rel: [imports], via: "ValuePrinter" }, { id: n18_valueprinter_printmap, rel: [imports], via: "ValuePrinter" }, { id: n22_valueprinter, rel: [imports] }, { id: n23_valueprinter_constructor, rel: [imports], via: "ValuePrinter" }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_arrayequals_java
+  n25_imports:
+    title: "DefaultValueRenderer.java"
+    short_title: "DefaultValueRenderer.java"
+    emoji: "📥"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java:5-20` · +14 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java
+      @@ -0,0 +1,20 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/DefaultValueRenderer.java
+      +/*
+      + * Copyright (c) 2026 Mockito contributors
+      + * This program is made available under the terms of the MIT License.
+      + */
+      +package org.mockito.internal.matchers.text;
+      +
+      +import static java.util.Comparator.comparing;
+      +
+      +import java.lang.reflect.Array;
+      +import java.lang.reflect.Field;
+      +import java.lang.reflect.Modifier;
+      +import java.util.Arrays;
+      +import java.util.Iterator;
+      +import java.util.Map;
+      +import java.util.stream.Collectors;
+      +import org.jspecify.annotations.NonNull;
+      +import org.jspecify.annotations.Nullable;
+      +import org.mockito.internal.configuration.plugins.Plugins;
+      +import org.mockito.plugins.MemberAccessor;
+      +import org.mockito.plugins.ValueRenderer;
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [imports] }, { id: n21_plugins_getvaluerenderers, rel: [imports], via: "Plugins" }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_defaultvaluerenderer_java
+  n26_imports:
+    title: "ValuePrinter.java"
+    short_title: "ValuePrinter.java"
+    emoji: "📥"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java:7-16` · +8 −9
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      @@ -4,14 +4,7 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+        */
+       package org.mockito.internal.matchers.text;
+       
+      -import static java.util.Comparator.comparing;
+      -
+      -import java.lang.reflect.Array;
+      -import java.lang.reflect.Field;
+      -import java.lang.reflect.Modifier;
+      -import java.util.Arrays;
+      +import java.util.ArrayList;
+      +import java.util.Collections;
+      +import java.util.Comparator;
+       import java.util.Iterator;
+      -import java.util.Map;
+      -import java.util.stream.Collectors;
+      -import org.mockito.internal.configuration.plugins.Plugins;
+      -import org.mockito.plugins.MemberAccessor;
+      @@ -24,1 +11,2 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      +import java.util.List;
+       
+      @@ -25,0 +13,4 @@ mockito-core/src/main/java/org/mockito/internal/matchers/text/ValuePrinter.java
+      +import org.jspecify.annotations.NullMarked;
+      +import org.jspecify.annotations.Nullable;
+      +import org.mockito.internal.configuration.plugins.Plugins;
+      +import org.mockito.plugins.ValueRenderer;
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [imports] }, { id: n21_plugins_getvaluerenderers, rel: [imports], via: "Plugins" }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_text_valueprinter_java
+  n27_imports:
+    title: "ValueRenderer.java"
+    short_title: "ValueRenderer.java"
+    emoji: "📥"
+    content: |
+      `mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java:5-8` · +3 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java
+      @@ -0,0 +1,8 @@ mockito-core/src/main/java/org/mockito/plugins/ValueRenderer.java
+      +/*
+      + * Copyright (c) 2026 Mockito contributors
+      + * This program is made available under the terms of the MIT License.
+      + */
+      +package org.mockito.plugins;
+      +
+      +import org.jspecify.annotations.NullMarked;
+      +import org.jspecify.annotations.Nullable;
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_plugins_valuerenderer_java
+  n28_pluginfilereader_readpluginclass:
+    title: "method PluginFileReader.readPluginClasses"
+    short_title: "PluginFileReader.readPluginClasses"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java:25-34` · +10 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java
+      @@ -20,6 +22,17 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFileReader.java
+               return null;
+           }
+       
+      +    List<String> readPluginClasses(InputStream input) {
+      +        List<String> result = new ArrayList<>();
+      +        for (String line : IOUtil.readLines(input)) {
+      +            String stripped = stripCommentAndWhitespace(line);
+      +            if (!stripped.isEmpty()) {
+      +                result.add(stripped);
+      +            }
+      +        }
+      +        return result;
+      +    }
+      +
+           private static String stripCommentAndWhitespace(String line) {
+               int hash = line.indexOf('#');
+               if (hash != -1) {
+      ```
+    parents: []
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginfilereader_java
+  n29_pluginfilereadertest_reads_multi:
+    title: "method PluginFileReaderTest.reads_multiple_class_names"
+    short_title: "PluginFileReaderTest.reads_multiple_class_names"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java:50-59` · +10 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java
+      @@ -45,4 +46,15 @@ mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java
+                       "foo.Foo", reader.readPluginClass(impl(" #my class\n  foo.Foo \n #other class ")));
+               assertEquals("foo.Foo", reader.readPluginClass(impl("foo.Foo  # cool class")));
+           }
+      +
+      +    @Test
+      +    public void reads_multiple_class_names() {
+      +        Assertions.assertThat(reader.readPluginClasses(impl("# foo\n # foo.Bar"))).isEmpty();
+      +        Assertions.assertThat(reader.readPluginClasses(impl(""))).isEmpty();
+      +        Assertions.assertThat(reader.readPluginClasses(impl("foo.Foo\njava.lang.String")))
+      +                .containsExactly("foo.Foo", "java.lang.String");
+      +        Assertions.assertThat(
+      +                        reader.readPluginClasses(impl("foo.Foo\n bar.Bar \nbaz.Baz # class.Class")))
+      +                .containsExactly("foo.Foo", "bar.Bar", "baz.Baz");
+      +    }
+       }
+      ```
+    parents: [{ id: n28_pluginfilereader_readpluginclass, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfilereadertest_java
+  n30_pluginfinder_findpluginclasses:
+    title: "method PluginFinder.findPluginClasses"
+    short_title: "PluginFinder.findPluginClasses"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java:51-73` · +6 −8
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java
+      @@ -47,21 +49,19 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java
+           }
+       
+           List<String> findPluginClasses(Iterable<URL> resources) {
+      -        List<String> pluginClassNames = new ArrayList<>();
+      +        Set<String> pluginClassNames = new LinkedHashSet<>();
+               for (URL resource : resources) {
+                   InputStream s = null;
+                   try {
+                       s = resource.openStream();
+      -                String pluginClassName = new PluginFileReader().readPluginClass(s);
+      -                if (pluginClassName == null) {
+      +                List<String> pluginClassNamesFromFile = new PluginFileReader().readPluginClasses(s);
+      +                if (pluginClassNamesFromFile.isEmpty()) {
+                           // For backwards compatibility
+                           // If the resource does not have plugin class name we're ignoring it
+                           continue;
+                       }
+      -                if (!pluginSwitch.isEnabled(pluginClassName)) {
+      -                    continue;
+      -                }
+      -                pluginClassNames.add(pluginClassName);
+      +                pluginClassNamesFromFile.removeIf(name -> !pluginSwitch.isEnabled(name));
+      +                pluginClassNames.addAll(pluginClassNamesFromFile);
+                   } catch (Exception e) {
+                       throw new MockitoException(
+                               "Problems reading plugin implementation from: " + resource, e);
+      @@ -69,6 +69,6 @@ mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginFinder.java
+                       IOUtil.closeQuietly(s);
+                   }
+               }
+      -        return pluginClassNames;
+      +        return new ArrayList<>(pluginClassNames);
+           }
+       }
+      ```
+    parents: [{ id: n28_pluginfilereader_readpluginclass, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_configuration_plugins_pluginfinder_java
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginInitializer.java", line: 78, in: "PluginInitializer.loadImpls", code: ".findPluginClasses(Iterables.toIterable(resources));" }
+  n31_pluginfindertest_multiple_implem:
+    title: "method PluginFinderTest.multiple_implementations_all_discovered"
+    short_title: "PluginFinderTest.multiple_implementations_all_discovered"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java:141-157` · +15 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java
+      @@ -135,3 +137,21 @@ mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java
+                   assertThat(e.getCause()).hasMessage("Boo!");
+               }
+           }
+      +
+      +    @Test
+      +    public void multiple_implementations_all_discovered() throws Exception {
+      +        File f1 = tmp.newFile();
+      +        File f2 = tmp.newFile();
+      +        when(switcher.isEnabled(anyString())).thenReturn(true);
+      +
+      +        // when
+      +        IOUtil.writeText("foo.Foo", f1);
+      +        IOUtil.writeText("bar.Bar\nbaz.Baz", f2);
+      +
+      +        // then
+      +        List<String> foundClasses =
+      +                finder.findPluginClasses(asList(f1.toURI().toURL(), f2.toURI().toURL()));
+      +        assertThat(foundClasses)
+      +                .as("Returned in the order they were seen")
+      +                .containsExactly("foo.Foo", "bar.Bar", "baz.Baz");
+      +    }
+      ```
+    parents: [{ id: n30_pluginfinder_findpluginclasses, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfindertest_java
+  n32_pluginfindertest_multiple_implem:
+    title: "method PluginFinderTest.multiple_implementations_duplicates_are_removed"
+    short_title: "PluginFinderTest.multiple_implementations_duplicates_are_removed"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java:159-175` · +15 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java
+      @@ -137,0 +158,18 @@ mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java
+      +
+      +    @Test
+      +    public void multiple_implementations_duplicates_are_removed() throws Exception {
+      +        File f1 = tmp.newFile();
+      +        File f2 = tmp.newFile();
+      +        when(switcher.isEnabled(anyString())).thenReturn(true);
+      +
+      +        // when
+      +        IOUtil.writeText("foo.Foo\nbaz.Baz", f1);
+      +        IOUtil.writeText("bar.Bar\nfoo.Foo\nbaz.Baz", f2);
+      +
+      +        // then
+      +        List<String> foundClasses =
+      +                finder.findPluginClasses(asList(f1.toURI().toURL(), f2.toURI().toURL()));
+      +        assertThat(foundClasses)
+      +                .as("Returned in the order they were seen, with no duplicates")
+      +                .containsExactly("foo.Foo", "baz.Baz", "bar.Bar");
+      +    }
+      ```
+    parents: [{ id: n30_pluginfinder_findpluginclasses, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfindertest_java
+  n33_pluginfindertest_multiple_implem:
+    title: "method PluginFinderTest.multiple_implementations_some_not_enabled"
+    short_title: "PluginFinderTest.multiple_implementations_some_not_enabled"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java:177-195` · +17 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java
+      @@ -138,1 +176,21 @@ mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java
+      +
+      +    @Test
+      +    public void multiple_implementations_some_not_enabled() throws Exception {
+      +        File f1 = tmp.newFile();
+      +        File f2 = tmp.newFile();
+      +        when(switcher.isEnabled(anyString())).thenReturn(true);
+      +        when(switcher.isEnabled(eq("foo.Foo"))).thenReturn(false);
+      +
+      +        // when
+      +        IOUtil.writeText("foo.Foo\nbaz.Baz", f1);
+      +        IOUtil.writeText("bar.Bar\nfoo.Foo\nbaz.Baz", f2);
+      +
+      +        // then
+      +        List<String> foundClasses =
+      +                finder.findPluginClasses(asList(f1.toURI().toURL(), f2.toURI().toURL()));
+      +        assertThat(foundClasses)
+      +                .as(
+      +                        "Returned in the order they were seen, with no duplicates, excluding disabled classes")
+      +                .containsExactly("baz.Baz", "bar.Bar");
+      +    }
+       }
+      ```
+    parents: [{ id: n30_pluginfinder_findpluginclasses, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfindertest_java
+  n34_arrayequals_appendarray:
+    title: "method ArrayEquals.appendArray"
+    short_title: "ArrayEquals.appendArray"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java:52-63 (removed)` · +0 −11
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java
+      @@ -49,14 +50,3 @@ mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java
+               }
+           }
+       
+      -    private String appendArray(Object[] array) {
+      -        // TODO SF overlap with ValuePrinter
+      -        StringBuilder out = new StringBuilder("[");
+      -        for (int i = 0; i < array.length; i++) {
+      -            out.append(new Equals(array[i]));
+      -            if (i != array.length - 1) {
+      -                out.append(", ");
+      -            }
+      -        }
+      -        out.append("]");
+      -        return out.toString();
+      ```
+    parents: [{ id: n22_valueprinter, rel: [names], note: "in a comment" }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_arrayequals_java
+  n35_arrayequals_printarray:
+    title: "method ArrayEquals.printArray"
+    short_title: "ArrayEquals.printArray"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java:53-55` · +2 −0
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java
+      @@ -63,3 +53,5 @@ mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java
+      +    private String printArray(Object[] array) {
+      +        return ValuePrinter.printValues("[", ", ", "]", Arrays.stream(array).iterator());
+           }
+       
+           public static Object[] createObjectArray(Object array) {
+      ```
+    parents: [{ id: n8_valueprinter_printvalues, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_arrayequals_java
+  n36_arrayequals_tostring:
+    title: "method ArrayEquals.toString"
+    short_title: "ArrayEquals.toString"
+    emoji: "⚙️"
+    content: |
+      `mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java:44-51` · +1 −1
+
+      ```diff mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java
+      @@ -43,7 +44,7 @@ mockito-core/src/main/java/org/mockito/internal/matchers/ArrayEquals.java
+           @Override
+           public String toString() {
+               if (getWanted() != null && getWanted().getClass().isArray()) {
+      -            return appendArray(createObjectArray(getWanted()));
+      +            return printArray(createObjectArray(getWanted()));
+               } else {
+                   return super.toString();
+               }
+      ```
+    parents: [{ id: n34_arrayequals_appendarray, rel: [calls] }, { id: n35_arrayequals_printarray, rel: [calls] }]
+    group: file_mockito_core_src_main_java_org_mockito_internal_matchers_arrayequals_java
+    outside: { use: 0, type: 0, test: 0 }
+  n37_matcherstostringtest_arrayequals:
+    title: "method MatchersToStringTest.arrayEqualsToString"
+    short_title: "MatchersToStringTest.arrayEqualsToString"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/MatchersToStringTest.java:121-127` · +7 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/MatchersToStringTest.java
+      @@ -117,4 +117,12 @@ mockito-core/src/test/java/org/mockito/internal/matchers/MatchersToStringTest.java
+               assertEquals("matches(\"\\\\s+\")", new Matches("\\s+").toString());
+               assertEquals("matches(\"\\\\s+\")", new Matches(Pattern.compile("\\s+")).toString());
+           }
+      +
+      +    @Test
+      +    public void arrayEqualsToString() {
+      +        assertEquals("[1, 2, 3]", new ArrayEquals(new int[] {1, 2, 3}).toString());
+      +        assertEquals(
+      +                "[\"abc\", \"def\", \"ghi\"]",
+      +                new ArrayEquals(new String[] {"abc", "def", "ghi"}).toString());
+      +    }
+       }
+      ```
+    parents: [{ id: n36_arrayequals_tostring, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_matcherstostringtest_java
+  n38_defaultvaluerenderertest:
+    title: "class DefaultValueRendererTest"
+    short_title: "DefaultValueRendererTest"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java:15-130` · +97 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java
+      @@ -0,0 +14,117 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java
+      +
+      +public class DefaultValueRendererTest {
+      +
+      +    private static String print(Object value) {
+      +        return DefaultValueRenderer.INSTANCE.print(value);
+      +    }
+      +
+      +    @Test
+      +    public void prints_values() {
+      +        assertThat(print(null)).isEqualTo("null");
+      +        assertThat(print("str")).isEqualTo("\"str\"");
+      +        assertThat(print("x\ny")).isEqualTo("\"x\ny\"");
+      +        assertThat(print(3)).isEqualTo("3");
+      +        assertThat(print(3L)).isEqualTo("3L");
+      +        assertThat(print(3.14d)).isEqualTo("3.14d");
+      +        assertThat(print(3.14f)).isEqualTo("3.14f");
+      +        assertThat(print(new int[] {1, 2})).isEqualTo("[1, 2]");
+      +
+      +        Map<String, Object> map1 = new LinkedHashMap<>();
+      +        map1.put("foo", 2L);
+      +        assertThat(print(map1)).isEqualTo("{\"foo\" = 2L}");
+      +
+      +        Map<String, Object> map2 = new LinkedHashMap<>();
+      +        map2.put("int passed as hex", 0x01);
+      +        map2.put("byte", (byte) 0x01);
+      +        map2.put("short", (short) 2);
+      +        map2.put("int", 3);
+      +        map2.put("long", 4L);
+      +        map2.put("float", 2.71f);
+      +        map2.put("double", 3.14d);
+      +        assertThat(print(map2))
+      +                .isEqualTo(
+      +                        "{\"int passed as hex\" = 1, \"byte\" = (byte) 0x01, \"short\" = (short) 2, \"int\" = 3, \"long\" = 4L, \"float\" = 2.71f, \"double\" = 3.14d}");
+      +
+      +        assertTrue(print(new UnsafeToString()).contains("UnsafeToString"));
+      +        assertThat(print(new ToString())).isEqualTo("ToString");
+      +        assertThat(print(new FormattedText("formatted"))).isEqualTo("formatted");
+      +    }
+      +
+      +    @Test
+      +    public void prints_fields_reflectively_when_toString_not_overridden() {
+      +        assertThat(print(new NoToString("john", 42))).isEqualTo("NoToString[age=42, name=john]");
+      +        assertThat(print(new ChildWithoutToString("john", 42, new BigDecimal("100.99"))))
+      +                .isEqualTo("ChildWithoutToString[salary=100.99, age=42, name=john]");
+      +    }
+      +
+      +    @Test
+      +    public void callsToString_when_toString_is_overridden() {
+      +        assertThat(print(new Credentials("john", "secret")))
+      +                .isEqualTo("Credentials{username:joh.., password:***}");
+      +    }
+      +
+      +    @Test
+      +    public void truncates_long_field_values_when_printing_reflectively() {
+      +        String longValue = "x".repeat(200);
+      +
+      +        assertThat(print(new NoToString(longValue, 0)))
+      +                .isEqualTo("NoToString[age=0, name=" + "x".repeat(100) + "...]");
+      +    }
+      +
+      +    @Test
+      +    public void prints_chars() {
+      +        assertThat(print('a')).isEqualTo("'a'");
+      +        assertThat(print('\n')).isEqualTo("'\\n'");
+      +        assertThat(print('\t')).isEqualTo("'\\t'");
+      +        assertThat(print('\r')).isEqualTo("'\\r'");
+      +        assertThat(print('"')).isEqualTo("'\\\"'");
+      +    }
+      +
+      +    static class ToString {
+      +        public String toString() {
+      +            return "ToString";
+      +        }
+      +    }
+      +
+      +    static class UnsafeToString {
+      +        public String toString() {
+      +            throw new RuntimeException("ka-boom!");
+      +        }
+      +    }
+      +
+      +    static class NoToString {
+      +        private static final int MIN_AGE = 23;
+      +        private final String name;
+      +        private final int age;
+      +
+      +        NoToString(String name, int age) {
+      +            this.name = name;
+      +            this.age = age;
+      +        }
+      +    }
+      +
+      +    static class ChildWithoutToString extends NoToString {
+      +        private final BigDecimal salary;
+      +
+      +        public ChildWithoutToString(String name, int age, BigDecimal salary) {
+      +            super(name, age);
+      +            this.salary = salary;
+      +        }
+      +    }
+      +
+      +    static class Credentials {
+      +        private final String username;
+      +        private final String password;
+      +
+      +        public Credentials(String username, String password) {
+      +            this.username = username;
+      +            this.password = password;
+      +        }
+      +
+      +        @Override
+      +        public String toString() {
+      +            return String.format(
+      +                    "Credentials{username:%s.., password:***}", username.substring(0, 3));
+      +        }
+      +    }
+      +}
+      ```
+    parents: [{ id: n19_defaultvaluerenderer, rel: [tests, uses] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_defaultvaluerenderertest_java
+  n39_valueprintertest_values_are_pass:
+    title: "method ValuePrinterTest.values_are_passed_to_the_default_renderer_for_printing"
+    short_title: "ValuePrinterTest.values_are_passed_to_the_default_renderer_for_printing"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:16-23` · +6 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -81,3 +17,9 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      +    public void values_are_passed_to_the_default_renderer_for_printing() {
+      +        assertThat(ValuePrinter.print(null)).isNotNull().isEqualTo("null");
+      +        assertThat(ValuePrinter.print("some string")).isEqualTo("\"some string\"");
+      +        assertThat(ValuePrinter.print(new FormattedText("formatted"))).isEqualTo("formatted");
+      +        assertThat(ValuePrinter.print(new int[] {1, 2})).isEqualTo("[1, 2]");
+      +        assertThat(ValuePrinter.print(Map.of("foo", 2L))).isEqualTo("{\"foo\" = 2L}");
+           }
+       
+           @Test
+      ```
+    parents: [{ id: n17_valueprinter_print, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n40_valueprintertest_tostring:
+    title: "class ValuePrinterTest.ToString"
+    short_title: "ValuePrinterTest.ToString"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:90-94 (removed)` · +0 −5
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -89,6 +27,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    static class ToString {
+      -        public String toString() {
+      -            return "ToString";
+      -        }
+      -    }
+      ```
+    parents: []
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n41_valueprintertest_unsafetostring:
+    title: "class ValuePrinterTest.UnsafeToString"
+    short_title: "ValuePrinterTest.UnsafeToString"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:96-100 (removed)` · +0 −5
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -95,6 +27,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    static class UnsafeToString {
+      -        public String toString() {
+      -            throw new RuntimeException("ka-boom!");
+      -        }
+      -    }
+      ```
+    parents: []
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n42_valueprintertest_prints_values:
+    title: "method ValuePrinterTest.prints_values"
+    short_title: "ValuePrinterTest.prints_values"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:21-51 (removed)` · +0 −27
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -19,33 +14,3 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+       public class ValuePrinterTest {
+       
+           @Test
+      -    public void prints_values() {
+      -        assertThat(print(null)).isEqualTo("null");
+      -        assertThat(print("str")).isEqualTo("\"str\"");
+      -        assertThat(print("x\ny")).isEqualTo("\"x\ny\"");
+      -        assertThat(print(3)).isEqualTo("3");
+      -        assertThat(print(3L)).isEqualTo("3L");
+      -        assertThat(print(3.14d)).isEqualTo("3.14d");
+      -        assertThat(print(3.14f)).isEqualTo("3.14f");
+      -        assertThat(print(new int[] {1, 2})).isEqualTo("[1, 2]");
+      -
+      -        Map<String, Object> map1 = new LinkedHashMap<>();
+      -        map1.put("foo", 2L);
+      -        assertThat(print(map1)).isEqualTo("{\"foo\" = 2L}");
+      -
+      -        Map<String, Object> map2 = new LinkedHashMap<>();
+      -        map2.put("int passed as hex", 0x01);
+      -        map2.put("byte", (byte) 0x01);
+      -        map2.put("short", (short) 2);
+      -        map2.put("int", 3);
+      -        map2.put("long", 4L);
+      -        map2.put("float", 2.71f);
+      -        map2.put("double", 3.14d);
+      -        assertThat(print(map2))
+      -                .isEqualTo(
+      -                        "{\"int passed as hex\" = 1, \"byte\" = (byte) 0x01, \"short\" = (short) 2, \"int\" = 3, \"long\" = 4L, \"float\" = 2.71f, \"double\" = 3.14d}");
+      -
+      -        assertTrue(print(new UnsafeToString()).contains("UnsafeToString"));
+      -        assertThat(print(new ToString())).isEqualTo("ToString");
+      -        assertThat(print(new FormattedText("formatted"))).isEqualTo("formatted");
+      -    }
+      ```
+    parents: [{ id: n17_valueprinter_print, rel: [tests, calls] }, { id: n40_valueprintertest_tostring, rel: [tests, calls] }, { id: n41_valueprintertest_unsafetostring, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n43_valueprintertest_printvalues_wit:
+    title: "method ValuePrinterTest.printValues_withDefaultSeparator"
+    short_title: "ValuePrinterTest.printValues_withDefaultSeparator"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:25-30` · +2 −2
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -83,6 +25,3 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+           @Test
+           public void printValues_withDefaultSeparator() {
+               List<Integer> values = asList(111, 222, 333);
+      -
+      -        assertThat(printValues(null, null, null, values.iterator())).isEqualTo("(111,222,333)");
+      -    }
+      @@ -136,2 +28,4 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      +        assertThat(ValuePrinter.printValues(null, null, null, values.iterator()))
+      +                .isEqualTo("(111,222,333)");
+           }
+       }
+      ```
+    parents: [{ id: n8_valueprinter_printvalues, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n44_valueprintertest_notostring:
+    title: "class ValuePrinterTest.NoToString"
+    short_title: "ValuePrinterTest.NoToString"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:102-111 (removed)` · +0 −9
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -101,11 +27,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    static class NoToString {
+      -        private static final int MIN_AGE = 23;
+      -        private final String name;
+      -        private final int age;
+      -
+      -        NoToString(String name, int age) {
+      -            this.name = name;
+      -            this.age = age;
+      -        }
+      -    }
+      ```
+    parents: []
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n45_valueprintertest_childwithouttos:
+    title: "class ValuePrinterTest.ChildWithoutToString"
+    short_title: "ValuePrinterTest.ChildWithoutToString"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:113-120 (removed)` · +0 −7
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -112,9 +27,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    static class ChildWithoutToString extends NoToString {
+      -        private final BigDecimal salary;
+      -
+      -        public ChildWithoutToString(String name, int age, BigDecimal salary) {
+      -            super(name, age);
+      -            this.salary = salary;
+      -        }
+      -    }
+      ```
+    parents: [{ id: n44_valueprintertest_notostring, rel: [tests, extends, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n46_valueprintertest_prints_fields_r:
+    title: "method ValuePrinterTest.prints_fields_reflectively_when_toString_not_overridden"
+    short_title: "ValuePrinterTest.prints_fields_reflectively_when_toString_not_overridden"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:53-58 (removed)` · +0 −6
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -52,7 +16,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    @Test
+      -    public void prints_fields_reflectively_when_toString_not_overridden() {
+      -        assertThat(print(new NoToString("john", 42))).isEqualTo("NoToString[age=42, name=john]");
+      -        assertThat(print(new ChildWithoutToString("john", 42, new BigDecimal("100.99"))))
+      -                .isEqualTo("ChildWithoutToString[salary=100.99, age=42, name=john]");
+      -    }
+      ```
+    parents: [{ id: n17_valueprinter_print, rel: [tests, calls] }, { id: n44_valueprintertest_notostring, rel: [tests, calls] }, { id: n45_valueprintertest_childwithouttos, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n47_valueprintertest_credentials:
+    title: "class ValuePrinterTest.Credentials"
+    short_title: "ValuePrinterTest.Credentials"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:122-136 (removed)` · +0 −12
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -121,15 +27,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    static class Credentials {
+      -        private final String username;
+      -        private final String password;
+      -
+      -        public Credentials(String username, String password) {
+      -            this.username = username;
+      -            this.password = password;
+      -        }
+      -
+      -        @Override
+      -        public String toString() {
+      -            return String.format(
+      -                    "Credentials{username:%s.., password:***}", username.substring(0, 3));
+      -        }
+      ```
+    parents: []
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n48_valueprintertest_callstostring_w:
+    title: "method ValuePrinterTest.callsToString_when_toString_is_overridden"
+    short_title: "ValuePrinterTest.callsToString_when_toString_is_overridden"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:60-64 (removed)` · +0 −5
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -59,6 +16,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    @Test
+      -    public void callsToString_when_toString_is_overridden() {
+      -        assertThat(print(new Credentials("john", "secret")))
+      -                .isEqualTo("Credentials{username:joh.., password:***}");
+      -    }
+      ```
+    parents: [{ id: n17_valueprinter_print, rel: [tests, calls] }, { id: n47_valueprintertest_credentials, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n49_valueprintertest_truncates_long_:
+    title: "method ValuePrinterTest.truncates_long_field_values_when_printing_reflectively"
+    short_title: "ValuePrinterTest.truncates_long_field_values_when_printing_reflectively"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:66-72 (removed)` · +0 −6
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -65,8 +16,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    @Test
+      -    public void truncates_long_field_values_when_printing_reflectively() {
+      -        String longValue = "x".repeat(200);
+      -
+      -        assertThat(print(new NoToString(longValue, 0)))
+      -                .isEqualTo("NoToString[age=0, name=" + "x".repeat(100) + "...]");
+      -    }
+      ```
+    parents: [{ id: n17_valueprinter_print, rel: [tests, calls] }, { id: n44_valueprintertest_notostring, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n50_valueprintertest_prints_chars:
+    title: "method ValuePrinterTest.prints_chars"
+    short_title: "ValuePrinterTest.prints_chars"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:74-81 (removed)` · +0 −7
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -73,8 +16,0 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      -
+      -    @Test
+      -    public void prints_chars() {
+      -        assertThat(print('a')).isEqualTo("'a'");
+      -        assertThat(print('\n')).isEqualTo("'\\n'");
+      -        assertThat(print('\t')).isEqualTo("'\\t'");
+      -        assertThat(print('\r')).isEqualTo("'\\r'");
+      -        assertThat(print('"')).isEqualTo("'\\\"'");
+      ```
+    parents: [{ id: n17_valueprinter_print, rel: [tests, calls] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n51_myannotationvaluerenderer:
+    title: "class MyAnnotationValueRenderer"
+    short_title: "MyAnnotationValueRenderer"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java:12-35` · +22 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java
+      @@ -0,0 +11,25 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java
+      +
+      +public class MyAnnotationValueRenderer implements ValueRenderer {
+      +    @Retention(RetentionPolicy.RUNTIME)
+      +    @interface SomeAnnotation {}
+      +
+      +    @Override
+      +    public int getPluginPriority() {
+      +        return DEFAULT_PRIORITY + 1;
+      +    }
+      +
+      +    @Override
+      +    public String print(Object value) {
+      +        if (value == null) {
+      +            return null;
+      +        }
+      +        if (!value.getClass().isAnnotationPresent(SomeAnnotation.class)) {
+      +            return null;
+      +        }
+      +        return value.getClass().getSimpleName()
+      +                + ": Rendered by "
+      +                + getClass().getSimpleName()
+      +                + " with priority "
+      +                + getPluginPriority();
+      +    }
+      +}
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [tests, extends, uses] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_myannotationvaluerenderer_java
+  n52_mydebugvaluerenderer1:
+    title: "class MyDebugValueRenderer1"
+    short_title: "MyDebugValueRenderer1"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java:11-37` · +25 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java
+      @@ -0,0 +10,28 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java
+      +
+      +public class MyDebugValueRenderer1 implements ValueRenderer {
+      +    @Override
+      +    public int getPluginPriority() {
+      +        return DEFAULT_PRIORITY + 2;
+      +    }
+      +
+      +    @Override
+      +    public String print(Object value) {
+      +        if (value == null) {
+      +            return null;
+      +        }
+      +        if (!value.getClass().getSimpleName().contains("Debug")) {
+      +            // This is the only difference between MyDebugValueRenderer1 and MyDebugValueRenderer2
+      +            return null;
+      +        }
+      +        for (Method it : value.getClass().getMethods()) {
+      +            if (it.getName().equals("toDebugString")) {
+      +                return value.getClass().getSimpleName()
+      +                        + ": Rendered by "
+      +                        + getClass().getSimpleName()
+      +                        + " with priority "
+      +                        + getPluginPriority();
+      +            }
+      +        }
+      +        return null;
+      +    }
+      +}
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [tests, extends, uses] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_mydebugvaluerenderer1_java
+  n53_mydebugvaluerenderer2:
+    title: "class MyDebugValueRenderer2"
+    short_title: "MyDebugValueRenderer2"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java:11-34` · +22 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java
+      @@ -0,0 +10,25 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java
+      +
+      +public class MyDebugValueRenderer2 implements ValueRenderer {
+      +    @Override
+      +    public int getPluginPriority() {
+      +        return DEFAULT_PRIORITY + 2;
+      +    }
+      +
+      +    @Override
+      +    public String print(Object value) {
+      +        if (value == null) {
+      +            return null;
+      +        }
+      +        // This works on any class, not just those with 'Debug' in their class name
+      +        for (Method it : value.getClass().getMethods()) {
+      +            if (it.getName().equals("toDebugString")) {
+      +                return value.getClass().getSimpleName()
+      +                        + ": Rendered by "
+      +                        + getClass().getSimpleName()
+      +                        + " with priority "
+      +                        + getPluginPriority();
+      +            }
+      +        }
+      +        return null;
+      +    }
+      +}
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [tests, extends, uses] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_mydebugvaluerenderer2_java
+  n54_pluginswitchtest_plugin_switcher:
+    title: "method PluginSwitchTest.plugin_switcher_is_used"
+    short_title: "PluginSwitchTest.plugin_switcher_is_used"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java:26-42` · +4 −1
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java
+      @@ -33,7 +35,10 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java
+                                       MyMockitoLogger.class.getName(),
+                                       MyDoNotMockEnforcer.class.getName(),
+                                       MyMockResolver.class.getName(),
+      -                                MyInstantiatorProvider2.class.getName()));
+      +                                MyInstantiatorProvider2.class.getName(),
+      +                                MyAnnotationValueRenderer.class.getName(),
+      +                                MyDebugValueRenderer1.class.getName(),
+      +                                MyDebugValueRenderer2.class.getName()));
+           }
+       
+           @Test
+      ```
+    parents: [{ id: n51_myannotationvaluerenderer, rel: [tests, uses-type] }, { id: n52_mydebugvaluerenderer1, rel: [tests, uses-type] }, { id: n53_mydebugvaluerenderer2, rel: [tests, uses-type] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_switcher_pluginswitchtest_java
+  n55_valuerenderertest:
+    title: "class ValueRendererTest"
+    short_title: "ValueRendererTest"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java:19-185` · +138 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java
+      @@ -0,0 +18,168 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java
+      +
+      +public class ValueRendererTest extends TestBase5 {
+      +
+      +    @Mock private IMethods mock;
+      +
+      +    @Test
+      +    public void objects_meeting_no_renderer_criteria_are_handled_by_default_renderer() {
+      +        class SomeClass {
+      +            final String someField;
+      +
+      +            SomeClass(String someField) {
+      +                this.someField = someField;
+      +            }
+      +        }
+      +        SomeClass value = new SomeClass("some string");
+      +        Mockito.doReturn("return value").when(mock).forObject(any());
+      +
+      +        mock.forObject(value);
+      +        Throwable t =
+      +                Assertions.catchThrowable(
+      +                        () -> Mockito.verify(mock).forObject(argThat(it -> false)));
+      +
+      +        assertThat(t).hasMessageContaining("SomeClass[someField=some string]");
+      +    }
+      +
+      +    @Test
+      +    public void
+      +            objects_meeting_only_requirements_of_lowest_priority_custom_renderer_use_lowest_priority_renderer() {
+      +        @SomeAnnotation
+      +        class SomeAnnotatedClass {
+      +            final String someField;
+      +
+      +            SomeAnnotatedClass(String someField) {
+      +                this.someField = someField;
+      +            }
+      +        }
+      +        SomeAnnotatedClass value = new SomeAnnotatedClass("some string");
+      +        assertThat(value.getClass()).hasAnnotation(SomeAnnotation.class);
+      +        Mockito.doReturn("return value").when(mock).forObject(any());
+      +
+      +        mock.forObject(value);
+      +        Throwable t =
+      +                Assertions.catchThrowable(
+      +                        () -> Mockito.verify(mock).forObject(argThat(it -> false)));
+      +
+      +        assertThat(t)
+      +                .hasMessageContaining(
+      +                        "SomeAnnotatedClass: Rendered by MyAnnotationValueRenderer with priority 1");
+      +    }
+      +
+      +    @Test
+      +    public void
+      +            objects_meeting_requirements_of_highest_priority_renderer_are_rendered_with_highest_priority_renderer() {
+      +        class SomeDebugClass {
+      +            final String someField;
+      +
+      +            SomeDebugClass(String someField) {
+      +                this.someField = someField;
+      +            }
+      +
+      +            public String toDebugString() {
+      +                return "debug string";
+      +            }
+      +        }
+      +        SomeDebugClass value = new SomeDebugClass("some string");
+      +        assertThat(value.getClass()).hasMethods("toDebugString");
+      +        assertThat(value.toDebugString()).isEqualTo("debug string");
+      +        Mockito.doReturn("return value").when(mock).forObject(any());
+      +
+      +        mock.forObject(value);
+      +        Throwable t =
+      +                Assertions.catchThrowable(
+      +                        () -> Mockito.verify(mock).forObject(argThat(it -> false)));
+      +
+      +        assertThat(t)
+      +                .as(
+      +                        "There are two renderers that can handle this, both with the same priority.  The 'renderer 1' is chosen as it its class name is lexicographically smaller.")
+      +                .hasMessageContaining(
+      +                        "SomeDebugClass: Rendered by MyDebugValueRenderer1 with priority 2")
+      +                .as("The 'renderer 2' is never chosen despite being available")
+      +                .hasMessageNotContaining("MyDebugValueRenderer2");
+      +    }
+      +
+      +    @Test
+      +    public void
+      +            objects_meeting_requirements_of_multiple_renderers_of_equal_priority_are_rendered_in_lexicographical_order_of_classname() {
+      +        class SomeDebugClass { // name contains 'Debug' so should be rendered with
+      +            // MyDebugValueRenderer1
+      +            final String someField;
+      +
+      +            SomeDebugClass(String someField) {
+      +                this.someField = someField;
+      +            }
+      +
+      +            public String toDebugString() {
+      +                return "debug string 1";
+      +            }
+      +        }
+      +        class SomeOtherClass { // name does not contain 'Debug' so should be rendered with
+      +            // MyDebugValueRenderer2, and MyDebugValueRenderer1 will be tried
+      +            // first
+      +            final String someField;
+      +
+      +            SomeOtherClass(String someField) {
+      +                this.someField = someField;
+      +            }
+      +
+      +            public String toDebugString() {
+      +                return "debug string 2";
+      +            }
+      +        }
+      +        SomeDebugClass value1 = new SomeDebugClass("some string");
+      +        SomeOtherClass value2 = new SomeOtherClass("some string");
+      +        assertThat(value1.getClass()).hasMethods("toDebugString");
+      +        assertThat(value2.getClass()).hasMethods("toDebugString");
+      +        assertThat(value1.toDebugString()).isEqualTo("debug string 1");
+      +        assertThat(value2.toDebugString()).isEqualTo("debug string 2");
+      +        Mockito.doReturn("return value").when(mock).forObject(any());
+      +
+      +        mock.forObject(value1);
+      +        Throwable t1 =
+      +                Assertions.catchThrowable(
+      +                        () -> Mockito.verify(mock).forObject(argThat(it -> false)));
+      +        assertThat(t1)
+      +                .hasMessageContaining(
+      +                        "SomeDebugClass: Rendered by MyDebugValueRenderer1 with priority 2");
+      +
+      +        Mockito.clearInvocations(mock);
+      +        mock.forObject(value2);
+      +        Throwable t2 =
+      +                Assertions.catchThrowable(
+      +                        () -> Mockito.verify(mock).forObject(argThat(it -> false)));
+      +        assertThat(t2)
+      +                .hasMessageContaining(
+      +                        "SomeOtherClass: Rendered by MyDebugValueRenderer2 with priority 2");
+      +    }
+      +
+      +    @Test
+      +    public void
+      +            objects_meeting_requirements_of_multiple_renderers_are_rendered_with_the_highest_priority_renderer() {
+      +        @SomeAnnotation
+      +        class SomeAnnotatedDebugClass {
+      +            final String someField;
+      +
+      +            SomeAnnotatedDebugClass(String someField) {
+      +                this.someField = someField;
+      +            }
+      +
+      +            public String toDebugString() {
+      +                return "debug string";
+      +            }
+      +        }
+      +        SomeAnnotatedDebugClass value = new SomeAnnotatedDebugClass("some string");
+      +        assertThat(value.getClass()).hasMethods("toDebugString");
+      +        assertThat(value.getClass()).hasAnnotation(SomeAnnotation.class);
+      +        assertThat(value.toDebugString()).isEqualTo("debug string");
+      +        Mockito.doReturn("return value").when(mock).forObject(any());
+      +
+      +        mock.forObject(value);
+      +        Throwable t =
+      +                Assertions.catchThrowable(
+      +                        () -> Mockito.verify(mock).forObject(argThat(it -> false)));
+      +
+      +        assertThat(t)
+      +                .hasMessageContaining(
+      +                        "SomeAnnotatedDebugClass: Rendered by MyDebugValueRenderer1 with priority 2");
+      +    }
+      +}
+      ```
+    parents: [{ id: n51_myannotationvaluerenderer, rel: [tests, uses, uses-type] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_valuerenderertest_java
+  n56_imports:
+    title: "PluginFileReaderTest.java"
+    short_title: "PluginFileReaderTest.java"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java:14` · +1 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java
+      @@ -11,6 +11,7 @@ mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFileReaderTest.java
+       import java.io.IOException;
+       import java.io.InputStream;
+       
+      +import org.assertj.core.api.Assertions;
+       import org.junit.Test;
+       import org.mockitoutil.TestBase;
+       
+      ```
+    parents: []
+    group: file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfilereadertest_java
+  n57_imports:
+    title: "PluginFinderTest.java"
+    short_title: "PluginFinderTest.java"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java:12-18` · +2 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java
+      @@ -9,11 +9,13 @@ mockito-core/src/test/java/org/mockito/internal/configuration/plugins/PluginFinderTest.java
+       import static org.assertj.core.api.Assertions.assertThat;
+       import static org.junit.Assert.*;
+       import static org.mockito.ArgumentMatchers.anyString;
+      +import static org.mockito.ArgumentMatchers.eq;
+       import static org.mockito.Mockito.when;
+       
+       import java.io.File;
+       import java.net.URL;
+       import java.util.Collections;
+      +import java.util.List;
+       
+       import org.junit.Rule;
+       import org.junit.Test;
+      ```
+    parents: []
+    group: file_mockito_core_src_test_java_org_mockito_internal_configuration_plugins_pluginfindertest_java
+  n58_imports:
+    title: "DefaultValueRendererTest.java"
+    short_title: "DefaultValueRendererTest.java"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java:5-13` · +7 −0
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java
+      @@ -0,0 +1,13 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/DefaultValueRendererTest.java
+      +/*
+      + * Copyright (c) 2026 Mockito contributors
+      + * This program is made available under the terms of the MIT License.
+      + */
+      +package org.mockito.internal.matchers.text;
+      +
+      +import static org.assertj.core.api.Assertions.assertThat;
+      +import static org.junit.Assert.assertTrue;
+      +
+      +import java.math.BigDecimal;
+      +import java.util.LinkedHashMap;
+      +import java.util.Map;
+      +import org.junit.Test;
+      ```
+    parents: []
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_defaultvaluerenderertest_java
+  n59_imports:
+    title: "ValuePrinterTest.java"
+    short_title: "ValuePrinterTest.java"
+    emoji: "🧪"
+    content: |
+      `mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java:2` · +1 −6
+
+      ```diff mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+      @@ -1,17 +1,12 @@ mockito-core/src/test/java/org/mockito/internal/matchers/text/ValuePrinterTest.java
+       /*
+      - * Copyright (c) 2017 Mockito contributors
+      + * Copyright (c) 2026 Mockito contributors
+        * This program is made available under the terms of the MIT License.
+        */
+       package org.mockito.internal.matchers.text;
+       
+       import static java.util.Arrays.asList;
+       import static org.assertj.core.api.Assertions.assertThat;
+      -import static org.junit.Assert.assertTrue;
+      -import static org.mockito.internal.matchers.text.ValuePrinter.print;
+      -import static org.mockito.internal.matchers.text.ValuePrinter.printValues;
+       
+      -import java.math.BigDecimal;
+      -import java.util.LinkedHashMap;
+       import java.util.List;
+       import java.util.Map;
+       import org.junit.Test;
+      ```
+    parents: [{ id: n8_valueprinter_printvalues, rel: [tests, imports] }, { id: n17_valueprinter_print, rel: [tests, imports] }]
+    group: file_mockito_core_src_test_java_org_mockito_internal_matchers_text_valueprintertest_java
+  n60_imports:
+    title: "PluginSwitchTest.java"
+    short_title: "PluginSwitchTest.java"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java:13-15` · +3 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java
+      @@ -10,7 +10,9 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/switcher/PluginSwitchTest.java
+       import org.mockitousage.plugins.logger.MyMockitoLogger;
+       import org.mockitousage.plugins.resolver.MyMockResolver;
+       import org.mockitousage.plugins.stacktrace.MyStackTraceCleanerProvider;
+      -
+      +import org.mockitousage.plugins.valuerenderer.MyAnnotationValueRenderer;
+      +import org.mockitousage.plugins.valuerenderer.MyDebugValueRenderer1;
+      +import org.mockitousage.plugins.valuerenderer.MyDebugValueRenderer2;
+       import java.util.List;
+       
+       import static org.assertj.core.api.Assertions.assertThat;
+      ```
+    parents: [{ id: n51_myannotationvaluerenderer, rel: [tests, imports] }, { id: n52_mydebugvaluerenderer1, rel: [tests, imports] }, { id: n53_mydebugvaluerenderer2, rel: [tests, imports] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_switcher_pluginswitchtest_java
+  n61_imports:
+    title: "MyAnnotationValueRenderer.java"
+    short_title: "MyAnnotationValueRenderer.java"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java:5-10` · +4 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java
+      @@ -0,0 +1,10 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyAnnotationValueRenderer.java
+      +/*
+      + * Copyright (c) 2026 Mockito contributors
+      + * This program is made available under the terms of the MIT License.
+      + */
+      +package org.mockitousage.plugins.valuerenderer;
+      +
+      +import java.lang.annotation.Retention;
+      +import java.lang.annotation.RetentionPolicy;
+      +
+      +import org.mockito.plugins.ValueRenderer;
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [tests, imports] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_myannotationvaluerenderer_java
+  n62_imports:
+    title: "MyDebugValueRenderer1.java"
+    short_title: "MyDebugValueRenderer1.java"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java:5-9` · +3 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java
+      @@ -0,0 +1,9 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer1.java
+      +/*
+      + * Copyright (c) 2026 Mockito contributors
+      + * This program is made available under the terms of the MIT License.
+      + */
+      +package org.mockitousage.plugins.valuerenderer;
+      +
+      +import java.lang.reflect.Method;
+      +
+      +import org.mockito.plugins.ValueRenderer;
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [tests, imports] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_mydebugvaluerenderer1_java
+  n63_imports:
+    title: "MyDebugValueRenderer2.java"
+    short_title: "MyDebugValueRenderer2.java"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java:5-9` · +3 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java
+      @@ -0,0 +1,9 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/MyDebugValueRenderer2.java
+      +/*
+      + * Copyright (c) 2026 Mockito contributors
+      + * This program is made available under the terms of the MIT License.
+      + */
+      +package org.mockitousage.plugins.valuerenderer;
+      +
+      +import java.lang.reflect.Method;
+      +
+      +import org.mockito.plugins.ValueRenderer;
+      ```
+    parents: [{ id: n3_valuerenderer, rel: [tests, imports] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_mydebugvaluerenderer2_java
+  n64_imports:
+    title: "ValueRendererTest.java"
+    short_title: "ValueRendererTest.java"
+    emoji: "🧪"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java:5-17` · +11 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java
+      @@ -0,0 +1,17 @@ mockito-integration-tests/extensions-tests/src/test/java/org/mockitousage/plugins/valuerenderer/ValueRendererTest.java
+      +/*
+      + * Copyright (c) 2026 Mockito contributors
+      + * This program is made available under the terms of the MIT License.
+      + */
+      +package org.mockitousage.plugins.valuerenderer;
+      +
+      +import static org.assertj.core.api.Assertions.assertThat;
+      +import static org.mockito.ArgumentMatchers.any;
+      +import static org.mockito.ArgumentMatchers.argThat;
+      +
+      +import org.assertj.core.api.Assertions;
+      +import org.junit.jupiter.api.Test;
+      +import org.mockito.Mock;
+      +import org.mockito.Mockito;
+      +import org.mockitousage.IMethods;
+      +import org.mockitousage.plugins.valuerenderer.MyAnnotationValueRenderer.SomeAnnotation;
+      +import org.mockitoutil.TestBase5;
+      ```
+    parents: [{ id: n51_myannotationvaluerenderer, rel: [tests, imports] }]
+    group: file_mockito_integration_tests_extensions_tests_src_test_java_org_mockitousage_plugins_valuerenderer_valuerenderertest_java
+  n65_org_mockito_plugins_valuerendere:
+    title: "mockito-integration-tests/extensions-tests/src/test/resources/mockito-extensions/org.mockito.plugins.ValueRenderer"
+    short_title: "org.mockito.plugins.ValueRenderer"
+    emoji: "📄"
+    content: |
+      `mockito-integration-tests/extensions-tests/src/test/resources/mockito-extensions/org.mockito.plugins.ValueRenderer` · +10 −0
+
+      ```diff mockito-integration-tests/extensions-tests/src/test/resources/mockito-extensions/org.mockito.plugins.ValueRenderer
+      @@ -0,0 +1,10 @@ mockito-integration-tests/extensions-tests/src/test/resources/mockito-extensions/org.mockito.plugins.ValueRenderer
+      +# Priority 1 (lowest priority, will be tried third
+      +org.mockitousage.plugins.valuerenderer.MyAnnotationValueRenderer
+      +
+      +# Priority 2 (higher priority, so will be tried second)
+      +org.mockitousage.plugins.valuerenderer.MyDebugValueRenderer2
+      +
+      +# Priority 2 also (equal priority to above, but class name is lexicographically earlier, so will be tried first despite being later in the loader list)
+      +org.mockitousage.plugins.valuerenderer.MyDebugValueRenderer1
+      +
+      +# Implied that the internal DefaultValueRenderer implementation is always tried last as a fallback
+      ```
+    parents: [{ id: n19_defaultvaluerenderer, rel: [names], note: "in the text" }]
+    group: dir_mockito_integration_tests_extensions_tests_src_test_resources_mockito_extensions
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginInitializer.java", line: 78, in: "PluginInitializer.loadImpls", uses: [n30_pluginfinder_findpluginclasses], code: ".findPluginClasses(Iterables.toIterable(resources));" }
+    - { id: r2, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/listeners/VerificationStartedNotifier.java", line: 52, in: "VerificationStartedNotifier.Event.setMock", uses: [n17_valueprinter_print], code: "+ ValuePrinter.print(mock)" }
+    - { id: r3, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/listeners/VerificationStartedNotifier.java", line: 77, in: "VerificationStartedNotifier.assertCompatibleTypes", uses: [n17_valueprinter_print], code: "+ ValuePrinter.print(mock)" }
+    - { id: r4, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/matchers/Equals.java", line: 36, in: "Equals.describe", uses: [n17_valueprinter_print], code: "return ValuePrinter.print(object);" }
+    - { id: r5, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/matchers/Same.java", line: 32, in: "Same.toString", uses: [n17_valueprinter_print], code: "return \"same(\" + ValuePrinter.print(wanted) + \")\";" }
+    - { id: r6, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/matchers/apachecommons/ReflectionEquals.java", line: 29, in: "ReflectionEquals.toString", uses: [n17_valueprinter_print], code: "return \"refEq(\" + ValuePrinter.print(wanted) + \")\";" }
+    - { id: r7, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/matchers/text/MatchersPrinter.java", line: 25, in: "MatchersPrinter.getArgumentsBlock", uses: [n8_valueprinter_printvalues], code: "return ValuePrinter.printValues(\"(\\n    \", \",\\n    \", \"\\n);\", args);" }
+    - { id: r8, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/matchers/text/MatchersPrinter.java", line: 20, in: "MatchersPrinter.getArgumentsLine", uses: [n8_valueprinter_printvalues], code: "return ValuePrinter.printValues(\"(\", \", \", \");\", args);" }
+    - { id: r9, ring: 2, path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginLoader.java", line: 105, in: "PluginLoader.loadPlugins", uses: [r1], code: "return initializer.loadImpls(pluginType);" }
+    - { id: r10, ring: 2, path: "mockito-core/src/main/java/org/mockito/internal/matchers/Equals.java", line: 32, in: "Equals.toString", uses: [r4], code: "return describe(wanted);" }
+    - { id: r11, ring: 2, path: "mockito-core/src/main/java/org/mockito/internal/matchers/Equals.java", line: 61, in: "Equals.toStringWithType", uses: [r4], code: "return \"(\" + className + \") \" + describe(wanted);" }
+    - { id: r12, ring: 2, path: "mockito-core/src/main/java/org/mockito/internal/reporting/PrintSettings.java", line: 60, in: "PrintSettings.print", uses: [r8, r7], code: "String invocationString = qualifiedName + matchersPrinter.getArgumentsLine(matchers, this);" }
+    - { id: r13, ring: 3, path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginRegistry.java", line: 50, in: "PluginRegistry.mockResolvers", uses: [r9], code: "new PluginLoader(pluginSwitch).loadPlugins(MockResolver.class);" }
+    - { id: r14, ring: 3, path: "mockito-core/src/main/java/org/mockito/internal/invocation/InterceptedInvocation.java", line: 193, in: "InterceptedInvocation.toString", uses: [r12], code: "return new PrintSettings().print(getArgumentsAsMatchers(), this);" }
+    - { id: r15, ring: 3, path: "mockito-core/src/main/java/org/mockito/internal/invocation/InvocationMatcher.java", line: 75, in: "InvocationMatcher.toString", uses: [r12], code: "return new PrintSettings().print((List) matchers, invocation);" }
+    - { id: r16, ring: 3, path: "mockito-core/src/main/java/org/mockito/internal/reporting/SmartPrinter.java", line: 47, in: "SmartPrinter.constructor", uses: [r12], code: "this.wanted = printSettings.print(wanted);" }

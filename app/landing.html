@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
     <title>detangled: read a pull request as a graph, not a file tree</title>
-    <meta name="description" content="detangled shows a pull request as a graph: the declarations it changes, each linked to what it uses, to read in dependency order and explore as a map. No AI: static analysis only. A CLI and a graph viewer for TypeScript, JavaScript and Python." />
+    <meta name="description" content="detangled shows a pull request as a graph: the declarations it changes, each linked to what it uses, to read in dependency order and explore as a map. No AI: static analysis only. A CLI and a graph viewer for TypeScript, Python, Go, Java, Rust and more." />
     <meta property="og:title" content="detangled: read a pull request as a graph, not a file tree" />
-    <meta property="og:description" content="A pull request as a graph of the declarations it changes: read in dependency order, explored as a map. No AI, static analysis only. TypeScript, JavaScript and Python." />
+    <meta property="og:description" content="A pull request as a graph of the declarations it changes: read in dependency order, explored as a map. No AI, static analysis only. TypeScript, Python, Go, Java, Rust and more." />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -203,8 +203,8 @@
           <h2>No AI. Just static analysis.</h2>
           <p>
             detangled reads your code the way a compiler does. It parses each file (with the
-            TypeScript compiler API, or tree-sitter for Python), finds the declarations a diff
-            touches, and resolves what each one refers to through imports, re-exports and
+            TypeScript compiler API, or tree-sitter for other languages), finds the declarations
+            a diff touches, and resolves what each one refers to through imports, re-exports and
             <code>tsconfig</code> paths. There is no model anywhere in it: nothing is
             summarised, guessed or generated, and your code goes to no one.
           </p>
@@ -293,8 +293,8 @@
           <h2>Languages</h2>
           <p>
             TypeScript and JavaScript (<code>.ts .tsx .js .jsx .mts .cts .mjs .cjs</code>), parsed with
-            the TypeScript compiler API. Python (<code>.py .pyi</code>), parsed with
-            tree-sitter. Other files are listed, unordered, at the end.
+            the TypeScript compiler API. Python, Go, Java, Rust, Haskell, Clojure and SQL
+            migrations, parsed with tree-sitter; the last four are early. Other files are listed, unordered, at the end.
           </p>
         </div>
         <div>

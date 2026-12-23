@@ -26,9 +26,9 @@ It finds those links by parsing the code, not by asking a model.
 
 <a href="https://detangled.dev/map#g/pr-trpc-trpc-8236/n6_retrylink"><img src="https://assets.detangled.dev/landing/node-18ef79cfc5.jpg" alt="The detangled viewer on tRPC pull request 8236: the function retryLink with the two types it uses and its diff, beside a map of the change with edges from retryLink to what it uses and what uses it." /></a>
 
-**[Try the demo](https://detangled.dev/map)**: ten merged pull requests from Drizzle, tRPC,
-hono, Vitest, TanStack Query, React Router, Django, Click, Transformers and Zod, analysed
-ahead of time. Nothing to install.
+**[Try the demo](https://detangled.dev/map)**: eight merged pull requests from tRPC,
+the GitHub CLI, docs.rs, Mockito, Click, haskell-language-server, TanStack Query and
+Transformers, analysed ahead of time. Nothing to install.
 
 ## What the graph gives you
 
@@ -86,7 +86,7 @@ by folder. Pick a change to see only its own way outwards, or a group to read it
 
 ## No AI. Just static analysis.
 
-detangled parses each file (with the TypeScript compiler API, or tree-sitter for Python),
+detangled parses each file (with the TypeScript compiler API, or tree-sitter for other languages),
 finds the declarations a diff touches, and resolves what each one refers to through imports,
 re-exports and `tsconfig` paths. There is no model anywhere in it.
 

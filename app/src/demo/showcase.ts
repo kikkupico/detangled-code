@@ -5,6 +5,10 @@
 export interface ShowcasePr {
   id: string;
   title: string;
+  /** What it is mostly written in. */
+  languages: string;
+  /** What there is to see in its graph. */
+  about: string;
   repo: string;
   number: number;
   url: string;
@@ -20,19 +24,10 @@ export interface ShowcasePr {
 
 export const SHOWCASE: readonly ShowcasePr[] = [
   {
-    "id": "pr-drizzle-team-drizzle-orm-6787",
-    "title": "Match migration rows by hash first when adding names to the migrations table",
-    "repo": "drizzle-team/drizzle-orm",
-    "number": 6787,
-    "url": "https://github.com/drizzle-team/drizzle-orm/pull/6787",
-    "graphTitle": "Match migration rows by hash first when adding names to the migrations table (drizzle-team/drizzle-orm#6787)",
-    "changes": 26,
-    "files": 10,
-    "dependencies": 27
-  },
-  {
     "id": "pr-trpc-trpc-8236",
     "title": "feat(client): take a per-call retry function in `context.retry`",
+    "languages": "TypeScript",
+    "about": "A new retry type, then the link that takes it, then the client that passes it through.",
     "repo": "trpc/trpc",
     "number": 8236,
     "url": "https://github.com/trpc/trpc/pull/8236",
@@ -42,63 +37,49 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "dependencies": 19
   },
   {
-    "id": "pr-honojs-hono-5693",
-    "title": "feat(handler): add `hono/handler` and `composeHandlers()`",
-    "repo": "honojs/hono",
-    "number": 5693,
-    "url": "https://github.com/honojs/hono/pull/5693",
-    "graphTitle": "feat(handler): add `hono/handler` and `composeHandlers()` (honojs/hono#5693)",
-    "changes": 36,
+    "id": "pr-cli-cli-15235",
+    "title": "Support SHA-256 repositories in `repo create`, `extension create` and `pr create`",
+    "languages": "Go",
+    "about": "In file order, over half its links run backwards: you meet the use before the thing it uses.",
+    "repo": "cli/cli",
+    "number": 15235,
+    "url": "https://github.com/cli/cli/pull/15235",
+    "graphTitle": "Support SHA-256 repositories in `repo create`, `extension create` and `pr create` (cli/cli#15235)",
+    "changes": 32,
     "files": 13,
-    "dependencies": 52
+    "dependencies": 37
   },
   {
-    "id": "pr-vitest-dev-vitest-12233",
-    "title": "perf(pool): prewarm test file imports while the worker starts",
-    "repo": "vitest-dev/vitest",
-    "number": 12233,
-    "url": "https://github.com/vitest-dev/vitest/pull/12233",
-    "graphTitle": "perf(pool): prewarm test file imports while the worker starts (vitest-dev/vitest#12233)",
-    "changes": 15,
-    "files": 4,
-    "dependencies": 14
+    "id": "pr-rust-lang-docs-rs-3813",
+    "title": "Register build servers in the database and list them on the about builds page",
+    "languages": "Rust, SQL",
+    "about": "A migration adds a table, and the Rust code that writes to it leads back to it.",
+    "repo": "rust-lang/docs.rs",
+    "number": 3813,
+    "url": "https://github.com/rust-lang/docs.rs/pull/3813",
+    "graphTitle": "Register build servers in the database and list them on the about builds page (rust-lang/docs.rs#3813)",
+    "changes": 76,
+    "files": 25,
+    "dependencies": 120
   },
   {
-    "id": "pr-tanstack-query-12657",
-    "title": "refactor(query-core): simplify optimistic fetch state",
-    "repo": "TanStack/query",
-    "number": 12657,
-    "url": "https://github.com/TanStack/query/pull/12657",
-    "graphTitle": "refactor(query-core): simplify optimistic fetch state (TanStack/query#12657)",
-    "changes": 11,
-    "files": 5,
-    "dependencies": 18
-  },
-  {
-    "id": "pr-remix-run-react-router-15787",
-    "title": "[v7] Improve path generation and navigation URL validation",
-    "repo": "remix-run/react-router",
-    "number": 15787,
-    "url": "https://github.com/remix-run/react-router/pull/15787",
-    "graphTitle": "[v7] Improve path generation and navigation URL validation (remix-run/react-router#15787)",
-    "changes": 25,
-    "files": 12,
-    "dependencies": 19
-  },
-  {
-    "id": "pr-django-django-22172",
-    "title": "Fixed #37426 -- Added a pull request limit for new contributors.",
-    "repo": "django/django",
-    "number": 22172,
-    "url": "https://github.com/django/django/pull/22172",
-    "graphTitle": "Fixed #37426 -- Added a pull request limit for new contributors. (django/django#22172)",
-    "changes": 48,
-    "files": 8,
-    "dependencies": 68
+    "id": "pr-mockito-mockito-3870",
+    "title": "Add `ValueRenderer` plugin",
+    "languages": "Java",
+    "about": "One new interface holds it together: about a quarter of the changes use it directly.",
+    "repo": "mockito/mockito",
+    "number": 3870,
+    "url": "https://github.com/mockito/mockito/pull/3870",
+    "graphTitle": "Add `ValueRenderer` plugin (mockito/mockito#3870)",
+    "changes": 64,
+    "files": 19,
+    "dependencies": 86
   },
   {
     "id": "pr-pallets-click-3924",
     "title": "Parser rewrite 2",
+    "languages": "Python",
+    "about": "A parser rewrite, and the densest graph here, with cycles in it.",
     "repo": "pallets/click",
     "number": 3924,
     "url": "https://github.com/pallets/click/pull/3924",
@@ -108,8 +89,36 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "dependencies": 392
   },
   {
+    "id": "pr-haskell-haskell-language-server-5193",
+    "title": "Retrie action refactoring",
+    "languages": "Haskell",
+    "about": "A functional refactoring: small functions and types built on one another, eight deep.",
+    "repo": "haskell/haskell-language-server",
+    "number": 5193,
+    "url": "https://github.com/haskell/haskell-language-server/pull/5193",
+    "graphTitle": "Retrie action refactoring (haskell/haskell-language-server#5193)",
+    "changes": 54,
+    "files": 9,
+    "dependencies": 83
+  },
+  {
+    "id": "pr-tanstack-query-12657",
+    "title": "refactor(query-core): simplify optimistic fetch state",
+    "languages": "TypeScript",
+    "about": "Small but tangled: most of its links run backwards in file order.",
+    "repo": "TanStack/query",
+    "number": 12657,
+    "url": "https://github.com/TanStack/query/pull/12657",
+    "graphTitle": "refactor(query-core): simplify optimistic fetch state (TanStack/query#12657)",
+    "changes": 11,
+    "files": 5,
+    "dependencies": 18
+  },
+  {
     "id": "pr-huggingface-transformers-51678",
     "title": "Add qwen4",
+    "languages": "Python",
+    "about": "A whole model added at once, in chains up to ten deep.",
     "repo": "huggingface/transformers",
     "number": 51678,
     "url": "https://github.com/huggingface/transformers/pull/51678",
@@ -117,16 +126,5 @@ export const SHOWCASE: readonly ShowcasePr[] = [
     "changes": 157,
     "files": 24,
     "dependencies": 207
-  },
-  {
-    "id": "pr-colinhacks-zod-6571",
-    "title": "feat(v4): add z.iban() string format with mod-97 checksum (#6565)",
-    "repo": "colinhacks/zod",
-    "number": 6571,
-    "url": "https://github.com/colinhacks/zod/pull/6571",
-    "graphTitle": "feat(v4): add z.iban() string format with mod-97 checksum (#6565) (colinhacks/zod#6571)",
-    "changes": 83,
-    "files": 74,
-    "dependencies": 28
   }
 ];

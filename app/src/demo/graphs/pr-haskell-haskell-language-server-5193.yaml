@@ -1,0 +1,1805 @@
+meta:
+  version: 2
+  title: "Retrie action refactoring (haskell/haskell-language-server#5193)"
+  description: |
+    Each node is one changed declaration with its slice of the diff. Boxes group declarations by folder, then by file. An edge means a changed line of the child refers to the parent, and says how: tests, extends, calls, uses, uses type, imports or re-exports it, or only names it in a comment or a document. Edges are syntactic, found without a type checker.
+  change:
+    label: "haskell/haskell-language-server#5193"
+    base: "a70e61d6fbd12dc5042a3ed7a032ef7debceff92"
+    head: "ee4a8ad8c834fa9cb02d471507b9f63df8ed0127"
+    repo: "haskell/haskell-language-server"
+    number: 5193
+    url: "https://github.com/haskell/haskell-language-server/pull/5193"
+    dependencies: 83
+    files:
+      - { path: "haskell-language-server.cabal", status: modified, added: 8, removed: 4, decls: 0, role: other, node: n55_haskell_language_server_cabal }
+      - { path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", status: modified, added: 67, removed: 400, decls: 17, role: source, node: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs }
+      - { path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs", status: added, added: 336, removed: 0, decls: 24, role: source, node: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs }
+      - { path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Imports.hs", status: modified, added: 0, removed: 1, decls: 1, role: source, node: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_imports_hs }
+      - { path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs", status: added, added: 29, removed: 0, decls: 2, role: source, node: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_targets_hs }
+      - { path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs", status: added, added: 44, removed: 0, decls: 5, role: source, node: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_types_hs }
+      - { path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Utils.hs", status: modified, added: 0, removed: 3, decls: 1, role: source, node: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_utils_hs }
+      - { path: "plugins/hls-retrie-plugin/test/Main.hs", status: modified, added: 1, removed: 0, decls: 1, role: test, node: file_plugins_hls_retrie_plugin_test_main_hs }
+      - { path: "plugins/hls-retrie-plugin/test/testdata/Section.hs", status: added, added: 7, removed: 0, decls: 3, role: test, node: file_plugins_hls_retrie_plugin_test_testdata_section_hs }
+  start: [n1_siterestriction, n6_getbinds, n7_triviallyselectable, n9_equationbound, n14_getgroup, n15_bindstolist, n17_siterestriction, n24_triviallyselectable, n32_inlinecandidate, n34_outside, n36_lookupdefs, n37_equationbound, n42_callretrie, n45_imports, n46_imports, n47_imports, n48_imports, n49_imports, n50_imports, n51_inlinethistests, n52_e, n54_imports, n55_haskell_language_server_cabal]
+  tours:
+    - title: "Bottom up"
+      nodes: [n1_siterestriction, n2_runretrieparams, n3_runretrieinlinethisparams, n4_retrieresolvedata, n5_mkcodeaction, n6_getbinds, n7_triviallyselectable, n8_suggestbindrewrites, n9_equationbound, n10_suggestbindinlines, n11_suggesttyperewrites, n12_suggestrulerewrites, n13_provider, n14_getgroup, n15_bindstolist, n16_getbinds, n17_siterestriction, n18_runretrieparams, n19_runretrieinlinethisparams, n20_retrieresolvedata, n21_mkcodeaction, n22_mkunfoldaction, n23_mkfoldaction, n24_triviallyselectable, n25_suggestbinds, n26_mktypeforwardaction, n27_mktypebackwardsaction, n28_suggesttypes, n29_mkruleforwardaction, n30_mkrulebackwardaction, n31_suggestrules, n32_inlinecandidate, n33_candidate, n34_outside, n35_prune, n36_lookupdefs, n37_equationbound, n38_mkinlineaction, n39_suggestlocalbinds, n40_codeactionprovider, n41_descriptor, n42_callretrie, n43_gettargets, n44_gettargets, n45_imports, n46_imports, n47_imports, n48_imports, n49_imports, n50_imports, n55_haskell_language_server_cabal, n51_inlinethistests, n52_e, n53_f, n54_imports]
+    - title: "Top down"
+      nodes: [n41_descriptor, n13_provider, n5_mkcodeaction, n4_retrieresolvedata, n6_getbinds, n8_suggestbindrewrites, n7_triviallyselectable, n10_suggestbindinlines, n3_runretrieinlinethisparams, n9_equationbound, n11_suggesttyperewrites, n12_suggestrulerewrites, n2_runretrieparams, n40_codeactionprovider, n16_getbinds, n14_getgroup, n15_bindstolist, n25_suggestbinds, n22_mkunfoldaction, n23_mkfoldaction, n24_triviallyselectable, n28_suggesttypes, n26_mktypeforwardaction, n27_mktypebackwardsaction, n31_suggestrules, n29_mkruleforwardaction, n30_mkrulebackwardaction, n39_suggestlocalbinds, n33_candidate, n32_inlinecandidate, n35_prune, n34_outside, n36_lookupdefs, n37_equationbound, n38_mkinlineaction, n21_mkcodeaction, n20_retrieresolvedata, n18_runretrieparams, n19_runretrieinlinethisparams, n42_callretrie, n43_gettargets, n1_siterestriction, n44_gettargets, n17_siterestriction, n45_imports, n46_imports, n47_imports, n48_imports, n49_imports, n50_imports, n55_haskell_language_server_cabal, n51_inlinethistests, n52_e, n53_f, n54_imports]
+    - title: "File order"
+      nodes: [n55_haskell_language_server_cabal, n45_imports, n41_descriptor, n1_siterestriction, n2_runretrieparams, n3_runretrieinlinethisparams, n4_retrieresolvedata, n7_triviallyselectable, n42_callretrie, n13_provider, n5_mkcodeaction, n6_getbinds, n8_suggestbindrewrites, n10_suggestbindinlines, n9_equationbound, n11_suggesttyperewrites, n12_suggestrulerewrites, n43_gettargets, n46_imports, n14_getgroup, n40_codeactionprovider, n15_bindstolist, n16_getbinds, n21_mkcodeaction, n25_suggestbinds, n22_mkunfoldaction, n23_mkfoldaction, n24_triviallyselectable, n28_suggesttypes, n26_mktypeforwardaction, n27_mktypebackwardsaction, n31_suggestrules, n29_mkruleforwardaction, n30_mkrulebackwardaction, n32_inlinecandidate, n39_suggestlocalbinds, n33_candidate, n35_prune, n34_outside, n36_lookupdefs, n37_equationbound, n38_mkinlineaction, n47_imports, n48_imports, n44_gettargets, n49_imports, n17_siterestriction, n18_runretrieparams, n19_runretrieinlinethisparams, n20_retrieresolvedata, n50_imports, n51_inlinethistests, n54_imports, n52_e, n53_f]
+    - title: "Smallest first"
+      nodes: [n47_imports, n51_inlinethistests, n54_imports, n41_descriptor, n52_e, n53_f, n14_getgroup, n15_bindstolist, n42_callretrie, n50_imports, n32_inlinecandidate, n4_retrieresolvedata, n20_retrieresolvedata, n34_outside, n1_siterestriction, n17_siterestriction, n35_prune, n36_lookupdefs, n2_runretrieparams, n3_runretrieinlinethisparams, n18_runretrieparams, n19_runretrieinlinethisparams, n48_imports, n22_mkunfoldaction, n23_mkfoldaction, n26_mktypeforwardaction, n27_mktypebackwardsaction, n29_mkruleforwardaction, n30_mkrulebackwardaction, n38_mkinlineaction, n49_imports, n55_haskell_language_server_cabal, n5_mkcodeaction, n21_mkcodeaction, n7_triviallyselectable, n16_getbinds, n24_triviallyselectable, n43_gettargets, n44_gettargets, n28_suggesttypes, n31_suggestrules, n39_suggestlocalbinds, n9_equationbound, n33_candidate, n37_equationbound, n40_codeactionprovider, n11_suggesttyperewrites, n6_getbinds, n25_suggestbinds, n12_suggestrulerewrites, n13_provider, n8_suggestbindrewrites, n46_imports, n10_suggestbindinlines, n45_imports]
+    - title: "Largest first"
+      nodes: [n45_imports, n10_suggestbindinlines, n46_imports, n8_suggestbindrewrites, n13_provider, n12_suggestrulerewrites, n25_suggestbinds, n6_getbinds, n11_suggesttyperewrites, n40_codeactionprovider, n9_equationbound, n33_candidate, n37_equationbound, n39_suggestlocalbinds, n28_suggesttypes, n31_suggestrules, n7_triviallyselectable, n16_getbinds, n24_triviallyselectable, n43_gettargets, n44_gettargets, n5_mkcodeaction, n21_mkcodeaction, n49_imports, n55_haskell_language_server_cabal, n38_mkinlineaction, n22_mkunfoldaction, n23_mkfoldaction, n26_mktypeforwardaction, n27_mktypebackwardsaction, n29_mkruleforwardaction, n30_mkrulebackwardaction, n48_imports, n2_runretrieparams, n3_runretrieinlinethisparams, n18_runretrieparams, n19_runretrieinlinethisparams, n1_siterestriction, n17_siterestriction, n35_prune, n36_lookupdefs, n4_retrieresolvedata, n20_retrieresolvedata, n34_outside, n32_inlinecandidate, n14_getgroup, n15_bindstolist, n42_callretrie, n50_imports, n41_descriptor, n52_e, n53_f, n47_imports, n51_inlinethistests, n54_imports]
+nodes:
+  dir_plugins_hls_retrie_plugin_src_ide_plugin_retrie:
+    title: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/"
+    short_title: "Plugin/Retrie/"
+    emoji: "📁"
+    kind: group
+    content: |
+      33 changes in 5 files: `CodeActions.hs`, `Types.hs`, `Targets.hs`, `Imports.hs`, `Utils.hs`.
+    parents: []
+  dir_root:
+    title: "Repository root"
+    short_title: "root"
+    emoji: "📁"
+    kind: group
+    content: |
+      1 change in 1 file: `haskell-language-server.cabal`.
+    parents: []
+  file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs:
+    title: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs"
+    short_title: "Plugin/Retrie.hs"
+    emoji: "📄"
+    kind: group
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs`: 17 changed declarations, +67 −372.
+    parents: []
+  file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs:
+    title: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs"
+    short_title: "CodeActions.hs"
+    emoji: "📄"
+    kind: group
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs`: 24 changed declarations, +300 −0.
+    parents: []
+    group: dir_plugins_hls_retrie_plugin_src_ide_plugin_retrie
+  file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_types_hs:
+    title: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs"
+    short_title: "Types.hs"
+    emoji: "📄"
+    kind: group
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs`: 5 changed declarations, +37 −0.
+    parents: []
+    group: dir_plugins_hls_retrie_plugin_src_ide_plugin_retrie
+  file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_targets_hs:
+    title: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs"
+    short_title: "Targets.hs"
+    emoji: "📄"
+    kind: group
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs`: 2 changed declarations, +23 −0.
+    parents: []
+    group: dir_plugins_hls_retrie_plugin_src_ide_plugin_retrie
+  file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_imports_hs:
+    title: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Imports.hs"
+    short_title: "Imports.hs"
+    emoji: "📄"
+    kind: group
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Imports.hs`: 1 changed declaration, +0 −1.
+    parents: []
+    group: dir_plugins_hls_retrie_plugin_src_ide_plugin_retrie
+  file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_utils_hs:
+    title: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Utils.hs"
+    short_title: "Utils.hs"
+    emoji: "📄"
+    kind: group
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Utils.hs`: 1 changed declaration, +0 −3.
+    parents: []
+    group: dir_plugins_hls_retrie_plugin_src_ide_plugin_retrie
+  file_plugins_hls_retrie_plugin_test_main_hs:
+    title: "plugins/hls-retrie-plugin/test/Main.hs"
+    short_title: "test/Main.hs"
+    emoji: "📄"
+    kind: group
+    content: |
+      `plugins/hls-retrie-plugin/test/Main.hs`: 1 changed declaration, +1 −0.
+    parents: []
+  file_plugins_hls_retrie_plugin_test_testdata_section_hs:
+    title: "plugins/hls-retrie-plugin/test/testdata/Section.hs"
+    short_title: "testdata/Section.hs"
+    emoji: "📄"
+    kind: group
+    content: |
+      `plugins/hls-retrie-plugin/test/testdata/Section.hs`: 3 changed declarations, +5 −0.
+    parents: []
+  n1_siterestriction:
+    title: "type SiteRestriction"
+    short_title: "SiteRestriction"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:115-120 (removed)` · +0 −6
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -112,9 +79,2 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+       import           Ide.Plugin.Retrie.Utils
+       
+      -
+      --- | Optionally restrict rewrites to a single location (i.e. inline this use
+      --- site only).
+      -data SiteRestriction
+      -  = Everywhere    -- ^ rewrite everywhere
+      -  | Site Location -- ^ rewrite only here
+      -  deriving (Eq, Show, Generic, FromJSON, ToJSON)
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n2_runretrieparams:
+    title: "type RunRetrieParams"
+    short_title: "RunRetrieParams"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:122-128 (removed)` · +0 −7
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -121,8 +80,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      --- | Parameters for the runRetrie rewrite.
+      -data RunRetrieParams = RunRetrieParams
+      -  { spec            :: RewriteSpec
+      -  , originatingFile :: Uri
+      -  , site            :: SiteRestriction
+      -  }
+      -  deriving (Eq, Show, Generic, FromJSON, ToJSON)
+      ```
+    parents: [{ id: n1_siterestriction, rel: [uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n3_runretrieinlinethisparams:
+    title: "type RunRetrieInlineThisParams"
+    short_title: "RunRetrieInlineThisParams"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:130-136 (removed)` · +0 −7
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -129,8 +80,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      -data RunRetrieInlineThisParams = RunRetrieInlineThisParams
+      -  { inlineIntoThisLocation :: SiteRestriction
+      -  , inlineTargetFile       :: Uri
+      -  , inlineFromThisLocation :: Location
+      -  , inlineThisDefinition   :: T.Text
+      -  }
+      -  deriving (Eq, Show, Generic, FromJSON, ToJSON)
+      ```
+    parents: [{ id: n1_siterestriction, rel: [uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n4_retrieresolvedata:
+    title: "type RetrieResolveData"
+    short_title: "RetrieResolveData"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:138-142 (removed)` · +0 −5
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -137,6 +80,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      --- | Data passed back from the client as part of the resolve stage.
+      -data RetrieResolveData
+      -  = ResolveRunRetrie RunRetrieParams
+      -  | ResolveInlineThis RunRetrieInlineThisParams
+      -  deriving (Eq, Show, Generic, FromJSON, ToJSON)
+      ```
+    parents: [{ id: n2_runretrieparams, rel: [uses-type] }, { id: n3_runretrieinlinethisparams, rel: [uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n5_mkcodeaction:
+    title: "function mkCodeAction"
+    short_title: "mkCodeAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:412-424 (removed)` · +0 −13
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -411,14 +301,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      --- | Creates a 'CodeAction' for the client to display.
+      -mkCodeAction :: T.Text -> CodeActionKind -> RetrieResolveData -> CodeAction
+      -mkCodeAction title kind resolveData =
+      -  CodeAction
+      -    { _title       = title
+      -    , _kind        = Just kind
+      -    , _diagnostics = Nothing
+      -    , _isPreferred = Nothing
+      -    , _disabled    = Nothing
+      -    , _edit        = Nothing
+      -    , _command     = Nothing
+      -    , _data_       = Just (toJSON resolveData)
+      -    }
+      ```
+    parents: [{ id: n4_retrieresolvedata, rel: [uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n6_getbinds:
+    title: "function getBinds"
+    short_title: "getBinds"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:426-449 (removed)` · +0 −24
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -425,25 +301,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      -getBinds :: NormalizedFilePath -> ExceptT PluginError Action
+      -  ( ModSummary
+      -  , [HsBindLR GhcRn GhcRn]
+      -  , PositionMapping
+      -  , [LRuleDecls GhcRn]
+      -  , [TyClGroup GhcRn]
+      -  )
+      -getBinds nfp = do
+      -  (tm, posMapping) <- useWithStaleE TypeCheck nfp
+      -  -- we use the typechecked source instead of the parsed source
+      -  -- to be able to extract module names from the Ids,
+      -  -- so that we can include adding the required imports in the retrie command
+      -  let rn = tmrRenamed tm
+      -  case renamedGroup rn of
+      -    HsGroup{hs_valds, hs_ruleds, hs_tyclds} -> do
+      -      topLevelBinds <- case hs_valds of
+      -        ValBinds{} -> throwError $ PluginInternalError "getBinds: ValBinds not supported"
+      -        XValBindsLR (NValBinds binds _sigs :: NHsValBindsLR GhcRn) ->
+      -          pure
+      -            [ decl
+      -            | (_, listBinds) <- binds
+      -            , L _ decl <- toList listBinds
+      -            ]
+      -      pure (tmrModSummary tm, topLevelBinds, posMapping, hs_ruleds, hs_tyclds)
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n7_triviallyselectable:
+    title: "function triviallySelectable"
+    short_title: "triviallySelectable"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:286-300 (removed)` · +0 −14
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -283,22 +226,6 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+           uses :: GRHSs GhcRn (LHsExpr GhcRn) -> Bool
+           uses = everything (||) (False `mkQ` (== name))
+       
+      --- | Whether the clause can be determined statically. If there are multiple
+      --- clauses or the clauses have guards then we cannot easily determine which
+      --- clause should be used in the rewrite.
+      -triviallySelectable :: MatchGroup GhcRn (LHsExpr GhcRn) -> Bool
+      -triviallySelectable mg = case unLoc (mg_alts mg) of
+      -  [L _ m] -> unguarded (m_grhss m) && (null . listify wildcardCon) m
+      -  _       -> False
+      -  where
+      -    unguarded :: GRHSs GhcRn (LHsExpr GhcRn) -> Bool
+      -    unguarded g = case toList (grhssGRHSs g) of
+      -      [L _ (GRHS _ [] _)] -> True
+      -      _                   -> False
+      -
+      -    wildcardCon :: HsRecFields GhcRn (LHsExpr GhcRn) -> Bool
+      -    wildcardCon = isJust . recDotDot
+      -
+       -- | Only install rewrites when the target subtree has been reached.
+       applyLocal :: Maybe RealSrcSpan -> RealSrcSpan -> [Rewrite Universe] -> Retrie ()
+       applyLocal site defSpan rewrites = applyAt site updater moduleRewrites
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n8_suggestbindrewrites:
+    title: "function suggestBindRewrites"
+    short_title: "suggestBindRewrites"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:451-484 (removed)` · +0 −33
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -450,35 +301,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      --- | Suggest code actions for top-level bindings.
+      -suggestBindRewrites
+      -  :: Uri
+      -  -> Position
+      -  -> Module
+      -  -> HsBindLR GhcRn GhcRn
+      -  -> [(T.Text, CodeActionKind, RunRetrieParams)]
+      -suggestBindRewrites originatingFile pos ms_mod FunBind {fun_id = L (locA -> l') rdrName, fun_matches}
+      -  | pos `isInsideSrcSpan` l'
+      -  , triviallySelectable fun_matches
+      -  -- Retrie converts argument patterns to expressions for both directions.
+      -  -- Its conPatHelper throws on record constructor patterns.
+      -  -- See https://github.com/facebookincubator/retrie/issues/28.
+      -  , not $ any (hasRecordPattern . hsLMatchPats) (unLoc $ mg_alts fun_matches) =
+      -    let pprNameText = printOutputable rdrName
+      -        pprName = T.unpack pprNameText
+      -        unfoldRewrite =
+      -            let spec = Unfold (qualify ms_mod pprName)
+      -                description = "Unfold " <> pprNameText
+      -                site = Everywhere
+      -            in (description, CodeActionKind_RefactorInline, RunRetrieParams {..})
+      -        foldRewrite =
+      -          let spec = Fold (qualify ms_mod pprName)
+      -              description = "Fold " <> pprNameText
+      -              site = Everywhere
+      -           in (description, CodeActionKind_RefactorExtract, RunRetrieParams {..})
+      -     in [unfoldRewrite, foldRewrite]
+      -  where
+      -    hasRecordPattern = everything (||) (False `mkQ` isRecordPattern)
+      -
+      -    isRecordPattern :: Pat GhcRn -> Bool
+      -    isRecordPattern ConPat{pat_args = RecCon{}} = True
+      -    isRecordPattern _                           = False
+      -suggestBindRewrites _ _ _ _ = []
+      ```
+    parents: [{ id: n1_siterestriction, rel: [uses] }, { id: n2_runretrieparams, rel: [uses, uses-type] }, { id: n7_triviallyselectable, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n9_equationbound:
+    title: "function equationBound"
+    short_title: "equationBound"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:553-569 (removed)` · +0 −17
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -552,18 +301,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      --- | Whether name is defined by a regular ValBind (i.e. it's not a class
+      --- method, field, constructor, pattern synonym, etc).
+      -equationBound :: Name -> Location -> IdeAction Bool
+      -equationBound name loc = fmap (fromMaybe False) $ runMaybeT $ do
+      -    defFile <- hoistMaybe $
+      -      uriToNormalizedFilePath $ toNormalizedUri $ loc ^. L.uri
+      -    (HAR{refMap}, _) <- useWithStaleFastMT GetHieAst defFile
+      -    -- occurrences of the name in the defining module
+      -    let occs = Map.findWithDefault [] (Right name) refMap
+      -    pure $ any (equation . identInfo . snd) occs
+      -  where
+      -    -- a record field's selector is also a RegularBind
+      -    equation info = any isEquation info && not (any isField info)
+      -    isEquation (ValBind RegularBind _ _) = True
+      -    isEquation _                         = False
+      -    isField RecField{} = True
+      -    isField _          = False
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n10_suggestbindinlines:
+    title: "function suggestBindInlines"
+    short_title: "suggestBindInlines"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:486-551 (removed)` · +0 −63
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -485,67 +301,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      --- | Suggestions for the "inline this" feature. Surface suggestions on where
+      --- and let binders to inline every occurrence and on use sites to inline that
+      --- specific usage.
+      -suggestBindInlines
+      -  :: Uri
+      -  -> [HsBindLR GhcRn GhcRn]
+      -  -> Range
+      -  -> WithHieDb
+      -  -> (FilePath -> ModuleName -> Unit -> Bool -> MaybeT IdeAction Uri)
+      -  -> IdeAction [(T.Text, RunRetrieInlineThisParams)]
+      -suggestBindInlines uri binds range hie lookupMod = do
+      -    identifiers <- definedIdentifiers
+      -    pure $ map (\(name, siteLoc, srcLoc) ->
+      -        let
+      -            title = "Inline " <> printedName
+      -            printedName = printOutputable name
+      -            -- On a use-site only inline that specific use. On the binder
+      -            -- itself, inline every use.
+      -            site = if siteLoc == srcLoc then Everywhere else Site siteLoc
+      -            params =
+      -              RunRetrieInlineThisParams
+      -                { inlineIntoThisLocation = site
+      -                , inlineTargetFile = uri
+      -                , inlineFromThisLocation = srcLoc
+      -                , inlineThisDefinition= printedName
+      -                }
+      -        in (title, params)
+      -        )
+      -        (Set.toList identifiers)
+      -    where
+      -      definedIdentifiers =
+      -        -- we search for candidates to inline in RHSs only, skipping LHSs
+      -        everything (<>) (pure mempty `mkQ` getGRHSIdentifierDetails hie lookupMod) binds
+      -
+      -      getGRHSIdentifierDetails ::
+      -        WithHieDb
+      -        -> (FilePath -> ModuleName -> Unit -> Bool -> MaybeT IdeAction Uri)
+      -        -> GRHSs GhcRn (LHsExpr GhcRn)
+      -        -> IdeAction (Set.HashSet (OccName, Location, Location))
+      -      getGRHSIdentifierDetails a b it@GRHSs{} =
+      -        -- we only select candidates for which we have source code
+      -        everything (<>) (pure mempty `mkQ` getDefinedIdentifierDetailsViaHieDb a b `extQ` getLocalBinderDetails) it
+      -
+      -      -- a local binder is its own definition: inline it into every use
+      -      getLocalBinderDetails :: HsBindLR GhcRn GhcRn -> IdeAction (Set.HashSet (OccName, Location, Location))
+      -      getLocalBinderDetails FunBind{fun_id}
+      -        | Just defLoc <- srcSpanToLocation (getLocA fun_id)
+      -        , range `isSubrangeOf` (defLoc ^. L.range) =
+      -            pure $ Set.singleton (nameOccName (unLoc fun_id), defLoc, defLoc)
+      -      getLocalBinderDetails _ = pure mempty
+      -
+      -#if MIN_VERSION_ghc(9,13,0)
+      -      getDefinedIdentifierDetailsViaHieDb :: WithHieDb -> LookupModule IdeAction -> LIdOccP GhcRn -> IdeAction (Set.HashSet (OccName, Location, Location))
+      -#else
+      -      getDefinedIdentifierDetailsViaHieDb :: WithHieDb -> LookupModule IdeAction -> LIdP GhcRn -> IdeAction (Set.HashSet (OccName, Location, Location))
+      -#endif
+      -      getDefinedIdentifierDetailsViaHieDb withHieDb lookupModule lname
+      -        | name <- getName (unLoc lname) =
+      -        case srcSpanToLocation (getLocA lname) of
+      -            Just siteLoc
+      -              | siteRange <- siteLoc ^. L.range
+      -              , range `isSubrangeOf` siteRange -> do
+      -                    srcLocations <- nameToLocation withHieDb lookupModule name
+      -                    equations <- filterM (equationBound name) (fromMaybe [] srcLocations)
+      -                    pure $ Set.fromList (map (nameOccName name, siteLoc,) equations)
+      -            _ -> pure mempty
+      ```
+    parents: [{ id: n1_siterestriction, rel: [calls, uses] }, { id: n3_runretrieinlinethisparams, rel: [uses, uses-type] }, { id: n9_equationbound, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n11_suggesttyperewrites:
+    title: "function suggestTypeRewrites"
+    short_title: "suggestTypeRewrites"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:571-591 (removed)` · +0 −21
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -570,22 +301,0 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      --- | Suggest code actions for type declarations.
+      -suggestTypeRewrites ::
+      -  Uri ->
+      -  Module ->
+      -  TyClDecl GhcRn ->
+      -  [(T.Text, CodeActionKind, RunRetrieParams)]
+      -suggestTypeRewrites originatingFile ms_mod SynDecl {tcdLName} =
+      -    let pprNameText = printOutputable (unLocA tcdLName)
+      -        pprName = T.unpack pprNameText
+      -        unfoldRewrite =
+      -            let spec = TypeForward (qualify ms_mod pprName)
+      -                description = "Unfold " <> pprNameText
+      -                site = Everywhere
+      -           in (description, CodeActionKind_RefactorInline, RunRetrieParams {..})
+      -        foldRewrite =
+      -          let spec = TypeBackward (qualify ms_mod pprName)
+      -              description = "Fold " <> pprNameText
+      -              site = Everywhere
+      -           in (description, CodeActionKind_RefactorExtract, RunRetrieParams {..})
+      -     in [unfoldRewrite, foldRewrite]
+      -suggestTypeRewrites _ _ _ = []
+      ```
+    parents: [{ id: n1_siterestriction, rel: [uses] }, { id: n2_runretrieparams, rel: [uses, uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n12_suggestrulerewrites:
+    title: "function suggestRuleRewrites"
+    short_title: "suggestRuleRewrites"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:593-618 (removed)` · +0 −26
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -592,31 +302,3 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -
+      --- | Suggest code actions for rule declarations.
+      -suggestRuleRewrites
+      -  :: Uri
+      -  -> Position
+      -  -> Module
+      -  -> LRuleDecls GhcRn
+      -  -> [(T.Text, CodeActionKind, RunRetrieParams)]
+      -suggestRuleRewrites originatingFile pos ms_mod (L _ HsRules {rds_rules}) =
+      -  concat
+      -    [ [forwardRewrite ruleName, backwardsRewrite ruleName]
+      -    | L (locA -> l) r  <- rds_rules
+      -    , pos `isInsideSrcSpan` l
+      -    , let HsRule {rd_name = L _ rn} = r
+      -    , let ruleName = unpackFS rn
+      -    ]
+      -  where
+      -    forwardRewrite ruleName =
+      -      let spec = RuleForward (qualify ms_mod ruleName)
+      -          description = "Apply rule " <> T.pack ruleName <> " forward"
+      -          site = Everywhere
+      -      in ( description, CodeActionKind_Refactor, RunRetrieParams {..} )
+      -    backwardsRewrite ruleName =
+      -      let spec = RuleBackward (qualify ms_mod ruleName)
+      -          description = "Apply rule " <> T.pack ruleName <> " backwards"
+      -          site = Everywhere
+      -        in ( description, CodeActionKind_Refactor, RunRetrieParams {..} )
+      -
+       -------------------------------------------------------------------------------
+       -- Retrie driving code
+       
+      ```
+    parents: [{ id: n1_siterestriction, rel: [uses] }, { id: n2_runretrieparams, rel: [uses, uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n13_provider:
+    title: "function provider"
+    short_title: "provider"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:377-410 (removed)` · +0 −29
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -372,39 +299,3 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+           inExpr :: LHsExpr GhcPs -> Bool
+           inExpr e = RealSrcSpan site Nothing `isSubspanOf` getLocA e
+       
+      --------------------------------------------------------------------------------
+      -
+      -provider :: PluginMethodHandler IdeState Method_TextDocumentCodeAction
+      -provider state _plId (CodeActionParams _ _ (TextDocumentIdentifier uri) range _) = do
+      -  nfp <- getNormalizedFilePathE uri
+      -
+      -  (ModSummary{ms_mod}, topLevelBinds, posMapping, hs_ruleds, hs_tyclds)
+      -    <- runActionE "retrie" state $
+      -        getBinds nfp
+      -
+      -  extras@ShakeExtras{ withHieDb, hiedbWriter } <- liftIO $ runAction "retrie.shakeExtras" state getShakeExtras
+      -
+      -  range <- fromCurrentRangeE posMapping range
+      -  let pos = range ^. L.start
+      -  let rewrites =
+      -        concatMap (suggestBindRewrites uri pos ms_mod) topLevelBinds
+      -          ++ concatMap (suggestRuleRewrites uri pos ms_mod) hs_ruleds
+      -          ++ [ r
+      -             | TyClGroup {group_tyclds} <- hs_tyclds
+      -             , L (locA -> l) g <- group_tyclds
+      -             , pos `isInsideSrcSpan` l
+      -             , r <- suggestTypeRewrites uri ms_mod g
+      -             ]
+      -
+      -  let retrieActions =
+      -        [ mkCodeAction title kind (ResolveRunRetrie params)
+      -        | (title, kind, params) <- rewrites
+      -        ]
+      -
+      -  inlineSuggestions <- liftIO $ runIdeAction "retrie.bindInlines" extras $
+      -    suggestBindInlines uri topLevelBinds range withHieDb (lookupMod hiedbWriter)
+      -  let inlineActions =
+      -        [ mkCodeAction title CodeActionKind_RefactorInline (ResolveInlineThis params)
+      -        | (title, params) <- inlineSuggestions
+      -        ]
+      -  pure $ InL [InR c | c <- retrieActions ++ inlineActions]
+      ```
+    parents: [{ id: n4_retrieresolvedata, rel: [calls] }, { id: n5_mkcodeaction, rel: [calls] }, { id: n6_getbinds, rel: [calls] }, { id: n8_suggestbindrewrites, rel: [calls] }, { id: n10_suggestbindinlines, rel: [calls] }, { id: n11_suggesttyperewrites, rel: [calls] }, { id: n12_suggestrulerewrites, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n14_getgroup:
+    title: "function getGroup"
+    short_title: "getGroup"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:39-41` · +3 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +38,4 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +getGroup :: TcModuleResult -> HsGroup GhcRn
+      +#if MIN_VERSION_ghc(9,9,0)
+      +getGroup (tmrRenamed -> (group,_,_,_,_)) = group
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n15_bindstolist:
+    title: "function bindsToList"
+    short_title: "bindsToList"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:72-74` · +3 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +71,4 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +bindsToList :: HsValBinds GhcRn -> [LHsBind GhcRn]
+      +bindsToList ValBinds{}                     = [] -- not produced by the renamer
+      +bindsToList (XValBindsLR (NValBinds bs _)) = concatMap (toList . snd) bs
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n16_getbinds:
+    title: "function getBinds"
+    short_title: "getBinds"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:76-89` · +14 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +75,15 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +getBinds
+      +  :: TcModuleResult
+      +  -> ( Module
+      +     , [LHsBind GhcRn]
+      +     , [LRuleDecl GhcRn]
+      +     , [LTyClDecl GhcRn]
+      +     )
+      +getBinds tm = (mod, binds, rules, types)
+      +  where
+      +    mod   = ms_mod (tmrModSummary tm)
+      +    group = getGroup tm
+      +    binds = bindsToList (hs_valds group)
+      +    rules = concat [rds_rules | L _ HsRules{rds_rules} <- hs_ruleds group]
+      +    types = concat [group_tyclds | TyClGroup{group_tyclds} <- hs_tyclds group]
+      ```
+    parents: [{ id: n14_getgroup, rel: [calls] }, { id: n15_bindstolist, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n17_siterestriction:
+    title: "type SiteRestriction"
+    short_title: "SiteRestriction"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs:17-22` · +6 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      @@ -0,0 +16,7 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      +
+      +-- | Optionally restrict rewrites to a single location (i.e. inline this use
+      +-- site only).
+      +data SiteRestriction
+      +  = Everywhere    -- ^ rewrite everywhere
+      +  | Site Location -- ^ rewrite only here
+      +  deriving (Eq, Show, Generic, FromJSON, ToJSON)
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_types_hs
+    outside: { use: 2, type: 1, test: 0 }
+    outside_uses:
+      - { as: use, rel: uses, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 193, in: "checkBinder", code: "when (siteRestriction == Everywhere && referencesName (unLoc name) matches) $" }
+      - { as: use, rel: uses, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 325, in: "siteToSpan", code: "Everywhere -> Nothing" }
+      - { as: type, rel: uses-type, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 207, in: "buildInlineRewrites", code: "-> SiteRestriction" }
+  n18_runretrieparams:
+    title: "type RunRetrieParams"
+    short_title: "RunRetrieParams"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs:24-30` · +7 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      @@ -0,0 +23,8 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      +
+      +-- | Parameters for the runRetrie rewrite.
+      +data RunRetrieParams = RunRetrieParams
+      +  { spec            :: RewriteSpec
+      +  , originatingFile :: Uri
+      +  , site            :: SiteRestriction
+      +  }
+      +  deriving (Eq, Show, Generic, FromJSON, ToJSON)
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_types_hs
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: uses, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 117, in: "resolveRunRetrie", code: "resolveRunRetrie recorder state ca RunRetrieParams{originatingFile = uri, ..} = ExceptT $" }
+  n19_runretrieinlinethisparams:
+    title: "type RunRetrieInlineThisParams"
+    short_title: "RunRetrieInlineThisParams"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs:32-38` · +7 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      @@ -0,0 +31,8 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      +
+      +data RunRetrieInlineThisParams = RunRetrieInlineThisParams
+      +  { inlineIntoThisLocation :: SiteRestriction
+      +  , inlineTargetFile       :: Uri
+      +  , inlineFromThisLocation :: Location
+      +  , inlineThisDefinition   :: T.Text
+      +  }
+      +  deriving (Eq, Show, Generic, FromJSON, ToJSON)
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_types_hs
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: uses, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 146, in: "resolveInlineThis", code: "resolveInlineThis recorder state ca RunRetrieInlineThisParams{..} = ExceptT $" }
+  n20_retrieresolvedata:
+    title: "type RetrieResolveData"
+    short_title: "RetrieResolveData"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs:40-44` · +5 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      @@ -0,0 +39,6 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      +
+      +-- | Data passed back from the client as part of the resolve stage.
+      +data RetrieResolveData
+      +  = ResolveRunRetrie RunRetrieParams
+      +  | ResolveInlineThis RunRetrieInlineThisParams
+      +  deriving (Eq, Show, Generic, FromJSON, ToJSON)
+      ```
+    parents: [{ id: n18_runretrieparams, rel: [uses-type] }, { id: n19_runretrieinlinethisparams, rel: [uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_types_hs
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: uses, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 107, in: "resolveProvider", code: "ResolveRunRetrie params  -> resolveRunRetrie recorder state ca params" }
+  n21_mkcodeaction:
+    title: "function mkCodeAction"
+    short_title: "mkCodeAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:91-103` · +13 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +90,14 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Creates a 'CodeAction' for the client to display.
+      +mkCodeAction :: T.Text -> CodeActionKind -> RetrieResolveData -> CodeAction
+      +mkCodeAction title kind resolveData =
+      +  CodeAction
+      +    { _title       = title
+      +    , _kind        = Just kind
+      +    , _diagnostics = Nothing
+      +    , _isPreferred = Nothing
+      +    , _disabled    = Nothing
+      +    , _edit        = Nothing
+      +    , _command     = Nothing
+      +    , _data_       = Just (toJSON resolveData)
+      +    }
+      ```
+    parents: [{ id: n20_retrieresolvedata, rel: [uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n22_mkunfoldaction:
+    title: "function mkUnfoldAction"
+    short_title: "mkUnfoldAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:132-141` · +10 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +131,11 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +mkUnfoldAction :: Uri -> T.Text -> QualifiedName -> CodeAction
+      +mkUnfoldAction uri n qn =
+      +  mkCodeAction
+      +    ("Unfold " <> n)
+      +    CodeActionKind_RefactorInline
+      +    (ResolveRunRetrie RunRetrieParams
+      +      { originatingFile = uri
+      +      , spec = Unfold qn
+      +      , site = Everywhere
+      +      })
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses] }, { id: n18_runretrieparams, rel: [uses] }, { id: n20_retrieresolvedata, rel: [calls] }, { id: n21_mkcodeaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n23_mkfoldaction:
+    title: "function mkFoldAction"
+    short_title: "mkFoldAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:143-152` · +10 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +142,11 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +mkFoldAction :: Uri -> T.Text -> QualifiedName -> CodeAction
+      +mkFoldAction uri n qn =
+      +  mkCodeAction
+      +    ("Fold " <> n)
+      +    CodeActionKind_RefactorExtract
+      +    (ResolveRunRetrie RunRetrieParams
+      +      { originatingFile = uri
+      +      , spec = Fold qn
+      +      , site = Everywhere
+      +      })
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses] }, { id: n18_runretrieparams, rel: [uses] }, { id: n20_retrieresolvedata, rel: [calls] }, { id: n21_mkcodeaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n24_triviallyselectable:
+    title: "function triviallySelectable"
+    short_title: "triviallySelectable"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:154-168` · +14 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +153,16 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Whether the clause can be determined statically. If there are multiple
+      +-- clauses or the clauses have guards then we cannot easily determine which
+      +-- clause should be used in the rewrite.
+      +triviallySelectable :: MatchGroup GhcRn (LHsExpr GhcRn) -> Bool
+      +triviallySelectable mg = case unLoc (mg_alts mg) of
+      +  [L _ m] -> unguarded (m_grhss m) && (null . listify wildcardCon) m
+      +  _       -> False
+      +  where
+      +    unguarded :: GRHSs GhcRn (LHsExpr GhcRn) -> Bool
+      +    unguarded g = case toList (grhssGRHSs g) of
+      +      [L _ (GRHS _ [] _)] -> True
+      +      _                   -> False
+      +
+      +    wildcardCon :: HsRecFields GhcRn (LHsExpr GhcRn) -> Bool
+      +    wildcardCon = isJust . recDotDot
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 197, in: "checkBinder", code: "when (not $ triviallySelectable matches) $" }
+  n25_suggestbinds:
+    title: "function suggestBinds"
+    short_title: "suggestBinds"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:105-130` · +25 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +104,27 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Suggest code actions for a top-level binding.
+      +suggestBinds
+      +  :: Uri
+      +  -> Position
+      +  -> Module
+      +  -> LHsBind GhcRn
+      +  -> [CodeAction]
+      +suggestBinds uri pos mod (L _ FunBind{fun_id = L (locA -> l') name, fun_matches})
+      +  | pos `isInsideSrcSpan` l'
+      +  , triviallySelectable fun_matches
+      +  -- Retrie converts argument patterns to expressions for both directions.
+      +  -- Its conPatHelper throws on record constructor patterns.
+      +  -- See https://github.com/facebookincubator/retrie/issues/28.
+      +  , not $ any (hasRecordPattern . hsLMatchPats) (unLoc $ mg_alts fun_matches)
+      +  , n <- printOutputable name
+      +  , qn <- qualify mod (T.unpack n)
+      +  = [ mkUnfoldAction uri n qn
+      +    , mkFoldAction uri n qn
+      +    ]
+      +  where
+      +    hasRecordPattern = everything (||) (False `mkQ` isRecordPattern)
+      +
+      +    isRecordPattern :: Pat GhcRn -> Bool
+      +    isRecordPattern ConPat{pat_args = RecCon{}} = True
+      +    isRecordPattern _                           = False
+      +suggestBinds _ _ _ _ = []
+      ```
+    parents: [{ id: n22_mkunfoldaction, rel: [calls] }, { id: n23_mkfoldaction, rel: [calls] }, { id: n24_triviallyselectable, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n26_mktypeforwardaction:
+    title: "function mkTypeForwardAction"
+    short_title: "mkTypeForwardAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:186-195` · +10 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +185,11 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +mkTypeForwardAction :: Uri -> T.Text -> QualifiedName -> CodeAction
+      +mkTypeForwardAction uri n qn =
+      +  mkCodeAction
+      +    ("Unfold " <> n)
+      +    CodeActionKind_RefactorInline
+      +    (ResolveRunRetrie RunRetrieParams
+      +      { originatingFile = uri
+      +      , spec = TypeForward qn
+      +      , site = Everywhere
+      +      })
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses] }, { id: n18_runretrieparams, rel: [uses] }, { id: n20_retrieresolvedata, rel: [calls] }, { id: n21_mkcodeaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n27_mktypebackwardsaction:
+    title: "function mkTypeBackwardsAction"
+    short_title: "mkTypeBackwardsAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:197-206` · +10 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +196,11 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +mkTypeBackwardsAction :: Uri -> T.Text -> QualifiedName -> CodeAction
+      +mkTypeBackwardsAction uri n qn =
+      +  mkCodeAction
+      +    ("Fold " <> n)
+      +    CodeActionKind_RefactorExtract
+      +    (ResolveRunRetrie RunRetrieParams
+      +      { originatingFile = uri
+      +      , spec = TypeBackward qn
+      +      , site = Everywhere
+      +      })
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses] }, { id: n18_runretrieparams, rel: [uses] }, { id: n20_retrieresolvedata, rel: [calls] }, { id: n21_mkcodeaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n28_suggesttypes:
+    title: "function suggestTypes"
+    short_title: "suggestTypes"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:170-184` · +15 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +169,16 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Suggest code actions for a type declaration.
+      +suggestTypes
+      +  :: Uri
+      +  -> Position
+      +  -> Module
+      +  -> LTyClDecl GhcRn
+      +  -> [CodeAction]
+      +suggestTypes uri pos mod (L (locA -> l') SynDecl{tcdLName})
+      +  | pos `isInsideSrcSpan` l'
+      +  , name <- printOutputable (unLocA tcdLName)
+      +  , qn <- qualify mod (T.unpack name)
+      +  = [ mkTypeForwardAction uri name qn
+      +    , mkTypeBackwardsAction uri name qn
+      +    ]
+      +suggestTypes _ _ _ _ = []
+      ```
+    parents: [{ id: n26_mktypeforwardaction, rel: [calls] }, { id: n27_mktypebackwardsaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n29_mkruleforwardaction:
+    title: "function mkRuleForwardAction"
+    short_title: "mkRuleForwardAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:224-233` · +10 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +223,11 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +mkRuleForwardAction :: Uri -> T.Text -> QualifiedName -> CodeAction
+      +mkRuleForwardAction uri n qn =
+      +  mkCodeAction
+      +    ("Apply rule " <> n <> " forward")
+      +    CodeActionKind_Refactor
+      +    (ResolveRunRetrie RunRetrieParams
+      +      { originatingFile = uri
+      +      , spec = RuleForward qn
+      +      , site = Everywhere
+      +      })
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses] }, { id: n18_runretrieparams, rel: [uses] }, { id: n20_retrieresolvedata, rel: [calls] }, { id: n21_mkcodeaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n30_mkrulebackwardaction:
+    title: "function mkRuleBackwardAction"
+    short_title: "mkRuleBackwardAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:235-244` · +10 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +234,11 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +mkRuleBackwardAction :: Uri -> T.Text -> QualifiedName -> CodeAction
+      +mkRuleBackwardAction uri n qn =
+      +  mkCodeAction
+      +    ("Apply rule " <> n <> " backwards")
+      +    CodeActionKind_Refactor
+      +    (ResolveRunRetrie RunRetrieParams
+      +      { originatingFile = uri
+      +      , spec = RuleBackward qn
+      +      , site = Everywhere
+      +      })
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses] }, { id: n18_runretrieparams, rel: [uses] }, { id: n20_retrieresolvedata, rel: [calls] }, { id: n21_mkcodeaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n31_suggestrules:
+    title: "function suggestRules"
+    short_title: "suggestRules"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:208-222` · +15 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +207,16 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Suggest code actions for rule declarations.
+      +suggestRules
+      +  :: Uri
+      +  -> Position
+      +  -> Module
+      +  -> LRuleDecl GhcRn
+      +  -> [CodeAction]
+      +suggestRules uri pos mod (L (locA -> l') HsRule{rd_name = L _ rn})
+      +  | pos `isInsideSrcSpan` l'
+      +  , ruleName <- Util.unpackFS rn
+      +  , qn <- qualify mod ruleName
+      +  = [ mkRuleForwardAction uri (T.pack ruleName) qn
+      +    , mkRuleBackwardAction uri (T.pack ruleName) qn
+      +    ]
+      +suggestRules _ _ _ _ = []
+      ```
+    parents: [{ id: n29_mkruleforwardaction, rel: [calls] }, { id: n30_mkrulebackwardaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n32_inlinecandidate:
+    title: "type InlineCandidate"
+    short_title: "InlineCandidate"
+    emoji: "🔷"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:246-249` · +4 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +245,5 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +data InlineCandidate
+      +  = LocalBinder Name Location -- ^ a let, or where binder
+      +  | Usage Name Location -- ^ a reference
+      +  deriving (Eq, Ord)
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n33_candidate:
+    title: "function candidate"
+    short_title: "candidate"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:269-286` · +17 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +268,19 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Query that returns variables or local binders at the cursor.
+      +candidate :: Position -> GenericQ [InlineCandidate]
+      +candidate pos = [] `mkQ` use `extQ` binder
+      +  where
+      +    use :: HsExpr GhcRn -> [InlineCandidate]
+      +    use (HsVar _ v)
+      +      | pos `isInsideSrcSpan` getLocA v
+      +      , Just site <- srcSpanToLocation (getLocA v)
+      +      = [Usage (getName (unLoc v)) site]
+      +    use _ = []
+      +
+      +    binder :: HsBind GhcRn -> [InlineCandidate]
+      +    binder FunBind{fun_id}
+      +      | isInternalName (unLoc fun_id)
+      +      , pos `isInsideSrcSpan` getLocA fun_id
+      +      , Just site <- srcSpanToLocation (getLocA fun_id)
+      +      = [LocalBinder (unLoc fun_id) site]
+      +    binder _ = []
+      ```
+    parents: [{ id: n32_inlinecandidate, rel: [calls, uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n34_outside:
+    title: "function outside"
+    short_title: "outside"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:295-299` · +5 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +294,6 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +outside :: Position -> LocatedA a -> Bool
+      +outside pos x =
+      +  -- nodes without a real span are considered outside, this is fine because
+      +  -- we don't need to visit generated nodes
+      +  not (pos `isInsideSrcSpan` getLocA x)
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n35_prune:
+    title: "function prune"
+    short_title: "prune"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:288-293` · +6 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +287,7 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | True if the subtree does not contain the cursor.
+      +prune :: Position -> GenericQ Bool
+      +prune pos =
+      +  False
+      +    `mkQ` (outside @(HsBind GhcRn) pos)
+      +    `extQ` (outside @(HsExpr GhcRn) pos)
+      ```
+    parents: [{ id: n34_outside, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n36_lookupdefs:
+    title: "function lookupDefs"
+    short_title: "lookupDefs"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:301-306` · +6 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +300,7 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Look up definition, returning an empty list on failure.
+      +lookupDefs :: Name -> IdeAction [Location]
+      +lookupDefs name = do
+      +  ShakeExtras{withHieDb, hiedbWriter} <- askShake
+      +  fromMaybe [] <$>
+      +    nameToLocation withHieDb (lookupMod hiedbWriter) name
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n37_equationbound:
+    title: "function equationBound"
+    short_title: "equationBound"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:308-324` · +17 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +307,18 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Whether name is defined by a regular ValBind (i.e. it's not a class
+      +-- method, field, constructor, pattern synonym, etc).
+      +equationBound :: Name -> Location -> IdeAction Bool
+      +equationBound name loc = fmap (fromMaybe False) $ runMaybeT $ do
+      +    defFile <- hoistMaybe $
+      +      uriToNormalizedFilePath $ toNormalizedUri $ loc ^. L.uri
+      +    (HAR{refMap}, _) <- useWithStaleFastMT GetHieAst defFile
+      +    -- occurrences of the name in the defining module
+      +    let occs = Map.findWithDefault [] (Right name) refMap
+      +    pure $ any (equation . identInfo . snd) occs
+      +  where
+      +    -- a record field's selector is also a RegularBind
+      +    equation info = any isEquation info && not (any isField info)
+      +    isEquation (ValBind RegularBind _ _) = True
+      +    isEquation _                         = False
+      +    isField RecField{} = True
+      +    isField _          = False
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n38_mkinlineaction:
+    title: "function mkInlineAction"
+    short_title: "mkInlineAction"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:326-336` · +11 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +325,12 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +mkInlineAction :: Uri -> T.Text -> SiteRestriction -> Location  -> CodeAction
+      +mkInlineAction uri n site def =
+      +  mkCodeAction
+      +    ("Inline " <> n)
+      +    CodeActionKind_RefactorInline
+      +    (ResolveInlineThis RunRetrieInlineThisParams
+      +      { inlineIntoThisLocation = site
+      +      , inlineTargetFile = uri
+      +      , inlineFromThisLocation = def
+      +      , inlineThisDefinition = n
+      +      })
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses-type] }, { id: n19_runretrieinlinethisparams, rel: [uses] }, { id: n20_retrieresolvedata, rel: [calls] }, { id: n21_mkcodeaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n39_suggestlocalbinds:
+    title: "function suggestLocalBinds"
+    short_title: "suggestLocalBinds"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:251-267` · +16 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +250,18 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Suggest "Inline x" actions on local binders and variables.
+      +suggestLocalBinds :: Uri -> Position -> LHsBind GhcRn -> IdeAction [CodeAction]
+      +suggestLocalBinds uri pos bind = concatMapM toCodeAction (nubOrd candidates)
+      +  where
+      +    -- syb traversal to figure out all the local binders and vars, pruning
+      +    -- subtrees that do not contain the cursor.
+      +    candidates =
+      +      everythingBut (<>) (\ x -> (candidate pos x, prune pos x)) bind
+      +
+      +    -- turn each candidate into a 'CodeAction'
+      +    toCodeAction (LocalBinder name loc) =
+      +      pure [mkInlineAction uri (printOutputable name) Everywhere loc]
+      +    toCodeAction (Usage name loc) = do
+      +      locations <- lookupDefs name
+      +      -- exclude things we cannot inline
+      +      defs <- filterM (equationBound name) locations
+      +      pure $ map (mkInlineAction uri (printOutputable name) (Site loc)) defs
+      ```
+    parents: [{ id: n17_siterestriction, rel: [calls, uses] }, { id: n32_inlinecandidate, rel: [uses] }, { id: n33_candidate, rel: [calls] }, { id: n35_prune, rel: [calls] }, { id: n36_lookupdefs, rel: [calls] }, { id: n37_equationbound, rel: [calls] }, { id: n38_mkinlineaction, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n40_codeactionprovider:
+    title: "function codeActionProvider"
+    short_title: "codeActionProvider"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:46-70` · +20 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +45,26 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +
+      +-- | Generate code actions for all of the supported transformations. Look in
+      +-- the 'RenamedSource' for declarations at the given cursor position.
+      +codeActionProvider :: PluginMethodHandler IdeState Method_TextDocumentCodeAction
+      +codeActionProvider state _ (CodeActionParams _ _ doc currentRange _) = do
+      +  let uri = doc ^. L.uri
+      +  nfp <- getNormalizedFilePathE uri
+      +
+      +  (tm, mapping) <- runActionE "retrie" state $ useWithStaleE TypeCheck nfp
+      +
+      +  -- surface code actions at the cursor position, or the start of the
+      +  -- selection. we could display code actions for everything within the
+      +  -- selected range, but this quickly becomes hard to read.
+      +  pos <- fromCurrentPositionE mapping (currentRange ^. L.start)
+      +
+      +  let (mod, binds, rules, types) = getBinds tm
+      +      retrieActions
+      +        =  concatMap (suggestBinds uri pos mod) binds
+      +        ++ concatMap (suggestRules uri pos mod) rules
+      +        ++ concatMap (suggestTypes uri pos mod) types
+      +
+      +  inlineActions <- liftIO $
+      +    runIdeAction "retrie.suggestLocalBinds" (shakeExtras state) $
+      +      concatMapM (suggestLocalBinds uri pos) binds
+      +
+      +  pure $ InL [InR c | c <- retrieActions ++ inlineActions]
+      ```
+    parents: [{ id: n16_getbinds, rel: [calls] }, { id: n25_suggestbinds, rel: [calls] }, { id: n28_suggesttypes, rel: [calls] }, { id: n31_suggestrules, rel: [calls] }, { id: n39_suggestlocalbinds, rel: [calls] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n41_descriptor:
+    title: "function descriptor"
+    short_title: "descriptor"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:87-100` · +1 −1
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -153,7 +96,7 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+             mkCodeActionWithResolveAndCommand
+               (cmapWithPrio LogResolve recorder)
+               plId
+      -        provider
+      +        codeActionProvider
+               (resolveProvider recorder)
+       
+       -- | We receive a resolve request when the user has selected a code action in
+      ```
+    parents: [{ id: n13_provider, rel: [uses] }, { id: n40_codeactionprovider, rel: [uses] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+    outside: { use: 1, type: 0, test: 1 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/HlsPlugins.hs", line: 198, in: "idePlugins", code: "let pId = \"retrie\" in Retrie.descriptor (pluginRecorder pId) pId :" }
+      - { as: test, rel: uses, path: "plugins/hls-retrie-plugin/test/Main.hs", line: 21, in: "plugin", code: "plugin = mkPluginTestDescriptor descriptor \"retrie\"" }
+  n42_callretrie:
+    title: "function callRetrie"
+    short_title: "callRetrie"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:328-359` · +2 −1
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -678,7 +344,8 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+         let retrie = applyAt (siteToSpan site) updateContext rewrites
+         let buildImports tct = extractImports check tct spec
+       
+      -  knownFiles <- toKnownFiles . unhashed <$> liftIO (readTVarIO (knownTargetsVar $ shakeExtras state))
+      +  knownFiles <- toKnownFiles . unhashed <$>
+      +    liftIO (readTVarIO (knownTargetsVar $ shakeExtras state))
+         targets <- getTargets site retrie knownFiles
+       
+         results <- forM targets $
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 122, in: "resolveRunRetrie", code: "callRetrie" }
+  n43_gettargets:
+    title: "function getTargets"
+    short_title: "getTargets"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:641-655 (removed)` · +0 −14
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -638,22 +320,6 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+       fileNameFromNFP :: NormalizedFilePath -> String
+       fileNameFromNFP = takeFileName . fromNormalizedFilePath
+       
+      --- | Lists all files affected by the rewrites.
+      -getTargets :: SiteRestriction -> Retrie a -> Set.HashSet NormalizedFilePath -> IO [NormalizedFilePath]
+      -getTargets (Site loc) _ _ = pure [getLocationNfp loc]
+      -getTargets _ retrie knownFiles = map toNormalizedFilePath' <$>
+      -  getTargetFiles retrieOptions (getGroundTerms retrie)
+      -    where
+      -      -- TODO cover all workspaceFolders
+      -      target = "."
+      -
+      -      retrieOptions :: Retrie.Options
+      -      retrieOptions = (defaultOptions target)
+      -        { Retrie.verbosity = Loud
+      -        , Retrie.targetFiles = map fromNormalizedFilePath $
+      -            Set.toList knownFiles
+      -        }
+      -
+       siteToSpan :: SiteRestriction -> Maybe RealSrcSpan
+       siteToSpan site = case site of
+         Everywhere -> Nothing
+      ```
+    parents: [{ id: n1_siterestriction, rel: [uses, uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n44_gettargets:
+    title: "function getTargets"
+    short_title: "getTargets"
+    emoji: "⚙️"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs:14-28` · +14 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs
+      @@ -0,0 +13,17 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs
+      +
+      +-- | Lists all files affected by the rewrites.
+      +getTargets :: SiteRestriction -> Retrie a -> Set.HashSet NormalizedFilePath -> IO [NormalizedFilePath]
+      +getTargets (Site loc) _ _ = pure [getLocationNfp loc]
+      +getTargets _ retrie knownFiles = map toNormalizedFilePath' <$>
+      +  getTargetFiles retrieOptions (getGroundTerms retrie)
+      +    where
+      +      -- TODO cover all workspaceFolders
+      +      target = "."
+      +
+      +      retrieOptions :: Retrie.Options
+      +      retrieOptions = (defaultOptions target)
+      +        { Retrie.verbosity = Loud
+      +        , Retrie.targetFiles = map fromNormalizedFilePath $
+      +            Set.toList knownFiles
+      +        }
+      +
+      ```
+    parents: [{ id: n17_siterestriction, rel: [uses, uses-type] }]
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_targets_hs
+  n45_imports:
+    title: "Retrie.hs"
+    short_title: "Retrie.hs"
+    emoji: "📥"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs:1-85` · +64 −91
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      @@ -1,13 +1,6 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      -{-# LANGUAGE CPP                   #-}
+      -{-# LANGUAGE DeriveAnyClass        #-}
+      -{-# LANGUAGE DerivingStrategies    #-}
+      -{-# LANGUAGE LambdaCase            #-}
+      -{-# LANGUAGE OverloadedStrings     #-}
+      -{-# LANGUAGE PartialTypeSignatures #-}
+      -{-# LANGUAGE PatternSynonyms       #-}
+      -{-# LANGUAGE RecordWildCards       #-}
+      -{-# LANGUAGE TypeFamilies          #-}
+      -{-# LANGUAGE ViewPatterns          #-}
+      +{-# LANGUAGE CPP               #-}
+      +{-# LANGUAGE LambdaCase        #-}
+      +{-# LANGUAGE OverloadedStrings #-}
+       -- | A plugin that uses the retrie library to apply source-to-source
+       -- transformations across the workspace.
+       module Ide.Plugin.Retrie
+      @@ -15,99 +8,73 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+         , Log
+         ) where
+       
+      -import           Control.Concurrent.STM               (readTVarIO)
+      -import           Control.Exception.Safe               (throwIO, try)
+      +import           Control.Concurrent.STM           (readTVarIO)
+      +import           Control.Exception.Safe           (throwIO, try)
+       import           Control.Lens.Operators
+      -import           Control.Monad                        (filterM, forM, when)
+      -import           Control.Monad.Error.Class            (MonadError (throwError))
+      -import           Control.Monad.IO.Class               (MonadIO (liftIO))
+      -import           Control.Monad.Trans.Class            (MonadTrans (lift))
+      -import           Control.Monad.Trans.Except           (ExceptT (..), runExceptT)
+      -import           Control.Monad.Trans.Maybe            (MaybeT, hoistMaybe,
+      -                                                       runMaybeT)
+      -import           Data.Aeson                           (FromJSON (..),
+      -                                                       ToJSON (..))
+      -import           Data.Bifunctor                       (second)
+      +import           Control.Monad                    (forM, when)
+      +import           Control.Monad.Error.Class        (MonadError (throwError))
+      +import           Control.Monad.IO.Class           (MonadIO (liftIO))
+      +import           Control.Monad.IO.Unlift          (askRunInIO)
+      +import           Control.Monad.Trans.Class        (MonadTrans (lift))
+      +import           Control.Monad.Trans.Except       (ExceptT (..), runExceptT)
+      +import           Data.Bifunctor                   (second)
+       import           Data.Data
+      -import           Data.Either                          (partitionEithers)
+      -import           Data.Foldable                        (for_, toList)
+      -import           Data.Hashable                        (unhashed)
+      -import qualified Data.HashSet                         as Set
+      -import qualified Data.IntSet                          as IntSet
+      -import           Data.List.Extra                      (sortOn)
+      -import qualified Data.Map                             as Map
+      -import           Data.Maybe                           (fromMaybe, isJust)
+      -import qualified Data.Text                            as T
+      -import qualified Data.Text.Encoding                   as T
+      -import           Development.IDE                      hiding (pluginHandlers,
+      -                                                       pluginRules)
+      -import           Development.IDE.Core.Actions         (lookupMod)
+      +import           Data.Either                      (partitionEithers)
+      +import           Data.Foldable                    (for_, toList)
+      +import           Data.Generics                    (GenericQ, everything, extQ,
+      +                                                   mkQ)
+      +import           Data.Hashable                    (unhashed)
+      +import qualified Data.IntSet                      as IntSet
+      +import           Data.List.Extra                  (sortOn)
+      +import qualified Data.Map                         as Map
+      +import qualified Data.Text                        as T
+      +import qualified Data.Text.Encoding               as T
+      +import           Development.IDE                  hiding (pluginHandlers,
+      +                                                   pluginRules)
+       import           Development.IDE.Core.PluginUtils
+      -import           Development.IDE.Core.PositionMapping
+      -import           Development.IDE.Core.Rules           (getSourceFileSource)
+      -import           Development.IDE.Core.Shake           (ShakeExtras (ShakeExtras, knownTargetsVar),
+      -                                                       getShakeExtras,
+      -                                                       hiedbWriter,
+      -                                                       toKnownFiles, withHieDb)
+      -#if MIN_VERSION_ghc(9,9,0)
+      -import           Development.IDE.GHC.Compat           hiding (assert, try)
+      -#else
+      -import           Development.IDE.GHC.Compat           hiding (try)
+      -#endif
+      -import           Control.Monad.IO.Unlift              (askRunInIO)
+      -import           Development.IDE.GHC.Compat.Util      hiding (toList, try)
+      -import           Development.IDE.Spans.AtPoint        (LookupModule,
+      -                                                       nameToLocation)
+      -import           Development.IDE.Types.Shake          (WithHieDb)
+      -import           GHC.Generics                         (Generic)
+      -import           GHC.Iface.Ext.Types                  (BindType (RegularBind),
+      -                                                       ContextInfo (RecField, ValBind),
+      -                                                       identInfo)
+      -import qualified GHC.LanguageExtensions.Type          as LangExt
+      -import           GHC.Parser.Annotation                (LocatedN)
+      -import           Ide.Plugin.Error                     (PluginError (..),
+      -                                                       getNormalizedFilePathE)
+      -import           Ide.Plugin.Resolve                   (mkCodeActionWithResolveAndCommand)
+      +import           Development.IDE.Core.Rules       (getSourceFileSource)
+      +import           Development.IDE.Core.Shake       (ShakeExtras (..),
+      +                                                   toKnownFiles)
+      +import qualified GHC.LanguageExtensions.Type      as LangExt
+      +import           GHC.Parser.Annotation            (LocatedN)
+      +import           Ide.Plugin.Error                 (PluginError (..),
+      +                                                   getNormalizedFilePathE)
+      +import           Ide.Plugin.Resolve               (mkCodeActionWithResolveAndCommand)
+       import           Ide.PluginUtils
+       import           Ide.Types
+      -import qualified Language.LSP.Protocol.Lens           as L
+      -import           Language.LSP.Protocol.Message        as LSP
+      -import           Language.LSP.Protocol.Types          as LSP
+      -import           Language.LSP.Server                  (ProgressCancellable (Cancellable))
+      -import           System.FilePath                      (takeFileName)
+      -
+      -import           Data.Generics                        (GenericQ, everything,
+      -                                                       extQ, listify, mkQ)
+      -import           Retrie                               (Annotated (astA),
+      -                                                       AnnotatedModule, Options,
+      -                                                       Options_ (..),
+      -                                                       Verbosity (Loud),
+      -                                                       applyWithUpdate,
+      -                                                       applyWithUpdateAndStrategy,
+      -                                                       topDown)
+      +import qualified Language.LSP.Protocol.Lens       as L
+      +import           Language.LSP.Protocol.Message    as LSP
+      +import           Language.LSP.Protocol.Types      as LSP
+      +import           Language.LSP.Server              (ProgressCancellable (Cancellable))
+      +import           Retrie                           (Annotated (astA),
+      +                                                   AnnotatedModule,
+      +                                                   applyWithUpdate,
+      +                                                   applyWithUpdateAndStrategy,
+      +                                                   topDown)
+       import           Retrie.Context
+      -import           Retrie.CPP                           (CPP (..), addImportsCPP,
+      -                                                       printCPP)
+      -import           Retrie.ExactPrint                    (AnnotatedImports,
+      -                                                       TransformT, transformA)
+      -import           Retrie.Expr                          (mkLocatedHsVar)
+      -import           Retrie.Fixity                        (FixityEnv)
+      -import           Retrie.Monad                         (Retrie, getGroundTerms,
+      -                                                       runRetrie)
+      -import           Retrie.Options                       (defaultOptions,
+      -                                                       getTargetFiles)
+      -import           Retrie.Replace                       (Change (..),
+      -                                                       Replacement (..))
+      +import           Retrie.CPP                       (CPP (..), addImportsCPP,
+      +                                                   printCPP)
+      +import           Retrie.ExactPrint                (AnnotatedImports, TransformT,
+      +                                                   transformA)
+      +import           Retrie.Expr                      (mkLocatedHsVar)
+      +import           Retrie.Fixity                    (FixityEnv)
+      +import           Retrie.Monad                     (Retrie, runRetrie)
+      +import           Retrie.Replace                   (Change (..),
+      +                                                   Replacement (..))
+       import           Retrie.Rewrites
+      -import           Retrie.Rewrites.Function             (matchToRewrites)
+      -import           Retrie.Substitution                  (HoleVal (HoleExpr),
+      -                                                       foldSubst)
+      +import           Retrie.Rewrites.Function         (matchToRewrites)
+      +import           Retrie.Substitution              (HoleVal (HoleExpr),
+      +                                                   foldSubst)
+       import           Retrie.Types
+      -import           Retrie.Universe                      (Universe)
+      +import           Retrie.Universe                  (Universe)
+      +import           System.FilePath                  (takeFileName)
+       
+      +import           Ide.Plugin.Retrie.CodeActions
+       import           Ide.Plugin.Retrie.Imports
+       import           Ide.Plugin.Retrie.Log
+      -import           Ide.Plugin.Retrie.Orphans            ()
+      +import           Ide.Plugin.Retrie.Orphans        ()
+       import           Ide.Plugin.Retrie.Rules
+      +import           Ide.Plugin.Retrie.Targets
+      +import           Ide.Plugin.Retrie.Types
+       import           Ide.Plugin.Retrie.Utils
+       
+      @@ -143,3 +81,8 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs
+      +#if MIN_VERSION_ghc(9,9,0)
+      +import           Development.IDE.GHC.Compat       hiding (assert, try)
+      +#else
+      +import           Development.IDE.GHC.Compat       hiding (try)
+      +#endif
+       
+       descriptor :: Recorder (WithPriority Log) -> PluginId -> PluginDescriptor IdeState
+       descriptor recorder plId =
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_hs
+  n46_imports:
+    title: "CodeActions.hs"
+    short_title: "CodeActions.hs"
+    emoji: "📥"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs:4-44` · +36 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      @@ -0,0 +1,37 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +{-# LANGUAGE CPP               #-}
+      +{-# LANGUAGE OverloadedStrings #-}
+      +{-# LANGUAGE ViewPatterns      #-}
+      +module Ide.Plugin.Retrie.CodeActions
+      +  ( codeActionProvider
+      +  , triviallySelectable
+      +  ) where
+      +
+      +import           Control.Lens.Operators
+      +import           Control.Monad.Extra              (concatMapM, filterM)
+      +import           Control.Monad.IO.Class
+      +import           Control.Monad.Trans.Maybe
+      +import           Data.Aeson
+      +import           Data.Foldable                    (toList)
+      +import           Data.Generics                    (GenericQ, everything,
+      +                                                   everythingBut, extQ, listify,
+      +                                                   mkQ)
+      +import           Data.List.Extra                  (nubOrd)
+      +import qualified Data.Map                         as Map
+      +import           Data.Maybe                       (fromMaybe, isJust)
+      +import qualified Data.Text                        as T
+      +import           Development.IDE
+      +import           Development.IDE.Core.Actions
+      +import           Development.IDE.Core.PluginUtils
+      +import           Development.IDE.Core.Shake
+      +import           Development.IDE.GHC.Compat
+      +import qualified Development.IDE.GHC.Compat.Util  as Util
+      +import           Development.IDE.Spans.AtPoint
+      +import           GHC.Iface.Ext.Types
+      +import           Ide.Plugin.Error
+      +import           Ide.Plugin.Retrie.Types
+      +import           Ide.Plugin.Retrie.Utils
+      +import           Ide.Types
+      +import qualified Language.LSP.Protocol.Lens       as L
+      +import           Language.LSP.Protocol.Message    as LSP
+      +import           Language.LSP.Protocol.Types      as LSP
+      +import           Retrie.Rewrites
+      @@ -0,0 +42,3 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/CodeActions.hs
+      +#else
+      +getGroup (tmrRenamed -> (group,_,_,_))   = group
+      +#endif
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_codeactions_hs
+  n47_imports:
+    title: "Imports.hs"
+    short_title: "Imports.hs"
+    emoji: "📥"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Imports.hs:4 (removed)` · +0 −1
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Imports.hs
+      @@ -1,7 +1,6 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Imports.hs
+       {-# LANGUAGE CPP               #-}
+       {-# LANGUAGE LambdaCase        #-}
+       {-# LANGUAGE OverloadedStrings #-}
+      -{-# LANGUAGE RecordWildCards   #-}
+       
+       -- | Import resolution for retrie rewrites.
+       module Ide.Plugin.Retrie.Imports
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_imports_hs
+  n48_imports:
+    title: "Targets.hs"
+    short_title: "Targets.hs"
+    emoji: "📥"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs:2-12` · +9 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs
+      @@ -0,0 +1,12 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Targets.hs
+      +-- | Determines which modules a rewrite will apply to.
+      +module Ide.Plugin.Retrie.Targets (getTargets) where
+      +
+      +import qualified Data.HashSet              as Set
+      +import           Development.IDE
+      +import           Retrie
+      +import           Retrie.Monad
+      +import           Retrie.Options
+      +
+      +import           Ide.Plugin.Retrie.Orphans ()
+      +import           Ide.Plugin.Retrie.Types
+      +import           Ide.Plugin.Retrie.Utils
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_targets_hs
+  n49_imports:
+    title: "Types.hs"
+    short_title: "Types.hs"
+    emoji: "📥"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs:2-15` · +12 −0
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      @@ -0,0 +1,15 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Types.hs
+      +{-# LANGUAGE DeriveAnyClass #-}
+      +module Ide.Plugin.Retrie.Types
+      +  ( SiteRestriction(..)
+      +  , RunRetrieParams(..)
+      +  , RunRetrieInlineThisParams(..)
+      +  , RetrieResolveData(..)
+      +  ) where
+      +
+      +import           Data.Aeson
+      +import qualified Data.Text                 as T
+      +import           Development.IDE
+      +import           GHC.Generics
+      +import           Retrie.Rewrites
+      +
+      +import           Ide.Plugin.Retrie.Orphans ()
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_types_hs
+  n50_imports:
+    title: "Utils.hs"
+    short_title: "Utils.hs"
+    emoji: "📥"
+    content: |
+      `plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Utils.hs:1-3 (removed)` · +0 −3
+
+      ```diff plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Utils.hs
+      @@ -1,6 +1,3 @@ plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie/Utils.hs
+      -{-# LANGUAGE CPP             #-}
+      -{-# LANGUAGE RecordWildCards #-}
+      -
+       module Ide.Plugin.Retrie.Utils
+         ( findBinder
+         , definedAt
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_src_ide_plugin_retrie_utils_hs
+  n51_inlinethistests:
+    title: "variable inlineThisTests"
+    short_title: "inlineThisTests"
+    emoji: "🧪"
+    content: |
+      `plugins/hls-retrie-plugin/test/Main.hs:31-116` · +1 −0
+
+      ```diff plugins/hls-retrie-plugin/test/Main.hs
+      @@ -46,6 +46,7 @@ plugins/hls-retrie-plugin/test/Main.hs
+             , testProvider "where binder" ["NestedWhere"] 5 4 ["Inline e"]
+             , testProvider "let binder" ["NestedLet"] 4 6 ["Inline e"]
+             , testProvider "operator" ["Operator"] 4 8 ["Inline */"]
+      +      , testProvider "use inside a section" ["Section"] 6 11 ["Inline e"]
+             , testProvider "rule" ["RuleMaybeNothing"] 2 11 ["Apply rule maybe/nothing forward", "Apply rule maybe/nothing backwards"]
+             , testProvider "type synonym" ["TypeSyn"] 2 5 ["Unfold UserId", "Fold UserId"]
+             , testProvider "multi clause lhs" ["MultiClause"] 3 0 []
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_test_main_hs
+  n52_e:
+    title: "function e"
+    short_title: "e"
+    emoji: "🧪"
+    content: |
+      `plugins/hls-retrie-plugin/test/testdata/Section.hs:3-4` · +2 −0
+
+      ```diff plugins/hls-retrie-plugin/test/testdata/Section.hs
+      @@ -0,0 +2,3 @@ plugins/hls-retrie-plugin/test/testdata/Section.hs
+      +
+      +e :: Int -> Int
+      +e x = x + 1
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_test_testdata_section_hs
+  n53_f:
+    title: "function f"
+    short_title: "f"
+    emoji: "🧪"
+    content: |
+      `plugins/hls-retrie-plugin/test/testdata/Section.hs:6-7` · +2 −0
+
+      ```diff plugins/hls-retrie-plugin/test/testdata/Section.hs
+      @@ -0,0 +5,3 @@ plugins/hls-retrie-plugin/test/testdata/Section.hs
+      +
+      +f :: [Int] -> [Int]
+      +f = map (+ e 1)
+      ```
+    parents: [{ id: n52_e, rel: [tests, calls] }]
+    group: file_plugins_hls_retrie_plugin_test_testdata_section_hs
+  n54_imports:
+    title: "Section.hs"
+    short_title: "Section.hs"
+    emoji: "🧪"
+    content: |
+      `plugins/hls-retrie-plugin/test/testdata/Section.hs:1` · +1 −0
+
+      ```diff plugins/hls-retrie-plugin/test/testdata/Section.hs
+      @@ -0,0 +1,1 @@ plugins/hls-retrie-plugin/test/testdata/Section.hs
+      +module Section where
+      ```
+    parents: []
+    group: file_plugins_hls_retrie_plugin_test_testdata_section_hs
+  n55_haskell_language_server_cabal:
+    title: "haskell-language-server.cabal"
+    short_title: "haskell-language-server.cabal"
+    emoji: "📄"
+    content: |
+      `haskell-language-server.cabal` · +8 −4
+
+      ```diff haskell-language-server.cabal
+      @@ -717,11 +717,14 @@ haskell-language-server.cabal
+           buildable: False
+         exposed-modules:  Ide.Plugin.Retrie
+         other-modules:
+      -    Ide.Plugin.Retrie.Orphans,
+      -    Ide.Plugin.Retrie.Utils,
+      -    Ide.Plugin.Retrie.Log,
+      -    Ide.Plugin.Retrie.Rules,
+      +    Ide.Plugin.Retrie.CodeActions
+           Ide.Plugin.Retrie.Imports
+      +    Ide.Plugin.Retrie.Log
+      +    Ide.Plugin.Retrie.Orphans
+      +    Ide.Plugin.Retrie.Rules
+      +    Ide.Plugin.Retrie.Targets
+      +    Ide.Plugin.Retrie.Types
+      +    Ide.Plugin.Retrie.Utils
+         hs-source-dirs:   plugins/hls-retrie-plugin/src
+         build-depends:
+           , filepath
+      @@ -751,6 +754,7 @@ haskell-language-server.cabal
+       
+         default-extensions:
+           DataKinds
+      +    RecordWildCards
+       
+       test-suite hls-retrie-plugin-tests
+         import:           defaults, pedantic, test-defaults, warnings
+      ```
+    parents: []
+    group: dir_root
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 193, in: "checkBinder", uses: [n17_siterestriction, n24_triviallyselectable], code: "when (siteRestriction == Everywhere && referencesName (unLoc name) matches) $" }
+    - { id: r2, ring: 1, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 146, in: "resolveInlineThis", uses: [n19_runretrieinlinethisparams], code: "resolveInlineThis recorder state ca RunRetrieInlineThisParams{..} = ExceptT $" }
+    - { id: r3, ring: 1, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 107, in: "resolveProvider", uses: [n20_retrieresolvedata], code: "ResolveRunRetrie params  -> resolveRunRetrie recorder state ca params" }
+    - { id: r4, ring: 1, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 117, in: "resolveRunRetrie", uses: [n18_runretrieparams, n42_callretrie], code: "resolveRunRetrie recorder state ca RunRetrieParams{originatingFile = uri, ..} = ExceptT $" }
+    - { id: r5, ring: 1, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 325, in: "siteToSpan", uses: [n17_siterestriction], code: "Everywhere -> Nothing" }
+    - { id: r6, ring: 1, path: "src/HlsPlugins.hs", line: 198, in: "idePlugins", uses: [n41_descriptor], code: "let pId = \"retrie\" in Retrie.descriptor (pluginRecorder pId) pId :" }
+    - { id: r7, ring: 2, path: "bench/Main.hs", line: 186, in: "disableAllPluginsBut", uses: [r6], code: "IdePlugins plugins = idePlugins mempty" }
+    - { id: r8, ring: 2, path: "exe/Main.hs", line: 59, in: "main", uses: [r6], code: "args <- getArguments \"haskell-language-server\" (Plugins.idePlugins (cmapWithPrio LogPlugins pluginCliRecorder))" }
+    - { id: r9, ring: 2, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 214, in: "buildInlineRewrites", uses: [r5], code: "siteSp = siteToSpan siteRestriction" }
+    - { id: r10, ring: 3, path: "bench/Main.hs", line: 156, in: "createBuildSystem", uses: [r7], code: "return [ Configuration confName (encode $ disableAllPluginsBut (`elem` confPlugins))" }

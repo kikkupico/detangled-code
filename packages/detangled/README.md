@@ -126,8 +126,8 @@ paired browser shows the same library, this machine's. `--host` also works with 
    (`--no-untracked` leaves them out); your index is not touched.
 2. Each file is parsed, with no type checking: TypeScript and JavaScript
    (`.ts .tsx .js .jsx`
-   and their `.m`/`.c` forms) with the TypeScript compiler API, Python (`.py .pyi`)
-   with tree-sitter. Every changed line maps to the innermost declaration containing it.
+   and their `.m`/`.c` forms) with the TypeScript compiler API, Python, Go, Java, Rust, Haskell,
+   Clojure and SQL migrations with tree-sitter. Every changed line maps to the innermost declaration containing it.
    Members of a class are separate nodes only when the class exists on both sides; a new
    or deleted class is one node. `describe`/`it`/`test` blocks count as declarations.
 3. References on changed lines are resolved through the file's imports, relative paths,
@@ -159,7 +159,7 @@ Mostly isolated means the order adds little for that PR.
 ## Known limits
 
 - Edges are syntactic. Calls through object properties (`obj.method()`), dependency injection,
-  config, SQL, reflection and dynamic dispatch are invisible.
+  config, SQL (but for the tables a migration in the diff changes), reflection and dynamic dispatch are invisible.
 - Installed packages (`node_modules`) are not followed. Which of a tsconfig's project
   references a file belongs to is not worked out: the ones beside it are all read. A
   workspace package whose sources are laid out in a way its `exports` don't hint at is not

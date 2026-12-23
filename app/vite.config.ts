@@ -107,8 +107,9 @@ function showcaseCard(pr: ShowcasePr): string {
   return `
           <li>
             <a class="pr" href="/map#g/${encodeURIComponent(pr.id)}">
-              <span class="pr-repo">${escapeHtml(pr.repo)}#${pr.number}</span>
+              <span class="pr-head"><span class="pr-repo">${escapeHtml(pr.repo)}#${pr.number}</span> <span class="pr-lang">${escapeHtml(pr.languages)}</span></span>
               <span class="pr-title">${title}</span>
+              <span class="pr-about">${escapeHtml(pr.about)}</span>
               <span class="pr-stats">${count(pr.changes, 'change')} · ${count(pr.files, 'file')} · ${count(pr.dependencies, 'dependency', 'dependencies')}</span>
             </a>
             <a class="pr-source" href="${escapeHtml(pr.url)}">On GitHub</a>
