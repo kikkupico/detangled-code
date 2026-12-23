@@ -66,3 +66,50 @@ jobs:
           mkdir /tmp/try && cd /tmp/try && npm init -y >/dev/null
           npm install "$GITHUB_WORKSPACE"/packages/detangled/detangled-*.tgz
           npx detangled --help | head -1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: packages/detangled/detangled-*.tgz
+          if-no-files-found: error
+
+  # A merge to main that changes the version releases it: the tarball tested above goes to
+  # npm, then the commit is tagged. npm trusts this repository and this file's name (the
+  # package's "Trusted publisher" setting), so there is no token to keep. Nothing from the
+  # repository or its dependencies runs here, where publishing is allowed.
+  release:
+    name: Release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [cli, viewer, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    concurrency: release
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - name: Publish to npm, unless this version is there
+        run: |
+          version=$(tar -xzOf detangled-*.tgz package/package.json | jq -r .version)
+          echo "version=$version" >> "$GITHUB_ENV"
+          published=$(npm view detangled versions --json)
+          if jq -e --arg v "$version" 'flatten | index($v)' <<< "[$published]" > /dev/null; then
+            echo "detangled $version is already on npm"
+          else
+            npm publish ./detangled-*.tgz
+          fi
+      - name: Tag it and write the GitHub release, unless there is one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          releases=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          if ! grep -qxF "v$version" <<< "$releases"; then
+            gh release create "v$version" --target "$GITHUB_SHA" --title "detangled $version" --generate-notes
+          fi

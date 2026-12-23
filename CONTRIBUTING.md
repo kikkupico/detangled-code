@@ -83,9 +83,13 @@ npm run showcase          # writes app/src/demo/
 
 ```sh
 cd packages/detangled
+npm run showcase          # if the analysis changed: the package carries the demo's graphs
 npm version <patch|minor|major>
-npm publish               # prepack builds the CLI and the viewer, and bundles the viewer
 ```
 
-The package also carries the demo's graphs, so if the analysis changed, run `npm run showcase`
-first. Check the tarball with `npm pack`: it must contain `viewer/index.html` and `showcase/`.
+Merging that to `main` releases it. Once CI passes, its `release` job publishes the tarball CI
+tested to npm, tags the commit and writes a GitHub release. Merges that leave the version alone
+publish nothing. npm accepts it as a trusted publisher, set in the package's settings on
+npmjs.com for this repository and `ci.yml`: renaming that file means setting it again.
+
+To check the tarball yourself, run `npm pack`: it must contain `viewer/index.html` and `showcase/`.
