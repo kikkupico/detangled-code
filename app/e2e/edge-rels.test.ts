@@ -133,6 +133,33 @@ test.describe('Edge kinds: in the column', () => {
   })
 })
 
+test('members linked only through their class are one entry, which opens into them', async ({ page }) => {
+  await createGraph(page, `meta:
+  title: Class use test
+nodes:
+  file: { title: store.ts, kind: group, content: "", parents: [] }
+  get: { title: method Store.get, short_title: Store.get, content: Gets., parents: [], group: file }
+  put: { title: method Store.put, short_title: Store.put, content: Puts., parents: [], group: file }
+  helper: { title: helper, content: Helps., parents: [], group: file }
+  user:
+    title: function user
+    content: Takes a store.
+    parents:
+      - { id: get, rel: [uses-type], via: Store }
+      - { id: helper, rel: [calls] }
+      - { id: put, rel: [uses-type], via: Store }
+`)
+  const up = page.locator('.map-details-section', { hasText: 'Takes a store.' }).locator('.node-nav--up')
+  await expect(up.locator('.node-link')).toHaveText(['helper'])
+  await expect(up.locator('.node-class-use')).toHaveText(/^uses type\s*Store\s*2 changed members$/)
+  await up.getByRole('button', { name: '2 changed members' }).click()
+  await expect(up.locator('.node-class-use .node-link')).toHaveText(['Store.get', 'Store.put'])
+  // The other way round, the member says it is the class that is used.
+  await expect(page.locator('.map-details-section', { hasText: 'Gets.' }).locator('.node-nav--down')).toContainText('uses Store as a type', { useInnerText: true })
+  await up.locator('.node-class-use .node-link').last().click()
+  await expect(page).toHaveURL(/\/put$/)
+})
+
 // The CLI opens each change with `path:lines` · +added −removed. The counts go beside the
 // title, coloured like the diff, and the line itself isn't shown: the breadcrumb and the
 // diff already give the path. Anything else after a code chip is left as prose.

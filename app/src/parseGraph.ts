@@ -23,8 +23,9 @@ function sanitizeLinkUrl(raw: unknown): string | null {
 
 // A parents entry is either a plain id (a plain link) or `{ id, rel, note }` for a typed
 // edge, where `rel` is one kind or a list of them. Unknown kinds are dropped at parse time
-// (lenient), and the rest sorted strongest first.
-type RawParent = string | { id?: unknown; rel?: unknown; note?: unknown };
+// (lenient), and the rest sorted strongest first. `via` is the class the code names, when the
+// parent is one of its members and is linked only through it.
+type RawParent = string | { id?: unknown; rel?: unknown; note?: unknown; via?: unknown };
 
 // Notes are rendered as plain text beside the relationship, never as markdown or HTML, so
 // the only sanitizing needed is length: a runaway note would overflow the edge chip and the
@@ -46,15 +47,18 @@ function parseParents(raw: RawParent[] | undefined): {
   parents: string[];
   parentRels?: Record<string, EdgeRel[]>;
   parentNotes?: Record<string, string>;
+  parentVia?: Record<string, string>;
 } {
   const parents: string[] = [];
   let parentRels: Record<string, EdgeRel[]> | undefined;
   let parentNotes: Record<string, string> | undefined;
+  let parentVia: Record<string, string> | undefined;
   for (const entry of raw ?? []) {
     if (typeof entry === "string") {
       parents.push(entry);
     } else if (entry && typeof entry === "object" && typeof entry.id === "string") {
       parents.push(entry.id);
+      if (typeof entry.via === "string" && entry.via) (parentVia ??= {})[entry.id] = entry.via;
       const kinds = (Array.isArray(entry.rel) ? entry.rel : [entry.rel])
         .filter((k): k is EdgeRel => EDGE_RELS.includes(k as EdgeRel))
         .sort((a, b) => EDGE_RELS.indexOf(a) - EDGE_RELS.indexOf(b));
@@ -67,7 +71,7 @@ function parseParents(raw: RawParent[] | undefined): {
       }
     }
   }
-  return { parents, parentRels, parentNotes };
+  return { parents, parentRels, parentNotes, parentVia };
 }
 
 interface RawMeta {
@@ -191,7 +195,7 @@ export function parseGraph(yamlStr: string): Graph {
   const nodes: Record<string, GraphNode> = {};
 
   for (const [id, val] of Object.entries(rawNodes)) {
-    const { parents, parentRels, parentNotes } = parseParents(val?.parents);
+    const { parents, parentRels, parentNotes, parentVia } = parseParents(val?.parents);
     nodes[id] = {
       id,
       title: val?.title ?? id,
@@ -201,6 +205,7 @@ export function parseGraph(yamlStr: string): Graph {
       parents,
       parentRels,
       parentNotes,
+      parentVia,
       children: [],
       depth: 0,
       height: 0,

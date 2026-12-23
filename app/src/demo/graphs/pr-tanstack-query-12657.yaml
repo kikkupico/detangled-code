@@ -711,7 +711,7 @@ nodes:
       +  })
       +})
       ```
-    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, calls] }, { id: n6_queryobserver_createresult, rel: [tests, calls] }, { id: n7_queryobserver_createresultreader, rel: [tests, calls] }, { id: n8_queryobserver_updateresult, rel: [tests, calls] }]
+    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, calls], via: "QueryObserver" }, { id: n6_queryobserver_createresult, rel: [tests, calls], via: "QueryObserver" }, { id: n7_queryobserver_createresultreader, rel: [tests, calls], via: "QueryObserver" }, { id: n8_queryobserver_updateresult, rel: [tests, calls], via: "QueryObserver" }]
     group: file_packages_query_core_src_tests_queryobserverprojection_test_ts
   n10_observer_callback_errors:
     title: "describe(\"observer callback errors\")"
@@ -857,7 +857,7 @@ nodes:
       +  })
       +})
       ```
-    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, calls] }, { id: n6_queryobserver_createresult, rel: [tests, calls] }, { id: n7_queryobserver_createresultreader, rel: [tests, calls] }, { id: n8_queryobserver_updateresult, rel: [tests, calls] }]
+    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, calls], via: "QueryObserver" }, { id: n6_queryobserver_createresult, rel: [tests, calls], via: "QueryObserver" }, { id: n7_queryobserver_createresultreader, rel: [tests, calls], via: "QueryObserver" }, { id: n8_queryobserver_updateresult, rel: [tests, calls], via: "QueryObserver" }]
     group: file_packages_query_core_src_tests_queryobserverprojection_test_ts
   n11_imports:
     title: "queryObserverProjection.test.ts"
@@ -872,7 +872,7 @@ nodes:
       +import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
       +import { QueryClient, QueryObserver, noop } from '..'
       ```
-    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, imports] }, { id: n6_queryobserver_createresult, rel: [tests, imports] }, { id: n7_queryobserver_createresultreader, rel: [tests, imports] }, { id: n8_queryobserver_updateresult, rel: [tests, imports] }]
+    parents: [{ id: n5_queryobserver_resultcontext, rel: [tests, imports], via: "QueryObserver" }, { id: n6_queryobserver_createresult, rel: [tests, imports], via: "QueryObserver" }, { id: n7_queryobserver_createresultreader, rel: [tests, imports], via: "QueryObserver" }, { id: n8_queryobserver_updateresult, rel: [tests, imports], via: "QueryObserver" }]
     group: file_packages_query_core_src_tests_queryobserverprojection_test_ts
   n12_observer_callback_results_md:
     title: ".changeset/observer-callback-results.md"

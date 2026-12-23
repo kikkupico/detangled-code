@@ -1,4 +1,4 @@
-import { useCallback, useMemo, forwardRef, lazy, Suspense } from "react";
+import { useCallback, useMemo, useState, forwardRef, lazy, Suspense } from "react";
 import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import type { EdgeRel, Graph, GraphNode } from "./types";
 import { REL_STYLES } from "./edgeRelStyles";
@@ -37,6 +37,76 @@ const USED_BY: Record<EdgeRel, string> = {
   names: "names it",
 };
 
+/** The members of one class a change is linked to only because it names the class. */
+interface ClassUse {
+  name: string;
+  /** The class's own change, when it has one. */
+  cls?: GraphNode;
+  members: GraphNode[];
+}
+
+/** A row's links, with those that come from naming a class gathered into one entry where
+ *  the first of them stood. Even a single member: a link to it would say the change uses
+ *  that member, and it doesn't name it. */
+function gatherClasses(nodes: GraphNode[], self: GraphNode): (GraphNode | ClassUse)[] {
+  const fileOf = (n: GraphNode) => n.group ?? "";
+  const uses = new Map<string, ClassUse>();
+  for (const n of nodes) {
+    const name = self.parentVia?.[n.id];
+    if (!name) continue;
+    const key = `${fileOf(n)}#${name}`;
+    const use = uses.get(key) ?? { name, members: [] };
+    use.members.push(n);
+    uses.set(key, use);
+  }
+  const placed = new Set<ClassUse>();
+  for (const n of nodes) {
+    const use = self.parentVia?.[n.id] ? undefined : uses.get(`${fileOf(n)}#${n.shortTitle}`);
+    if (use) use.cls = n;
+  }
+  return nodes.flatMap<GraphNode | ClassUse>((n) => {
+    const via = self.parentVia?.[n.id];
+    const use = uses.get(`${fileOf(n)}#${via ?? n.shortTitle}`);
+    if (!use || (!via && use.cls !== n)) return [n];
+    if (placed.has(use)) return [];
+    placed.add(use);
+    return [use];
+  });
+}
+
+function RelKind({ rels, label }: { rels: EdgeRel[]; label: string }) {
+  return (
+    <span
+      className="node-link-rel"
+      style={{ "--rel-color": REL_STYLES[rels[0]].color } as React.CSSProperties}
+      title={rels.length > 1 ? rels.map((r) => REL_STYLES[r].label).join(", ") : undefined}
+    >
+      <span className="node-link-rel-kind">{label}</span>
+    </span>
+  );
+}
+
+/** "uses type Parameter · 7 changed members", which open into a link each. */
+function ClassUseEntry({ use, rels, onSelect }: { use: ClassUse; rels?: EdgeRel[]; onSelect?: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const { name, cls, members } = use;
+  const link = (n: GraphNode) => (
+    <button key={n.id} className="node-link" onClick={() => onSelect?.(n.id)}>
+      {n.emoji && <span>{n.emoji}</span>} {n.shortTitle}
+    </button>
+  );
+  return (
+    <span className="node-link-wrap node-class-use">
+      {rels && rels[0] !== "uses" && <RelKind rels={rels} label={REL_STYLES[rels[0]].label} />}
+      {cls ? link(cls) : <span className="node-class-name">{name}</span>}
+      <button type="button" className="node-class-members" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {members.length} changed member{members.length === 1 ? "" : "s"}
+      </button>
+      {open && members.map(link)}
+    </span>
+  );
+}
+
 function NavRow({
   nodes,
   direction,
@@ -59,12 +129,18 @@ function NavRow({
   return (
     <div className={`node-nav node-nav--${direction}`}>
       <span className="node-nav-label">{direction === "up" ? "Uses" : "Used by"}</span>
-      {nodes.map((n) => {
+      {(direction === "up" ? gatherClasses(nodes, self) : nodes).map((n) => {
+        if (!("id" in n)) {
+          const first = n.cls ?? n.members[0];
+          return <ClassUseEntry key={`${first.id}-class`} use={n} rels={self.parentRels?.[first.id]} onSelect={onSelect} />;
+        }
         const src = relSource(n);
         const key = relKey(n);
         // Shown as its strongest kind; the rest are a hover away.
         const rels = src.parentRels?.[key];
         const rel = rels?.[0];
+        // Linked through its class: what the other change uses is the class, not this.
+        const via = src.parentVia?.[key];
         const note = rel ? src.parentNotes?.[key] : undefined;
         const chip = (
           <button className="node-link" onClick={() => onSelect?.(n.id)}>
@@ -94,7 +170,7 @@ function NavRow({
           <span key={n.id} className="node-link-wrap">
             {chip}
             <span className="node-link-rel" style={style} title={title}>
-              <span className="node-link-rel-kind">{USED_BY[rel]}</span>
+              <span className="node-link-rel-kind">{via ? USED_BY[rel].replace(/\bit\b/, () => via) : USED_BY[rel]}</span>
               {noteEl}
             </span>
           </span>

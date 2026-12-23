@@ -419,6 +419,22 @@
 /* Unlink (×) affordance on parent/child chips. */
 .node-link-wrap { display: inline-flex; align-items: baseline; gap: 4px; }
 
+/* A class the change names, standing for the links to each of its changed members. */
+.node-class-use { flex-wrap: wrap; column-gap: 6px; }
+.node-class-name { font-size: var(--text-sm); color: var(--text-primary); }
+.node-class-members {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.node-class-members::after { content: " ▸"; }
+.node-class-members[aria-expanded="true"]::after { content: " ▾"; }
+.node-class-members:hover { color: var(--text-primary); }
+
 /* Typed-edge annotation beside a parent/child link: the relationship name in the edge's
    own colour (the same hue the canvas draws it in), then the author's one-clause reason.
    Kept small and quiet — it annotates the link, it doesn't compete with it. */
@@ -435,7 +451,6 @@
   flex: 0 0 auto;
   font-weight: 700;
   letter-spacing: 0.04em;
-  text-transform: lowercase;
   color: var(--rel-color, var(--text-muted));
 }
 

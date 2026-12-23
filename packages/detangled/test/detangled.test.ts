@@ -199,6 +199,19 @@ test('an edge says when one change extends or implements another', () => {
   assert.match(square, /\{ id: n\d+_shape, rel: \[extends\] \}/, 'implements counts as extends');
 });
 
+test('a link that comes from naming a class says so, and one that names the member does not', () => {
+  const store = (v: string) => `export class Store {\n  static open() {\n    return ${v};\n  }\n\n  get() {\n    return ${v};\n  }\n}\n`;
+  const r = repo({ 'src/store.ts': store('1'), 'src/use.ts': "import { Store } from './store';\n" });
+  r.commit({
+    'src/store.ts': store('2'),
+    'src/use.ts': "import { Store } from './store';\nexport function typed(s: Store) {\n  return s;\n}\nexport function opened() {\n  return Store.open();\n}\n",
+  }, 'change');
+  const yaml = execFileSync('node', [CLI, '--format', 'yaml', 'HEAD~1'], { cwd: r.dir, encoding: 'utf8' });
+  const parentsOf = (title: string) => new RegExp(`    title: "${title}"\\n(?:    .*\\n|      .*\\n|\\n)*?    parents: \\[(.*)\\]`).exec(yaml)![1];
+  assert.match(parentsOf('function typed'), /^\{ id: \w+_open, rel: \[uses-type\], via: "Store" \}, \{ id: \w+_get, rel: \[uses-type\], via: "Store" \}$/);
+  assert.match(parentsOf('function opened'), /^\{ id: \w+_open, rel: \[calls\] \}, \{ id: \w+_get, rel: \[calls\], via: "Store" \}$/);
+});
+
 test('splits a modified class by member and tracks removals', () => {
   const r = repo({
     'src/store.ts': 'export class Store {\n  get(k: string) {\n    return k;\n  }\n\n  put(k: string) {\n    return k;\n  }\n}\n',

@@ -184,7 +184,7 @@ export function renderDetangled(a: Analysis, range: Range, title?: string, pr?: 
       '    content: |',
       ...block(lines.join('\n')),
       `    parents: [${[
-        ...parents.get(o.index)!.map((i) => `{ id: ${nodeId.get(i)!}, rel: [${kindsOf(n, byIndex.get(i)!.node.id).join(', ')}] }`),
+        ...parents.get(o.index)!.map((i) => `{ id: ${nodeId.get(i)!}, rel: [${kindsOf(n, byIndex.get(i)!.node.id).join(', ')}]${viaClass(n, byIndex.get(i)!.node)} }`),
         ...mentionParents.get(o.index)!.map(([i, m]) => `{ id: ${nodeId.get(i)!}, rel: [names], note: ${q(MENTIONED[m.where])} }`),
       ].join(', ')}]`,
       `    group: ${groupOf(o)}`,
@@ -207,6 +207,13 @@ function kindsOf(n: ChangeNode, dep: string): string[] {
   const ks = new Set<string>(n.kinds.get(dep) ?? ['uses']);
   if (n.test) ks.add('tests');
   return STRENGTH.filter((k) => ks.has(k));
+}
+
+/** The class a link to one of its members comes from, when the code names only the class: a
+ *  use of `User` depends on every changed member of it. The viewer shows those as one. */
+function viaClass(n: ChangeNode, dep: ChangeNode): string {
+  if (dep.symbol === dep.top || n.deps.get(dep.id)!.has(dep.symbol)) return '';
+  return `, via: ${q(dep.top)}`;
 }
 
 /** The label on the canvas: the declaration without test nesting or its class. */

@@ -13,6 +13,9 @@ export interface GraphNode {
   parents: string[];
   parentRels?: Record<string, EdgeRel[]>; // parent id -> its kinds, strongest first; only typed entries present
   parentNotes?: Record<string, string>; // parent id -> one-clause justification; typed edges only
+  /** parent id -> the class the code names, for a parent that is a member of it and is not
+   *  itself named. Naming a class links to each of its changed members. */
+  parentVia?: Record<string, string>;
   children: string[];
   depth: number; // longest path from a root to this node
   height: number; // longest path from this node to a leaf
