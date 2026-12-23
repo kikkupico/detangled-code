@@ -192,7 +192,19 @@ export function renderDetangled(a: Analysis, range: Range, title?: string, pr?: 
       ...outsideOf(a, n),
     );
   }
-  return [...out, ...nodes].join('\n') + '\n';
+  return [...out, ...nodes, ...reachOf(a, nodeId, pos)].join('\n') + '\n';
+}
+
+/** The rings of code around the change, each place with what it uses in the ring before. */
+function reachOf(a: Analysis, nodeId: Map<number, string>, pos: Map<string, number>): string[] {
+  const places = [...(a.rings?.places ?? [])];
+  if (!places.length) return [];
+  const ids = new Map(places.map(([key], i) => [key, `r${i + 1}`]));
+  const idOf = (key: string) => ids.get(key) ?? nodeId.get(pos.get(key)!);
+  return ['reach:', `  capped: ${a.rings!.capped}`, '  places:', ...places.map(([key, p]) => {
+    const code = p.code.length > 160 ? `${p.code.slice(0, 159)}…` : p.code;
+    return `    - { id: ${ids.get(key)}, ring: ${p.ring}, path: ${q(p.path)}, line: ${p.line}${p.within ? `, in: ${q(p.within)}` : ''}, uses: [${[...p.uses].map(idOf).filter(Boolean).join(', ')}], code: ${q(code)} }`;
+  })];
 }
 
 /** How many uses of one change are listed, of each sort; all are counted. */

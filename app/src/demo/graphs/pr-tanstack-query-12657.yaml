@@ -948,3 +948,19 @@ nodes:
       ```
     parents: []
     group: dir_changeset
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "packages/preact-query/src/types.ts", line: 51, in: "UseBaseQueryOptions", uses: [n2_queryobserveroptions], code: "> extends QueryObserverOptions<" }
+    - { id: r2, ring: 1, path: "packages/query-core/src/queryObserver.ts", line: 603, in: "QueryObserver.#updateStaleTimeout", uses: [n8_queryobserver_updateresult], code: "this.updateResult()" }
+    - { id: r3, ring: 1, path: "packages/query-core/src/queryObserver.ts", line: 552, in: "QueryObserver.fetch", uses: [n8_queryobserver_updateresult], code: "this.updateResult()" }
+    - { id: r4, ring: 1, path: "packages/query-core/src/queryObserver.ts", line: 516, in: "QueryObserver.fetchOptimistic", uses: [n6_queryobserver_createresult], code: "resolve(this.createResult(query, defaultedOptions))" }
+    - { id: r5, ring: 1, path: "packages/query-core/src/queryObserver.ts", line: 963, in: "QueryObserver.onQueryUpdate", uses: [n8_queryobserver_updateresult], code: "this.updateResult()" }
+    - { id: r6, ring: 1, path: "packages/query-core/src/queryObserver.ts", line: 178, in: "QueryObserver.onSubscribe", uses: [n8_queryobserver_updateresult], code: "this.updateResult()" }
+    - { id: r7, ring: 1, path: "packages/query-core/src/queryObserver.ts", line: 303, in: "QueryObserver.setOptions", uses: [n8_queryobserver_updateresult], code: "this.updateResult()" }
+    - { id: r8, ring: 1, path: "packages/query-core/src/types.ts", line: 680, in: "InfiniteQueryObserverOptions", uses: [n2_queryobserveroptions], code: "QueryObserverOptions<" }
+    - { id: r9, ring: 1, path: "packages/react-query/src/types.ts", line: 54, in: "UseBaseQueryOptions", uses: [n2_queryobserveroptions], code: "> extends QueryObserverOptions<" }
+    - { id: r10, ring: 2, path: "packages/query-core/src/queryObserver.ts", line: 638, in: "QueryObserver.#updateTimers", uses: [r2], code: "this.#updateStaleTimeout()" }
+    - { id: r11, ring: 2, path: "packages/query-core/src/queryObserver.ts", line: 160, in: "QueryObserver.constructor", uses: [r7], code: "this.setOptions(options)" }
+    - { id: r12, ring: 2, path: "packages/query-core/src/queryObserver.ts", line: 466, in: "QueryObserver.refetch", uses: [r3], code: "return this.fetch(options)" }
+    - { id: r13, ring: 3, path: "packages/query-core/src/queryObserver.ts", line: 168, in: "QueryObserver.bindMethods", uses: [r12], code: "this.refetch = this.refetch.bind(this)" }

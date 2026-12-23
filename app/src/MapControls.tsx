@@ -8,12 +8,27 @@ interface Props {
   /** Frame the open graph. */
   onFit: () => void;
   onWholeMap: () => void;
+  /** The rings of code the open graph reaches; missing when it has none to show. */
+  rings?: { on: boolean; onToggle: () => void };
 }
 
-export default function MapControls({ abovePanel, onZoomIn, onZoomOut, onFit, onWholeMap }: Props) {
+export default function MapControls({ abovePanel, onZoomIn, onZoomOut, onFit, onWholeMap, rings }: Props) {
   return (
     <div className={`map-bottom-right${abovePanel ? " map-bottom-right--above-panel" : ""}`}>
       <div className="map-floating-controls ambient amb-elevation-3 elevation-3" role="toolbar" aria-label="Map zoom and navigation controls">
+        {rings && (
+          <>
+            <button className="map-control-btn" onClick={rings.onToggle} aria-pressed={rings.on}
+                    title={rings.on ? "Hide the code this change reaches" : "Show the code this change reaches"} aria-label="Code this change reaches">
+              <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <circle cx="10" cy="10" r="2" fill="currentColor" />
+                <circle cx="10" cy="10" r="5" strokeOpacity="0.8" />
+                <circle cx="10" cy="10" r="8.2" strokeOpacity="0.45" />
+              </svg>
+            </button>
+            <div className="map-control-divider" />
+          </>
+        )}
         <button className="map-control-btn" onClick={onZoomIn} title="Zoom in" aria-label="Zoom in">
           <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <line x1="10" y1="4" x2="10" y2="16" />

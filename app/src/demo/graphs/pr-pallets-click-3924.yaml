@@ -4306,3 +4306,38 @@ nodes:
       ```
     parents: []
     group: dir_root
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "src/click/core.py", line: 1195, in: "Command.collect_usage_pieces", uses: [n41_command_get_params], code: "for param in self.get_params(ctx):" }
+    - { id: r2, ring: 1, path: "src/click/core.py", line: 1046, in: "Command.context_class", uses: [n1_context], code: "context_class: type[Context] = Context" }
+    - { id: r3, ring: 1, path: "src/click/core.py", line: 1330, in: "Command.format_arguments", uses: [n41_command_get_params], code: "args = [param for param in self.get_params(ctx) if isinstance(param, Argument)]" }
+    - { id: r4, ring: 1, path: "src/click/core.py", line: 1314, in: "Command.format_options", uses: [n41_command_get_params], code: "for param in self.get_params(ctx):" }
+    - { id: r5, ring: 1, path: "src/click/core.py", line: 1379, in: "Command.make_context", uses: [n48_command_parse_args], code: "self.parse_args(ctx, args)" }
+    - { id: r6, ring: 1, path: "src/click/core.py", line: 1118, in: "Command.to_info_dict", uses: [n41_command_get_params], code: "\"params\": [param.to_info_dict() for param in self.get_params(ctx)]," }
+    - { id: r7, ring: 1, path: "src/click/core.py", line: 3919, in: "Option._parse_decls", uses: [n32_split_opt, n12_option_check_name_is_normalized], code: "possible_names.append(_split_opt(first))" }
+    - { id: r8, ring: 1, path: "src/click/core.py", line: 3790, in: "Option._resolve_lazy_default", uses: [n11_option_flag_activation_value], code: "return self.flag_activation_value" }
+    - { id: r9, ring: 1, path: "src/click/core.py", line: 4077, in: "Option.get_help_extra", uses: [n32_split_opt], code: "default_string = _split_opt(" }
+    - { id: r10, ring: 1, path: "src/click/core.py", line: 3831, in: "Option.to_info_dict", uses: [n11_option_flag_activation_value], code: "flag_value=self.flag_activation_value," }
+    - { id: r11, ring: 1, path: "src/click/core.py", line: 2983, in: "Parameter.spec", uses: [n32_split_opt], code: "return max(self.opts, key=lambda opt: len(_split_opt(opt)[0]))" }
+    - { id: r12, ring: 1, path: "src/click/formatting.py", line: 321, in: "join_options", uses: [n32_split_opt], code: "prefix = _split_opt(opt)[0]" }
+    - { id: r13, ring: 1, path: "src/click/shell_completion.py", line: 432, in: "BashComplete.get_completion_args", uses: [n28_split_arg_string], code: "cwords = split_arg_string(os.environ[\"COMP_WORDS\"])" }
+    - { id: r14, ring: 1, path: "src/click/shell_completion.py", line: 486, in: "FishComplete.get_completion_args", uses: [n28_split_arg_string], code: "cwords = split_arg_string(os.environ[\"COMP_WORDS\"])" }
+    - { id: r15, ring: 1, path: "src/click/shell_completion.py", line: 526, in: "PowerShellComplete.get_completion_args", uses: [n28_split_arg_string], code: "cwords = split_arg_string(os.environ[\"COMP_WORDS\"])" }
+    - { id: r16, ring: 1, path: "src/click/shell_completion.py", line: 363, in: "ShellComplete.get_completions", uses: [n34_resolve_context], code: "ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)" }
+    - { id: r17, ring: 1, path: "src/click/shell_completion.py", line: 454, in: "ZshComplete.get_completion_args", uses: [n28_split_arg_string], code: "cwords = split_arg_string(os.environ[\"COMP_WORDS\"])" }
+    - { id: r18, ring: 2, path: "src/click/core.py", line: 1289, in: "Command.format_help", uses: [r3, r4], code: "self.format_arguments(ctx, formatter)" }
+    - { id: r19, ring: 2, path: "src/click/core.py", line: 1186, in: "Command.format_usage", uses: [r1], code: "pieces = self.collect_usage_pieces(ctx)" }
+    - { id: r20, ring: 2, path: "src/click/core.py", line: 1997, in: "Command.main", uses: [r5], code: "with self.make_context(prog_name, args, **extra) as ctx:" }
+    - { id: r21, ring: 2, path: "src/click/core.py", line: 3860, in: "Option.get_default", uses: [r8], code: "value = self._resolve_lazy_default(raw)" }
+    - { id: r22, ring: 2, path: "src/click/core.py", line: 4003, in: "Option.get_help_record", uses: [r9], code: "extra = self.get_help_extra(ctx)" }
+    - { id: r23, ring: 2, path: "src/click/core.py", line: 3980, in: "Option.get_help_spec", uses: [r12], code: "rv, any_slashes = join_options(opts)" }
+    - { id: r24, ring: 2, path: "src/click/core.py", line: 2885, in: "Parameter.__init__", uses: [r11], code: "f\"The {self.param_type_name} '{self.spec}' \"" }
+    - { id: r25, ring: 2, path: "src/click/core.py", line: 3479, in: "Parameter.get_error_hint", uses: [r11], code: "hint_list = self.opts or [self.spec]" }
+    - { id: r26, ring: 2, path: "src/click/core.py", line: 3018, in: "Parameter.get_help_spec", uses: [r11], code: "return self.spec" }
+    - { id: r27, ring: 2, path: "src/click/core.py", line: 3003, in: "Parameter.human_readable_name", uses: [r11], code: "return self.spec" }
+    - { id: r28, ring: 2, path: "src/click/shell_completion.py", line: 383, in: "ShellComplete.complete", uses: [r16], code: "completions = self.get_completions(args, incomplete)" }
+    - { id: r29, ring: 3, path: "src/click/core.py", line: 2091, in: "Command.__call__", uses: [r20], code: "return self.main(*args, **kwargs)" }
+    - { id: r30, ring: 3, path: "src/click/core.py", line: 1255, in: "Command.get_help", uses: [r18], code: "self.format_help(ctx, formatter)" }
+    - { id: r31, ring: 3, path: "src/click/core.py", line: 1135, in: "Command.get_usage", uses: [r19], code: "self.format_usage(ctx, formatter)" }
+    - { id: r32, ring: 3, path: "src/click/core.py", line: 4115, in: "Option.prompt_for_value", uses: [r21], code: "default = self.get_default(ctx)" }

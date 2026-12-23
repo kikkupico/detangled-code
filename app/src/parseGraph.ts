@@ -1,5 +1,5 @@
 import yaml from "js-yaml";
-import type { Outside, OutsideUse, Graph, GraphNode, GraphMeta, CustomTour, GraphLink, EdgeRel, ChangeInfo, ChangeFile } from "./types";
+import type { Outside, Reach, ReachPlace, OutsideUse, Graph, GraphNode, GraphMeta, CustomTour, GraphLink, EdgeRel, ChangeInfo, ChangeFile } from "./types";
 import { EDGE_RELS } from "./types";
 import { computeDerived, computeMembership } from "./graphStructure";
 import { declaredVersion, LEGACY_VERSION } from "./formatVersion";
@@ -46,6 +46,33 @@ interface RawNode {
 }
 
 const SORTS = ["use", "type", "test"] as const;
+
+/** How many rings the map draws. */
+const MAX_RINGS = 3;
+
+function parseReach(raw: unknown, nodes: Record<string, GraphNode>): Reach | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const places = new Map<string, ReachPlace>();
+  for (const entry of Array.isArray(r.places) ? r.places as unknown[] : []) {
+    if (!entry || typeof entry !== "object") continue;
+    const p = entry as Record<string, unknown>;
+    if (typeof p.id !== "string" || !p.id || places.has(p.id) || typeof p.path !== "string" || !p.path) continue;
+    const ring = count(p.ring);
+    if (ring < 1 || ring > MAX_RINGS) continue;
+    // Each ring hangs off the one before it, so a place that hangs off nothing is dropped.
+    const uses = (Array.isArray(p.uses) ? p.uses as unknown[] : [])
+      .filter((u): u is string => typeof u === "string" && (ring === 1 ? Object.hasOwn(nodes, u) : places.get(u)?.ring === ring - 1));
+    if (!uses.length) continue;
+    places.set(p.id, {
+      id: p.id, ring, path: p.path, line: count(p.line),
+      within: typeof p.in === "string" ? p.in : undefined,
+      code: typeof p.code === "string" ? p.code : "",
+      uses,
+    });
+  }
+  return places.size ? { places: [...places.values()], capped: r.capped === true } : undefined;
+}
 
 function parseOutside(raw: RawNode | undefined): Outside | undefined {
   if (!raw?.outside || typeof raw.outside !== "object") return undefined;
@@ -252,5 +279,6 @@ export function parseGraph(yamlStr: string): Graph {
     meta.start = (roots.length > 0 ? roots : Object.keys(nodes)).slice(0, 1);
   }
 
-  return { meta, nodes, roots, leaves };
+  const reach = parseReach((raw as { reach?: unknown }).reach, nodes);
+  return { meta, nodes, roots, leaves, ...(reach && { reach }) };
 }

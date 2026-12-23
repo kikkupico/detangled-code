@@ -27,7 +27,8 @@ async function outside(before: Record<string, string>, after: Record<string, str
     const range = worktree ? resolveRange(repo, undefined, true) : resolveRange(repo, 'HEAD~1..HEAD', false);
     const a = await analyzeRange(repo, range);
     const list = [...a.outside!.uses].flatMap(([id, us]) => us.map((u) => `${id.split('#')[1]}: ${u.as} ${u.within ?? '-'} ${u.path}:${u.line}`)).sort();
-    return { list, yaml: renderDetangled(a, range) };
+    const rings = [...a.rings!.places.values()].map((p) => `${p.ring} ${p.within ?? '-'} ${p.path}:${p.line} <- ${[...p.uses].map((u) => u.split('#')[1]).sort().join(', ')}`).sort();
+    return { list, rings, yaml: renderDetangled(a, range) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -76,6 +77,26 @@ test('outside: a member through the types that inherit it, and only the parts of
     'g/u.go': 'package g\n\nfunc UseA(t Rec) int { return t.A }\n\nfunc UseB(t Rec) int { return t.B }\n',
   }, { 'a/Base.java': base(2), 'g/t.go': 'package g\n\ntype Rec struct {\n\tA int64\n\tB int\n}\n' });
   assert.deepEqual(list, ['Base.size: use User.go b/User.java:4', 'Rec: type UseB g/u.go:5', 'Rec: use UseA g/u.go:3']);
+});
+
+test('rings: what uses the change, then what uses that, each place once and no tests', async () => {
+  const { rings, yaml } = await outside({
+    'a.ts': 'export function alpha() {\n  return 1;\n}\nexport function near() { return alpha(); }\n',
+    'b.ts': "import { alpha } from './a';\nexport function beta() { return alpha() + gamma(); }\nexport function gamma() { return beta(); }\nexport type T = ReturnType<typeof alpha>;\n",
+    'c.ts': "import { beta, gamma } from './b';\nexport function delta() { return beta() + gamma(); }\nexport const top = [1].map(() => delta());\n",
+    'e.ts': "import { delta } from './c';\nimport { top } from './c';\ndelta();\nexport function late() { return top; }\n",
+    'far.ts': "import { late } from './e';\nexport function tooFar() { return late(); }\n",
+    'x.test.ts': "import { beta } from './b';\ntest('b', () => { beta(); });\n",
+  }, { 'a.ts': 'export function alpha() {\n  return 2;\n}\nexport function near() { return alpha(); }\n' });
+  assert.deepEqual(rings, [
+    '1 beta b.ts:2 <- alpha',
+    '1 near a.ts:4 <- alpha',
+    '2 delta c.ts:2 <- beta',
+    '2 gamma b.ts:3 <- beta',
+    '3 - e.ts:3 <- delta',
+    '3 top c.ts:3 <- delta',
+  ]);
+  assert.match(yaml, /^reach:\n  capped: false\n  places:\n    - \{ id: r1, ring: 1, .*uses: \[n\d+_alpha\]/m);
 });
 
 test('outside: the working tree is searched as it is', async () => {

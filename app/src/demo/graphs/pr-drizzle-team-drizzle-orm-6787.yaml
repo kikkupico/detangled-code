@@ -1466,3 +1466,43 @@ nodes:
       ```
     parents: []
     group: dir_changelogs_drizzle_orm
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "drizzle-orm/src/up-migrations/cockroach.ts", line: 92, in: "upgradeIfNeeded", uses: [n3_uptov1], code: "if (version < 1) await upToV1(migrationsSchema, migrationsTable, session, localMigrations);" }
+    - { id: r2, ring: 1, path: "drizzle-orm/src/up-migrations/dsql.ts", line: 97, in: "upgradeIfNeeded", uses: [n4_uptov1], code: "if (version < 1) await upToV1(migrationsSchema, migrationsTable, db, localMigrations);" }
+    - { id: r3, ring: 1, path: "drizzle-orm/src/up-migrations/mssql.ts", line: 78, in: "upgradeIfNeeded", uses: [n5_uptov1], code: "if (version < 1) await upToV1(migrationsSchema, migrationsTable, session, localMigrations);" }
+    - { id: r4, ring: 1, path: "drizzle-orm/src/up-migrations/mysql-program.ts", line: 83, in: "upgradeIfNeeded", uses: [n6_uptov1], code: "if (version < 1) yield* upToV1(migrationsTable, runner, localMigrations);" }
+    - { id: r5, ring: 1, path: "drizzle-orm/src/up-migrations/pg-program.ts", line: 98, in: "upgradeIfNeeded", uses: [n7_uptov1], code: "if (version < 1) yield* upToV1(migrationsSchema, migrationsTable, runner, localMigrations, table);" }
+    - { id: r6, ring: 1, path: "drizzle-orm/src/up-migrations/singlestore-program.ts", line: 83, in: "upgradeIfNeeded", uses: [n8_uptov1], code: "if (version < 1) yield* upToV1(migrationsTable, runner, localMigrations);" }
+    - { id: r7, ring: 1, path: "drizzle-orm/src/up-migrations/sqlite-program.ts", line: 81, in: "upgradeIfNeeded", uses: [n9_uptov1], code: "if (version < 1) yield* upToV1(migrationsTable, runner, localMigrations);" }
+    - { id: r8, ring: 2, path: "drizzle-orm/src/cockroach-core/dialect.ts", line: 125, in: "CockroachDialect.migrate", uses: [r1], code: "const { newDb } = await upgradeIfNeeded(" }
+    - { id: r9, ring: 2, path: "drizzle-orm/src/mssql-core/dialect.ts", line: 144, in: "MsSqlDialect.migrate", uses: [r3], code: "const { newDb } = await upgradeIfNeeded(" }
+    - { id: r10, ring: 2, path: "drizzle-orm/src/pg-core/async/dsql/migrator.ts", line: 22, in: "migrate", uses: [r2], code: "const { newDb } = await upgradeIfNeeded(migrationsSchema, migrationsTable, db, migrations);" }
+    - { id: r11, ring: 2, path: "drizzle-orm/src/up-migrations/mysql-program.ts", line: 103, in: "migrate", uses: [r4], code: "const { newDb } = yield* upgradeIfNeeded(migrationsTable, runner, migrations);" }
+    - { id: r12, ring: 2, path: "drizzle-orm/src/up-migrations/pg-program.ts", line: 137, in: "migrate", uses: [r5], code: "const { newDb } = yield* upgradeIfNeeded(migrationsSchema, migrationsTable, runner, migrations, table);" }
+    - { id: r13, ring: 2, path: "drizzle-orm/src/up-migrations/singlestore-program.ts", line: 103, in: "migrate", uses: [r6], code: "const { newDb } = yield* upgradeIfNeeded(migrationsTable, runner, migrations);" }
+    - { id: r14, ring: 2, path: "drizzle-orm/src/up-migrations/sqlite-program.ts", line: 105, in: "migrate", uses: [r7], code: "const { newDb } = yield* upgradeIfNeeded(migrationsTable, runner, migrations);" }
+    - { id: r15, ring: 3, path: "drizzle-orm/src/d1/migrator.ts", line: 21, in: "migrate", uses: [r14], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r16, ring: 3, path: "drizzle-orm/src/durable-sqlite/migrator.ts", line: 27, in: "migrate", uses: [r14], code: "return runSyncProgram(() => migrateProgram(migrations, runner, { init: config.init }));" }
+    - { id: r17, ring: 3, path: "drizzle-orm/src/libsql/migrator.ts", line: 21, in: "migrate", uses: [r14], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r18, ring: 3, path: "drizzle-orm/src/mysql-core/async/session.ts", line: 184, in: "migrate", uses: [r11], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r19, ring: 3, path: "drizzle-orm/src/mysql-core/effect/session.ts", line: 148, in: "migrate", uses: [r11], code: ">(() => migrateProgram(migrations, effectMigrationRunner(session), config));" }
+    - { id: r20, ring: 3, path: "drizzle-orm/src/mysql-proxy/migrator.ts", line: 23, in: "migrate", uses: [r11], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r21, ring: 3, path: "drizzle-orm/src/neon-http/migrator.ts", line: 21, in: "migrate", uses: [r12], code: "return runAsyncProgram(() => migrateProgram(migrations, pgMigrationRunner(db, 'batch'), config));" }
+    - { id: r22, ring: 3, path: "drizzle-orm/src/node-postgres/dsql/migrator.ts", line: 13, in: "migrate", uses: [r10], code: "return await coreMigrate(migrations, db, config);" }
+    - { id: r23, ring: 3, path: "drizzle-orm/src/pg-core/async/session.ts", line: 165, in: "migrate", uses: [r12], code: "return runAsyncProgram(() => migrateProgram(migrations, pgMigrationRunner(db), config));" }
+    - { id: r24, ring: 3, path: "drizzle-orm/src/pg-core/effect/session.ts", line: 203, in: "migrate", uses: [r12], code: ">(() => migrateProgram(migrations, effectMigrationRunner(session), config));" }
+    - { id: r25, ring: 3, path: "drizzle-orm/src/pg-proxy/migrator.ts", line: 22, in: "migrate", uses: [r12], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r26, ring: 3, path: "drizzle-orm/src/postgres-js/dsql/migrator.ts", line: 13, in: "migrate", uses: [r10], code: "return await coreMigrate(migrations, db, config);" }
+    - { id: r27, ring: 3, path: "drizzle-orm/src/postgres/effect/http/session.ts", line: 268, in: "migrateHttp", uses: [r12], code: "migrateProgram(migrations, {" }
+    - { id: r28, ring: 3, path: "drizzle-orm/src/postgres/http/migrator.ts", line: 21, in: "migrate", uses: [r12], code: "return runAsyncProgram(() => migrateProgram(migrations, pgMigrationRunner(db, 'batch'), config));" }
+    - { id: r29, ring: 3, path: "drizzle-orm/src/postgres/neon-http/migrator.ts", line: 21, in: "migrate", uses: [r12], code: "return runAsyncProgram(() => migrateProgram(migrations, pgMigrationRunner(db, 'batch'), config));" }
+    - { id: r30, ring: 3, path: "drizzle-orm/src/singlestore-core/dialect.ts", line: 138, in: "SingleStoreDialect.migrate", uses: [r13], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r31, ring: 3, path: "drizzle-orm/src/singlestore-proxy/migrator.ts", line: 23, in: "migrate", uses: [r13], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r32, ring: 3, path: "drizzle-orm/src/sqlite-cloud/migrator.ts", line: 32, in: "migrate", uses: [r14], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r33, ring: 3, path: "drizzle-orm/src/sqlite-core/async/session.ts", line: 183, in: "migrateAsync", uses: [r14], code: "return runAsyncProgram(() => migrateProgram(migrations, sqliteAsyncMigrationRunner(db), config));" }
+    - { id: r34, ring: 3, path: "drizzle-orm/src/sqlite-core/async/session.ts", line: 174, in: "migrateSync", uses: [r14], code: "return runSyncProgram(() => migrateProgram(migrations, sqliteSyncMigrationRunner(session), config));" }
+    - { id: r35, ring: 3, path: "drizzle-orm/src/sqlite-core/effect/session.ts", line: 145, in: "migrate", uses: [r14], code: "migrateProgram(" }
+    - { id: r36, ring: 3, path: "drizzle-orm/src/sqlite-proxy/migrator.ts", line: 23, in: "migrate", uses: [r14], code: "return runAsyncProgram(() => migrateProgram(migrations, runner, config));" }
+    - { id: r37, ring: 3, path: "drizzle-orm/src/xata-http/migrator.ts", line: 29, in: "migrate", uses: [r12], code: "return runAsyncProgram(() => migrateProgram(migrations, pgMigrationRunner(db, 'execute'), config, true));" }

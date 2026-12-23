@@ -2,6 +2,7 @@ import { basename, extname } from 'node:path';
 import { diff, type Range, type Repo } from './git.js';
 import { analyzeDiff, type Analysis, type AnalyzeOptions, type Side } from './graph.js';
 import { languageOf, prepareLanguages } from './languages/index.js';
+import { findRings } from './rings.js';
 import { Resolver } from './resolve.js';
 import type { FindFiles, WordSet } from './outside.js';
 import type { FileInfo } from './symbols.js';
@@ -32,7 +33,7 @@ export async function analyzeRange(repo: Repo, range: Range, options: AnalyzeOpt
   // Only files that could name what changed: those of the languages the diff is in.
   const langs = new Set(files.flatMap((f) => (f.binary ? [] : [languageOf(f.path)])).filter((l) => l && l.name !== 'sql'));
   const exts = langs.size ? [...new Set(repo.listFiles(range.head).filter((p) => langs.has(languageOf(p))).map((p) => extname(p)))] : [];
-  const findFiles: FindFiles = (sets) => {
+  const findFiles: FindFiles = (sets, limit = MAX_FILES) => {
     // By the first word, which is the rarer: a type is named in fewer files than `get` is.
     const naming = (words: Iterable<string>) => repo.filesWith(range.head, [...new Set(words)].sort(), exts).filter((p) => !NOT_OURS.test(p) && languageOf(p));
     let paths = naming(sets.map((s) => s.words[0]));
@@ -72,9 +73,11 @@ export async function analyzeRange(repo: Repo, range: Range, options: AnalyzeOpt
       const reaches = (scope: string | undefined) => !scope || languageOf(p)!.scope?.(p) === scope || t.includes(`${scope.split('/').at(-1)}"`);
       return all.some((s) => reaches(s.scope) && s.words.every(has));
     });
-    return { paths: hits.slice(0, MAX_FILES), capped: capped || hits.length > MAX_FILES };
+    return { paths: hits.slice(0, limit), capped: capped || hits.length > limit };
   };
-  const analysis = analyzeDiff(files, side(range.base), side(range.head), { ...(repo.partial() || !exts.length ? {} : { findFiles }), ...options });
+  const head = side(range.head);
+  const analysis = analyzeDiff(files, side(range.base), head, { ...(repo.partial() || !exts.length ? {} : { findFiles }), ...options });
+  if (analysis.outside) analysis.rings = findRings(analysis, head, findFiles);
   return unread.length ? { ...analysis, unread } : analysis;
 }
 

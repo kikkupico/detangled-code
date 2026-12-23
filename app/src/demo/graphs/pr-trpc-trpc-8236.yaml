@@ -614,3 +614,89 @@ nodes:
       ````
     parents: [{ id: n6_retrylink, rel: [names], note: "in the text" }, { id: n7_createtrpcclient, rel: [names], note: "in the text" }]
     group: dir_www_v11_docs_client_links
+reach:
+  capped: true
+  places:
+    - { id: r1, ring: 1, path: "examples/.experimental/next-app-dir/src/app/rsc-edge/page.tsx", line: 15, in: "Page", uses: [n7_createtrpcclient], code: "client: createTRPCClient({" }
+    - { id: r2, ring: 1, path: "examples/.experimental/next-app-dir/src/trpc/rq-client.tsx", line: 33, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "createTRPCClient<AppRouter>({" }
+    - { id: r3, ring: 1, path: "examples/.test/internal-types-export/src/client.ts", line: 10, in: "client", uses: [n7_createtrpcclient], code: "export const client = createTRPCClient<AppRouter>({" }
+    - { id: r4, ring: 1, path: "examples/.test/internal-types-export/src/client.ts", line: 19, in: "clientWithRouterType", uses: [n7_createtrpcclient, n6_retrylink], code: "export const clientWithRouterType = createTRPCClient({" }
+    - { id: r5, ring: 1, path: "examples/.test/internal-types-export/src/client.ts", line: 24, in: "clientWithoutContext", uses: [n7_createtrpcclient], code: "export const clientWithoutContext = createTRPCClient({" }
+    - { id: r6, ring: 1, path: "examples/.test/monotest-app/src/vanilla-client.ts", line: 4, in: "client", uses: [n7_createtrpcclient], code: "const client = createTRPCClient<AppRouter>({" }
+    - { id: r7, ring: 1, path: "examples/bun/src/client.ts", line: 13, in: "main", uses: [n7_createtrpcclient], code: "const proxy = createTRPCClient<AppRouter>({" }
+    - { id: r8, ring: 1, path: "examples/cloudflare-workers/src/client.ts", line: 9, in: "main", uses: [n7_createtrpcclient], code: "const proxy = createTRPCClient<AppRouter>({" }
+    - { id: r9, ring: 1, path: "examples/express-minimal/src/client.ts", line: 5, in: "main", uses: [n7_createtrpcclient], code: "const client = createTRPCClient<AppRouter>({" }
+    - { id: r10, ring: 1, path: "examples/express-server/src/client.ts", line: 10, in: "main", uses: [n7_createtrpcclient], code: "const trpc = createTRPCClient<AppRouter>({" }
+    - { id: r11, ring: 1, path: "examples/fastify-server/src/client/index.ts", line: 17, in: "start", uses: [n7_createtrpcclient], code: "const trpc = createTRPCClient<AppRouter>({" }
+    - { id: r12, ring: 1, path: "examples/lambda-api-gateway-streaming/src/client.ts", line: 8, in: "client", uses: [n7_createtrpcclient], code: "const client = createTRPCClient<AppRouter>({" }
+    - { id: r13, ring: 1, path: "examples/lazy-load/src/client/index.ts", line: 11, in: "trpc", uses: [n7_createtrpcclient], code: "const trpc = createTRPCClient<AppRouter>({" }
+    - { id: r14, ring: 1, path: "examples/minimal-content-types/client/src/utils/trpc.ts", line: 8, in: "trpcClient", uses: [n7_createtrpcclient], code: "const trpcClient = createTRPCClient<AppRouter>({" }
+    - { id: r15, ring: 1, path: "examples/minimal-per-procedure-errors/client/src/utils/trpc.ts", line: 18, in: "trpcClient", uses: [n7_createtrpcclient], code: "export const trpcClient = createTRPCClient<AppRouter>({" }
+    - { id: r16, ring: 1, path: "examples/minimal-react/client/src/utils/trpc.ts", line: 14, in: "trpcClient", uses: [n7_createtrpcclient], code: "const trpcClient = createTRPCClient<AppRouter>({" }
+    - { id: r17, ring: 1, path: "examples/minimal/src/client/index.ts", line: 17, in: "trpc", uses: [n7_createtrpcclient], code: "const trpc = createTRPCClient<AppRouter>({" }
+    - { id: r18, ring: 1, path: "examples/next-big-router/src/trpc/client.tsx", line: 46, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "createTRPCClient<AppRouter>({" }
+    - { id: r19, ring: 1, path: "examples/next-edge-runtime/src/trpc/client.tsx", line: 28, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "createTRPCClient<AppRouter>({" }
+    - { id: r20, ring: 1, path: "examples/next-formdata/src/trpc/client.tsx", line: 36, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "return createTRPCClient<AppRouter>({" }
+    - { id: r21, ring: 1, path: "examples/next-minimal-starter/src/trpc/client.tsx", line: 48, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "return createTRPCClient<AppRouter>({" }
+    - { id: r22, ring: 1, path: "examples/next-prisma-starter/src/trpc/client.tsx", line: 67, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "createTRPCClient<AppRouter>({" }
+    - { id: r23, ring: 1, path: "examples/next-prisma-todomvc/src/trpc/client.tsx", line: 39, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "createTRPCClient<AppRouter>({" }
+    - { id: r24, ring: 1, path: "examples/next-prisma-websockets-starter/src/trpc/client.tsx", line: 81, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "createTRPCClient<AppRouter>({" }
+    - { id: r25, ring: 1, path: "examples/next-websockets-encoder/src/trpc/client.tsx", line: 59, in: "TRPCReactProvider", uses: [n7_createtrpcclient], code: "createTRPCClient<AppRouter>({" }
+    - { id: r26, ring: 1, path: "examples/soa/client/client.ts", line: 4, in: "client", uses: [n7_createtrpcclient], code: "export const client = createTRPCClient<AppRouter>({" }
+    - { id: r27, ring: 1, path: "examples/standalone-server/src/client.ts", line: 16, in: "trpc", uses: [n7_createtrpcclient], code: "const trpc = createTRPCClient<AppRouter>({" }
+    - { id: r28, ring: 1, path: "examples/tanstack-start-sse-chat/src/lib/trpc.ts", line: 66, in: "makeTRPCClient", uses: [n7_createtrpcclient], code: "createTRPCClient<AppRouter>({ links: getLinks() });" }
+    - { id: r29, ring: 1, path: "examples/vercel-edge-runtime/src/client.ts", line: 9, in: "main", uses: [n7_createtrpcclient], code: "const proxy = createTRPCClient<AppRouter>({" }
+    - { id: r30, ring: 1, path: "packages/react-query/src/shared/hooks/createHooksInternal.tsx", line: 100, in: "createRootHooks", uses: [n7_createtrpcclient], code: "const createClient = createTRPCClient<TRouter>;" }
+    - { id: r31, ring: 1, path: "www/src/demos/kit/backend.ts", line: 292, in: "createDemoClient", uses: [n7_createtrpcclient], code: "return createTRPCClient<AppRouter>({" }
+    - { id: r32, ring: 1, path: "www/src/routes/kitchen-sink/handles/-trpc.ts", line: 52, in: "trpcClient", uses: [n7_createtrpcclient], code: "export const trpcClient = createTRPCClient<AppRouter>({" }
+    - { id: r33, ring: 2, path: "examples/.experimental/next-app-dir/src/app/rsc-rq-prefetch/layout.tsx", line: 4, in: "Layout", uses: [r2], code: "return <TRPCReactProvider>{props.children}</TRPCReactProvider>;" }
+    - { id: r34, ring: 2, path: "examples/.test/monotest-app/src/vanilla-client.ts", line: 13, uses: [r6], code: "const res = await client.router01.foo.query();" }
+    - { id: r35, ring: 2, path: "examples/bun/src/client.ts", line: 36, uses: [r7], code: "main().catch((err) => {" }
+    - { id: r36, ring: 2, path: "examples/cloudflare-workers/src/client.ts", line: 36, uses: [r8], code: "main().catch(console.error);" }
+    - { id: r37, ring: 2, path: "examples/express-minimal/src/client.ts", line: 24, uses: [r9], code: "void main();" }
+    - { id: r38, ring: 2, path: "examples/express-server/src/client.ts", line: 74, uses: [r10], code: "void main();" }
+    - { id: r39, ring: 2, path: "examples/fastify-server/src/client/index.ts", line: 69, uses: [r11], code: "void start();" }
+    - { id: r40, ring: 2, path: "examples/lambda-api-gateway-streaming/src/client.ts", line: 22, uses: [r12], code: "const q = await client.greet.query({ name: 'Erik' });" }
+    - { id: r41, ring: 2, path: "examples/lazy-load/src/client/index.ts", line: 30, in: "createdUser", uses: [r13], code: "const createdUser = await trpc.user.create.mutate({ name: 'sachinraja' });" }
+    - { id: r42, ring: 2, path: "examples/lazy-load/src/client/index.ts", line: 38, in: "hello", uses: [r13], code: "const hello = await trpc.slow.hello.query();" }
+    - { id: r43, ring: 2, path: "examples/lazy-load/src/client/index.ts", line: 34, in: "user", uses: [r13], code: "const user = await trpc.user.byId.query('1');" }
+    - { id: r44, ring: 2, path: "examples/lazy-load/src/client/index.ts", line: 26, in: "users", uses: [r13], code: "const users = await trpc.user.list.query();" }
+    - { id: r45, ring: 2, path: "examples/minimal-content-types/client/src/utils/trpc.ts", line: 14, in: "trpc", uses: [r14], code: "client: trpcClient," }
+    - { id: r46, ring: 2, path: "examples/minimal-per-procedure-errors/client/src/SafeCheckout.tsx", line: 17, in: "SafeCheckout", uses: [r15], code: "trpcClient.checkout.mutate({ outcome: 'payment-required' })," }
+    - { id: r47, ring: 2, path: "examples/minimal-per-procedure-errors/client/src/utils/trpc.ts", line: 23, in: "trpc", uses: [r15], code: "client: trpcClient," }
+    - { id: r48, ring: 2, path: "examples/minimal-react/client/src/utils/trpc.ts", line: 19, in: "trpc", uses: [r16], code: "client: trpcClient," }
+    - { id: r49, ring: 2, path: "examples/minimal/src/client/index.ts", line: 41, in: "main", uses: [r17], code: "const users = await trpc.user.list.query();" }
+    - { id: r50, ring: 2, path: "examples/next-big-router/src/app/layout.tsx", line: 12, in: "RootLayout", uses: [r18], code: "<TRPCReactProvider>{props.children}</TRPCReactProvider>" }
+    - { id: r51, ring: 2, path: "examples/next-edge-runtime/src/app/layout.tsx", line: 12, in: "RootLayout", uses: [r19], code: "<TRPCReactProvider>{props.children}</TRPCReactProvider>" }
+    - { id: r52, ring: 2, path: "examples/next-formdata/src/app/layout.tsx", line: 7, in: "RootLayout", uses: [r20], code: "<TRPCReactProvider>{props.children}</TRPCReactProvider>" }
+    - { id: r53, ring: 2, path: "examples/next-minimal-starter/src/app/layout.tsx", line: 13, in: "RootLayout", uses: [r21], code: "<TRPCReactProvider>{props.children}</TRPCReactProvider>" }
+    - { id: r54, ring: 2, path: "examples/next-prisma-starter/src/app/layout.tsx", line: 16, in: "RootLayout", uses: [r22], code: "<TRPCReactProvider>" }
+    - { id: r55, ring: 2, path: "examples/next-prisma-todomvc/src/app/layout.tsx", line: 15, in: "RootLayout", uses: [r23], code: "<TRPCReactProvider>{props.children}</TRPCReactProvider>" }
+    - { id: r56, ring: 2, path: "examples/next-prisma-websockets-starter/src/app/providers.tsx", line: 13, in: "Providers", uses: [r24], code: "<TRPCReactProvider wsUrl={props.wsUrl}>" }
+    - { id: r57, ring: 2, path: "examples/next-websockets-encoder/src/app/layout.tsx", line: 13, in: "RootLayout", uses: [r25], code: "<TRPCReactProvider>{props.children}</TRPCReactProvider>" }
+    - { id: r58, ring: 2, path: "examples/soa/client/index.ts", line: 4, uses: [r26], code: "const result = await client.serverA.greet.query('tRPC');" }
+    - { id: r59, ring: 2, path: "examples/standalone-server/src/client.ts", line: 34, in: "main", uses: [r27], code: "const helloResponse = await trpc.greeting.hello.query({" }
+    - { id: r60, ring: 2, path: "examples/tanstack-start-sse-chat/src/router.tsx", line: 11, in: "getRouter", uses: [r28], code: "const trpcClient = makeTRPCClient();" }
+    - { id: r61, ring: 2, path: "examples/vercel-edge-runtime/src/client.ts", line: 36, uses: [r29], code: "main().catch(console.error);" }
+    - { id: r62, ring: 2, path: "packages/react-query/src/createTRPCReact.tsx", line: 547, in: "createTRPCReact", uses: [r30], code: "const hooks = createRootHooks<TRouter, TSSRContext>(opts);" }
+    - { id: r63, ring: 2, path: "www/src/demos/kit/session.tsx", line: 35, in: "createSession", uses: [r31], code: "const client = createDemoClient(network, origin);" }
+    - { id: r64, ring: 2, path: "www/src/routes/kitchen-sink/handles/-trpc.ts", line: 94, in: "loaderTRPC", uses: [r32], code: "trpc: createTRPCOptionsProxy({ client: trpcClient, queryClient })," }
+    - { id: r65, ring: 2, path: "www/src/routes/kitchen-sink/handles/route.tsx", line: 20, in: "HandlesLayout", uses: [r32], code: "<TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>" }
+    - { id: r66, ring: 3, path: "examples/.test/monotest-app/src/react-setup.tsx", line: 9, in: "trpcReact", uses: [r62], code: "export const trpcReact = createTRPCReact<AppRouter>();" }
+    - { id: r67, ring: 3, path: "examples/lazy-load/src/client/index.ts", line: 32, in: "console.log(\"Created user:\")", uses: [r41], code: "console.log('Created user:', createdUser);" }
+    - { id: r68, ring: 3, path: "examples/lazy-load/src/client/index.ts", line: 36, in: "console.log(\"User 1:\")", uses: [r43], code: "console.log('User 1:', user);" }
+    - { id: r69, ring: 3, path: "examples/lazy-load/src/client/index.ts", line: 28, in: "console.log(\"Users:\")", uses: [r44], code: "console.log('Users:', users);" }
+    - { id: r70, ring: 3, path: "examples/lazy-load/src/client/index.ts", line: 40, in: "console.log(\"slow.hello:\")", uses: [r42], code: "console.log('slow.hello:', hello);" }
+    - { id: r71, ring: 3, path: "examples/minimal-content-types/client/src/SendFileButton.tsx", line: 5, in: "SendFileButton", uses: [r45], code: "const mutation = useMutation(trpc.file.mutationOptions());" }
+    - { id: r72, ring: 3, path: "examples/minimal-content-types/client/src/SendMultipartFormDataButton.tsx", line: 5, in: "SendMultipartFormDataButton", uses: [r45], code: "const mutation = useMutation(trpc.formData.mutationOptions());" }
+    - { id: r73, ring: 3, path: "examples/minimal-per-procedure-errors/client/src/App.tsx", line: 16, in: "App", uses: [r46], code: "<SafeCheckout />" }
+    - { id: r74, ring: 3, path: "examples/minimal-per-procedure-errors/client/src/Checkout.tsx", line: 12, in: "Checkout", uses: [r47], code: "const checkout = useMutation(trpc.checkout.mutationOptions());" }
+    - { id: r75, ring: 3, path: "examples/minimal-per-procedure-errors/client/src/Greeting.tsx", line: 5, in: "Greeting", uses: [r47], code: "const greeting = useQuery(trpc.greeting.queryOptions({ name: 'tRPC user' }));" }
+    - { id: r76, ring: 3, path: "examples/minimal-per-procedure-errors/client/src/Maintenance.tsx", line: 10, in: "Maintenance", uses: [r47], code: "const maintenance = useQuery(trpc.maintenance.queryOptions());" }
+    - { id: r77, ring: 3, path: "examples/minimal-react/client/src/Greeting.tsx", line: 5, in: "Greeting", uses: [r48], code: "const greeting = useQuery(trpc.greeting.queryOptions({ name: 'tRPC user' }));" }
+    - { id: r78, ring: 3, path: "examples/minimal/src/client/index.ts", line: 60, uses: [r49], code: "void main();" }
+    - { id: r79, ring: 3, path: "examples/next-prisma-websockets-starter/src/app/layout.tsx", line: 27, in: "RootLayout", uses: [r56], code: "<Providers wsUrl={wsUrl}>{props.children}</Providers>" }
+    - { id: r80, ring: 3, path: "examples/standalone-server/src/client.ts", line: 67, uses: [r59], code: "void main();" }
+    - { id: r81, ring: 3, path: "www/src/demos/kit/frame.tsx", line: 34, in: "newRun", uses: [r63], code: "return { id: runs, location, session: createSession(latency, origin) };" }
+    - { id: r82, ring: 3, path: "www/src/routes/kitchen-sink/handles/index.tsx", line: 39, in: "Route", uses: [r64], code: "const { queryClient, trpc } = loaderTRPC();" }
+    - { id: r83, ring: 3, path: "www/src/routes/kitchen-sink/handles/route.tsx", line: 13, in: "Route", uses: [r65], code: "component: HandlesLayout," }

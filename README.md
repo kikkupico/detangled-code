@@ -80,6 +80,10 @@ code first, then code that only names a changed type, then tests. Something dele
 named elsewhere is marked. The search is static like the rest, so "No uses found" is not proof
 that there are none.
 
+On the map, the button with the circles draws the same thing as rings around the graph: the code
+that uses the change, then the code that uses that, three steps out and fainter each time, grouped
+by folder. Pick a change to see only its own way outwards, or a group to read its lines.
+
 ## No AI. Just static analysis.
 
 detangled parses each file (with the TypeScript compiler API, or tree-sitter for Python),

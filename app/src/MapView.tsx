@@ -6,7 +6,9 @@ import { getDetail, requestDetail, requestNodeIndex, nodeIndexSettled, clearDeta
 import MapDetails, { type MapSelection } from "./MapDetails";
 import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./MapSearch";
 import MapMenu from "./MapMenu";
-import { fitAround, frameGraph, framePlace, wholeMapFit } from "./mapFraming";
+import { fitAround, frameBox, frameGraph, framePlace, wholeMapFit } from "./mapFraming";
+import RingCard from "./RingCard";
+import { clusterAt, reachedFrom, ringLayoutOf } from "./ringLayout";
 import { clickTarget, cullRectFor, placeAt, placeTitles, titleSeedsFor, visibleFrames } from "./mapScene";
 import { panesFor, readCamera, readSplit, saveCamera, saveSplit, type MapSplit } from "./mapPanes";
 import { useMapRoute } from "./useMapRoute";
@@ -16,11 +18,12 @@ import { useTour } from "./useTour";
 import MapControls from "./MapControls";
 import MapTerrain from "./MapTerrain";
 import { useMapCamera } from "./useMapCamera";
-import { DETAIL_FROM_PX, packEntries, type Frame, type Transform } from "./mapGeometry";
+import { DETAIL_FROM_PX, fitOf, packEntries, type Frame, type Transform } from "./mapGeometry";
 import { graphsMatching, normalized, searchSections, suggestions } from "./searchSections";
 import { isLite } from "./perf";
 
 import "./MapView.css";
+import "./MapRings.css";
 
 interface Props {
   /** Where the map was pointed when this route was entered, out of the URL. A graph, and
@@ -100,6 +103,10 @@ export default function MapView({
   // created graph, which has no place in the pack at the moment it's asked for, or a
   // search result inside a graph whose interior hasn't been loaded yet.
   const [pendingFocus, setPendingFocus] = useState<MapSelection | null>(null);
+  /** Whether the open graph is drawn with the code it reaches around it, and the group of
+   *  that code whose card is open. */
+  const [ringsOn, setRingsOn] = useState(false);
+  const [ringPick, setRingPick] = useState<string | null>(null);
   const [split, setSplit] = useState<MapSplit>(readSplit);
   const [status, setStatus] = useState<Status | null>(null);
 
@@ -345,15 +352,15 @@ export default function MapView({
 
   // Everything focusEntity has to consult, mirrored so the callback can stay stable. See
   // the note at the end of it for why that matters.
-  const focusRef = useRef({ placed, viewport, isMobile, selection, split });
-  useEffect(() => { focusRef.current = { placed, viewport, isMobile, selection, split }; });
+  const focusRef = useRef({ placed, viewport, isMobile, selection, split, ringsOn });
+  useEffect(() => { focusRef.current = { placed, viewport, isMobile, selection, split, ringsOn }; });
 
   // The camera half of "focus this entity" — no selection, no panel state, just where the
   // transform ends up. Split out so "tether" (see the details panel's own toggle) can
   // move the map off a text-pane scroll without also re-selecting the node: the normal
   // path's setSelection is what scrolls the column TO a node in the first place, and
   // running that off the column's own scroll would fight the reader's finger.
-  const frameEntity = useCallback((entryId: string, nodeId: string | null, tethered = false) => {
+  const frameEntity = useCallback((entryId: string, nodeId: string | null, tethered = false, ringed = focusRef.current.ringsOn) => {
     const f = focusRef.current.placed.find((p) => p.entry.id === entryId);
     if (!f) return;
 
@@ -374,6 +381,23 @@ export default function MapView({
     const { l, b } = opening ? openInsets(vp, stacked) : insetRef.current;
     const pane = { l, w: Math.max(1, vp.w - l), h: Math.max(1, vp.h - b) };
     if (pane.w < MAP_MIN_PX) return;
+
+    // With the rings on, what is picked is framed with all it reaches.
+    const rings = ringed && detail ? ringLayoutOf(detail) : null;
+    if (rings && detail) {
+      const reached = reachedFrom(detail, nodeId);
+      const lit = reached && rings.clusters.filter((c) => c.places.some((p) => reached.has(p.id)));
+      const node = detail.nodes.find((n) => n.id === nodeId);
+      if (!lit) { flyTo(frameBox(f, detail, rings.bounds, pane)); return; }
+      if (lit.length && node) {
+        const all = [...lit, { x: node.x, y: node.y, r: detail.nodeRadius * 2 }];
+        flyTo(frameBox(f, detail, {
+          x0: Math.min(...all.map((c) => c.x - c.r)), y0: Math.min(...all.map((c) => c.y - c.r)),
+          x1: Math.max(...all.map((c) => c.x + c.r)), y1: Math.max(...all.map((c) => c.y + c.r)),
+        }, pane));
+        return;
+      }
+    }
 
     const to = nodeId === null || !detail
       ? frameGraph(f, pane)
@@ -452,7 +476,33 @@ export default function MapView({
     frameEntity(entryId, nodeId, true);
   }, [frameEntity]);
 
+  /** The open graph's group of outside code under a point, while its rings are on. */
+  const ringHit = useCallback((clientX: number, clientY: number): string | null => {
+    const { selection: cur, ringsOn: on, placed: all } = focusRef.current;
+    const p = on && cur ? all.find((x) => x.entry.id === cur.entryId) : undefined;
+    const detail = p && getDetail(p.entry.id);
+    const rings = detail && ringLayoutOf(detail);
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!p || !detail || !rings || !rect) return null;
+    const { scale, x, y } = transformRef.current;
+    const { fit, dcx, dcy } = fitOf(p.size, detail);
+    const lx = ((clientX - rect.left - x) / scale - p.x) / fit + dcx;
+    const ly = ((clientY - rect.top - y) / scale - p.y) / fit + dcy;
+    return clusterAt(rings, lx, ly, 6 / (scale * fit))?.id ?? null;
+  }, [transformRef]);
+
+  const toggleRings = useCallback(() => {
+    const on = !focusRef.current.ringsOn;
+    setRingsOn(on);
+    setRingPick(null);
+    const cur = focusRef.current.selection;
+    if (cur) frameEntity(cur.entryId, cur.nodeId, false, on);
+  }, [frameEntity]);
+
   const handleMapClick = useCallback((clientX: number, clientY: number) => {
+    const ring = ringHit(clientX, clientY);
+    setRingPick(ring);
+    if (ring) return;
     const target = clickTarget(selection, hitTest(clientX, clientY));
     if (target) { focusEntity(target.entryId, target.nodeId, {}); return; }
     if (!selection) return;
@@ -461,7 +511,7 @@ export default function MapView({
     setSelection(null);
     stopTour();
     zoomOut();
-  }, [selection, hitTest, focusEntity, stopTour, zoomOut]);
+  }, [selection, hitTest, ringHit, focusEntity, stopTour, zoomOut]);
 
   const applyHover = useCallback((x: number, y: number) => {
     const hit = hitTest(x, y);
@@ -574,6 +624,12 @@ export default function MapView({
     if (entry) requestDetail(entry, () => setDetailTick((n) => n + 1));
   }, [selection, entries]);
 
+  const openDetail = selection ? getDetail(selection.entryId) : null;
+  const openRings = openDetail && ringLayoutOf(openDetail);
+  const openReached = openDetail ? reachedFrom(openDetail, selection?.nodeId) : null;
+  // Picked before the selection moved on, a group may hold nothing the new one reaches.
+  const pickedRing = (ringsOn && openRings?.clusters.find((c) => c.id === ringPick && (!openReached || c.places.some((p) => openReached.has(p.id))))) || null;
+
   const selectedEntry = selection ? entries.find((e) => e.id === selection.entryId) ?? null : null;
 
 
@@ -620,6 +676,8 @@ export default function MapView({
     // same one graph matching is not a new destination.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- litKey stands in for litIds; frames must not retrigger this
   }, [litKey]);
+
+  const ringState = useMemo(() => ({ picked: ringPick }), [ringPick]);
 
   // The details panel, held as a memoised element for the same reason the prose inside it
   // is (see NodeContent): this component re-renders on every frame of every camera move,
@@ -749,6 +807,16 @@ export default function MapView({
           onZoomOut={zoomOut}
           onFit={fitToScreen}
           onWholeMap={showWholeMap}
+          rings={openRings ? { on: ringsOn, onToggle: toggleRings } : undefined}
+        />
+      )}
+      {!mobileFull && pickedRing && (
+        <RingCard
+          cluster={pickedRing}
+          reached={openReached}
+          change={openDetail?.graph.meta.change}
+          capped={!!openDetail?.graph.reach?.capped}
+          onClose={() => setRingPick(null)}
         />
       )}
       {/* How much library is on screen. */}
@@ -795,6 +863,7 @@ export default function MapView({
             cullRect={cullRect}
             selection={selection}
             hovered={hovered}
+            rings={ringsOn ? ringState : null}
           />
         )}
       </div>

@@ -29,8 +29,8 @@ export interface Outside {
  *  folder share their names, a file elsewhere imports that folder. */
 export interface WordSet { words: string[]; scope?: string }
 
-/** Finds the files that hold any one of these sets. */
-export type FindFiles = (sets: WordSet[]) => { paths: string[]; capped: boolean };
+/** Finds the files that hold any one of these sets, `limit` of them at most. */
+export type FindFiles = (sets: WordSet[], limit?: number) => { paths: string[]; capped: boolean };
 
 /** Whether anything outside could use a change, so that finding nothing says something. */
 export const canBeUsed = (n: ChangeNode): boolean => n.code && !n.test && !['module', 'file', 'block', 'table', 'instance'].includes(n.kind);

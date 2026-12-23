@@ -4,6 +4,7 @@ import MapBlob from "./MapBlob";
 import type { MapSelection } from "./MapDetails";
 import { GRID_ANGLE, type Box, type Frame, type TitlePlacement, type Transform } from "./mapGeometry";
 import MapLabels from "./MapLabels";
+import { MapRingLabels, MapRings } from "./MapRings";
 import { gridPitch } from "./mapScene";
 
 interface Props {
@@ -15,9 +16,12 @@ interface Props {
   selection: MapSelection | null;
   /** What the pointer is over, down to the region or node. */
   hovered: MapSelection | null;
+  /** Set while the open graph's rings are on: which of their groups has its card open. */
+  rings: { picked: string | null } | null;
 }
 
-export default function MapTerrain({ frames, titles, titleSeeds, transform, cullRect, selection, hovered }: Props) {
+export default function MapTerrain({ frames, titles, titleSeeds, transform, cullRect, selection, hovered, rings }: Props) {
+  const ringed = rings && selection ? frames.find((f) => f.entry.id === selection.entryId) : undefined;
   const gridPx = useMemo(() => gridPitch(transform.scale), [transform.scale]);
   const gridTransform = `translate(${transform.x} ${transform.y}) rotate(${GRID_ANGLE})`;
 
@@ -50,6 +54,7 @@ export default function MapTerrain({ frames, titles, titleSeeds, transform, cull
       <g className="map-world" transform={`translate(${transform.x}, ${transform.y})`}>
         {/* Geometry, in world space. */}
         <g className="map-terrain" transform={`scale(${transform.scale})`}>
+          {ringed && <MapRings frame={ringed} scale={transform.scale} selectedNodeId={selection?.nodeId} picked={rings!.picked} />}
           {frames.map((f) => (
             <MapBlob
               key={f.entry.id}
@@ -68,6 +73,7 @@ export default function MapTerrain({ frames, titles, titleSeeds, transform, cull
             chrome over the terrain, not part of it — so it's projected here rather
             than counter-scaled inside the scaled group above. */}
         <g className="map-labels">
+          {ringed && <MapRingLabels frame={ringed} scale={transform.scale} selectedNodeId={selection?.nodeId} />}
           {frames.map((f) => (
             <MapLabels
               key={f.entry.id}

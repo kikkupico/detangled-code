@@ -3,6 +3,7 @@ import { declsAt, type Decl, type FileInfo, type Ref, type RefKind } from './sym
 import { languageOf } from './languages/index.js';
 import { canBeUsed, wordsFor, type FindFiles, type Outside, type OutsideUse } from './outside.js';
 import { tablesByLine } from './queries.js';
+import type { Rings } from './rings.js';
 import type { Resolver } from './resolve.js';
 
 export interface Side {
@@ -80,6 +81,8 @@ export interface Analysis {
   unread?: string[];
   /** Missing when it was not looked for. */
   outside?: Outside;
+  /** The same, followed outwards. */
+  rings?: Rings;
   nodes: ChangeNode[];
   order: Ordered[];
   /** The same changes read top down: each before what it uses. 1-based indexes into `order`. */
@@ -99,7 +102,7 @@ export interface Analysis {
   };
 }
 
-const TEST_DIR = /(?:^|\/)(?:__tests__|__mocks__|tests?|spec|test-d|e2e)\//;
+export const TEST_DIR = /(?:^|\/)(?:__tests__|__mocks__|tests?|spec|test-d|e2e)\//;
 const TYPE_KINDS = new Set(['interface', 'type', 'enum']);
 
 /** Where a -U0 hunk sits on one side: the first line at or after it, and the first after it.

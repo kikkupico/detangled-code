@@ -1383,3 +1383,10 @@ nodes:
       ```
     parents: []
     group: dir_root
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "src/helper/factory/index.ts", line: 360, in: "Factory.defineHandler", uses: [n19_definehandler], code: "defineHandler: DefineHandler<E, P> = defineHandler" }
+    - { id: r2, ring: 1, path: "src/hono-base.ts", line: 127, in: "Hono.constructor", uses: [n9_hono_addroute], code: "this.#addRoute(methodName, this.#path, args1)" }
+    - { id: r3, ring: 1, path: "src/hono-base.ts", line: 405, in: "Hono.fetch", uses: [n10_hono_dispatch], code: "return this.#dispatch(request, rest[1], rest[0], request.method)" }
+    - { id: r4, ring: 2, path: "src/hono-base.ts", line: 427, in: "Hono.request", uses: [r3], code: "return this.fetch(requestInit ? new Request(input, requestInit) : input, Env, executionCtx)" }

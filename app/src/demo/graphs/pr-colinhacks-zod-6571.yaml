@@ -2743,3 +2743,96 @@ nodes:
       ```
     parents: []
     group: dir_wiki
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "packages/zod/src/v4/classic/from-json-schema.ts", line: 814, in: "convertSchema", uses: [n15_convertbaseschema], code: "let baseSchema = convertBaseSchema(schema, ctx);" }
+    - { id: r2, ring: 1, path: "packages/zod/src/v4/core/compile.ts", line: 425, in: "generateChecks", uses: [n16_generatestringformatcheck], code: "currentAccessor = generateStringFormatCheck(doc, ctx, def, currentAccessor);" }
+    - { id: r3, ring: 1, path: "packages/zod/src/v4/core/compile.ts", line: 1093, in: "generateStringCheck", uses: [n16_generatestringformatcheck], code: "return generateStringFormatCheck(doc, ctx, def, accessor);" }
+    - { id: r4, ring: 1, path: "packages/zod/src/v4/locales/ar.ts", line: 117, in: "default", uses: [n17_error], code: "localeError: error()," }
+    - { id: r5, ring: 1, path: "packages/zod/src/v4/locales/az.ts", line: 113, in: "default", uses: [n18_error], code: "localeError: error()," }
+    - { id: r6, ring: 1, path: "packages/zod/src/v4/locales/be.ts", line: 185, in: "default", uses: [n19_error], code: "localeError: error()," }
+    - { id: r7, ring: 1, path: "packages/zod/src/v4/locales/bg.ts", line: 130, in: "default", uses: [n20_error], code: "localeError: error()," }
+    - { id: r8, ring: 1, path: "packages/zod/src/v4/locales/bn.ts", line: 120, in: "default", uses: [n21_error], code: "localeError: error()," }
+    - { id: r9, ring: 1, path: "packages/zod/src/v4/locales/ca.ts", line: 118, in: "default", uses: [n22_error], code: "localeError: error()," }
+    - { id: r10, ring: 1, path: "packages/zod/src/v4/locales/ckb.ts", line: 137, in: "default", uses: [n23_error], code: "localeError: error()," }
+    - { id: r11, ring: 1, path: "packages/zod/src/v4/locales/cs.ts", line: 120, in: "default", uses: [n24_error], code: "localeError: error()," }
+    - { id: r12, ring: 1, path: "packages/zod/src/v4/locales/da.ts", line: 125, in: "default", uses: [n25_error], code: "localeError: error()," }
+    - { id: r13, ring: 1, path: "packages/zod/src/v4/locales/de.ts", line: 118, in: "default", uses: [n26_error], code: "localeError: error()," }
+    - { id: r14, ring: 1, path: "packages/zod/src/v4/locales/el.ts", line: 121, in: "default", uses: [n27_error], code: "localeError: error()," }
+    - { id: r15, ring: 1, path: "packages/zod/src/v4/locales/en.ts", line: 133, in: "default", uses: [n28_error], code: "localeError: error()," }
+    - { id: r16, ring: 1, path: "packages/zod/src/v4/locales/eo.ts", line: 120, in: "default", uses: [n29_error], code: "localeError: error()," }
+    - { id: r17, ring: 1, path: "packages/zod/src/v4/locales/es.ts", line: 142, in: "default", uses: [n30_error], code: "localeError: error()," }
+    - { id: r18, ring: 1, path: "packages/zod/src/v4/locales/fa.ts", line: 128, in: "default", uses: [n31_error], code: "localeError: error()," }
+    - { id: r19, ring: 1, path: "packages/zod/src/v4/locales/fi.ts", line: 123, in: "default", uses: [n32_error], code: "localeError: error()," }
+    - { id: r20, ring: 1, path: "packages/zod/src/v4/locales/fr-CA.ts", line: 118, in: "default", uses: [n33_error], code: "localeError: error()," }
+    - { id: r21, ring: 1, path: "packages/zod/src/v4/locales/fr.ts", line: 136, in: "default", uses: [n34_error], code: "localeError: error()," }
+    - { id: r22, ring: 1, path: "packages/zod/src/v4/locales/gu.ts", line: 120, in: "default", uses: [n35_error], code: "localeError: error()," }
+    - { id: r23, ring: 1, path: "packages/zod/src/v4/locales/he.ts", line: 250, in: "default", uses: [n36_error], code: "localeError: error()," }
+    - { id: r24, ring: 1, path: "packages/zod/src/v4/locales/hi.ts", line: 123, in: "default", uses: [n37_error], code: "localeError: error()," }
+    - { id: r25, ring: 1, path: "packages/zod/src/v4/locales/hr.ts", line: 132, in: "default", uses: [n38_error], code: "localeError: error()," }
+    - { id: r26, ring: 1, path: "packages/zod/src/v4/locales/hu.ts", line: 119, in: "default", uses: [n39_error], code: "localeError: error()," }
+    - { id: r27, ring: 1, path: "packages/zod/src/v4/locales/hy.ts", line: 172, in: "default", uses: [n40_error], code: "localeError: error()," }
+    - { id: r28, ring: 1, path: "packages/zod/src/v4/locales/id.ts", line: 117, in: "default", uses: [n41_error], code: "localeError: error()," }
+    - { id: r29, ring: 1, path: "packages/zod/src/v4/locales/is.ts", line: 121, in: "default", uses: [n42_error], code: "localeError: error()," }
+    - { id: r30, ring: 1, path: "packages/zod/src/v4/locales/it.ts", line: 118, in: "default", uses: [n43_error], code: "localeError: error()," }
+    - { id: r31, ring: 1, path: "packages/zod/src/v4/locales/ja.ts", line: 116, in: "default", uses: [n44_error], code: "localeError: error()," }
+    - { id: r32, ring: 1, path: "packages/zod/src/v4/locales/ka.ts", line: 125, in: "default", uses: [n45_error], code: "localeError: error()," }
+    - { id: r33, ring: 1, path: "packages/zod/src/v4/locales/km.ts", line: 121, in: "default", uses: [n46_error], code: "localeError: error()," }
+    - { id: r34, ring: 1, path: "packages/zod/src/v4/locales/kn.ts", line: 123, in: "default", uses: [n47_error], code: "localeError: error()," }
+    - { id: r35, ring: 1, path: "packages/zod/src/v4/locales/ko.ts", line: 123, in: "default", uses: [n48_error], code: "localeError: error()," }
+    - { id: r36, ring: 1, path: "packages/zod/src/v4/locales/lt.ts", line: 240, in: "default", uses: [n49_error], code: "localeError: error()," }
+    - { id: r37, ring: 1, path: "packages/zod/src/v4/locales/mk.ts", line: 120, in: "default", uses: [n50_error], code: "localeError: error()," }
+    - { id: r38, ring: 1, path: "packages/zod/src/v4/locales/ms.ts", line: 117, in: "default", uses: [n51_error], code: "localeError: error()," }
+    - { id: r39, ring: 1, path: "packages/zod/src/v4/locales/ne.ts", line: 125, in: "default", uses: [n52_error], code: "localeError: error()," }
+    - { id: r40, ring: 1, path: "packages/zod/src/v4/locales/nl.ts", line: 123, in: "default", uses: [n53_error], code: "localeError: error()," }
+    - { id: r41, ring: 1, path: "packages/zod/src/v4/locales/nn.ts", line: 118, in: "default", uses: [n54_error], code: "localeError: error()," }
+    - { id: r42, ring: 1, path: "packages/zod/src/v4/locales/no.ts", line: 118, in: "default", uses: [n55_error], code: "localeError: error()," }
+    - { id: r43, ring: 1, path: "packages/zod/src/v4/locales/ota.ts", line: 119, in: "default", uses: [n56_error], code: "localeError: error()," }
+    - { id: r44, ring: 1, path: "packages/zod/src/v4/locales/pl.ts", line: 120, in: "default", uses: [n57_error], code: "localeError: error()," }
+    - { id: r45, ring: 1, path: "packages/zod/src/v4/locales/ps.ts", line: 128, in: "default", uses: [n58_error], code: "localeError: error()," }
+    - { id: r46, ring: 1, path: "packages/zod/src/v4/locales/pt-BR.ts", line: 158, in: "default", uses: [n59_error], code: "localeError: error()," }
+    - { id: r47, ring: 1, path: "packages/zod/src/v4/locales/pt.ts", line: 156, in: "default", uses: [n60_error], code: "localeError: error()," }
+    - { id: r48, ring: 1, path: "packages/zod/src/v4/locales/ro.ts", line: 129, in: "default", uses: [n61_error], code: "localeError: error()," }
+    - { id: r49, ring: 1, path: "packages/zod/src/v4/locales/ru.ts", line: 185, in: "default", uses: [n62_error], code: "localeError: error()," }
+    - { id: r50, ring: 1, path: "packages/zod/src/v4/locales/sk.ts", line: 120, in: "default", uses: [n63_error], code: "localeError: error()," }
+    - { id: r51, ring: 1, path: "packages/zod/src/v4/locales/sl.ts", line: 120, in: "default", uses: [n64_error], code: "localeError: error()," }
+    - { id: r52, ring: 1, path: "packages/zod/src/v4/locales/sv.ts", line: 121, in: "default", uses: [n65_error], code: "localeError: error()," }
+    - { id: r53, ring: 1, path: "packages/zod/src/v4/locales/ta.ts", line: 120, in: "default", uses: [n66_error], code: "localeError: error()," }
+    - { id: r54, ring: 1, path: "packages/zod/src/v4/locales/th.ts", line: 121, in: "default", uses: [n67_error], code: "localeError: error()," }
+    - { id: r55, ring: 1, path: "packages/zod/src/v4/locales/tk.ts", line: 110, in: "default", uses: [n68_error], code: "localeError: error()," }
+    - { id: r56, ring: 1, path: "packages/zod/src/v4/locales/tr.ts", line: 113, in: "default", uses: [n69_error], code: "localeError: error()," }
+    - { id: r57, ring: 1, path: "packages/zod/src/v4/locales/uk.ts", line: 119, in: "default", uses: [n70_error], code: "localeError: error()," }
+    - { id: r58, ring: 1, path: "packages/zod/src/v4/locales/ur.ts", line: 121, in: "default", uses: [n71_error], code: "localeError: error()," }
+    - { id: r59, ring: 1, path: "packages/zod/src/v4/locales/uz.ts", line: 117, in: "default", uses: [n72_error], code: "localeError: error()," }
+    - { id: r60, ring: 1, path: "packages/zod/src/v4/locales/vi.ts", line: 119, in: "default", uses: [n73_error], code: "localeError: error()," }
+    - { id: r61, ring: 1, path: "packages/zod/src/v4/locales/yo.ts", line: 126, in: "default", uses: [n74_error], code: "localeError: error()," }
+    - { id: r62, ring: 1, path: "packages/zod/src/v4/locales/zh-CN.ts", line: 118, in: "default", uses: [n75_error], code: "localeError: error()," }
+    - { id: r63, ring: 1, path: "packages/zod/src/v4/locales/zh-TW.ts", line: 117, in: "default", uses: [n76_error], code: "localeError: error()," }
+    - { id: r64, ring: 1, path: "scripts/compile-fuzz.ts", line: 81, in: "build", uses: [n77_leaves], code: "if (depth <= 0 || chance(0.35)) return pick(leaves)();" }
+    - { id: r65, ring: 2, path: "packages/resolution/src/index.cts", line: 22, uses: [r21], code: "z4.config(fr());" }
+    - { id: r66, ring: 2, path: "packages/resolution/src/index.mts", line: 22, uses: [r21], code: "z4.config(fr());" }
+    - { id: r67, ring: 2, path: "packages/resolution/src/index.ts", line: 22, uses: [r21], code: "z4.config(fr());" }
+    - { id: r68, ring: 2, path: "packages/treeshake/zod-locale.ts", line: 4, uses: [r15], code: "z.config(en());" }
+    - { id: r69, ring: 2, path: "packages/zod/src/v4/classic/from-json-schema.ts", line: 943, in: "fromJSONSchema", uses: [r1], code: "return convertSchema(normalized, ctx);" }
+    - { id: r70, ring: 2, path: "packages/zod/src/v4/classic/from-json-schema.ts", line: 384, in: "getTupleRest", uses: [r1], code: "return convertSchema(restSchema, ctx);" }
+    - { id: r71, ring: 2, path: "packages/zod/src/v4/classic/schemas.ts", line: 14, in: "_ensureDefaultLocale", uses: [r15], code: "if (!core.globalConfig.localeError) core.config(en());" }
+    - { id: r72, ring: 2, path: "packages/zod/src/v4/core/compile.ts", line: 952, in: "generateCheck", uses: [r3, r2], code: "typeAccessor = generateStringCheck(doc, ctx, schema, accessor);" }
+    - { id: r73, ring: 2, path: "packages/zod/src/v4/locales/kh.ts", line: 6, in: "default", uses: [r33], code: "return km();" }
+    - { id: r74, ring: 2, path: "packages/zod/src/v4/locales/ua.ts", line: 6, in: "default", uses: [r57], code: "return uk();" }
+    - { id: r75, ring: 2, path: "scripts/compile-fuzz.ts", line: 299, uses: [r64], code: "const built = build(Number(process.env.DEPTH ?? 3));" }
+    - { id: r76, ring: 3, path: "packages/zod/src/v4/classic/schemas.ts", line: 175, in: "ZodType", uses: [r71], code: "_ensureDefaultLocale();" }
+    - { id: r77, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 326, in: "compileChild", uses: [r72], code: "return generateCheck(doc, ctx, schema, accessor, needsValue);" }
+    - { id: r78, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 237, in: "compileFn", uses: [r72], code: "const outputAccessor = generateCheck(doc, ctx, schema, \"input\", !options?.assertOnly);" }
+    - { id: r79, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 1616, in: "generateDefaultCheck", uses: [r72], code: "return generateCheck(doc, ctx, def.innerType, accessor);" }
+    - { id: r80, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 1866, in: "generateDiscriminatedUnionCheck", uses: [r72], code: "const branchOutput = generateCheck(d, ctx, option, accessor);" }
+    - { id: r81, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 2074, in: "generateMapCheck", uses: [r72], code: "const keyOutput = generateCheck(d, ctx, def.keyType, kVar);" }
+    - { id: r82, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 1659, in: "generateNonOptionalCheck", uses: [r72], code: "const innerOutput = generateCheck(doc, ctx, def.innerType, accessor);" }
+    - { id: r83, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 1516, in: "generateNullableCheck", uses: [r72], code: "const innerOutput = generateCheck(d, ctx, def.innerType, accessor, buildsValue);" }
+    - { id: r84, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 1326, in: "generateOptionalCheck", uses: [r72], code: "return generateCheck(doc, ctx, def.innerType, accessor, buildsValue);" }
+    - { id: r85, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 2154, in: "generatePipeCheck", uses: [r72], code: "const inputOutput = generateCheck(doc, ctx, def.in, accessor);" }
+    - { id: r86, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 633, in: "generatePropertyCheck", uses: [r72], code: "generateCheck(doc, ctx, def.schema as SomeType, propAccessor);" }
+    - { id: r87, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 1940, in: "generateRecordCheck", uses: [r72], code: "const outKey = generateCheck(doc, ctx, def.keyType, keyConst);" }
+    - { id: r88, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 2094, in: "generateSetCheck", uses: [r72], code: "const valOutput = generateCheck(d, ctx, def.valueType, valVar);" }
+    - { id: r89, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 1787, in: "generateUnionCheck", uses: [r72], code: "return generateCheck(doc, ctx, options[0]!, accessor);" }
+    - { id: r90, ring: 3, path: "packages/zod/src/v4/core/compile.ts", line: 1597, in: "generateWrapperCheck", uses: [r72], code: "return generateCheck(doc, ctx, def.innerType, accessor);" }

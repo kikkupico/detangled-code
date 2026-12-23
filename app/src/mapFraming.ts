@@ -62,6 +62,13 @@ export function fitAround(targets: PlacedEntry[], pane: Pane): Transform {
   return centredOn((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, scale, pane);
 }
 
+/** Part of a graph's own space, in layout units: its rings, say. */
+export function frameBox(p: PlacedEntry, detail: GraphDetail, box: Box, pane: Pane): Transform {
+  const { fit, dcx, dcy } = fitOf(p.size, detail);
+  const world = { x0: p.x + (box.x0 - dcx) * fit, y0: p.y + (box.y0 - dcy) * fit, x1: p.x + (box.x1 - dcx) * fit, y1: p.y + (box.y1 - dcy) * fit };
+  return centredOn((world.x0 + world.x1) / 2, (world.y0 + world.y1) / 2, clamp(scaleToFit(world, pane, 0.8), MIN_SCALE, MAX_SCALE), pane);
+}
+
 /** One graph, filling the pane. */
 export function frameGraph(p: PlacedEntry, pane: Pane): Transform {
   return centredOn(p.x, p.y, clamp(Math.min(pane.w, pane.h) * 0.85 / p.size, MIN_SCALE, MAX_SCALE), pane);

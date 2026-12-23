@@ -16,6 +16,24 @@ export interface OutsideUse {
   code: string;
 }
 
+/** One unchanged place the change reaches: code that uses it, or uses code that does. */
+export interface ReachPlace {
+  id: string;
+  /** 1 for code that uses the change itself, 2 for code that uses that, and so on. */
+  ring: number;
+  path: string;
+  line: number;
+  within?: string;
+  code: string;
+  /** Nodes of the graph for the first ring, then places of the ring before. */
+  uses: string[];
+}
+
+export interface Reach {
+  places: ReachPlace[];
+  capped: boolean;
+}
+
 export interface Outside {
   /** How many there are of each; `uses` may list fewer. */
   counts: Record<OutsideUse["as"], number>;
@@ -120,6 +138,7 @@ export interface Graph {
   nodes: Record<string, GraphNode>;
   roots: string[]; // nodes with no parents
   leaves: string[]; // nodes with no children
+  reach?: Reach;
   boxes?: GroupBox[]; // expanded group containers with group-level DAG links
 }
 

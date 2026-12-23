@@ -1476,3 +1476,8 @@ nodes:
       ```
     parents: []
     group: dir_root
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "scripts/pr_quality/check_pr.py", line: 597, uses: [n29_recheck_open_prs, n28_main], code: "recheck_open_prs(" }
+    - { id: r2, ring: 1, path: "scripts/pr_quality/check_pr.py", line: 398, in: "run_checks", uses: [n26_get_pr_total_changes], code: "total_changes = get_pr_total_changes(pr_number, repo, token)" }

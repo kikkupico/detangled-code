@@ -812,3 +812,7 @@ nodes:
       ```
     parents: [{ id: n14_runprewarmtest, rel: [tests, calls] }]
     group: file_test_e2e_test_prewarm_worker_start_test_ts
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "packages/vitest/src/node/pools/pool.ts", line: 68, in: "Pool.run", uses: [n1_pool_schedule], code: "void this.schedule()" }

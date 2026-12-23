@@ -1,14 +1,21 @@
 import { useState } from "react";
 import type { ChangeInfo, Outside, OutsideUse } from "./types";
-import { isSha } from "./parseGraph";
+import { sourceUrl } from "./sourceUrl";
 import "./OutsideUses.css";
 
 const places = (n: number) => `${n} place${n === 1 ? "" : "s"}`;
 
-/** Where a line is on GitHub, for a pull request. */
-function lineUrl(change: ChangeInfo | undefined, u: OutsideUse): string | null {
-  if (!change?.pr || !isSha(change.head)) return null;
-  return `https://github.com/${change.pr.repo}/blob/${change.head}/${u.path.split("/").map(encodeURIComponent).join("/")}#L${u.line}`;
+/** One place in a list: what it is in, where that is, and the line. */
+export function SourceLine({ at, change }: { at: { path: string; line: number; within?: string; code: string }; change?: ChangeInfo }) {
+  const url = sourceUrl(change, at);
+  const where = `${at.path}:${at.line}`;
+  return (
+    <li>
+      <span className="outside-within">{at.within ?? "top of the file"}</span>{" "}
+      {url ? <a className="outside-path" href={url} target="_blank" rel="noopener noreferrer">{where}</a> : <span className="outside-path">{where}</span>}
+      <code>{at.code}</code>
+    </li>
+  );
 }
 
 function Uses({ label, count, uses, change }: { label: string; count: number; uses: OutsideUse[]; change?: ChangeInfo }) {
@@ -19,17 +26,7 @@ function Uses({ label, count, uses, change }: { label: string; count: number; us
       <button type="button" className="outside-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{label}</button>
       {open && (
         <ul className="outside-list">
-          {uses.map((u, i) => {
-            const url = lineUrl(change, u);
-            const at = `${u.path}:${u.line}`;
-            return (
-              <li key={i}>
-                <span className="outside-within">{u.within ?? "top of the file"}</span>{" "}
-                {url ? <a className="outside-path" href={url} target="_blank" rel="noopener noreferrer">{at}</a> : <span className="outside-path">{at}</span>}
-                <code>{u.code}</code>
-              </li>
-            );
-          })}
+          {uses.map((u, i) => <SourceLine key={i} at={u} change={change} />)}
           {count > uses.length && <li className="outside-more">and {count - uses.length} more</li>}
         </ul>
       )}

@@ -1212,3 +1212,37 @@ nodes:
       ```
     parents: [{ id: n12_generatepath, rel: [names], note: "in the text" }]
     group: dir_packages_react_router_changes
+reach:
+  capped: false
+  places:
+    - { id: r1, ring: 1, path: "packages/react-router/lib/components.tsx", line: 322, in: "createMemoryRouter", uses: [n9_createrouter], code: "return createRouter({" }
+    - { id: r2, ring: 1, path: "packages/react-router/lib/dom-export/hydrated-router.tsx", line: 174, in: "createHydratedRouter", uses: [n9_createrouter], code: "let router = createRouter({" }
+    - { id: r3, ring: 1, path: "packages/react-router/lib/dom/lib.tsx", line: 1434, uses: [n17_link], code: "Link.displayName = \"Link\";" }
+    - { id: r4, ring: 1, path: "packages/react-router/lib/dom/lib.tsx", line: 1959, in: "Form", uses: [n2_useformaction], code: "let formAction = useFormAction(action, { relative });" }
+    - { id: r5, ring: 1, path: "packages/react-router/lib/dom/lib.tsx", line: 1727, in: "NavLink", uses: [n17_link], code: "<Link" }
+    - { id: r6, ring: 1, path: "packages/react-router/lib/dom/lib.tsx", line: 657, in: "createBrowserRouter", uses: [n9_createrouter], code: "return createRouter({" }
+    - { id: r7, ring: 1, path: "packages/react-router/lib/dom/lib.tsx", line: 700, in: "createHashRouter", uses: [n9_createrouter], code: "return createRouter({" }
+    - { id: r8, ring: 1, path: "packages/react-router/lib/dom/ssr/single-fetch.tsx", line: 816, in: "unwrapSingleFetchResult", uses: [n10_redirect], code: "throw redirect(location, {" }
+    - { id: r9, ring: 1, path: "packages/react-router/lib/router/router.ts", line: 5014, in: "createStaticHandler", uses: [n3_normalizerelativeroutingredirect], code: "throw normalizeRelativeRoutingRedirectResponse(" }
+    - { id: r10, ring: 1, path: "packages/react-router/lib/router/utils.ts", line: 2120, in: "redirectDocument", uses: [n10_redirect], code: "let response = redirect(url, init);" }
+    - { id: r11, ring: 1, path: "packages/react-router/lib/router/utils.ts", line: 2151, in: "replace", uses: [n10_redirect], code: "let response = redirect(url, init);" }
+    - { id: r12, ring: 1, path: "packages/react-router/lib/rsc/browser.tsx", line: 295, in: "createRouterFromPayload", uses: [n9_createrouter], code: "globalVar.__reactRouterDataRouter = createRouter({" }
+    - { id: r13, ring: 1, path: "packages/react-router/lib/rsc/server.rsc.ts", line: 109, in: "redirect", uses: [n10_redirect], code: "const response = baseRedirect(...args);" }
+    - { id: r14, ring: 1, path: "packages/react-router/lib/server-runtime/routes.ts", line: 103, in: "createStaticHandlerDataRoutes", uses: [n10_redirect], code: "throw redirect(result.redirect, init);" }
+    - { id: r15, ring: 2, path: "packages/react-router/lib/dom-export/hydrated-router.tsx", line: 342, in: "HydratedRouter", uses: [r2], code: "router = createHydratedRouter({" }
+    - { id: r16, ring: 2, path: "packages/react-router/lib/dom/lib.tsx", line: 2989, in: "useFetcher", uses: [r4], code: "<Form {...props} navigate={false} fetcherKey={fetcherKey} ref={ref} />" }
+    - { id: r17, ring: 2, path: "packages/react-router/lib/dom/server.tsx", line: 349, in: "createStaticHandler", uses: [r9], code: "return routerCreateStaticHandler(routes, {" }
+    - { id: r18, ring: 2, path: "packages/react-router/lib/dom/ssr/routes-test-stub.tsx", line: 160, in: "createRoutesStub", uses: [r1], code: "routerRef.current = createMemoryRouter(patched, {" }
+    - { id: r19, ring: 2, path: "packages/react-router/lib/dom/ssr/single-fetch.tsx", line: 368, in: "nonSsrStrategy", uses: [r8], code: "return unwrapSingleFetchResult(data, routeId);" }
+    - { id: r20, ring: 2, path: "packages/react-router/lib/dom/ssr/single-fetch.tsx", line: 318, in: "singleFetchActionStrategy", uses: [r8], code: "return unwrapSingleFetchResult(data, actionMatch!.route.id);" }
+    - { id: r21, ring: 2, path: "packages/react-router/lib/dom/ssr/single-fetch.tsx", line: 590, in: "singleFetchLoaderFetcherStrategy", uses: [r8], code: "return unwrapSingleFetchResult(data, routeId);" }
+    - { id: r22, ring: 2, path: "packages/react-router/lib/dom/ssr/single-fetch.tsx", line: 443, in: "singleFetchLoaderNavigationStrategy", uses: [r8], code: "return unwrapSingleFetchResult(data, routeId);" }
+    - { id: r23, ring: 2, path: "packages/react-router/lib/rsc/browser.tsx", line: 729, in: "RSCHydratedRouter", uses: [r12], code: "createRouterFromPayload({" }
+    - { id: r24, ring: 2, path: "packages/react-router/lib/rsc/server.rsc.ts", line: 854, in: "generateRenderResponse", uses: [r9], code: "const staticHandler = createStaticHandler(routes, {" }
+    - { id: r25, ring: 2, path: "packages/react-router/lib/rsc/server.rsc.ts", line: 767, in: "generateResourceResponse", uses: [r9], code: "const staticHandler = createStaticHandler(routes, {" }
+    - { id: r26, ring: 2, path: "packages/react-router/lib/rsc/server.rsc.ts", line: 120, in: "redirectDocument", uses: [r10], code: "const response = baseRedirectDocument(...args);" }
+    - { id: r27, ring: 2, path: "packages/react-router/lib/rsc/server.rsc.ts", line: 131, in: "replace", uses: [r11], code: "const response = baseReplace(...args);" }
+    - { id: r28, ring: 2, path: "packages/react-router/lib/server-runtime/server.ts", line: 69, in: "derive", uses: [r9, r14], code: "let staticHandler = createStaticHandler(dataRoutes, {" }
+    - { id: r29, ring: 3, path: "packages/react-router/lib/dom/ssr/single-fetch.tsx", line: 220, in: "getSingleFetchDataStrategyImpl", uses: [r20, r19, r21, r22], code: "return singleFetchActionStrategy(" }
+    - { id: r30, ring: 3, path: "packages/react-router/lib/rsc/server.rsc.ts", line: 494, in: "matchRSCServerRequest", uses: [r25, r24], code: "let response = await generateResourceResponse(" }
+    - { id: r31, ring: 3, path: "packages/react-router/lib/server-runtime/server.ts", line: 349, in: "createRequestHandler", uses: [r28], code: "let derived = derive(_build, mode);" }
