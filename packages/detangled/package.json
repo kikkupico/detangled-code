@@ -1,6 +1,6 @@
 {
   "name": "detangled",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Review a pull request in dependency order: changed declarations as a DAG, sorted topologically.",
   "keywords": [
     "code-review",
@@ -10,7 +10,12 @@
     "git",
     "cli",
     "typescript",
-    "python"
+    "python",
+    "go",
+    "rust",
+    "java",
+    "haskell",
+    "clojure"
   ],
   "homepage": "https://github.com/kikkupico/detangled-code#readme",
   "bugs": {
