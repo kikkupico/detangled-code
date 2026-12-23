@@ -6,6 +6,7 @@ import { clojure } from './clojure.js';
 import { go } from './go.js';
 import { haskell } from './haskell.js';
 import { java } from './java.js';
+import { migration } from './migration.js';
 import { python } from './python.js';
 import { rust } from './rust.js';
 import { typescript } from './typescript.js';
@@ -53,7 +54,7 @@ export interface Language {
   typeFile?: RegExp;
 }
 
-export const LANGUAGES: Language[] = [typescript, python, go, rust, java, haskell, clojure];
+export const LANGUAGES: Language[] = [typescript, python, go, rust, java, haskell, clojure, migration];
 
 /** Languages whose `prepare` failed: their files are listed like any other text. */
 const unavailable = new Set<Language>();

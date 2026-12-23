@@ -4,7 +4,7 @@
 export type DeclKind =
   | 'interface' | 'type' | 'enum' | 'class' | 'function' | 'variable' | 'namespace' | 'default'
   | 'method' | 'property' | 'constructor' | 'accessor' | 'block'
-  | 'instance' | 'macro';
+  | 'instance' | 'macro' | 'table';
 
 export interface Decl {
   /** Qualified name: `User` or `User.save` */
@@ -62,6 +62,8 @@ export interface FileInfo {
   /** What each type extends, in languages whose members are looked up through it. A member
    *  is then found by its declaration, not only among what changed. */
   supers?: Map<string, Pick<Ref, 'name' | 'member' | 'from'>[]>;
+  /** What a migration creates or changes the shape of, for the queries that name it */
+  tables?: Set<string>;
   /** Names that stand for part of a declaration, and the declaration: in languages with a
    *  `scope`, `Type.field` -> `Type`. Looked up when nothing changed has the name itself. */
   parts?: Map<string, string>;

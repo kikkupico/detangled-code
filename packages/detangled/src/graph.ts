@@ -1,6 +1,7 @@
 import type { FileDiff, Hunk } from './git.js';
 import { declsAt, type Decl, type FileInfo, type Ref, type RefKind } from './symbols.js';
 import { languageOf } from './languages/index.js';
+import { tablesByLine } from './queries.js';
 import type { Resolver } from './resolve.js';
 
 export interface Side {
@@ -169,6 +170,10 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
 
   const pending: { node: ChangeNode; side: 'base' | 'head'; path: string; info: FileInfo; ref: Ref }[] = [];
 
+  /** Changed lines with SQL on them, by the tables they name; read only beside a migration. */
+  const queries: { node: ChangeNode; path: string; table: string }[] = [];
+  const migrates = diffs.some((d) => !d.binary && languageOf(d.path)?.name === 'sql');
+
   diffs.forEach((d, fileIdx) => {
     const lang = d.binary ? null : languageOf(d.path);
     const code = !!lang;
@@ -198,6 +203,9 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
       }
       return;
     }
+
+    const bTables = migrates && bText !== null ? tablesByLine(d.oldPath!, bText) : null;
+    const hTables = migrates && hText !== null ? tablesByLine(d.newPath!, hText) : null;
 
     for (const h of d.hunks) {
       hunks.set(h.id, h);
@@ -230,6 +238,7 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
             if (side === 'base') n.baseRange = widen(n.baseRange, { start: ln, end: ln });
             else n.headRange = widen(n.headRange, { start: ln, end: ln });
           }
+          for (const table of (side === 'base' ? bTables : hTables)?.get(ln) ?? []) queries.push({ node: n, path, table });
           for (const ref of info.refsByLine.get(ln) ?? []) pending.push({ node: n, side, path, info, ref });
         }
         owners[li] = targets;
@@ -388,6 +397,23 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
       node.deps.get(dep.id)!.add(via);
       if (!node.kinds.has(dep.id)) node.kinds.set(dep.id, new Set());
       node.kinds.get(dep.id)!.add(ref.kind);
+    }
+  }
+
+  const tables = new Map<string, ChangeNode[]>();
+  for (const d of diffs) {
+    const info = !d.binary && d.newPath && languageOf(d.newPath)?.name === 'sql' ? head.resolver.changed(d.newPath) : null;
+    for (const name of info?.tables ?? []) {
+      const n = nodes.get(`${d.path}#${name}`);
+      if (n) tables.set(name.toLowerCase(), [...(tables.get(name.toLowerCase()) ?? []), n]);
+    }
+  }
+  for (const { node, path, table } of queries) {
+    for (const dep of tables.get(table) ?? []) {
+      // Migrations run in the order of their names: one builds on those before it.
+      if (dep === node || (languageOf(path)?.name === 'sql' && dep.file > node.file)) continue;
+      node.deps.set(dep.id, (node.deps.get(dep.id) ?? new Set()).add(dep.symbol));
+      node.kinds.set(dep.id, (node.kinds.get(dep.id) ?? new Set<RefKind>()).add('uses'));
     }
   }
 

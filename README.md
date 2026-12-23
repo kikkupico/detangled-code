@@ -131,6 +131,9 @@ works.
 - **Python** (`.py .pyi`), parsed with tree-sitter.
 - **Java** (`.java`), parsed with tree-sitter. Inherited members and overrides are followed
   through the repo's own classes.
+- **SQL migrations** (`.sql` under a folder named for migrations). Each table a migration creates
+  or alters is a change, and code whose SQL or query builder names that table is linked to it.
+  Tables reached only through an ORM's own models aren't.
 - **Go** (`.go`), parsed with tree-sitter. Interfaces a type satisfies without saying so
   are not linked.
 - **Rust** (`.rs`), **Haskell** (`.hs`) and **Clojure** (`.clj .cljs .cljc .bb`), all early.

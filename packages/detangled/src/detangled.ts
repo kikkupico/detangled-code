@@ -195,7 +195,7 @@ export function renderDetangled(a: Analysis, range: Range, title?: string, pr?: 
 
 const EMOJI: Record<string, string> = {
   interface: '🧩', type: '🔷', enum: '🔢', class: '🏛️', function: '⚙️', variable: '📦', namespace: '🗂️',
-  default: '⭐', method: '⚙️', property: '🏷️', constructor: '🏗️', accessor: '🏷️', block: '🧪', instance: '🔌', macro: '🪄', module: '📥', file: '📄',
+  default: '⭐', method: '⚙️', property: '🏷️', constructor: '🏗️', accessor: '🏷️', block: '🧪', instance: '🔌', macro: '🪄', table: '🗃️', module: '📥', file: '📄',
 };
 
 /**

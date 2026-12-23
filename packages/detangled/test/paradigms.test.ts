@@ -137,3 +137,26 @@ test('Java: packages, inherited members, overrides, nested types, enums and shad
     'method Shape.area <-', 'method Shape.scale <-', 'property Shape.size <-',
   ]);
 });
+
+test('migrations: code links to the tables its queries name, and only those', async () => {
+  assert.deepEqual(await links({
+    'db/migrations/001_users/up.sql': "-- People; and more\nCREATE TABLE IF NOT EXISTS \"users\" (\n  id INT, note TEXT DEFAULT 'a;b'\n);\nCREATE INDEX users_id ON users (id);\n\nCREATE TABLE app.orders (\n  user_id INT REFERENCES users (id)\n);\nUPDATE settings SET a = 1;\n",
+    'db/migrations/001_users/down.sql': 'DROP TABLE users;\n',
+    'db/migrations/002_more/up.sql': 'ALTER TABLE users ADD COLUMN age INT;\n',
+    'db/report.sql': 'SELECT * FROM users;\n',
+    'src/a.ts': "import { x } from 'users';\nexport const get = (id: number) => db.query(`\n  SELECT *\n  FROM users u\n  JOIN app.orders o ON o.user_id = u.id`);\nexport const route = '/users';\nexport const text = 'Update users from orders';\nexport const part = ' JOIN orders o';\nexport const built = db.from('orders').select(['users']);\nexport const url = base.join('users', 'a', id) + hash.update('orders');\nexport const joined = q.innerJoin('orders', 'orders.user_id', 'x.id').join('users u on u.id = 1');\nexport const set = \"insert into settings values (1)\"; // select * from users\n",
+    'src/b.py': 'from users import orders\n\ndef f():\n    """Read from users."""\n    run("delete from orders where a is distinct from users")\n',
+    'src/c.go': 'package c\n\nfunc F() { q("select id from users") }\n\nfunc G() {\n\tb.Select("id").\n\t\tFrom("orders")\n}\n',
+  }).then((l) => l.filter((x) => !x.startsWith('file (file)'))), [
+    'function F <- uses users, uses users',
+    'function G <- uses orders',
+    'function f <- uses orders',
+    'function get <- uses orders, uses users, uses users',
+    'table orders <- uses users',
+    'table settings <-',
+    'table users <-',
+    'table users <-',
+    'table users <- uses users',
+    'variable built <- uses orders', 'variable joined <- uses orders, uses users, uses users', 'variable part <- uses orders', 'variable route <-', 'variable set <-', 'variable text <-', 'variable url <-',
+  ]);
+});
