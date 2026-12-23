@@ -62,6 +62,7 @@ jobs:
       - name: The tarball carries the viewer and runs
         run: |
           tar -tzf packages/detangled/detangled-*.tgz | grep -qx 'package/viewer/index.html'
+          tar -tzf packages/detangled/detangled-*.tgz | grep -q '^package/showcase/pr-.*\.yaml$'
           mkdir /tmp/try && cd /tmp/try && npm init -y >/dev/null
           npm install "$GITHUB_WORKSPACE"/packages/detangled/detangled-*.tgz
           npx detangled --help | head -1

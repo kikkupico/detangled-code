@@ -35,7 +35,8 @@
   "files": [
     "dist/src",
     "grammars",
-    "viewer"
+    "viewer",
+    "showcase"
   ],
   "scripts": {
     "build": "tsc -p .",
@@ -43,7 +44,7 @@
     "start": "node dist/src/cli.js",
     "showcase": "npm run build && node scripts/showcase.mjs",
     "prepack": "npm run build && node scripts/bundle-viewer.mjs",
-    "postpack": "node -e \"require('fs').rmSync('viewer',{recursive:true,force:true})\"",
+    "postpack": "node -e \"for(const d of ['viewer','showcase'])require('fs').rmSync(d,{recursive:true,force:true})\"",
     "stress": "npm run build && node scripts/stress.mjs"
   },
   "engines": {

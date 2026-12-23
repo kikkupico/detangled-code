@@ -31,6 +31,23 @@ async function parserOf(wasm: Uint8Array): Promise<Parser> {
 export const bundledParser = (name: string): Promise<Parser> =>
   parserOf(readFileSync(new URL(`../../../grammars/tree-sitter-${name}.wasm`, import.meta.url)));
 
+/** Tried again when the connection fails: Node gives each address a quarter of a second to
+ *  answer, which analysing another pull request at the same time can use up. */
+async function download(url: string, tries = 3): Promise<Uint8Array> {
+  for (;;) {
+    let res: Response;
+    try {
+      res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+      if (res.ok) return new Uint8Array(await res.arrayBuffer());
+    } catch (e) {
+      if (--tries > 0) continue;
+      const cause = (e as Error).cause as NodeJS.ErrnoException | undefined;
+      throw new Error(`${url} could not be reached (${cause?.message || cause?.code || (e as Error).message})`);
+    }
+    throw new Error(`${url} answered ${res.status}`);
+  }
+}
+
 /** The grammar's bytes, from `dir` when an earlier run left them there, else from its URL. */
 export async function grammarBytes(g: RemoteGrammar, dir = join(cacheDir(), 'grammars')): Promise<Uint8Array> {
   const good = (b: Uint8Array) => createHash('sha256').update(b).digest('hex') === g.sha256;
@@ -41,9 +58,7 @@ export async function grammarBytes(g: RemoteGrammar, dir = join(cacheDir(), 'gra
   } catch { /* not here yet */ }
 
   process.stderr.write(`detangled: downloading the ${g.name} grammar (${g.size}, once)\n`);
-  const res = await fetch(g.url, { signal: AbortSignal.timeout(60_000) });
-  if (!res.ok) throw new Error(`${g.url} answered ${res.status}`);
-  const bytes = new Uint8Array(await res.arrayBuffer());
+  const bytes = await download(g.url);
   if (!good(bytes)) throw new Error(`${g.url} is not the file expected (its checksum differs)`);
   try {
     mkdirSync(dir, { recursive: true });

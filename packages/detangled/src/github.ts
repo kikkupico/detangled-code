@@ -167,6 +167,9 @@ export async function fetchPr(pin: PrPin, root = cacheDir()): Promise<Repo> {
   return serially(pin.repo, () => fetchInto(pin, root));
 }
 
+/** Only in the published package: scripts/bundle-viewer.mjs puts it there. */
+const SHIPPED = join(dirname(fileURLToPath(import.meta.url)), '../../showcase');
+
 /** The pinned range as a Detangled graph, from the disk cache when this analyzer version
  *  has already read it. */
 export async function prGraph(pin: PrPin, root = cacheDir()): Promise<LocalGraph> {
@@ -177,6 +180,11 @@ export async function prGraph(pin: PrPin, root = cacheDir()): Promise<LocalGraph
   if (existsSync(cached)) {
     touch(cached);
     return { id, title, yaml: readFileSync(cached, 'utf8') };
+  }
+
+  // The package carries the showcase's graphs, made by the build it was packed from.
+  if (SHOWCASE.some((p) => p.repo === pin.repo && p.number === pin.number && p.base === pin.base && p.head === pin.head)) {
+    try { return { id, title, yaml: readFileSync(join(SHIPPED, `${id}.yaml`), 'utf8') }; } catch { /* run from the repo */ }
   }
 
   return serially(pin.repo, async () => {

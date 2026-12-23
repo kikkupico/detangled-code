@@ -86,9 +86,10 @@ of opening it, and `DETANGLED_VIEWER` points at a viewer build somewhere else.
 `detangled app` needs no repository. It opens the viewer's map with the showcase on it, one
 place per pull request, and more can be added from the map itself:
 
-- **Showcase**: merged PRs from open-source libraries (Drizzle, tRPC, hono,
-  Vitest, TanStack Query, React Router, Django, Click, Transformers, Zod). Their ranges are
-  pinned in `src/showcase.ts`, so they open without a GitHub login.
+- **Showcase**: merged PRs from open-source projects (tRPC, the GitHub CLI,
+  docs.rs, Mockito, Click, haskell-language-server, TanStack Query, Transformers). Their
+  ranges are pinned in `src/showcase.ts`, and their graphs come with the package, so they
+  open at once, without a GitHub login.
 - **Yours** and **waiting for your review**: listed in the map's drawer, through
   `gh search prs` with your `gh` login.
 - **Any PR**: paste its URL, or `owner/name#123`, into the map's search box.

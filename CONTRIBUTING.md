@@ -87,4 +87,5 @@ npm version <patch|minor|major>
 npm publish               # prepack builds the CLI and the viewer, and bundles the viewer
 ```
 
-Check the tarball first with `npm pack`. It must contain `viewer/index.html`.
+The package also carries the demo's graphs, so if the analysis changed, run `npm run showcase`
+first. Check the tarball with `npm pack`: it must contain `viewer/index.html` and `showcase/`.

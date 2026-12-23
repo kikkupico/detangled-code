@@ -21,6 +21,9 @@ const graphs = join(out, 'graphs');
 mkdirSync(graphs, { recursive: true });
 for (const f of readdirSync(graphs)) if (f.endsWith('.yaml')) rmSync(join(graphs, f));
 
+// Left by a pack that was cut short, these would be read instead of made again.
+rmSync(join(here, '../showcase'), { recursive: true, force: true });
+
 const cache = mkdtempSync(join(tmpdir(), 'detangled-showcase-'));
 const rows = [];
 for (const pin of SHOWCASE) {

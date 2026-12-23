@@ -11,8 +11,8 @@ import { grammarBytes } from '../src/languages/grammar.js';
 import { languageOf, LANGUAGES, prepareLanguages } from '../src/languages/index.js';
 
 test('a grammar is downloaded once, checked, and refused when it is not the pinned file', async () => {
-  let body = 'grammar', status = 200, hits = 0;
-  const server = createServer((_, res) => { hits++; res.statusCode = status; res.end(body); });
+  let body = 'grammar', status = 200, hits = 0, drops = 0;
+  const server = createServer((req, res) => { if (drops > 0) { drops--; req.socket.destroy(); return; } hits++; res.statusCode = status; res.end(body); });
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   const dir = mkdtempSync(join(tmpdir(), 'detangled-'));
   const g = { name: 'x', url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/x.wasm`, sha256: createHash('sha256').update(body).digest('hex'), size: '7 B' };
@@ -30,6 +30,12 @@ test('a grammar is downloaded once, checked, and refused when it is not the pinn
     writeFileSync(join(dir, readdirSync(dir)[0]), 'damaged');
     assert.equal(await text(), 'grammar');
     assert.equal(hits, 2, 'a damaged copy is fetched again');
+    rmSync(dir, { recursive: true });
+    drops = 2;
+    assert.equal(await text(), 'grammar', 'a dropped connection is tried again');
+    rmSync(dir, { recursive: true });
+    drops = 3;
+    await assert.rejects(text(), /could not be reached \(.+\)/, 'and in the end says why');
   } finally {
     server.close();
     rmSync(dir, { recursive: true, force: true });
