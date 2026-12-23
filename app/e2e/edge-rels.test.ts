@@ -161,6 +161,9 @@ nodes:
   await up.locator('.node-class-use .node-link').last().click()
   await expect(page).toHaveURL(/\/put$/)
   await expect(page.locator('.map-edge')).toHaveCount(3)
+  // Only the open node's own lines fade towards the end they arrive at.
+  await expect(page.locator('.map-edge--selected')).toHaveCount(1)
+  await expect(page.locator('.map-edge-fade')).toHaveCount(1)
 })
 
 // The CLI opens each change with `path:lines` · +added −removed. The counts go beside the

@@ -356,6 +356,9 @@
 .map-edge--selected {
   fill-opacity: 0.8;
 }
+.map-edge-fade stop {
+  stop-color: #38424e;
+}
 
 /* Selection: marked directly on the selected node core. */
 .map-node--selected {

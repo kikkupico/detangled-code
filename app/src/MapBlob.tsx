@@ -125,6 +125,12 @@ const HATCH_DARKEN = 0.16;
 const HATCH_PITCH = 7;
 const HATCH_LINE = 1.25;
 
+/** How much of its ink an edge of the open node keeps at the end it arrives at. It leaves
+ *  the parent at full strength and fades towards the child, the way its taper narrows, so
+ *  at the node what it uses fades in and what uses it runs out dark. Only those edges: at
+ *  rest, a line that fades before it lands can't be followed to where it goes. */
+const EDGE_FADE = 0.22;
+
 function MapBlob({ frame, scale, view, hovered, hoveredNodeId, faded, selectedNodeId }: {
   frame: Frame;
   scale: number;
@@ -567,21 +573,28 @@ function MapBlob({ frame, scale, view, hovered, hoveredNodeId, faded, selectedNo
                     const weak = detail.edgeWeak[i] ? 0.45 : 1;
                     let edgeOpacity = 0.36 * weak;
                     if (isNodeSelected) {
-                      edgeOpacity = selectedEdges?.has(i) ? 0.85 * (weak < 1 ? 0.6 : 1) : 0.05;
+                      edgeOpacity = selectedEdges?.has(i) ? (weak < 1 ? 0.65 : 1) : 0.05;
                     } else if (isGroupSelected) {
                       const edge = detail.edgeEnds[i];
                       const fromMember = edge && !!selectedNodeId && memberOfRegion(edge.from, selectedNodeId);
                       const toMember = edge && !!selectedNodeId && memberOfRegion(edge.to, selectedNodeId);
                       edgeOpacity = (fromMember && toMember) ? 0.45 : 0.05;
                     }
-                    return (
-                      <path
-                        key={i}
-                        className={`map-edge${selectedEdges?.has(i) ? " map-edge--selected" : ""}`}
-                        d={e.ribbon}
-                        style={{ fillOpacity: edgeOpacity }}
-                      />
-                    );
+                    if (selectedEdges?.has(i)) {
+                      const id = `${patternPrefix}-edge-${i}`;
+                      return (
+                        <g key={i}>
+                          <linearGradient id={id} className="map-edge-fade" gradientUnits="userSpaceOnUse"
+                                          x1={e.from.x} y1={e.from.y} x2={e.to.x} y2={e.to.y}>
+                            <stop offset="0" />
+                            <stop offset="1" stopOpacity={EDGE_FADE} />
+                          </linearGradient>
+                          <path className="map-edge map-edge--selected" d={e.ribbon}
+                                style={{ fill: `url(#${id})`, fillOpacity: edgeOpacity }} />
+                        </g>
+                      );
+                    }
+                    return <path key={i} className="map-edge" d={e.ribbon} style={{ fillOpacity: edgeOpacity }} />;
                   })}
                 </g>
               )}
