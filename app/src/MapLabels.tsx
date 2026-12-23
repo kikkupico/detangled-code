@@ -13,7 +13,7 @@
 // one attribute on one parent element, written once per frame instead of once per label.
 import { memo } from "react";
 import {
-  clamp, GROUP_LABEL_PX, inView, labelWidth, localView, NODE_LABEL_PX, overlaps, sameBox, trim,
+  clamp, GROUP_LABEL_PX, inView, labelWidth, localView, NODE_LABEL_PX, nodeLabelWidth, overlaps, sameBox, trim,
   type Box, type Frame,
 } from "./mapGeometry";
 import { isLite, nodeInteriorFrom } from "./perf";
@@ -25,6 +25,27 @@ function candidateCount(): number {
   return isLite() ? 4 : 8;
 }
 
+/** How many of a region's nodes are tried as somewhere to stand its name beside, when no
+ *  spot around its centre is clear. */
+const FALLBACK_DISCS = 12;
+
+/** The ground a name covers, as boxes strung along it. One box round a diagonal name is
+ *  mostly the empty corners either side of it, and would hide node names it never touches. */
+function labelBoxes(l: GroupLabel): Box[] {
+  const w = labelWidth(l.text, l.fontSize) / 2;
+  const h = l.fontSize * 0.5;
+  if (!l.rotate) return [{ x0: l.x - w, y0: l.y - h, x1: l.x + w, y1: l.y + h }];
+  const rad = (l.rotate * Math.PI) / 180;
+  const n = Math.max(1, Math.ceil(w / h));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = (i / n) * 2 * w - w;
+    const cx = l.x + t * Math.cos(rad);
+    const cy = l.y + t * Math.sin(rad);
+    return { x0: cx - h, y0: cy - h, x1: cx + h, y1: cy + h };
+  });
+}
+
+interface NodeLabel { id: string; text: string; x: number; y: number; box: Box }
 interface GroupLabel { id: string; text: string; x: number; y: number; fontSize: number; rotate: number; nesting: number }
 
 function MapLabels({ frame, scale, view, titleSeed, faded, selectedNodeId }: {
@@ -55,6 +76,21 @@ function MapLabels({ frame, scale, view, titleSeed, faded, selectedNodeId }: {
   const toScreenY = (py: number) => (y + (py - dcy) * fit) * scale;
   const nodeRadiusPx = detail ? detail.nodeRadius * fit * scale : 0;
   const clip = localView(view, frame);
+
+  // Node names have one place to go, under their node, so they are worked out first and
+  // the region names find their way round them.
+  const nodeLabels: NodeLabel[] = [];
+  if (detail && nodeAlpha > nodeInteriorFrom() && nodeRadiusPx > 9) {
+    for (const n of detail.nodes) {
+      if (clip && !inView(clip, n.x, n.y, detail.nodeRadius)) continue;
+      const text = trim(n.title, 22);
+      const lx = toScreenX(n.x);
+      const ly = toScreenY(n.y) + nodeRadiusPx + clamp(nodeRadiusPx * 0.6, 9, 15);
+      const w = nodeLabelWidth(text, NODE_LABEL_PX) / 2;
+      const h = NODE_LABEL_PX * 0.5;
+      nodeLabels.push({ id: n.id, text, x: lx, y: ly, box: { x0: lx - w, y0: ly - h, x1: lx + w, y1: ly + h } });
+    }
+  }
 
   const groupLabels: GroupLabel[] = [];
   if (detail && groupAlpha > 0.001) {
@@ -348,6 +384,7 @@ function MapLabels({ frame, scale, view, titleSeed, faded, selectedNodeId }: {
               if (nb.groupId === g.id) continue;
               if (overlaps(candBox, nb.box)) { overlapsNonMember = true; break; }
             }
+            overlapsNonMember ||= nodeLabels.some((l) => overlaps(candBox, l.box));
             if (overlapsNonMember) continue;
           }
 
@@ -364,34 +401,73 @@ function MapLabels({ frame, scale, view, titleSeed, faded, selectedNodeId }: {
         }
         if (placed) break;
       }
+      if (placed) continue;
 
-      // Fallback: if all outside candidates were blocked, keep center if not overlapping taken
-      if (!placed && !taken.some((t) => overlaps(t, centerBox))) {
-        taken.push(centerBox);
-        groupLabels.push({ id: g.id, text, x: gCx, y: gCy, fontSize, rotate: 0, nesting: g.nesting });
+      // Every place outside was blocked, so the name goes on the region's own ground: at
+      // its centre if that is clear, else a line or more above or below it, else over one
+      // of its nodes. Clear means of every name and every node, its own included — a
+      // region of one node has that node at its centre.
+      const boxAt = (cx: number, cy: number): Box => ({ x0: cx - w, y0: cy - h, x1: cx + w, y1: cy + h });
+      const spots = [{ x: gCx, y: gCy }];
+      const line = fontSize * 1.3;
+      for (let dy = line; dy < (gb.y1 - gb.y0) / 2; dy += line) {
+        spots.push({ x: gCx, y: gCy - dy }, { x: gCx, y: gCy + dy });
+      }
+      for (const d of g.discs.slice(0, FALLBACK_DISCS)) {
+        spots.push({ x: toScreenX(d.x), y: toScreenY(d.y) - nodeRadiusPx - h - 4 });
+      }
+      /** On this region's ground and not a neighbour's: over one of its discs, and nearer
+       *  to it than to any disc the outline was cut against. */
+      const onOwnGround = (p: { x: number; y: number }) => {
+        const near = (ds: { x: number; y: number }[]) =>
+          ds.reduce((m, d) => Math.min(m, Math.hypot(toScreenX(d.x) - p.x, toScreenY(d.y) - p.y)), Infinity);
+        const own = near(g.discs);
+        return own < g.discR * unit && own <= near(g.rivals);
+      };
+      const spot = spots.find((p) => {
+        const box = boxAt(p.x, p.y);
+        return !taken.some((t) => overlaps(t, box))
+          && !nodeLabels.some((l) => overlaps(l.box, box))
+          && !detail.nodes.some((n) => {
+            const nx = toScreenX(n.x);
+            const ny = toScreenY(n.y);
+            return overlaps(box, { x0: nx - nodeRadiusPx, y0: ny - nodeRadiusPx, x1: nx + nodeRadiusPx, y1: ny + nodeRadiusPx });
+          })
+          && onOwnGround(p);
+      })
+        // Nowhere is clear. An inner region's name waits for the reader to come closer; an
+        // outer one is the bigger landmark, so it keeps the centre and node names give way.
+        ?? (g.nesting === 0 && !taken.some((t) => overlaps(t, centerBox)) ? spots[0] : null);
+      if (spot) {
+        taken.push(boxAt(spot.x, spot.y));
+        groupLabels.push({ id: g.id, text, x: spot.x, y: spot.y, fontSize, rotate: 0, nesting: g.nesting });
       }
     }
   }
 
+  // A node's name gives way to a region's or the graph's, except the one that is open.
+  const claimed = groupLabels.flatMap(labelBoxes);
+  if (titleSeed) claimed.push(titleSeed);
+  const shownNodeLabels = nodeLabels.filter((l) => l.id === selectedNodeId || !claimed.some((b) => overlaps(b, l.box)));
+
   return (
     <g className={faded ? "map-labels--faded" : undefined}>
-      {detail && nodeAlpha > nodeInteriorFrom() && nodeRadiusPx > 9 && detail.nodes.map((n) => {
-        if (clip && !inView(clip, n.x, n.y, detail.nodeRadius)) return null;
+      {shownNodeLabels.map((n) => {
         const isSelected = selectedNodeId === n.id;
         const isMember = isGroupSelected && !!selectedNodeId
-          && (detail.graph.nodes[n.id]?.groupPath ?? []).includes(selectedNodeId);
+          && (detail?.graph.nodes[n.id]?.groupPath ?? []).includes(selectedNodeId);
         const dimmedNode = (isNodeSelected && !isSelected) || (isGroupSelected && !isMember);
         return (
           <text
             key={n.id}
             className="map-node-label"
-            x={toScreenX(n.x)}
-            y={toScreenY(n.y) + nodeRadiusPx + clamp(nodeRadiusPx * 0.6, 9, 15)}
+            x={n.x}
+            y={n.y}
             textAnchor="middle"
             fontSize={NODE_LABEL_PX}
             opacity={dimmedNode ? nodeAlpha * 0.15 : nodeAlpha}
           >
-            {trim(n.title, 22)}
+            {n.text}
           </text>
         );
       })}

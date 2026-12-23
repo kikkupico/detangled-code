@@ -106,7 +106,12 @@ export function trim(text: string, max: number): string {
  *  per label per frame; this over-estimates slightly, which is the safe direction for
  *  the collision test it feeds. */
 export function labelWidth(text: string, fontSize: number): number {
-  return text.length * fontSize * 0.7;
+  return text.length * fontSize * 0.82;   // uppercase and letter-spaced, as graph and region names are
+}
+
+/** The same for a node's name, which is mixed case and set tight. */
+export function nodeLabelWidth(text: string, fontSize: number): number {
+  return text.length * fontSize * 0.65;
 }
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }
