@@ -72,6 +72,8 @@ export interface AnalyzeOptions {
 export interface Analysis {
   /** Every file in the diff, in diff order, including ones with no declarations. */
   files: FileStat[];
+  /** Languages in the diff that could not be read this time, their grammar being out of reach. */
+  unread?: string[];
   nodes: ChangeNode[];
   order: Ordered[];
   /** The same changes read top down: each before what it uses. 1-based indexes into `order`. */
@@ -271,6 +273,13 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
       }
     } else if (info.topNames.has(ref.name)) {
       target = { file: path, name: ref.name, member: ref.member };
+    } else {
+      for (const o of info.open ?? []) {
+        if (ref.member ? o.as !== ref.name : o.qualified || o.hiding.includes(ref.name)) continue;
+        const mod = r.resolveModule(path, o.spec);
+        target = mod ? r.resolveExport(mod, ref.member ?? ref.name) : null;
+        if (target) break;
+      }
     }
     if (!target) continue;
     const all = byTop.get(`${keyOf(side, target.file)}#${target.name}`) ?? [];

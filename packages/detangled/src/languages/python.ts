@@ -1,16 +1,11 @@
-import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
-import { Language as Grammar, Parser, type Node } from 'web-tree-sitter';
+import type { Node } from 'web-tree-sitter';
 import type { Binding, Decl, DeclKind, FileInfo, Ref, RefKind } from '../symbols.js';
 import { ANY, lookUp, Scope } from './scope.js';
+import { bundledParser } from './grammar.js';
 import type { Language, ModuleResolver, ResolveContext } from './index.js';
 
-// The grammar ships in the package (grammars/), so installing detangled builds nothing.
-// This file runs as dist/src/languages/python.js.
-await Parser.init();
-const grammar = await Grammar.load(readFileSync(new URL('../../../grammars/tree-sitter-python.wasm', import.meta.url)));
-const parser = new Parser();
-parser.setLanguage(grammar);
+const parser = await bundledParser('python');
 
 const ACCESSOR_DECORATORS = /^(?:property|(?:functools\.)?cached_property|\w+\.(?:setter|getter|deleter))$/;
 const TYPE_FACTORIES = /^(?:typing\.)?(?:TypeVar|NewType|ParamSpec|TypeVarTuple)$/;

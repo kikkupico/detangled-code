@@ -1,12 +1,14 @@
 import { basename, extname } from 'node:path';
 import { diff, type Range, type Repo } from './git.js';
 import { analyzeDiff, type Analysis, type AnalyzeOptions, type Side } from './graph.js';
-import { languageOf } from './languages/index.js';
+import { languageOf, prepareLanguages } from './languages/index.js';
 import { Resolver } from './resolve.js';
 import type { FileInfo } from './symbols.js';
 
 /** Analyses one range of a repository: the diff, with both sides readable for resolving. */
-export function analyzeRange(repo: Repo, range: Range, options: AnalyzeOptions = {}): Analysis {
+export async function analyzeRange(repo: Repo, range: Range, options: AnalyzeOptions = {}): Promise<Analysis> {
+  const files = diff(repo, range);
+  const unread = await prepareLanguages(files.flatMap((f) => (f.binary ? [] : [f.oldPath, f.newPath])).filter((p): p is string => !!p));
   // Resolving a name reads on through code of one kind; anything else is read for itself.
   repo.kindOf = (p) => (languageOf(p) ? extname(p) : basename(p));
   const parsed = new Map<string, FileInfo | null>();
@@ -20,7 +22,8 @@ export function analyzeRange(repo: Repo, range: Range, options: AnalyzeOptions =
     };
     return { read, resolver: new Resolver(repo.listFiles(rev), read, { key, parsed }) };
   };
-  return analyzeDiff(diff(repo, range), side(range.base), side(range.head), options);
+  const analysis = analyzeDiff(files, side(range.base), side(range.head), options);
+  return unread.length ? { ...analysis, unread } : analysis;
 }
 
 /** The head commit's subject when the range is one commit, else the range itself. */

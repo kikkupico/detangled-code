@@ -90,7 +90,7 @@ async function analyze(spec: string | undefined, o: SourceOptions): Promise<Sour
     const pin = await pinPr(pr);
     const repo = await fetchPr(pin);
     const range = prRange(pin);
-    return { range, repo, analysis: analyzeRange(repo, range, options), title: prTitle(pin), pr: { repo: pin.repo, number: pin.number } };
+    return { range, repo, analysis: await analyzeRange(repo, range, options), title: prTitle(pin), pr: { repo: pin.repo, number: pin.number } };
   }
   const repo = Repo.open(o.dir);
   const range = resolveRange(repo, spec, o.worktree);
@@ -99,7 +99,7 @@ async function analyze(spec: string | undefined, o: SourceOptions): Promise<Sour
     const n = range.untracked.length;
     if (n) process.stderr.write(`detangled: including ${n} untracked file${n === 1 ? '' : 's'}; --no-untracked leaves ${n === 1 ? 'it' : 'them'} out\n`);
   }
-  return { range, repo, analysis: analyzeRange(repo, range, options), title: titleOf(repo, range) };
+  return { range, repo, analysis: await analyzeRange(repo, range, options), title: titleOf(repo, range) };
 }
 
 async function main(argv: string[]): Promise<number> {

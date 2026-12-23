@@ -182,7 +182,10 @@ export async function prGraph(pin: PrPin, root = cacheDir()): Promise<LocalGraph
   return serially(pin.repo, async () => {
     const repo = await fetchInto(pin, root);
     const range = prRange(pin);
-    const yaml = renderDetangled(analyzeRange(repo, range), range, title, { repo: pin.repo, number: pin.number });
+    const analysis = await analyzeRange(repo, range);
+    const yaml = renderDetangled(analysis, range, title, { repo: pin.repo, number: pin.number });
+    // Without its links it is worth showing, not keeping: the next time may do better.
+    if (analysis.unread) return { id, title, yaml };
     mkdirSync(dirname(cached), { recursive: true });
     writeFileSync(cached + '.tmp', yaml);
     renameSync(cached + '.tmp', cached);

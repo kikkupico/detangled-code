@@ -3,7 +3,8 @@
 
 export type DeclKind =
   | 'interface' | 'type' | 'enum' | 'class' | 'function' | 'variable' | 'namespace' | 'default'
-  | 'method' | 'property' | 'constructor' | 'accessor' | 'block';
+  | 'method' | 'property' | 'constructor' | 'accessor' | 'block'
+  | 'instance' | 'macro';
 
 export interface Decl {
   /** Qualified name: `User` or `User.save` */
@@ -44,6 +45,9 @@ export interface FileInfo {
   /** exported name -> where it comes from (re-exports and local aliases) */
   reexports: Map<string, Binding | { local: string }>;
   starExports: string[];
+  /** Imports that bring names in without listing them (Haskell's `import Foo`), searched for
+   *  a name nothing else explains; `as` is what a qualified use of them writes. */
+  open?: { spec: string; as: string; qualified: boolean; hiding: string[] }[];
   /** Local name of the default export, if it has one */
   defaultName?: string;
   refsByLine: Map<number, Ref[]>;

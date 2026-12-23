@@ -37,6 +37,8 @@ const GRAMMARS: Record<string, () => Promise<LangModule>> = {
   java: () => import("shiki/langs/java.mjs"),
   sql: () => import("shiki/langs/sql.mjs"),
   graphql: () => import("shiki/langs/graphql.mjs"),
+  haskell: () => import("shiki/langs/haskell.mjs"),
+  clojure: () => import("shiki/langs/clojure.mjs"),
 };
 
 /** Fence names and file extensions, to grammar ids. */
@@ -46,7 +48,8 @@ const ALIASES: Record<string, string> = {
   md: "markdown", mdx: "markdown",
   yml: "yaml",
   sh: "shellscript", bash: "shellscript", zsh: "shellscript", shell: "shellscript",
-  py: "python", rs: "rust", htm: "html", gql: "graphql",
+  py: "python", rs: "rust", htm: "html", gql: "graphql", hs: "haskell",
+  clj: "clojure", cljs: "clojure", cljc: "clojure", bb: "clojure",
   json5: "jsonc",
 };
 

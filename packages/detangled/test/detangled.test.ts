@@ -553,7 +553,7 @@ test('--open leaves a range with no changes out, and the library alone when none
   assert.deepEqual(listGraphs(library).map((g) => g.id), ['detangled-earlier']);
 });
 
-test('resolves through a package that re-exports many files, and reads each as it is', () => {
+test('resolves through a package that re-exports many files, and reads each as it is', async () => {
   const names = Array.from({ length: 40 }, (_, i) => `m${String(i).padStart(2, '0')}`);
   // Contents a reader of git's batch output could trip on: empty, multibyte, no newline at
   // the end, and a line that looks like the header of the next answer.
@@ -572,7 +572,7 @@ test('resolves through a package that re-exports many files, and reads each as i
   const git = Repo.open(r.dir);
   git.maxBatch = 1200;
   const range = resolveRange(git, 'HEAD~1', false);
-  assert.deepEqual(JSON.parse(renderJson(analyzeRange(git, range), range)).order, order);
+  assert.deepEqual(JSON.parse(renderJson(await analyzeRange(git, range), range)).order, order);
   assert.deepEqual(order.find((o) => o.symbol === 'sum')!.dependsOn.flatMap((d) => d.via).sort(), ['m37', 'm39']);
   assert.deepEqual(order.map((o) => o.symbol).sort(), ['(module)', 'm37', 'm39', 'sum']);
 });

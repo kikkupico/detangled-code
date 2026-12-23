@@ -83,7 +83,8 @@ re-exports and `tsconfig` paths. There is no model anywhere in it.
   order.
 - **Every edge is in the code.** Each link is a name your code uses, resolved to the
   declaration it means.
-- **No key, no account, no bill.** A local diff is analysed offline; only opening a GitHub
+- **No key, no account, no bill.** A local diff is analysed offline (after a first
+  [grammar download](#languages-and-limits) for Haskell); only opening a GitHub
   PR goes through the GitHub CLI.
 
 ## Install
@@ -128,6 +129,9 @@ works.
 - **TypeScript and JavaScript** (`.ts .tsx .js .jsx .mts .cts .mjs .cjs`), parsed with the
   TypeScript compiler API.
 - **Python** (`.py .pyi`), parsed with tree-sitter.
+- **Haskell** (`.hs`) and **Clojure** (`.clj .cljs .cljc .bb`), both early. Haskell's
+  tree-sitter grammar (3.8 MB) is downloaded from unpkg.com the first time a diff has
+  Haskell in it, checked against a fixed checksum and kept in the cache.
 - Other files are listed, unordered, at the end.
 
 Edges are syntactic, found without a type checker: calls through object properties,
