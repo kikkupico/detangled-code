@@ -123,6 +123,7 @@ nodes:
       ```
     parents: []
     group: file_packages_client_src_links_retrylink_ts
+    outside: { use: 0, type: 0, test: 0 }
   n2_retryfn:
     title: "type RetryFn"
     short_title: "RetryFn"
@@ -163,6 +164,7 @@ nodes:
       ```
     parents: [{ id: n1_retryfnoptions, rel: [uses-type] }, { id: n2_retryfn, rel: [uses-type] }]
     group: file_packages_client_src_links_retrylink_ts
+    outside: { use: 0, type: 0, test: 0 }
   n4_links_that_give_the_operation_to:
     title: "test(\"links that give the operation to a callback take …\")"
     short_title: "links that give the operation to a callback take …"
@@ -276,6 +278,19 @@ nodes:
       ```
     parents: [{ id: n2_retryfn, rel: [uses-type] }, { id: n5_retrylinkcontext, rel: [uses-type] }]
     group: file_packages_client_src_links_retrylink_ts
+    outside: { use: 1, type: 0, test: 13 }
+    outside_uses:
+      - { as: use, rel: calls, path: "examples/.test/internal-types-export/src/client.ts", line: 21, in: "clientWithRouterType", code: "links: [retryLink({ retry: () => false }), httpLink({ url: '/api/trpc' })]," }
+      - { as: test, rel: calls, path: "packages/client/src/links/retryLink.test.ts", line: 27, code: "retryLink({" }
+      - { as: test, rel: calls, path: "packages/client/src/links/retryLink.test.ts", line: 127, in: "test(\"unsubscribing during the retry delay cancels the …\")", code: "retryLink({ retry, retryDelayMs: () => 100 })," }
+      - { as: test, rel: calls, path: "packages/client/src/links/retryLink.test.ts", line: 154, in: "test(\"unsubscribing from a synchronous retried result c…\")", code: "retryLink({ retry: () => true })," }
+      - { as: test, rel: calls, path: "packages/tests/server/httpSubscriptionLink.headers.retryLink.test.ts", line: 122, in: "setup", code: "retryLink({" }
+      - { as: test, rel: calls, path: "packages/tests/server/links.test.ts", line: 43, in: "test(\"chainer\")", code: "retryLink({ retry: (opts) => opts.attempts <= 3 })(mockRuntime)," }
+      - { as: test, rel: calls, path: "packages/tests/server/links.test.ts", line: 420, in: "test(\"create client with links\")", code: "retryLink({ retry: (opts) => opts.attempts < 3 })," }
+      - { as: test, rel: calls, path: "packages/tests/server/links.test.ts", line: 867, in: "test(\"retryLink - happy path\")", code: "retryLink({ retry: (opts) => opts.attempts <= 3 })(mockRuntime)," }
+      - { as: test, rel: calls, path: "packages/tests/server/links.test.ts", line: 898, in: "test(\"retryLink - retries\")", code: "retryLink({ retry: (opts) => opts.attempts <= 3 })(mockRuntime)," }
+      - { as: test, rel: calls, path: "packages/tests/server/links.test.ts", line: 931, in: "test(\"retryLink - delay\")", code: "retryLink({" }
+      - { as: test, rel: calls, path: "packages/tests/server/links.test.ts", line: 972, in: "test(\"retryLink - unsubscribe during delay\")", code: "retryLink({" }
   n7_createtrpcclient:
     title: "function createTRPCClient"
     short_title: "createTRPCClient"
@@ -302,6 +317,51 @@ nodes:
       ````
     parents: [{ id: n6_retrylink, rel: [names], note: "in a comment" }]
     group: file_packages_client_src_createtrpcclient_ts
+    outside: { use: 32, type: 1, test: 114 }
+    outside_uses:
+      - { as: use, rel: calls, path: "examples/.experimental/next-app-dir/src/app/rsc-edge/page.tsx", line: 15, in: "Page", code: "client: createTRPCClient({" }
+      - { as: use, rel: calls, path: "examples/.experimental/next-app-dir/src/trpc/rq-client.tsx", line: 33, in: "TRPCReactProvider", code: "createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/.test/internal-types-export/src/client.ts", line: 10, in: "client", code: "export const client = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/.test/internal-types-export/src/client.ts", line: 19, in: "clientWithRouterType", code: "export const clientWithRouterType = createTRPCClient({" }
+      - { as: use, rel: calls, path: "examples/.test/internal-types-export/src/client.ts", line: 24, in: "clientWithoutContext", code: "export const clientWithoutContext = createTRPCClient({" }
+      - { as: use, rel: calls, path: "examples/.test/monotest-app/src/vanilla-client.ts", line: 4, in: "client", code: "const client = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/bun/src/client.ts", line: 13, in: "main", code: "const proxy = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/cloudflare-workers/src/client.ts", line: 9, in: "main", code: "const proxy = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/express-minimal/src/client.ts", line: 5, in: "main", code: "const client = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/express-server/src/client.ts", line: 10, in: "main", code: "const trpc = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/fastify-server/src/client/index.ts", line: 17, in: "start", code: "const trpc = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/lambda-api-gateway-streaming/src/client.ts", line: 8, in: "client", code: "const client = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/lazy-load/src/client/index.ts", line: 11, in: "trpc", code: "const trpc = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/minimal-content-types/client/src/utils/trpc.ts", line: 8, in: "trpcClient", code: "const trpcClient = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/minimal-per-procedure-errors/client/src/utils/trpc.ts", line: 18, in: "trpcClient", code: "export const trpcClient = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/minimal-react/client/src/utils/trpc.ts", line: 14, in: "trpcClient", code: "const trpcClient = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/minimal/src/client/index.ts", line: 17, in: "trpc", code: "const trpc = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/next-big-router/src/trpc/client.tsx", line: 46, in: "TRPCReactProvider", code: "createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/next-edge-runtime/src/trpc/client.tsx", line: 28, in: "TRPCReactProvider", code: "createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/next-formdata/src/trpc/client.tsx", line: 36, in: "TRPCReactProvider", code: "return createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/next-minimal-starter/src/trpc/client.tsx", line: 48, in: "TRPCReactProvider", code: "return createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/next-prisma-starter/src/trpc/client.tsx", line: 67, in: "TRPCReactProvider", code: "createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/next-prisma-todomvc/src/trpc/client.tsx", line: 39, in: "TRPCReactProvider", code: "createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/next-prisma-websockets-starter/src/trpc/client.tsx", line: 81, in: "TRPCReactProvider", code: "createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/next-websockets-encoder/src/trpc/client.tsx", line: 59, in: "TRPCReactProvider", code: "createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/soa/client/client.ts", line: 4, in: "client", code: "export const client = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/standalone-server/src/client.ts", line: 16, in: "trpc", code: "const trpc = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "examples/tanstack-start-sse-chat/src/lib/trpc.ts", line: 66, in: "makeTRPCClient", code: "createTRPCClient<AppRouter>({ links: getLinks() });" }
+      - { as: use, rel: calls, path: "examples/vercel-edge-runtime/src/client.ts", line: 9, in: "main", code: "const proxy = createTRPCClient<AppRouter>({" }
+      - { as: use, rel: uses, path: "packages/react-query/src/shared/hooks/createHooksInternal.tsx", line: 100, in: "createRootHooks", code: "const createClient = createTRPCClient<TRouter>;" }
+      - { as: use, rel: calls, path: "www/src/demos/kit/backend.ts", line: 292, in: "createDemoClient", code: "return createTRPCClient<AppRouter>({" }
+      - { as: use, rel: calls, path: "www/src/routes/kitchen-sink/handles/-trpc.ts", line: 52, in: "trpcClient", code: "export const trpcClient = createTRPCClient<AppRouter>({" }
+      - { as: type, rel: uses-type, path: "packages/react-query/src/createTRPCReact.tsx", line: 465, in: "CreateTRPCReactBase", code: "createClient: typeof createTRPCClient<TRouter>;" }
+      - { as: test, rel: calls, path: "packages/client/src/__tests__/testClientResource.ts", line: 173, in: "testServerAndClientResource", code: "const client = createTRPCClient<typeof router>(trpcClientOptions);" }
+      - { as: test, rel: calls, path: "packages/client/src/createTRPCClient.test.ts", line: 69, in: "test(\"calls take the context their links declare\")", code: "const client = createTRPCClient({" }
+      - { as: test, rel: calls, path: "packages/client/src/createTRPCClient.test.ts", line: 94, in: "test(\"a link can declare a union of contexts\")", code: "const client = createTRPCClient({" }
+      - { as: test, rel: calls, path: "packages/client/src/createTRPCClient.test.ts", line: 123, in: "test(\"no context when no link reads one\")", code: "const client = createTRPCClient({" }
+      - { as: test, rel: calls, path: "packages/client/src/createTRPCClient.test.ts", line: 139, in: "test(\"a terminating link that reads no context takes no…\")", code: "const client = createTRPCClient({" }
+      - { as: test, rel: calls, path: "packages/client/src/createTRPCClient.test.ts", line: 185, in: "test(\"a link that declares nothing may read any context\")", code: "const client = createTRPCClient({" }
+      - { as: test, rel: calls, path: "packages/client/src/createTRPCClient.test.ts", line: 224, in: "test(\"the client still fits where integrations take TRP…\")", code: "const client = createTRPCClient({" }
+      - { as: test, rel: calls, path: "packages/client/src/createTRPCClient.test.ts", line: 238, in: "test(\"the type argument form keeps taking any context\")", code: "const client = createTRPCClient<AppRouter>({" }
+      - { as: test, rel: calls, path: "packages/client/src/createTRPCClient.test.ts", line: 249, in: "test(\"an explicit router type still takes `router`\")", code: "const client = createTRPCClient<AppRouter>({" }
+      - { as: test, rel: calls, path: "packages/client/src/internals/types.test.ts", line: 11, in: "describe(\"fetch\") › test(\"parameters\")", code: "createTRPCClient({" }
   n8_factory:
     title: "function factory"
     short_title: "factory"

@@ -817,6 +817,9 @@ nodes:
       ```
     parents: [{ id: n12_github_results, rel: [calls] }, { id: n24_github_per_page, rel: [uses] }, { id: n25_github_request, rel: [calls] }]
     group: file_scripts_pr_quality_check_pr_py
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "scripts/pr_quality/check_pr.py", line: 398, in: "run_checks", code: "total_changes = get_pr_total_changes(pr_number, repo, token)" }
   n27_get_comment_ids_to_delete:
     title: "function get_comment_ids_to_delete"
     short_title: "get_comment_ids_to_delete"
@@ -871,6 +874,9 @@ nodes:
       ```
     parents: [{ id: n14_get_comment_ids_containing_marke, rel: [calls] }, { id: n27_get_comment_ids_to_delete, rel: [calls] }]
     group: file_scripts_pr_quality_check_pr_py
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "scripts/pr_quality/check_pr.py", line: 606, code: "main(" }
   n29_recheck_open_prs:
     title: "function recheck_open_prs"
     short_title: "recheck_open_prs"
@@ -936,6 +942,16 @@ nodes:
       ```
     parents: [{ id: n12_github_results, rel: [calls] }, { id: n24_github_per_page, rel: [uses] }, { id: n25_github_request, rel: [calls] }]
     group: file_scripts_pr_quality_check_pr_py
+    outside: { use: 1, type: 0, test: 7 }
+    outside_uses:
+      - { as: use, rel: calls, path: "scripts/pr_quality/check_pr.py", line: 597, code: "recheck_open_prs(" }
+      - { as: test, rel: calls, path: "scripts/pr_quality/tests/test_check_pr.py", line: 1205, in: "TestRecheckOpenPRs.test_pr_within_grace_period_is_not_rechecked", code: "result = check_pr.recheck_open_prs(\"test/repo\", \"test-token\", True)" }
+      - { as: test, rel: calls, path: "scripts/pr_quality/tests/test_check_pr.py", line: 1216, in: "TestRecheckOpenPRs.test_closed_pr_is_not_rechecked", code: "result = check_pr.recheck_open_prs(\"test/repo\", \"test-token\", True)" }
+      - { as: test, rel: calls, path: "scripts/pr_quality/tests/test_check_pr.py", line: 1225, in: "TestRecheckOpenPRs.test_autoclose_disabled_does_not_recheck", code: "result = check_pr.recheck_open_prs(\"test/repo\", \"test-token\", autoclose=False)" }
+      - { as: test, rel: calls, path: "scripts/pr_quality/tests/test_check_pr.py", line: 1286, in: "TestRecheckOpenPRs.test_error_checking_one_pr_does_not_prevent_checking_next", code: "result = check_pr.recheck_open_prs(\"test/repo\", \"test-token\", True)" }
+      - { as: test, rel: calls, path: "scripts/pr_quality/tests/test_check_pr.py", line: 1343, in: "TestRecheckOpenPRs.test_warnings_only_do_not_close_or_modify_comments", code: "result = check_pr.recheck_open_prs(\"test/repo\", \"test-token\", True)" }
+      - { as: test, rel: calls, path: "scripts/pr_quality/tests/test_check_pr.py", line: 1356, in: "TestRecheckOpenPRs.test_recent_contributor_failures_do_not_close_or_modify_comments", code: "result = check_pr.recheck_open_prs(\"test/repo\", \"test-token\", True)" }
+      - { as: test, rel: calls, path: "scripts/pr_quality/tests/test_check_pr.py", line: 1371, in: "TestRecheckOpenPRs.test_pr_at_grace_period_boundary_is_closed", code: "result = check_pr.recheck_open_prs(\"test/repo\", \"test-token\", True)" }
   n30_imports:
     title: "github.py"
     short_title: "github.py"

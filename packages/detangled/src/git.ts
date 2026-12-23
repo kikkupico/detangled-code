@@ -148,10 +148,19 @@ export class Repo {
     return true;
   }
 
+  /** The files at a revision that hold any of these words, of the types given (`.ts`). Not
+   *  for a partial clone, where looking would fetch every file there is. */
+  filesWith(rev: string | null, words: string[], exts: string[]): string[] {
+    const out = this.tryRun(['grep', '-l', '-z', '-I', '-w', '-F', '--no-color', '--full-name', ...(rev === null ? ['--untracked'] : []),
+      ...words.flatMap((w) => ['-e', w]), ...(rev === null ? [] : [rev]), '--', ...exts.map((e) => `:(top,glob)**/*${e}`)]);
+    // Finding nothing is a failure to git.
+    return (out ?? '').split('\0').filter(Boolean).map((p) => (rev === null ? p : p.slice(rev.length + 1)));
+  }
+
   private isPartial?: boolean;
   /** A partial clone fetches a blob it lacks over the network when it is read, one by one:
    *  there, only what is asked for is read. */
-  private partial(): boolean {
+  partial(): boolean {
     return this.isPartial ??= this.tryRun(['config', '--get-regexp', '^(extensions\\.partialclone|remote\\..*\\.promisor)$']) !== null;
   }
 

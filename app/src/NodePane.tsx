@@ -4,6 +4,7 @@ import type { EdgeRel, Graph, GraphNode } from "./types";
 import { REL_STYLES } from "./edgeRelStyles";
 import { splitWhere } from "./changeRows";
 import { gatherClasses, type ClassUse } from "./classUses";
+import OutsideUses from "./OutsideUses";
 import "./NodePane.css";
 
 // Widgets (```widget fences) are rare, and WidgetBlock pulls in DOMPurify —
@@ -352,6 +353,7 @@ const NodePane = forwardRef<HTMLElement, Props>(function NodePane(
         </h2>
         <NodeContent content={change ? change.rest : node.content} graph={graph} onSelect={onSelect} />
         <NavRow nodes={children} direction="down" self={node} onSelect={onSelect} />
+        {node.outside && <OutsideUses outside={node.outside} change={graph.meta.change} />}
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import type { Analysis, ChangeNode, Mention, Ordered } from './graph.js';
 import type { Range } from './git.js';
+import { canBeUsed, type OutsideUse } from './outside.js';
 import { label, slicesOf, where } from './render.js';
 
 /**
@@ -188,9 +189,32 @@ export function renderDetangled(a: Analysis, range: Range, title?: string, pr?: 
         ...mentionParents.get(o.index)!.map(([i, m]) => `{ id: ${nodeId.get(i)!}, rel: [names], note: ${q(MENTIONED[m.where])} }`),
       ].join(', ')}]`,
       `    group: ${groupOf(o)}`,
+      ...outsideOf(a, n),
     );
   }
   return [...out, ...nodes].join('\n') + '\n';
+}
+
+/** How many uses of one change are listed, of each sort; all are counted. */
+const LISTED = { use: 40, type: 10, test: 10 };
+
+/** What uses a change from outside the diff. A new declaration nothing uses says nothing. */
+function outsideOf(a: Analysis, n: ChangeNode): string[] {
+  if (!a.outside || !canBeUsed(n)) return [];
+  const all = a.outside.uses.get(n.id) ?? [];
+  if (!all.length && (!n.baseRange || !n.headRange)) return [];
+  const of = (as: OutsideUse['as']) => all.filter((u) => u.as === as);
+  const sorts = (['use', 'type', 'test'] as const).map((as) => [as, of(as)] as const);
+  const out = [`    outside: { ${sorts.map(([as, us]) => `${as}: ${us.length}`).join(', ')}${n.headRange ? '' : ', deleted: true'}${a.outside.capped ? ', capped: true' : ''} }`];
+  if (!all.length) return out;
+  out.push('    outside_uses:');
+  for (const [as, us] of sorts) {
+    for (const u of us.slice(0, LISTED[as])) {
+      const code = u.code.length > 160 ? `${u.code.slice(0, 159)}…` : u.code;
+      out.push(`      - { as: ${as}, rel: ${u.kind}, path: ${q(u.path)}, line: ${u.line}${u.within ? `, in: ${q(u.within)}` : ''}, code: ${q(code)} }`);
+    }
+  }
+  return out;
 }
 
 const EMOJI: Record<string, string> = {

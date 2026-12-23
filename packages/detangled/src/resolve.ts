@@ -69,6 +69,14 @@ export class Resolver {
     return this.modules(from)?.submodule?.(from, spec, name) ?? null;
   }
 
+  /** Whether a file, or any that shares its names, still declares this. */
+  declares(file: string, name: string): boolean {
+    const lang = languageOf(file);
+    const scope = lang?.scope?.(file);
+    const paths = scope === undefined ? [file] : [...this.files].filter((p) => languageOf(p) === lang && lang!.scope!(p) === scope);
+    return paths.some((p) => this.info(p)?.decls.some((d) => d.name === name));
+  }
+
   private exports = new Map<string, { file: string; name: string } | null>();
 
   /** Where an exported name of a module is actually declared. */

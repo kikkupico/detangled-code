@@ -73,6 +73,13 @@ Each diff is sliced to the declaration it belongs to and syntax-highlighted, wit
 declaration uses and what uses it one click away. You review a function together with the
 types it takes and the code that calls it, not a hunk cut out of a file.
 
+### What uses it outside the change
+
+Each changed declaration lists the unchanged code that uses it, with the lines themselves: other
+code first, then code that only names a changed type, then tests. Something deleted that is still
+named elsewhere is marked. The search is static like the rest, so "No uses found" is not proof
+that there are none.
+
 ## No AI. Just static analysis.
 
 detangled parses each file (with the TypeScript compiler API, or tree-sitter for Python),

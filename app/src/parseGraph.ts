@@ -1,5 +1,5 @@
 import yaml from "js-yaml";
-import type { Graph, GraphNode, GraphMeta, CustomTour, GraphLink, EdgeRel, ChangeInfo, ChangeFile } from "./types";
+import type { Outside, OutsideUse, Graph, GraphNode, GraphMeta, CustomTour, GraphLink, EdgeRel, ChangeInfo, ChangeFile } from "./types";
 import { EDGE_RELS } from "./types";
 import { computeDerived, computeMembership } from "./graphStructure";
 import { declaredVersion, LEGACY_VERSION } from "./formatVersion";
@@ -41,6 +41,33 @@ interface RawNode {
   order?: number;
   kind?: string;
   group?: string;
+  outside?: unknown;
+  outside_uses?: unknown;
+}
+
+const SORTS = ["use", "type", "test"] as const;
+
+function parseOutside(raw: RawNode | undefined): Outside | undefined {
+  if (!raw?.outside || typeof raw.outside !== "object") return undefined;
+  const o = raw.outside as Record<string, unknown>;
+  const uses: OutsideUse[] = [];
+  for (const entry of Array.isArray(raw.outside_uses) ? raw.outside_uses as unknown[] : []) {
+    if (!entry || typeof entry !== "object") continue;
+    const u = entry as Record<string, unknown>;
+    const as = SORTS.find((s) => s === u.as);
+    if (!as || typeof u.path !== "string" || !u.path) continue;
+    uses.push({
+      as,
+      rel: EDGE_RELS.find((r) => r === u.rel),
+      path: u.path,
+      line: count(u.line),
+      within: typeof u.in === "string" ? u.in : undefined,
+      code: typeof u.code === "string" ? u.code : "",
+    });
+  }
+  // Never fewer than are listed.
+  const of = (as: OutsideUse["as"]) => Math.max(count(o[as]), uses.filter((u) => u.as === as).length);
+  return { counts: { use: of("use"), type: of("type"), test: of("test") }, uses, deleted: o.deleted === true, capped: o.capped === true };
 }
 
 function parseParents(raw: RawParent[] | undefined): {
@@ -206,6 +233,7 @@ export function parseGraph(yamlStr: string): Graph {
       parentRels,
       parentNotes,
       parentVia,
+      outside: parseOutside(val),
       children: [],
       depth: 0,
       height: 0,

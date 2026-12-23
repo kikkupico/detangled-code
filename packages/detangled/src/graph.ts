@@ -1,6 +1,7 @@
 import type { FileDiff, Hunk } from './git.js';
 import { declsAt, type Decl, type FileInfo, type Ref, type RefKind } from './symbols.js';
 import { languageOf } from './languages/index.js';
+import { canBeUsed, wordsFor, type FindFiles, type Outside, type OutsideUse } from './outside.js';
 import { tablesByLine } from './queries.js';
 import type { Resolver } from './resolve.js';
 
@@ -68,6 +69,8 @@ export interface HunkContext {
 export interface AnalyzeOptions {
   /** Unchanged lines to show above and below each change; 0 for none. Default 3. */
   context?: number;
+  /** Given to also look for what uses the changes from outside the diff. */
+  findFiles?: FindFiles;
 }
 
 export interface Analysis {
@@ -75,6 +78,8 @@ export interface Analysis {
   files: FileStat[];
   /** Languages in the diff that could not be read this time, their grammar being out of reach. */
   unread?: string[];
+  /** Missing when it was not looked for. */
+  outside?: Outside;
   nodes: ChangeNode[];
   order: Ordered[];
   /** The same changes read top down: each before what it uses. 1-based indexes into `order`. */
@@ -370,14 +375,16 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
     }
   }
 
-  // Resolve references now that every changed declaration has a node.
-  for (const { node, side, path, info, ref } of pending) {
+  /** The changes a reference leads to, `exact` being those it names themselves. */
+  const follow = (side: 'base' | 'head', path: string, info: FileInfo, ref: Ref): { deps: ChangeNode[]; exact: ChangeNode[]; name: string; member?: string } | null => {
     const r = side === 'base' ? base.resolver : head.resolver;
     const target = locate(r, path, info, ref);
-    if (!target) continue;
+    if (!target) return null;
     const inFile = keyOf(side, target.file);
     let all = byTop.get(topKey(inFile, target.name));
     const whole = all ? undefined : parts.get(topKey(inFile, target.name));
+    // What a reference to a part of a declaration (`Type.field`) names in it.
+    const part = target.member ?? (whole && target.name.split('.').at(-1));
     if (whole) all = byTop.get(topKey(inFile, target.name = whole));
     all ??= [];
     const nests = !!languageOf(target.file)?.nests;
@@ -387,12 +394,19 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
     const exact = found !== undefined ? found ?? [] : target.member
       ? [...all.filter((n) => n.symbol === `${target.name}.${target.member}`), ...members.get(`${topKey(inFile, target.name)}.${target.member}`) ?? []] : [];
     // Declared, and not changed: then nothing here depends on a change.
-    const deps = ref.self || ref.exact || exact.length || found ? exact : all;
-    for (const dep of deps) {
+    return { deps: ref.self || ref.exact || exact.length || found ? exact : all, exact, name: target.name, member: part };
+  };
+
+  // Resolve references now that every changed declaration has a node.
+  for (const { node, side, path, info, ref } of pending) {
+    const to = follow(side, path, info, ref);
+    if (!to) continue;
+    const { exact } = to;
+    for (const dep of to.deps) {
       if (dep === node) continue;
       // Members of one class order each other only through an exact `this.member` / `Class.member` reference.
       if (!exact.includes(dep) && dep.file === node.file && dep.top === node.top) continue;
-      const via = exact.includes(dep) ? dep.symbol : target.name;
+      const via = exact.includes(dep) ? dep.symbol : to.name;
       if (!node.deps.has(dep.id)) node.deps.set(dep.id, new Set());
       node.deps.get(dep.id)!.add(via);
       if (!node.kinds.has(dep.id)) node.kinds.set(dep.id, new Set());
@@ -419,6 +433,8 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
 
   findMentions(nodes, hunks);
 
+  const outside = options.findFiles && findOutside(options.findFiles);
+
   // Tie-break position: where the declaration sits in the new file; old file only for deleted code.
   for (const n of nodes.values()) n.line = n.headRange?.[0] ?? n.baseRange?.[0] ?? 0;
   const fileStats = diffs.map((d): FileStat => {
@@ -426,7 +442,93 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
     for (const h of d.hunks) for (const l of h.lines) if (l[0] === '+') added++; else if (l[0] === '-') removed++;
     return { path: d.path, status: d.status, binary: d.binary, added, removed };
   });
-  return { ...order([...nodes.values()], hunks, diffs.length), files: fileStats, context };
+  return { ...order([...nodes.values()], hunks, diffs.length), files: fileStats, context, ...(outside && { outside }) };
+
+  function findOutside(findFiles: FindFiles): Outside {
+    const uses = new Map<string, OutsideUse[]>();
+    const targets = [...nodes.values()].filter(canBeUsed);
+    const nameOf = (n: ChangeNode) => n.symbol.split('.').at(-1)!;
+    // A deleted declaration whose name is still declared by the change has moved, and what
+    // used it may well use that now.
+    const kept = new Set(targets.filter((n) => n.headRange).map(nameOf));
+    const gone = (n: ChangeNode) => !n.headRange;
+    const sets = targets.filter((n) => !gone(n) || !kept.has(nameOf(n))).flatMap((n) =>
+      wordsFor(n, (gone(n) ? base : head).resolver.changed(n.file)?.defaultName === n.symbol));
+    if (!sets.length) return { uses, capped: false };
+    const found = findFiles(sets);
+    const anyGone = targets.some((n) => gone(n) && !kept.has(nameOf(n)));
+
+    /** Whether a change to a declaration touches this part of it. */
+    const touched = new Map<string, Set<string>>();
+    const touches = (n: ChangeNode, member: string): boolean => {
+      let words = touched.get(n.id);
+      if (!words) {
+        words = new Set([...n.slices].flatMap(([h, at]) => at.flatMap((i) => hunks.get(h)!.lines[i].slice(1).match(/[\w$]+/g) ?? [])));
+        touched.set(n.id, words);
+      }
+      return words.has(member);
+    };
+
+    // The lines the change itself wrote are inside it.
+    const written = new Map<string, Set<number>>();
+    for (const d of diffs) {
+      if (!d.newPath) continue;
+      const lines = new Set<number>();
+      for (const h of d.hunks) for (let i = 0; i < h.newCount; i++) lines.add(h.newStart + i);
+      written.set(d.newPath, lines);
+    }
+
+    for (const path of found.paths) {
+      const lang = languageOf(path);
+      const info = lang && head.resolver.changed(path);
+      if (!info) continue;
+      const text = (head.read(path) ?? '').split('\n');
+      const here = new Map<string, OutsideUse>();
+      for (const [line, refs] of [...info.refsByLine].sort((a, b) => a[0] - b[0])) {
+        if (written.get(path)?.has(line)) continue;
+        const decl = declsAt(info, line)[0] as Decl | undefined;
+        // So is the rest of a declaration it changes.
+        let inside = false;
+        for (let d = decl; d && !inside; d = d.parent) inside = nodes.has(`${path}#${d.name}`) && (d === decl || d.kind !== 'class');
+        if (inside) continue;
+        const test = !!decl?.test || TEST_DIR.test(path) || lang.testFile.test(path);
+        for (const ref of refs) {
+          if (ref.kind === 'imports' || ref.kind === 're-exports') continue;
+          let to = follow('head', path, info, ref);
+          if (anyGone && !to?.deps.length) {
+            const was = follow('base', path, info, ref);
+            // Only what is gone: the head has just said the rest isn't used here.
+            if (was) to = { ...was, deps: was.exact.length ? was.exact.filter(gone) : was.deps.filter((n) => gone(n) && n.symbol === was.name) };
+          }
+          for (const dep of to?.deps ?? []) {
+            if (!canBeUsed(dep)) continue;
+            const { exact, name, member } = to!;
+            const own = nameOf(dep);
+            const isMember = dep.symbol !== dep.top;
+            // `new Type()` leads to all that changed in a type with no constructor of its own.
+            const named = isMember ? exact.includes(dep) && (!member || member.split('.').at(-1) === own) : exact.includes(dep) || dep.symbol === name;
+            if (isMember && !named) continue;
+            if (gone(dep) && (!named || kept.has(nameOf(dep)) || head.resolver.declares(dep.file, dep.symbol))) continue;
+            const part = isMember || !member || member === 'constructor' || touches(dep, member.split('.').at(-1)!);
+            const as = test ? 'test' : part && ref.kind !== 'uses-type' ? 'use' : 'type';
+            const key = `${dep.id}\0${decl?.name ?? ''}`;
+            const known = here.get(key);
+            // One entry for each place, showing the most it does.
+            if (known && (known.as !== 'type' || as === 'type') && !(known.kind !== 'calls' && ref.kind === 'calls' && known.as === as)) continue;
+            const use: OutsideUse = { path, line, within: decl?.name, kind: ref.kind, as, code: (text[line - 1] ?? '').trim() };
+            if (known) Object.assign(known, use);
+            else {
+              here.set(key, use);
+              uses.set(dep.id, [...(uses.get(dep.id) ?? []), use]);
+            }
+          }
+        }
+      }
+    }
+    const first = { use: 0, type: 1, test: 2 };
+    for (const list of uses.values()) list.sort((a, b) => first[a.as] - first[b.as] || (a.path < b.path ? -1 : a.path > b.path ? 1 : a.line - b.line));
+    return { uses, capped: found.capped };
+  }
 }
 
 /**

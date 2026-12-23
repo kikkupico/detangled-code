@@ -4,6 +4,28 @@
 export const EDGE_RELS = ["tests", "extends", "calls", "uses", "uses-type", "imports", "re-exports", "names"] as const;
 export type EdgeRel = (typeof EDGE_RELS)[number];
 
+/** One place outside the change that uses a changed declaration, as the CLI found it. */
+export interface OutsideUse {
+  /** `use` does something with it, `type` only names it or its class, `test` is in a test. */
+  as: "use" | "type" | "test";
+  rel?: EdgeRel;
+  path: string;
+  line: number;
+  /** The declaration the use is in. */
+  within?: string;
+  code: string;
+}
+
+export interface Outside {
+  /** How many there are of each; `uses` may list fewer. */
+  counts: Record<OutsideUse["as"], number>;
+  uses: OutsideUse[];
+  /** The change deletes the declaration. */
+  deleted: boolean;
+  /** Not every file that could use it was read. */
+  capped: boolean;
+}
+
 export interface GraphNode {
   id: string;
   title: string;
@@ -16,6 +38,8 @@ export interface GraphNode {
   /** parent id -> the class the code names, for a parent that is a member of it and is not
    *  itself named. Naming a class links to each of its changed members. */
   parentVia?: Record<string, string>;
+  /** What uses it from outside the change; missing when that was not looked for. */
+  outside?: Outside;
   children: string[];
   depth: number; // longest path from a root to this node
   height: number; // longest path from this node to a leaf

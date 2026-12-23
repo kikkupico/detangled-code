@@ -803,6 +803,12 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_core_checks_ts
+    outside: { use: 0, type: 4, test: 0 }
+    outside_uses:
+      - { as: type, rel: uses-type, path: "packages/zod/src/v4/core/errors.ts", line: 72, in: "$ZodIssueInvalidStringFormat", code: "readonly format: $ZodStringFormats | (string & {});" }
+      - { as: type, rel: uses-type, path: "packages/zod/src/v4/core/errors.ts", line: 142, in: "$ZodIssueStringCommonFormats", code: "format: Exclude<$ZodStringFormats, \"regex\" | \"jwt\" | \"starts_with\" | \"ends_with\" | \"includes\">;" }
+      - { as: type, rel: uses-type, path: "packages/zod/src/v4/core/json-schema-processors.ts", line: 130, in: "formatMap", code: "const formatMap: Partial<Record<checks.$ZodStringFormats, string | undefined>> = {" }
+      - { as: type, rel: uses-type, path: "packages/zod/src/v4/core/json-schema-processors.ts", line: 155, in: "stringProcessor", code: "json.format = formatMap[format as checks.$ZodStringFormats] ?? format;" }
   n2_zodibandef:
     title: "interface $ZodIBANDef"
     short_title: "$ZodIBANDef"
@@ -981,6 +987,9 @@ nodes:
       ```
     parents: [{ id: n8_zodiban, rel: [uses-type] }]
     group: file_packages_zod_src_v4_core_schemas_ts
+    outside: { use: 0, type: 1, test: 0 }
+    outside_uses:
+      - { as: type, rel: uses-type, path: "packages/zod/src/v4/core/checks.ts", line: 1206, in: "$ZodStringFormatChecks", code: "| schemas.$ZodStringFormatTypes; // union of string format schema types" }
   n10_zodibanparams:
     title: "type $ZodIBANParams"
     short_title: "$ZodIBANParams"
@@ -1099,6 +1108,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_classic_from_json_schema_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/classic/from-json-schema.ts", line: 814, in: "convertSchema", code: "let baseSchema = convertBaseSchema(schema, ctx);" }
   n16_generatestringformatcheck:
     title: "function generateStringFormatCheck"
     short_title: "generateStringFormatCheck"
@@ -1122,6 +1134,10 @@ nodes:
       ```
     parents: [{ id: n7_isvalidiban, rel: [uses] }]
     group: file_packages_zod_src_v4_core_compile_ts
+    outside: { use: 2, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/core/compile.ts", line: 425, in: "generateChecks", code: "currentAccessor = generateStringFormatCheck(doc, ctx, def, currentAccessor);" }
+      - { as: use, rel: calls, path: "packages/zod/src/v4/core/compile.ts", line: 1093, in: "generateStringCheck", code: "return generateStringFormatCheck(doc, ctx, def, accessor);" }
   n17_error:
     title: "function error"
     short_title: "error"
@@ -1141,6 +1157,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ar_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ar.ts", line: 117, in: "default", code: "localeError: error()," }
   n18_error:
     title: "function error"
     short_title: "error"
@@ -1160,6 +1179,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_az_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/az.ts", line: 113, in: "default", code: "localeError: error()," }
   n19_error:
     title: "function error"
     short_title: "error"
@@ -1179,6 +1201,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_be_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/be.ts", line: 185, in: "default", code: "localeError: error()," }
   n20_error:
     title: "function error"
     short_title: "error"
@@ -1198,6 +1223,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_bg_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/bg.ts", line: 130, in: "default", code: "localeError: error()," }
   n21_error:
     title: "function error"
     short_title: "error"
@@ -1217,6 +1245,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_bn_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/bn.ts", line: 120, in: "default", code: "localeError: error()," }
   n22_error:
     title: "function error"
     short_title: "error"
@@ -1236,6 +1267,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ca_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ca.ts", line: 118, in: "default", code: "localeError: error()," }
   n23_error:
     title: "function error"
     short_title: "error"
@@ -1255,6 +1289,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ckb_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ckb.ts", line: 137, in: "default", code: "localeError: error()," }
   n24_error:
     title: "function error"
     short_title: "error"
@@ -1274,6 +1311,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_cs_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/cs.ts", line: 120, in: "default", code: "localeError: error()," }
   n25_error:
     title: "function error"
     short_title: "error"
@@ -1293,6 +1333,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_da_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/da.ts", line: 125, in: "default", code: "localeError: error()," }
   n26_error:
     title: "function error"
     short_title: "error"
@@ -1312,6 +1355,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_de_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/de.ts", line: 118, in: "default", code: "localeError: error()," }
   n27_error:
     title: "function error"
     short_title: "error"
@@ -1331,6 +1377,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_el_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/el.ts", line: 121, in: "default", code: "localeError: error()," }
   n28_error:
     title: "function error"
     short_title: "error"
@@ -1350,6 +1399,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_en_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/en.ts", line: 133, in: "default", code: "localeError: error()," }
   n29_error:
     title: "function error"
     short_title: "error"
@@ -1369,6 +1421,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_eo_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/eo.ts", line: 120, in: "default", code: "localeError: error()," }
   n30_error:
     title: "function error"
     short_title: "error"
@@ -1388,6 +1443,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_es_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/es.ts", line: 142, in: "default", code: "localeError: error()," }
   n31_error:
     title: "function error"
     short_title: "error"
@@ -1407,6 +1465,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_fa_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/fa.ts", line: 128, in: "default", code: "localeError: error()," }
   n32_error:
     title: "function error"
     short_title: "error"
@@ -1426,6 +1487,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_fi_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/fi.ts", line: 123, in: "default", code: "localeError: error()," }
   n33_error:
     title: "function error"
     short_title: "error"
@@ -1445,6 +1509,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_fr_ca_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/fr-CA.ts", line: 118, in: "default", code: "localeError: error()," }
   n34_error:
     title: "function error"
     short_title: "error"
@@ -1464,6 +1531,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_fr_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/fr.ts", line: 136, in: "default", code: "localeError: error()," }
   n35_error:
     title: "function error"
     short_title: "error"
@@ -1483,6 +1553,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_gu_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/gu.ts", line: 120, in: "default", code: "localeError: error()," }
   n36_error:
     title: "function error"
     short_title: "error"
@@ -1502,6 +1575,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_he_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/he.ts", line: 250, in: "default", code: "localeError: error()," }
   n37_error:
     title: "function error"
     short_title: "error"
@@ -1521,6 +1597,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_hi_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/hi.ts", line: 123, in: "default", code: "localeError: error()," }
   n38_error:
     title: "function error"
     short_title: "error"
@@ -1540,6 +1619,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_hr_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/hr.ts", line: 132, in: "default", code: "localeError: error()," }
   n39_error:
     title: "function error"
     short_title: "error"
@@ -1559,6 +1641,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_hu_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/hu.ts", line: 119, in: "default", code: "localeError: error()," }
   n40_error:
     title: "function error"
     short_title: "error"
@@ -1578,6 +1663,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_hy_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/hy.ts", line: 172, in: "default", code: "localeError: error()," }
   n41_error:
     title: "function error"
     short_title: "error"
@@ -1597,6 +1685,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_id_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/id.ts", line: 117, in: "default", code: "localeError: error()," }
   n42_error:
     title: "function error"
     short_title: "error"
@@ -1616,6 +1707,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_is_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/is.ts", line: 121, in: "default", code: "localeError: error()," }
   n43_error:
     title: "function error"
     short_title: "error"
@@ -1635,6 +1729,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_it_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/it.ts", line: 118, in: "default", code: "localeError: error()," }
   n44_error:
     title: "function error"
     short_title: "error"
@@ -1654,6 +1751,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ja_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ja.ts", line: 116, in: "default", code: "localeError: error()," }
   n45_error:
     title: "function error"
     short_title: "error"
@@ -1673,6 +1773,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ka_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ka.ts", line: 125, in: "default", code: "localeError: error()," }
   n46_error:
     title: "function error"
     short_title: "error"
@@ -1692,6 +1795,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_km_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/km.ts", line: 121, in: "default", code: "localeError: error()," }
   n47_error:
     title: "function error"
     short_title: "error"
@@ -1711,6 +1817,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_kn_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/kn.ts", line: 123, in: "default", code: "localeError: error()," }
   n48_error:
     title: "function error"
     short_title: "error"
@@ -1730,6 +1839,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ko_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ko.ts", line: 123, in: "default", code: "localeError: error()," }
   n49_error:
     title: "function error"
     short_title: "error"
@@ -1749,6 +1861,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_lt_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/lt.ts", line: 240, in: "default", code: "localeError: error()," }
   n50_error:
     title: "function error"
     short_title: "error"
@@ -1768,6 +1883,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_mk_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/mk.ts", line: 120, in: "default", code: "localeError: error()," }
   n51_error:
     title: "function error"
     short_title: "error"
@@ -1787,6 +1905,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ms_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ms.ts", line: 117, in: "default", code: "localeError: error()," }
   n52_error:
     title: "function error"
     short_title: "error"
@@ -1806,6 +1927,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ne_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ne.ts", line: 125, in: "default", code: "localeError: error()," }
   n53_error:
     title: "function error"
     short_title: "error"
@@ -1825,6 +1949,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_nl_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/nl.ts", line: 123, in: "default", code: "localeError: error()," }
   n54_error:
     title: "function error"
     short_title: "error"
@@ -1844,6 +1971,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_nn_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/nn.ts", line: 118, in: "default", code: "localeError: error()," }
   n55_error:
     title: "function error"
     short_title: "error"
@@ -1863,6 +1993,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_no_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/no.ts", line: 118, in: "default", code: "localeError: error()," }
   n56_error:
     title: "function error"
     short_title: "error"
@@ -1882,6 +2015,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ota_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ota.ts", line: 119, in: "default", code: "localeError: error()," }
   n57_error:
     title: "function error"
     short_title: "error"
@@ -1901,6 +2037,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_pl_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/pl.ts", line: 120, in: "default", code: "localeError: error()," }
   n58_error:
     title: "function error"
     short_title: "error"
@@ -1920,6 +2059,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ps_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ps.ts", line: 128, in: "default", code: "localeError: error()," }
   n59_error:
     title: "function error"
     short_title: "error"
@@ -1939,6 +2081,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_pt_br_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/pt-BR.ts", line: 158, in: "default", code: "localeError: error()," }
   n60_error:
     title: "function error"
     short_title: "error"
@@ -1958,6 +2103,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_pt_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/pt.ts", line: 156, in: "default", code: "localeError: error()," }
   n61_error:
     title: "function error"
     short_title: "error"
@@ -1977,6 +2125,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ro_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ro.ts", line: 129, in: "default", code: "localeError: error()," }
   n62_error:
     title: "function error"
     short_title: "error"
@@ -1996,6 +2147,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ru_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ru.ts", line: 185, in: "default", code: "localeError: error()," }
   n63_error:
     title: "function error"
     short_title: "error"
@@ -2015,6 +2169,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_sk_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/sk.ts", line: 120, in: "default", code: "localeError: error()," }
   n64_error:
     title: "function error"
     short_title: "error"
@@ -2034,6 +2191,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_sl_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/sl.ts", line: 120, in: "default", code: "localeError: error()," }
   n65_error:
     title: "function error"
     short_title: "error"
@@ -2053,6 +2213,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_sv_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/sv.ts", line: 121, in: "default", code: "localeError: error()," }
   n66_error:
     title: "function error"
     short_title: "error"
@@ -2072,6 +2235,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ta_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ta.ts", line: 120, in: "default", code: "localeError: error()," }
   n67_error:
     title: "function error"
     short_title: "error"
@@ -2091,6 +2257,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_th_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/th.ts", line: 121, in: "default", code: "localeError: error()," }
   n68_error:
     title: "function error"
     short_title: "error"
@@ -2110,6 +2279,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_tk_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/tk.ts", line: 110, in: "default", code: "localeError: error()," }
   n69_error:
     title: "function error"
     short_title: "error"
@@ -2129,6 +2301,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_tr_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/tr.ts", line: 113, in: "default", code: "localeError: error()," }
   n70_error:
     title: "function error"
     short_title: "error"
@@ -2148,6 +2323,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_uk_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/uk.ts", line: 119, in: "default", code: "localeError: error()," }
   n71_error:
     title: "function error"
     short_title: "error"
@@ -2167,6 +2345,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_ur_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/ur.ts", line: 121, in: "default", code: "localeError: error()," }
   n72_error:
     title: "function error"
     short_title: "error"
@@ -2186,6 +2367,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_uz_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/uz.ts", line: 117, in: "default", code: "localeError: error()," }
   n73_error:
     title: "function error"
     short_title: "error"
@@ -2205,6 +2389,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_vi_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/vi.ts", line: 119, in: "default", code: "localeError: error()," }
   n74_error:
     title: "function error"
     short_title: "error"
@@ -2224,6 +2411,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_yo_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/yo.ts", line: 126, in: "default", code: "localeError: error()," }
   n75_error:
     title: "function error"
     short_title: "error"
@@ -2243,6 +2433,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_zh_cn_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/zh-CN.ts", line: 118, in: "default", code: "localeError: error()," }
   n76_error:
     title: "function error"
     short_title: "error"
@@ -2262,6 +2455,9 @@ nodes:
       ```
     parents: []
     group: file_packages_zod_src_v4_locales_zh_tw_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/zod/src/v4/locales/zh-TW.ts", line: 117, in: "default", code: "localeError: error()," }
   n77_leaves:
     title: "variable leaves"
     short_title: "leaves"
@@ -2281,6 +2477,9 @@ nodes:
       ```
     parents: [{ id: n13_iban, rel: [calls] }]
     group: file_scripts_compile_fuzz_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: uses, path: "scripts/compile-fuzz.ts", line: 81, in: "build", code: "if (depth <= 0 || chance(0.35)) return pick(leaves)();" }
   n78_imports:
     title: "compile.ts"
     short_title: "compile.ts"

@@ -343,6 +343,9 @@ nodes:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_cockroach_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "drizzle-orm/src/up-migrations/cockroach.ts", line: 92, in: "upgradeIfNeeded", code: "if (version < 1) await upToV1(migrationsSchema, migrationsTable, session, localMigrations);" }
   n4_uptov1:
     title: "function upToV1"
     short_title: "upToV1"
@@ -443,6 +446,9 @@ nodes:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_dsql_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "drizzle-orm/src/up-migrations/dsql.ts", line: 97, in: "upgradeIfNeeded", code: "if (version < 1) await upToV1(migrationsSchema, migrationsTable, db, localMigrations);" }
   n5_uptov1:
     title: "function upToV1"
     short_title: "upToV1"
@@ -544,6 +550,9 @@ nodes:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_mssql_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "drizzle-orm/src/up-migrations/mssql.ts", line: 78, in: "upgradeIfNeeded", code: "if (version < 1) await upToV1(migrationsSchema, migrationsTable, session, localMigrations);" }
   n6_uptov1:
     title: "function upToV1"
     short_title: "upToV1"
@@ -642,6 +651,9 @@ nodes:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_mysql_program_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "drizzle-orm/src/up-migrations/mysql-program.ts", line: 83, in: "upgradeIfNeeded", code: "if (version < 1) yield* upToV1(migrationsTable, runner, localMigrations);" }
   n7_uptov1:
     title: "function upToV1"
     short_title: "upToV1"
@@ -742,6 +754,9 @@ nodes:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_pg_program_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "drizzle-orm/src/up-migrations/pg-program.ts", line: 98, in: "upgradeIfNeeded", code: "if (version < 1) yield* upToV1(migrationsSchema, migrationsTable, runner, localMigrations, table);" }
   n8_uptov1:
     title: "function upToV1"
     short_title: "upToV1"
@@ -840,6 +855,9 @@ nodes:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_singlestore_program_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "drizzle-orm/src/up-migrations/singlestore-program.ts", line: 83, in: "upgradeIfNeeded", code: "if (version < 1) yield* upToV1(migrationsTable, runner, localMigrations);" }
   n9_uptov1:
     title: "function upToV1"
     short_title: "upToV1"
@@ -974,6 +992,9 @@ nodes:
       ```
     parents: [{ id: n2_matchmigrationrows, rel: [calls] }]
     group: file_drizzle_orm_src_up_migrations_sqlite_program_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "drizzle-orm/src/up-migrations/sqlite-program.ts", line: 81, in: "upgradeIfNeeded", code: "if (version < 1) yield* upToV1(migrationsTable, runner, localMigrations);" }
   n10_imports:
     title: "cockroach.ts"
     short_title: "cockroach.ts"

@@ -122,6 +122,31 @@ nodes:
       ```
     parents: []
     group: file_packages_query_core_src_types_ts
+    outside: { use: 3, type: 39, test: 30 }
+    outside_uses:
+      - { as: use, rel: extends, path: "packages/preact-query/src/types.ts", line: 51, in: "UseBaseQueryOptions", code: "> extends QueryObserverOptions<" }
+      - { as: use, rel: extends, path: "packages/query-core/src/types.ts", line: 680, in: "InfiniteQueryObserverOptions", code: "QueryObserverOptions<" }
+      - { as: use, rel: extends, path: "packages/react-query/src/types.ts", line: 54, in: "UseBaseQueryOptions", code: "> extends QueryObserverOptions<" }
+      - { as: type, rel: uses-type, path: "packages/angular-query/src/inject-base-query.ts", line: 27, in: "injectBaseQuery", code: "optionsFn: () => QueryObserverOptions<" }
+      - { as: type, rel: uses-type, path: "packages/angular-query/src/inject-queries.ts", line: 172, in: "injectQueries", code: "opts as QueryObserverOptions," }
+      - { as: type, rel: uses-type, path: "packages/angular-query/src/types.ts", line: 45, in: "CreateQueryOptions", code: "QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey>," }
+      - { as: type, rel: uses-type, path: "packages/lit-query/src/createQueriesController.ts", line: 31, in: "CreateQueriesInput", code: "> = QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey>" }
+      - { as: type, rel: uses-type, path: "packages/lit-query/src/createQueriesController.ts", line: 263, in: "createPlaceholderQueryObserverResult", code: "query: QueryObserverOptions," }
+      - { as: type, rel: uses-type, path: "packages/lit-query/src/createQueriesController.ts", line: 303, in: "resolveQueriesOptions", code: "queries: Array<QueryObserverOptions>" }
+      - { as: type, rel: uses-type, path: "packages/lit-query/src/createQueriesController.ts", line: 334, in: "QueriesController.queries", code: "private queries: Array<QueryObserverOptions> = []" }
+      - { as: type, rel: uses-type, path: "packages/lit-query/src/createQueriesController.ts", line: 508, in: "QueriesController.readResolvedOptions", code: "queries: Array<QueryObserverOptions>" }
+      - { as: type, rel: uses-type, path: "packages/lit-query/src/createQueriesController.ts", line: 622, in: "QueriesController.createPlaceholderResult", code: "createPlaceholderQueryObserverResult(query as QueryObserverOptions)," }
+      - { as: type, rel: uses-type, path: "packages/lit-query/src/createQueryController.ts", line: 30, in: "CreateQueryOptions", code: "> = QueryObserverOptions<TQueryFnData, TError, TData, TQueryData, TQueryKey>" }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queriesObserver.test-d.tsx", line: 144, in: "describe(\"queriesObserver\") › describe(\"setQueries\") › it(\"should take an array of query options\")", code: ".toEqualTypeOf<Array<QueryObserverOptions>>()" }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryClient.test-d.tsx", line: 967, in: "describe(\"queryClient\") › describe(\"getQueryDefaults\") › it(\"should return the query options without queryKey\")", code: "OmitKeyof<QueryObserverOptions<any, any, any, any, any>, 'queryKey'>" }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryClient.test-d.tsx", line: 976, in: "describe(\"queryClient\") › describe(\"getQueryDefaults\") › it(\"should resolve the same options for a tagged and …\")", code: "OmitKeyof<QueryObserverOptions<any, any, any, any, any>, 'queryKey'>" }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryClient.test.tsx", line: 326, in: "describe(\"queryClient\") › describe(\"setQueryData\") › it(\"should apply a custom structuralSharing function …\")", code: "} as QueryObserverOptions" }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryObserver.test-d.tsx", line: 44, in: "describe(\"queryObserver\") › describe(\"QueryObserverOptions\") › it(\"should keep every option writable\")", code: "type Options = QueryObserverOptions<" }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryObserver.test-d.tsx", line: 59, in: "describe(\"queryObserver\") › describe(\"QueryObserverOptions\") › it(\"should derive its remaining type parameters from …\")", code: "QueryObserverOptions<{ value: string }>['select']" }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryObserver.test-d.tsx", line: 130, in: "describe(\"queryObserver\") › describe(\"QueryObserverOptions\") › describe(\"enabled\") › it(\"should only accept a boolean from an enabled call…\")", code: "Extract<QueryObserverOptions['enabled'], (...args: Array<any>) => any>" }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryObserver.test-d.tsx", line: 162, in: "describe(\"queryObserver\") › describe(\"QueryObserverOptions\") › describe(\"staleTime\") › it(\"should only accept a StaleTime from a staleTime c…\")", code: "QueryObserverOptions['staleTime']," }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryObserver.test-d.tsx", line: 193, in: "describe(\"queryObserver\") › describe(\"QueryObserverOptions\") › describe(\"refetchInterval\") › it(\"should only accept a number, false or undefined f…\")", code: "QueryObserverOptions['refetchInterval']," }
+      - { as: test, rel: uses-type, path: "packages/query-core/src/__tests__/queryObserver.test-d.tsx", line: 230, in: "describe(\"queryObserver\") › describe(\"QueryObserverOptions\") › describe(\"refetchOnWindowFocus\") › it(\"should only accept a boolean or the always litera…\")", code: "QueryObserverOptions['refetchOnWindowFocus']," }
   n3_queryobserverresultcontext:
     title: "interface QueryObserverResultContext"
     short_title: "QueryObserverResultContext"
@@ -200,6 +225,9 @@ nodes:
       ```
     parents: [{ id: n1_projectionfailure, rel: [uses-type] }, { id: n2_queryobserveroptions, rel: [uses-type] }]
     group: file_packages_query_core_src_queryobserver_ts
+    outside: { use: 0, type: 1, test: 0 }
+    outside_uses:
+      - { as: type, rel: uses-type, path: "packages/query-core/src/infiniteQueryObserver.ts", line: 222, in: "InfiniteQueryObserver.createResult", code: "context?: QueryObserverResultContext<" }
   n4_imports:
     title: "queryObserver.ts"
     short_title: "queryObserver.ts"
@@ -239,6 +267,7 @@ nodes:
       ```
     parents: []
     group: file_packages_query_core_src_queryobserver_ts
+    outside: { use: 0, type: 0, test: 0 }
   n6_queryobserver_createresult:
     title: "method QueryObserver.createResult"
     short_title: "QueryObserver.createResult"
@@ -513,6 +542,9 @@ nodes:
       ```
     parents: [{ id: n1_projectionfailure, rel: [uses-type] }]
     group: file_packages_query_core_src_queryobserver_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/query-core/src/queryObserver.ts", line: 516, in: "QueryObserver.fetchOptimistic", code: "resolve(this.createResult(query, defaultedOptions))" }
   n7_queryobserver_createresultreader:
     title: "method QueryObserver.createResultReader"
     short_title: "QueryObserver.createResultReader"
@@ -592,6 +624,7 @@ nodes:
       ```
     parents: [{ id: n5_queryobserver_resultcontext, rel: [uses] }, { id: n6_queryobserver_createresult, rel: [calls] }]
     group: file_packages_query_core_src_queryobserver_ts
+    outside: { use: 0, type: 0, test: 0 }
   n8_queryobserver_updateresult:
     title: "method QueryObserver.updateResult"
     short_title: "QueryObserver.updateResult"
@@ -612,6 +645,13 @@ nodes:
       ```
     parents: [{ id: n5_queryobserver_resultcontext, rel: [uses] }]
     group: file_packages_query_core_src_queryobserver_ts
+    outside: { use: 5, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/query-core/src/queryObserver.ts", line: 178, in: "QueryObserver.onSubscribe", code: "this.updateResult()" }
+      - { as: use, rel: calls, path: "packages/query-core/src/queryObserver.ts", line: 303, in: "QueryObserver.setOptions", code: "this.updateResult()" }
+      - { as: use, rel: calls, path: "packages/query-core/src/queryObserver.ts", line: 552, in: "QueryObserver.fetch", code: "this.updateResult()" }
+      - { as: use, rel: calls, path: "packages/query-core/src/queryObserver.ts", line: 603, in: "QueryObserver.#updateStaleTimeout", code: "this.updateResult()" }
+      - { as: use, rel: calls, path: "packages/query-core/src/queryObserver.ts", line: 963, in: "QueryObserver.onQueryUpdate", code: "this.updateResult()" }
   n9_observer_data_outcome_after_rese:
     title: "describe(\"observer data outcome after reset\")"
     short_title: "observer data outcome after reset"

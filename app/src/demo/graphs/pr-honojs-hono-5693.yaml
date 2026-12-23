@@ -238,6 +238,18 @@ nodes:
       ```
     parents: []
     group: file_src_helper_factory_index_ts
+    outside: { use: 0, type: 0, test: 38 }
+    outside_uses:
+      - { as: test, rel: calls, path: "src/helper/factory/index.test.ts", line: 17, in: "describe(\"createMiddleware\")", code: "createMiddleware<Env>(async (c, next) => {" }
+      - { as: test, rel: calls, path: "src/helper/factory/index.test.ts", line: 54, in: "describe(\"createMiddleware\") › it(\"Should pass generics types to chained handlers\") › app.get(\"/\")", code: "createMiddleware<{ Variables: Variables }>(async (c, next) => {" }
+      - { as: test, rel: calls, path: "src/helper/factory/index.test.ts", line: 68, in: "describe(\"createMiddleware\") › it(\"Should default to MiddlewareHandler<E, P, I, Resp…\")", code: "const middleware = createMiddleware(async (c, next) => {" }
+      - { as: test, rel: calls, path: "src/helper/factory/index.test.ts", line: 78, in: "describe(\"createHandler\")", code: "createMiddleware(async (c, next) => {" }
+      - { as: test, rel: calls, path: "src/helper/factory/index.test.ts", line: 247, in: "describe(\"createHandler\") › describe(\"Types - Context Env with Multiple Middlewares\")", code: "const mw1 = createMiddleware<" }
+      - { as: test, rel: calls, path: "src/types.test.ts", line: 1323, in: "describe(\"c.var with chaining - test only types\")", code: "const mw1 = createMiddleware<" }
+      - { as: test, rel: calls, path: "src/types.test.ts", line: 1952, in: "describe(\"ContextVariableMap type tests\") › it(\"Should override ContextVariableMap with env varia…\")", code: "const middleware = createMiddleware<{" }
+      - { as: test, rel: calls, path: "src/types.test.ts", line: 2020, in: "describe(\"Env types with validator as first middleware - te…\") › it(\"Should not throw a type error\")", code: "const dummyMiddleware1 = createMiddleware(async (c, next) => {" }
+      - { as: test, rel: calls, path: "src/types.test.ts", line: 2070, in: "describe(\"Env types with `use` middleware - test only types\")", code: "const mw1 = createMiddleware<{ Variables: { foo1: string } }>(async () => {})" }
+      - { as: test, rel: calls, path: "src/types.test.ts", line: 2479, in: "describe(\"Returning type from `app.use(path, mw)`\")", code: "const mw = createMiddleware(async (c, next) => {" }
   n5_context_errorhandler:
     title: "property Context.errorHandler"
     short_title: "Context.errorHandler"
@@ -313,6 +325,7 @@ nodes:
       ```
     parents: [{ id: n5_context_errorhandler, rel: [uses-type], via: "Context" }, { id: n6_context_constructor, rel: [uses-type], via: "Context" }]
     group: file_src_hono_base_ts
+    outside: { use: 0, type: 0, test: 0 }
   n8_handler_parts:
     title: "variable HANDLER_PARTS"
     short_title: "HANDLER_PARTS"
@@ -358,6 +371,9 @@ nodes:
       ```
     parents: [{ id: n8_handler_parts, rel: [uses] }]
     group: file_src_hono_base_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/hono-base.ts", line: 127, in: "Hono.constructor", code: "this.#addRoute(methodName, this.#path, args1)" }
   n10_hono_dispatch:
     title: "method Hono.#dispatch"
     short_title: "Hono.#dispatch"
@@ -377,6 +393,9 @@ nodes:
       ```
     parents: []
     group: file_src_hono_base_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/hono-base.ts", line: 405, in: "Hono.fetch", code: "return this.#dispatch(request, rest[1], rest[0], request.method)" }
   n11_imports:
     title: "context.ts"
     short_title: "context.ts"
@@ -411,6 +430,9 @@ nodes:
       ```
     parents: []
     group: file_src_helper_handler_compose_handlers_ts
+    outside: { use: 0, type: 1, test: 0 }
+    outside_uses:
+      - { as: type, rel: uses-type, path: "src/helper/handler/define-handler.ts", line: 201, in: "DefineHandler", code: "<E2 extends Env = E, P2 extends string = P, M extends AnyMiddleware[] = [], R = unknown>(" }
   n13_middlewareenvs:
     title: "type MiddlewareEnvs"
     short_title: "MiddlewareEnvs"
@@ -429,6 +451,9 @@ nodes:
       ```
     parents: [{ id: n12_anymiddleware, rel: [uses-type] }]
     group: file_src_helper_handler_compose_handlers_ts
+    outside: { use: 0, type: 1, test: 0 }
+    outside_uses:
+      - { as: type, rel: uses-type, path: "src/helper/handler/define-handler.ts", line: 204, in: "DefineHandler", code: "handler: (c: Context<IntersectNonAnyTypes<[E2, ...MiddlewareEnvs<M>]>, P2>) => R," }
   n14_middlewareinput:
     title: "type MiddlewareInput"
     short_title: "MiddlewareInput"
@@ -610,6 +635,7 @@ nodes:
       ```
     parents: [{ id: n5_context_errorhandler, rel: [uses-type], via: "Context" }, { id: n6_context_constructor, rel: [uses-type], via: "Context" }, { id: n16_composehandlers, rel: [calls] }, { id: n17_compose, rel: [calls] }]
     group: file_src_helper_handler_define_handler_ts
+    outside: { use: 0, type: 0, test: 0 }
   n19_definehandler:
     title: "variable defineHandler"
     short_title: "defineHandler"
@@ -643,6 +669,19 @@ nodes:
       ```
     parents: [{ id: n18_withrespond, rel: [calls] }]
     group: file_src_helper_handler_define_handler_ts
+    outside: { use: 1, type: 0, test: 28 }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/helper/factory/index.ts", line: 360, in: "Factory.defineHandler", code: "defineHandler: DefineHandler<E, P> = defineHandler" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 48, in: "describe(\"defineHandler\") › describe(\"request validation\") › app.post(\"/users/:id\")", code: "defineHandler({" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 94, in: "describe(\"defineHandler\") › describe(\"validation inputs\") › it(\"Should accept a minimal Standard Schema without a…\") › app.get(\"/users/:id\")", code: "defineHandler({ param: idSchema })((_, { param }) => {" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 115, in: "describe(\"defineHandler\") › describe(\"validation inputs\") › it(\"Should validate with a callable Standard Schema a…\") › app.get(\"/users/:id\")", code: "defineHandler({ param: callable })((_, { param }) => ({ id: param.id }))" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 125, in: "describe(\"defineHandler\") › describe(\"validation inputs\") › it(\"Should accept validation functions for the reques…\") › app.get(\"/users/:id\")", code: "defineHandler({" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 152, in: "describe(\"defineHandler\") › describe(\"validation inputs\") › it(\"Should await async validation\") › app.get(\"/search\")", code: "defineHandler({" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 167, in: "describe(\"defineHandler\") › describe(\"body\")", code: "defineHandler({ body: nameSchema })((c, { body }) => {" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 219, in: "describe(\"defineHandler\") › describe(\"response validation\") › app.get(\"/users/:id\")", code: "defineHandler({" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 250, in: "describe(\"defineHandler\") › describe(\"response validation\") › it(\"Should pass an invalid response to onError as an …\") › app.get(\"/\")", code: "defineHandler({ response: z.object({ id: z.string() }) })(" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 273, in: "describe(\"defineHandler\") › describe(\"response validation\") › it(\"Should pass an invalid request to onError as an H…\") › app.post(\"/\")", code: "defineHandler({ json: z.object({ name: z.string() }) })(() => ({ ok: true }))" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 298, in: "describe(\"defineHandler\") › describe(\"response validation\") › it(\"Should not include the input value in the default…\") › app.get(\"/\")", code: "defineHandler({ header: leaky })(() => ({ ok: true }))" }
   n20_definemiddleware:
     title: "function defineMiddleware"
     short_title: "defineMiddleware"
@@ -679,6 +718,14 @@ nodes:
       ````
     parents: []
     group: file_src_helper_handler_define_middleware_ts
+    outside: { use: 0, type: 0, test: 6 }
+    outside_uses:
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 460, in: "describe(\"defineHandler\") › describe(\"defineHandler(handler)\") › it(\"Should run middleware before the handler, with it…\")", code: "const requireAuth = defineMiddleware<AuthEnv>(async (c, next) => {" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 562, in: "describe(\"defineHandler\") › describe(\"middleware\")", code: "const requireAuth = defineMiddleware<AuthEnv>(async (c, next) => {" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 582, in: "describe(\"defineHandler\") › describe(\"middleware\") › it(\"Should intersect the Envs of multiple middleware …\")", code: "const withRole = defineMiddleware<{ Variables: { role: 'admin' | 'member' } }>(" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 605, in: "describe(\"defineHandler\") › describe(\"middleware\") › it(\"Should not validate the request when the middlewa…\")", code: "const deny = defineMiddleware(async (c) => {" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 628, in: "describe(\"defineHandler\") › describe(\"middleware\") › it(\"Should run middleware, request validation, the ha…\")", code: "const log = defineMiddleware(async (c, next) => {" }
+      - { as: test, rel: calls, path: "src/helper/handler/define-handler.test.ts", line: 759, in: "describe(\"defineHandler\") › describe(\"respondWith\")", code: "const after = defineMiddleware(async (c, next) => {" }
   n21_imports:
     title: "index.ts"
     short_title: "index.ts"

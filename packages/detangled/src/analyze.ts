@@ -3,7 +3,14 @@ import { diff, type Range, type Repo } from './git.js';
 import { analyzeDiff, type Analysis, type AnalyzeOptions, type Side } from './graph.js';
 import { languageOf, prepareLanguages } from './languages/index.js';
 import { Resolver } from './resolve.js';
+import type { FindFiles, WordSet } from './outside.js';
 import type { FileInfo } from './symbols.js';
+
+/** To find what uses a change from outside it: the most files parsed and read, and the largest. */
+const MAX_FILES = 1000;
+const MAX_READ = 6000;
+const MAX_SIZE = 400_000;
+const NOT_OURS = /(?:^|\/)(?:node_modules|vendor|third_party|dist)\//;
 
 /** Analyses one range of a repository: the diff, with both sides readable for resolving. */
 export async function analyzeRange(repo: Repo, range: Range, options: AnalyzeOptions = {}): Promise<Analysis> {
@@ -22,7 +29,52 @@ export async function analyzeRange(repo: Repo, range: Range, options: AnalyzeOpt
     };
     return { read, resolver: new Resolver(repo.listFiles(rev), read, { key, parsed }) };
   };
-  const analysis = analyzeDiff(files, side(range.base), side(range.head), options);
+  // Only files that could name what changed: those of the languages the diff is in.
+  const langs = new Set(files.flatMap((f) => (f.binary ? [] : [languageOf(f.path)])).filter((l) => l && l.name !== 'sql'));
+  const exts = langs.size ? [...new Set(repo.listFiles(range.head).filter((p) => langs.has(languageOf(p))).map((p) => extname(p)))] : [];
+  const findFiles: FindFiles = (sets) => {
+    // By the first word, which is the rarer: a type is named in fewer files than `get` is.
+    const naming = (words: Iterable<string>) => repo.filesWith(range.head, [...new Set(words)].sort(), exts).filter((p) => !NOT_OURS.test(p) && languageOf(p));
+    let paths = naming(sets.map((s) => s.words[0]));
+    const texts = new Map<string, string>();
+    const text = (p: string) => texts.get(p) ?? (texts.set(p, repo.read(range.head, p) ?? ''), texts.get(p)!);
+    let capped = paths.length > MAX_READ;
+    paths = paths.slice(0, MAX_READ);
+    let all = sets;
+    if ([...langs].some((l) => l!.nests)) {
+      // A member is also used on the types that inherit it, in files that name only those.
+      let members = sets.filter((s) => s.words.length > 1);
+      const known = new Set(members.map((s) => s.words[0]));
+      for (let round = 0; round < 3 && members.length; round++) {
+        const heirs: WordSet[] = [];
+        for (const p of paths) {
+          for (const [, name, parents] of text(p).matchAll(/\b(?:class|interface|enum|record)\s+(\w+)([^{;]*\b(?:extends|implements)\b[^{;]*)\{/g)) {
+            if (known.has(name)) continue;
+            const words = new Set(parents.match(/\w+/g));
+            for (const { words: [type, member] } of members) if (words.has(type)) heirs.push({ words: [name, member] });
+          }
+        }
+        for (const h of heirs) known.add(h.words[0]);
+        if (known.size > 200) { capped = true; break; }
+        members = heirs;
+        if (!heirs.length) break;
+        all = [...all, ...heirs];
+        paths = [...new Set([...paths, ...naming(heirs.map((s) => s.words[0]))])];
+        if (paths.length > MAX_READ) { capped = true; paths = paths.slice(0, MAX_READ); }
+      }
+    }
+    // Then by the rest of a set, before anything is parsed.
+    const hits = paths.filter((p) => {
+      const t = text(p);
+      if (t.length > MAX_SIZE) return false;
+      const words = new Set(t.match(/#?[\w$'-]+|\w+/g));
+      const has = (w: string) => words.has(w) || new RegExp(`(?<!\\w)${w.replace(/[$]/g, '\\$&')}(?!\\w)`).test(t);
+      const reaches = (scope: string | undefined) => !scope || languageOf(p)!.scope?.(p) === scope || t.includes(`${scope.split('/').at(-1)}"`);
+      return all.some((s) => reaches(s.scope) && s.words.every(has));
+    });
+    return { paths: hits.slice(0, MAX_FILES), capped: capped || hits.length > MAX_FILES };
+  };
+  const analysis = analyzeDiff(files, side(range.base), side(range.head), { ...(repo.partial() || !exts.length ? {} : { findFiles }), ...options });
   return unread.length ? { ...analysis, unread } : analysis;
 }
 

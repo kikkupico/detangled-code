@@ -266,6 +266,29 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 1, type: 103, test: 49 }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/click/core.py", line: 1046, in: "Command.context_class", code: "context_class: type[Context] = Context" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 66, in: "_complete_visible_commands", code: "ctx: Context, incomplete: str" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 156, in: "augment_usage_errors", code: "ctx: Context, param: Parameter | None = None" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 346, in: "Context.parent", code: "parent: Context | None" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 584, in: "Context.scope", code: "def scope(self, cleanup: bool = True) -> cabc.Generator[Context]:" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 748, in: "Context.find_root", code: "def find_root(self) -> Context:" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 757, in: "Context.find_object", code: "node: Context | None = self" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 1115, in: "Command.to_info_dict", code: "def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 1129, in: "Command.get_usage", code: "def get_usage(self, ctx: Context) -> str:" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 1181, in: "Command.format_usage", code: "def format_usage(self, ctx: Context, formatter: HelpFormatter) -> None:" }
+      - { as: type, rel: uses-type, path: "src/click/core.py", line: 1189, in: "Command.collect_usage_pieces", code: "def collect_usage_pieces(self, ctx: Context) -> list[str]:" }
+      - { as: test, rel: calls, path: "tests/test_arguments.py", line: 635, in: "test_required_argument", code: "ctx = click.Context(click.Command(\"\"))" }
+      - { as: test, rel: calls, path: "tests/test_arguments.py", line: 780, in: "test_argument_get_help_record_never_none", code: "ctx = click.Context(click.Command(\"cli\"))" }
+      - { as: test, rel: calls, path: "tests/test_arguments.py", line: 877, in: "test_spec_and_help_spec", code: "ctx = click.Context(click.Command(\"cli\"))" }
+      - { as: test, rel: calls, path: "tests/test_arguments.py", line: 888, in: "test_help_spec_matches_help_record", code: "ctx = click.Context(click.Command(\"cli\"))" }
+      - { as: test, rel: calls, path: "tests/test_arguments.py", line: 903, in: "test_deprecated_empty_help_no_leading_space", code: "ctx = click.Context(click.Command(\"cli\"))" }
+      - { as: test, rel: calls, path: "tests/test_basic.py", line: 57, in: "test_param_named_help", code: "ctx = click.Context(cli, help_option_names=help_names)" }
+      - { as: test, rel: calls, path: "tests/test_basic.py", line: 98, in: "test_option_reusing_help_flag", code: "assert cli.get_help_option(click.Context(cli)) is None" }
+      - { as: test, rel: calls, path: "tests/test_commands.py", line: 465, in: "test_get_help_option_names", code: "ctx = click.Context(cli, help_option_names=help_option_names)" }
+      - { as: test, rel: calls, path: "tests/test_commands.py", line: 703, in: "test_command_parse_args_collects_option_prefixes", code: "ctx = click.Context(test)" }
+      - { as: test, rel: calls, path: "tests/test_commands.py", line: 725, in: "test_group_parse_args_collects_base_option_prefixes", code: "ctx = click.Context(group)" }
   n2_context_protected_args:
     title: "property Context._protected_args"
     short_title: "Context._protected_args"
@@ -308,6 +331,7 @@ nodes:
       ```
     parents: [{ id: n2_context_protected_args, rel: [uses] }]
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n4_context_protected_args:
     title: "accessor Context.protected_args"
     short_title: "Context.protected_args"
@@ -368,6 +392,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n6_parameter_check_name_is_usable:
     title: "method Parameter._check_name_is_usable"
     short_title: "Parameter._check_name_is_usable"
@@ -388,6 +413,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n7_parameter_consume_value:
     title: "method Parameter._consume_value"
     short_title: "Parameter._consume_value"
@@ -448,6 +474,7 @@ nodes:
       ```
     parents: [{ id: n7_parameter_consume_value, rel: [calls] }]
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n9_parameter_handle_parse_result:
     title: "method Parameter._handle_parse_result"
     short_title: "Parameter._handle_parse_result"
@@ -533,6 +560,7 @@ nodes:
       ```
     parents: [{ id: n8_parameter_consume_value, rel: [calls] }, { id: n9_parameter_handle_parse_result, rel: [calls] }]
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n11_option_flag_activation_value:
     title: "accessor Option.flag_activation_value"
     short_title: "Option.flag_activation_value"
@@ -555,6 +583,10 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 2, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/click/core.py", line: 3790, in: "Option._resolve_lazy_default", code: "return self.flag_activation_value" }
+      - { as: use, rel: uses, path: "src/click/core.py", line: 3831, in: "Option.to_info_dict", code: "flag_value=self.flag_activation_value," }
   n12_option_check_name_is_normalized:
     title: "method Option._check_name_is_normalized"
     short_title: "Option._check_name_is_normalized"
@@ -579,6 +611,9 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/click/core.py", line: 3960, in: "Option._parse_decls", code: "self._check_name_is_normalized(explicit_name, decls)" }
   n13_option_value_from_envvar:
     title: "method Option.value_from_envvar"
     short_title: "Option.value_from_envvar"
@@ -599,6 +634,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n14_option_consume_value:
     title: "method Option._consume_value"
     short_title: "Option._consume_value"
@@ -1335,6 +1371,7 @@ nodes:
       ```
     parents: [{ id: n25_optionparser, rel: [uses, imports] }]
     group: file_src_click_init_py
+    outside: { use: 0, type: 0, test: 0 }
   n27_v:
     title: "variable V"
     short_title: "V"
@@ -1370,6 +1407,13 @@ nodes:
       ```
     parents: []
     group: file_src_click_shell_completion_py
+    outside: { use: 4, type: 0, test: 1 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/click/shell_completion.py", line: 432, in: "BashComplete.get_completion_args", code: "cwords = split_arg_string(os.environ[\"COMP_WORDS\"])" }
+      - { as: use, rel: calls, path: "src/click/shell_completion.py", line: 454, in: "ZshComplete.get_completion_args", code: "cwords = split_arg_string(os.environ[\"COMP_WORDS\"])" }
+      - { as: use, rel: calls, path: "src/click/shell_completion.py", line: 486, in: "FishComplete.get_completion_args", code: "cwords = split_arg_string(os.environ[\"COMP_WORDS\"])" }
+      - { as: use, rel: calls, path: "src/click/shell_completion.py", line: 526, in: "PowerShellComplete.get_completion_args", code: "cwords = split_arg_string(os.environ[\"COMP_WORDS\"])" }
+      - { as: test, rel: calls, path: "tests/test_parser.py", line: 18, in: "test_split_arg_string", code: "assert split_arg_string(value) == expect" }
   n29_getattr:
     title: "function __getattr__"
     short_title: "__getattr__"
@@ -1479,6 +1523,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n32_split_opt:
     title: "function _split_opt"
     short_title: "_split_opt"
@@ -1501,6 +1546,13 @@ nodes:
       ```
     parents: []
     group: file_src_click_base_utils_py
+    outside: { use: 4, type: 0, test: 1 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/click/core.py", line: 2983, in: "Parameter.spec", code: "return max(self.opts, key=lambda opt: len(_split_opt(opt)[0]))" }
+      - { as: use, rel: calls, path: "src/click/core.py", line: 3919, in: "Option._parse_decls", code: "possible_names.append(_split_opt(first))" }
+      - { as: use, rel: calls, path: "src/click/core.py", line: 4077, in: "Option.get_help_extra", code: "default_string = _split_opt(" }
+      - { as: use, rel: calls, path: "src/click/formatting.py", line: 321, in: "join_options", code: "prefix = _split_opt(opt)[0]" }
+      - { as: test, rel: calls, path: "tests/test_options.py", line: 129, in: "test_spec", code: "assert _split_opt(opt.spec)[1].replace(\"-\", \"_\").lower() == opt.name" }
   n33_group_resolve_command:
     title: "method Group.resolve_command"
     short_title: "Group.resolve_command"
@@ -1563,6 +1615,7 @@ nodes:
       ```
     parents: [{ id: n16_split_opt, rel: [calls] }, { id: n32_split_opt, rel: [calls] }]
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n34_resolve_context:
     title: "function _resolve_context"
     short_title: "_resolve_context"
@@ -1606,6 +1659,9 @@ nodes:
       ```
     parents: [{ id: n30_group_parse_args, rel: [uses], via: "Group" }, { id: n31_group_invoke, rel: [uses], via: "Group" }, { id: n33_group_resolve_command, rel: [uses], via: "Group" }]
     group: file_src_click_shell_completion_py
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/click/shell_completion.py", line: 363, in: "ShellComplete.get_completions", code: "ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)" }
   n35_imports:
     title: "__init__.py"
     short_title: "__init__.py"
@@ -1829,6 +1885,12 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 4, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/click/core.py", line: 1118, in: "Command.to_info_dict", code: "\"params\": [param.to_info_dict() for param in self.get_params(ctx)]," }
+      - { as: use, rel: calls, path: "src/click/core.py", line: 1195, in: "Command.collect_usage_pieces", code: "for param in self.get_params(ctx):" }
+      - { as: use, rel: calls, path: "src/click/core.py", line: 1314, in: "Command.format_options", code: "for param in self.get_params(ctx):" }
+      - { as: use, rel: calls, path: "src/click/core.py", line: 1330, in: "Command.format_arguments", code: "args = [param for param in self.get_params(ctx) if isinstance(param, Argument)]" }
   n42_command_make_parser:
     title: "method Command.make_parser"
     short_title: "Command.make_parser"
@@ -2439,6 +2501,9 @@ nodes:
       ```
     parents: [{ id: n41_command_get_params, rel: [calls] }, { id: n42_command_make_parser, rel: [calls] }, { id: n47_command_parse_args, rel: [calls] }]
     group: file_src_click_core_py
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/click/core.py", line: 1379, in: "Command.make_context", code: "self.parse_args(ctx, args)" }
   n49_command_shell_complete:
     title: "method Command.shell_complete"
     short_title: "Command.shell_complete"
@@ -2459,6 +2524,7 @@ nodes:
       ```
     parents: []
     group: file_src_click_core_py
+    outside: { use: 0, type: 0, test: 0 }
   n50_test_variadic_then_optional_and_:
     title: "function test_variadic_then_optional_and_required"
     short_title: "test_variadic_then_optional_and_required"

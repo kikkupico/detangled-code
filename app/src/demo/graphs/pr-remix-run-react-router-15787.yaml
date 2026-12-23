@@ -220,6 +220,9 @@ nodes:
       ```
     parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
     group: file_packages_react_router_lib_dom_lib_tsx
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/react-router/lib/dom/lib.tsx", line: 1959, in: "Form", code: "let formAction = useFormAction(action, { relative });" }
   n3_normalizerelativeroutingredirect:
     title: "function normalizeRelativeRoutingRedirectResponse"
     short_title: "normalizeRelativeRoutingRedirectResponse"
@@ -244,6 +247,9 @@ nodes:
       ```
     parents: []
     group: file_packages_react_router_lib_router_router_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/react-router/lib/router/router.ts", line: 5014, in: "createStaticHandler", code: "throw normalizeRelativeRoutingRedirectResponse(" }
   n4_imports:
     title: "lib.tsx"
     short_title: "lib.tsx"
@@ -358,6 +364,23 @@ nodes:
       ```
     parents: []
     group: file_packages_react_router_lib_router_router_ts
+    outside: { use: 5, type: 0, test: 151 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/react-router/lib/components.tsx", line: 322, in: "createMemoryRouter", code: "return createRouter({" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/dom-export/hydrated-router.tsx", line: 174, in: "createHydratedRouter", code: "let router = createRouter({" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/dom/lib.tsx", line: 657, in: "createBrowserRouter", code: "return createRouter({" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/dom/lib.tsx", line: 700, in: "createHashRouter", code: "return createRouter({" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/rsc/browser.tsx", line: 295, in: "createRouterFromPayload", code: "globalVar.__reactRouterDataRouter = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 71, in: "describe(\"context/middleware\") › describe(\"context\") › it(\"provides context to loaders and actions\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 112, in: "describe(\"context/middleware\") › describe(\"context\") › it(\"works with dataStrategy for a sequential implemen…\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 155, in: "describe(\"context/middleware\") › describe(\"context\") › it(\"works with dataStrategy for an easy middleware im…\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 249, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"ordering\") › it(\"runs middleware sequentially before and after loa…\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 305, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"ordering\") › it(\"runs middleware on initialization even if no load…\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 361, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"ordering\") › it(\"runs middleware even if no loaders exist\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 409, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"ordering\") › it(\"runs middleware sequentially before and after act…\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 482, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"ordering\") › it(\"runs middleware even if no loader exists but an a…\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 550, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"ordering\") › it(\"returns result of middleware in client side route…\")", code: "router = createRouter({" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 616, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"ordering\") › it(\"does not require that you call next()\")", code: "router = createRouter({" }
   n10_redirect:
     title: "function redirect"
     short_title: "redirect"
@@ -377,6 +400,23 @@ nodes:
       ```
     parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
     group: file_packages_react_router_lib_router_utils_ts
+    outside: { use: 5, type: 0, test: 35 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/react-router/lib/dom/ssr/single-fetch.tsx", line: 816, in: "unwrapSingleFetchResult", code: "throw redirect(location, {" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/router/utils.ts", line: 2120, in: "redirectDocument", code: "let response = redirect(url, init);" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/router/utils.ts", line: 2151, in: "replace", code: "let response = redirect(url, init);" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/rsc/server.rsc.ts", line: 109, in: "redirect", code: "const response = baseRedirect(...args);" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/server-runtime/routes.ts", line: 103, in: "createStaticHandlerDataRoutes", code: "throw redirect(result.redirect, init);" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/data-memory-router-test.tsx", line: 154, in: "describe(\"createMemoryRouter\") › it(\"prepends basename to loader/action redirects\")", code: "<Route path=\"thing\" loader={() => redirect(\"/other\")} />" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/data-memory-router-test.tsx", line: 205, in: "describe(\"createMemoryRouter\") › it(\"supports relative routing in loader/action redire…\")", code: "<Route path=\"child\" loader={() => redirect(\"../other\")} />" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/data-browser-router-test.tsx", line: 7082, in: "testDomRouter", code: "dfd.resolve(redirect(\"/redirect\"));" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/scroll-restoration-test.tsx", line: 369, in: "describe(\"ScrollRestoration\") › describe(\"SSR\") › it(\"should restore scroll position on navigation\") › redirect(\"/otherplace\")", code: "redirect(\"/otherplace\");" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/scroll-restoration-test.tsx", line: 373, in: "describe(\"ScrollRestoration\") › describe(\"SSR\") › it(\"should restore scroll position on navigation\") › redirect(\"/\")", code: "redirect(\"/\");" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/stub-test.tsx", line: 66, in: "test(\"middleware works without loader\")", code: "throw redirect(\"/target\");" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 1503, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"throwing\") › it(\"allows thrown redirects before next()\")", code: "throw redirect(\"/target\");" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 1539, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"throwing\") › it(\"allows thrown redirects after next()\")", code: "throw redirect(\"/target\");" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 1700, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"redirects\") › it(\"allows you to return redirects before next from c…\")", code: "return redirect(\"/target\");" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/router/context-middleware-test.tsx", line: 1726, in: "describe(\"context/middleware\") › describe(\"middleware - client side\") › describe(\"redirects\") › it(\"allows you to return redirects after next from cl…\")", code: "return redirect(\"/target\");" }
   n11_external_navigation_support:
     title: "describe(\"external navigation support\")"
     short_title: "external navigation support"
@@ -471,6 +511,9 @@ nodes:
       ```
     parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
     group: file_packages_react_router_lib_router_utils_ts
+    outside: { use: 0, type: 0, test: 1 }
+    outside_uses:
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/useParams-test.tsx", line: 255, in: "describe(\"useParams\") › test(\"maintains compatibility with generatePath\")", code: "<p>{generatePath(path, useParams())}</p>" }
   n13_generatepath:
     title: "describe(\"generatePath\")"
     short_title: "generatePath"
@@ -580,6 +623,7 @@ nodes:
       ```
     parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
     group: file_packages_react_router_lib_href_ts
+    outside: { use: 0, type: 0, test: 0 }
   n16_href:
     title: "describe(\"href\")"
     short_title: "href"
@@ -669,6 +713,20 @@ nodes:
       ```
     parents: [{ id: n1_validatedocumentnavigationtarget, rel: [calls] }]
     group: file_packages_react_router_lib_dom_lib_tsx
+    outside: { use: 2, type: 0, test: 97 }
+    outside_uses:
+      - { as: use, rel: uses, path: "packages/react-router/lib/dom/lib.tsx", line: 1434, code: "Link.displayName = \"Link\";" }
+      - { as: use, rel: calls, path: "packages/react-router/lib/dom/lib.tsx", line: 1727, in: "NavLink", code: "<Link" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/data-browser-router-test.tsx", line: 628, in: "testDomRouter", code: "<Link to=\"/foo\">Link to Foo</Link>" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/data-static-router-test.tsx", line: 56, in: "describe(\"A <StaticRouterProvider>\") › it(\"renders an initialized router\")", code: "<Link to=\"/the/other/path\">Other</Link>" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/data-static-router-test.tsx", line: 211, in: "describe(\"A <StaticRouterProvider>\") › it(\"renders an initialized router with lazy routes\")", code: "<Link to=\"/the/other/path\">Other</Link>" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/data-static-router-test.tsx", line: 348, in: "describe(\"A <StaticRouterProvider>\") › it(\"renders an initialized router with a basename\")", code: "<Link to=\"/the/other/path\">Other</Link>" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/data-static-router-test.tsx", line: 539, in: "describe(\"A <StaticRouterProvider>\") › it(\"encodes auto-generated <a href> values to avoid h…\")", code: "let routes = [{ path: \"/path/:param\", element: <Link to=\".\">👋</Link> }];" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/data-static-router-test.tsx", line: 563, in: "describe(\"A <StaticRouterProvider>\") › it(\"does not encode user-specified <a href> values\")", code: "{ path: \"/\", element: <Link to=\"/path/with space\">👋</Link> }," }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/data-static-router-test.tsx", line: 1263, in: "describe(\"A <StaticRouterProvider>\") › it(\"renders absolute links correctly\")", code: "<Link to=\"/the/path\">relative path</Link>" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/link-click-test.tsx", line: 34, in: "describe(\"A <Link> click\") › it(\"navigates to the new page\")", code: "<Link to=\"../about\">About</Link>" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/link-click-test.tsx", line: 69, in: "describe(\"A <Link> click\") › it(\"navigates to the new page when using an absolute …\")", code: "<Link to=\"http://localhost/about\">About</Link>" }
+      - { as: test, rel: calls, path: "packages/react-router/__tests__/dom/link-click-test.tsx", line: 105, in: "describe(\"A <Link> click\") › describe(\"when an external absolute URL is specified\") › it(\"does not prevent default\")", code: "<Link to=\"https://remix.run\">About</Link>" }
   n18_implicit_external_urls:
     title: "variable IMPLICIT_EXTERNAL_URLS"
     short_title: "IMPLICIT_EXTERNAL_URLS"

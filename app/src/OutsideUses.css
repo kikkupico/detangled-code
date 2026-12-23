@@ -1,0 +1,41 @@
+.outside-uses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  margin-top: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+.outside-toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.outside-toggle::after { content: " ▸"; color: var(--text-muted); }
+.outside-toggle[aria-expanded="true"]::after { content: " ▾"; }
+.outside-toggle:hover { color: var(--accent-ink); }
+.outside-none { color: var(--text-muted); }
+.outside-warning { font-weight: 600; color: #b3372f; }
+.outside-list {
+  flex: 0 0 100%;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.outside-list li { padding: var(--space-1) 0; min-width: 0; }
+.outside-path { font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
+a.outside-path:hover { color: var(--accent-ink); }
+.outside-list code {
+  display: block;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+.outside-more { color: var(--text-muted); }

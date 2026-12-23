@@ -275,6 +275,9 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_conversion_mapping_py
+    outside: { use: 1, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/transformers/conversion_mapping.py", line: 2824, in: "_build_checkpoint_conversion_mapping", code: "for model_type, base_pattern in _MODEL_TO_CONVERSION_PATTERN.items():" }
   n2_config_mapping_names:
     title: "variable CONFIG_MAPPING_NAMES"
     short_title: "CONFIG_MAPPING_NAMES"
@@ -302,6 +305,13 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_auto_mappings_py
+    outside: { use: 5, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/transformers/models/auto/configuration_auto.py", line: 36, code: "CONFIG_MAPPING_NAMES.update(" }
+      - { as: use, rel: uses, path: "src/transformers/models/auto/configuration_auto.py", line: 53, in: "CONFIG_MAPPING_NAMES", code: "CONFIG_MAPPING_NAMES = OrderedDict(**{\"gpt-sw3\": \"GPT2Config\"}, **CONFIG_MAPPING_NAMES)" }
+      - { as: use, rel: calls, path: "src/transformers/models/auto/configuration_auto.py", line: 93, in: "config_class_to_model_type", code: "for key, cls in CONFIG_MAPPING_NAMES.items():" }
+      - { as: use, rel: uses, path: "src/transformers/models/auto/configuration_auto.py", line: 163, in: "CONFIG_MAPPING", code: "CONFIG_MAPPING = _LazyConfigMapping(CONFIG_MAPPING_NAMES)" }
+      - { as: use, rel: calls, path: "src/transformers/models/auto/configuration_auto.py", line: 231, in: "_list_model_options", code: "model_type_to_name = {model_type: f\"[`{config}`]\" for model_type, config in CONFIG_MAPPING_NAMES.items()}" }
   n3_special_model_type_to_module_nam:
     title: "variable SPECIAL_MODEL_TYPE_TO_MODULE_NAME"
     short_title: "SPECIAL_MODEL_TYPE_TO_MODULE_NAME"
@@ -324,6 +334,10 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_auto_mappings_py
+    outside: { use: 2, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/transformers/models/auto/configuration_auto.py", line: 55, code: "SPECIAL_MODEL_TYPE_TO_MODULE_NAME.update(" }
+      - { as: use, rel: uses, path: "src/transformers/models/auto/configuration_auto.py", line: 77, in: "model_type_to_module_name", code: "if key in SPECIAL_MODEL_TYPE_TO_MODULE_NAME:" }
   n4_missing_image_processor_mapping_:
     title: "variable MISSING_IMAGE_PROCESSOR_MAPPING_NAMES"
     short_title: "MISSING_IMAGE_PROCESSOR_MAPPING_NAMES"
@@ -345,6 +359,9 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_image_processing_auto_py
+    outside: { use: 1, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/transformers/models/auto/image_processing_auto.py", line: 186, code: "IMAGE_PROCESSOR_MAPPING_NAMES.update(MISSING_IMAGE_PROCESSOR_MAPPING_NAMES)" }
   n5_model_mapping_names:
     title: "variable MODEL_MAPPING_NAMES"
     short_title: "MODEL_MAPPING_NAMES"
@@ -372,6 +389,9 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_modeling_auto_py
+    outside: { use: 1, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/transformers/models/auto/modeling_auto.py", line: 2257, in: "MODEL_MAPPING", code: "MODEL_MAPPING = _LazyAutoMapping(CONFIG_MAPPING_NAMES, MODEL_MAPPING_NAMES)" }
   n6_model_for_causal_lm_mapping_name:
     title: "variable MODEL_FOR_CAUSAL_LM_MAPPING_NAMES"
     short_title: "MODEL_FOR_CAUSAL_LM_MAPPING_NAMES"
@@ -396,6 +416,13 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_modeling_auto_py
+    outside: { use: 5, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/transformers/cli/serving/model_manager.py", line: 778, in: "ModelLoader.get_model_modality", code: "elif architecture in MODEL_FOR_CAUSAL_LM_MAPPING_NAMES.values():" }
+      - { as: use, rel: calls, path: "src/transformers/cli/serving/utils.py", line: 129, in: "get_gen_models", code: "*MODEL_FOR_CAUSAL_LM_MAPPING_NAMES.values()," }
+      - { as: use, rel: uses, path: "src/transformers/modelcard.py", line: 55, in: "TASK_MAPPING", code: "\"text-generation\": MODEL_FOR_CAUSAL_LM_MAPPING_NAMES," }
+      - { as: use, rel: uses, path: "src/transformers/models/auto/modeling_auto.py", line: 2259, in: "MODEL_FOR_CAUSAL_LM_MAPPING", code: "MODEL_FOR_CAUSAL_LM_MAPPING = _LazyAutoMapping(CONFIG_MAPPING_NAMES, MODEL_FOR_CAUSAL_LM_MAPPING_NAMES)" }
+      - { as: use, rel: uses, path: "src/transformers/models/blip_2/configuration_blip_2.py", line: 167, in: "Blip2Config.__post_init__", code: "self.use_decoder_only_language_model = self.text_config.model_type in MODEL_FOR_CAUSAL_LM_MAPPING_NAMES" }
   n7_model_for_image_text_to_text_map:
     title: "variable MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES"
     short_title: "MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES"
@@ -417,6 +444,13 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_modeling_auto_py
+    outside: { use: 5, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: calls, path: "src/transformers/cli/serving/model_manager.py", line: 776, in: "ModelLoader.get_model_modality", code: "elif architecture in MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES.values():" }
+      - { as: use, rel: calls, path: "src/transformers/cli/serving/utils.py", line: 130, in: "get_gen_models", code: "*MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES.values()," }
+      - { as: use, rel: uses, path: "src/transformers/modelcard.py", line: 68, in: "TASK_MAPPING", code: "\"image-text-to-text\": MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES," }
+      - { as: use, rel: calls, path: "src/transformers/models/auto/modeling_auto.py", line: 1327, in: "MODEL_FOR_MULTIMODAL_LM_MAPPING_NAMES", code: "*list(MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES.items())," }
+      - { as: use, rel: uses, path: "src/transformers/models/auto/modeling_auto.py", line: 2285, in: "MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING", code: "CONFIG_MAPPING_NAMES, MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES" }
   n8_model_for_sequence_classificatio:
     title: "variable MODEL_FOR_SEQUENCE_CLASSIFICATION_MAPPING_NAMES"
     short_title: "MODEL_FOR_SEQUENCE_CLASSIFICATION_MAPPING_NAMES"
@@ -437,6 +471,10 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_modeling_auto_py
+    outside: { use: 2, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/transformers/modelcard.py", line: 62, in: "TASK_MAPPING", code: "\"text-classification\": MODEL_FOR_SEQUENCE_CLASSIFICATION_MAPPING_NAMES," }
+      - { as: use, rel: uses, path: "src/transformers/models/auto/modeling_auto.py", line: 2311, in: "MODEL_FOR_SEQUENCE_CLASSIFICATION_MAPPING", code: "CONFIG_MAPPING_NAMES, MODEL_FOR_SEQUENCE_CLASSIFICATION_MAPPING_NAMES" }
   n9_missing_processor_mapping_names:
     title: "variable MISSING_PROCESSOR_MAPPING_NAMES"
     short_title: "MISSING_PROCESSOR_MAPPING_NAMES"
@@ -458,6 +496,9 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_processing_auto_py
+    outside: { use: 1, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/transformers/models/auto/processing_auto.py", line: 102, code: "PROCESSOR_MAPPING_NAMES.update(MISSING_PROCESSOR_MAPPING_NAMES)" }
   n10_tokenizer_mapping_names:
     title: "variable TOKENIZER_MAPPING_NAMES"
     short_title: "TOKENIZER_MAPPING_NAMES"
@@ -481,6 +522,13 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_tokenization_auto_py
+    outside: { use: 5, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/transformers/cli/add_new_model_like.py", line: 149, in: "ModelInfos.__init__", code: "if self.lowercase_name in TOKENIZER_MAPPING_NAMES:" }
+      - { as: use, rel: uses, path: "src/transformers/models/auto/tokenization_auto.py", line: 442, code: "if model_type not in TOKENIZER_MAPPING_NAMES:" }
+      - { as: use, rel: uses, path: "src/transformers/models/auto/tokenization_auto.py", line: 445, in: "TOKENIZER_MAPPING", code: "TOKENIZER_MAPPING = _LazyAutoMapping(CONFIG_MAPPING_NAMES, TOKENIZER_MAPPING_NAMES)" }
+      - { as: use, rel: calls, path: "src/transformers/models/auto/tokenization_auto.py", line: 528, in: "tokenizer_class_from_name", code: "for module_name, tokenizer_class in TOKENIZER_MAPPING_NAMES.items():" }
+      - { as: use, rel: calls, path: "src/transformers/models/auto/tokenization_auto.py", line: 780, in: "AutoTokenizer.from_pretrained", code: "tokenizer_class_name = TOKENIZER_MAPPING_NAMES.get(tokenizer_type, None)" }
   n11_missing_video_processor_mapping_:
     title: "variable MISSING_VIDEO_PROCESSOR_MAPPING_NAMES"
     short_title: "MISSING_VIDEO_PROCESSOR_MAPPING_NAMES"
@@ -502,6 +550,9 @@ nodes:
       ```
     parents: []
     group: file_src_transformers_models_auto_video_processing_auto_py
+    outside: { use: 1, type: 0, test: 0, capped: true }
+    outside_uses:
+      - { as: use, rel: uses, path: "src/transformers/models/auto/video_processing_auto.py", line: 81, code: "VIDEO_PROCESSOR_MAPPING_NAMES.update(MISSING_VIDEO_PROCESSOR_MAPPING_NAMES)" }
   n12_all:
     title: "variable __all__"
     short_title: "__all__"

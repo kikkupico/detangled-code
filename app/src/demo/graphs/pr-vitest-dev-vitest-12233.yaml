@@ -92,6 +92,9 @@ nodes:
       ```
     parents: []
     group: file_packages_vitest_src_node_pools_pool_ts
+    outside: { use: 1, type: 0, test: 0 }
+    outside_uses:
+      - { as: use, rel: calls, path: "packages/vitest/src/node/pools/pool.ts", line: 68, in: "Pool.run", code: "void this.schedule()" }
   n2_poolrunner_prewarming:
     title: "property PoolRunner._prewarming"
     short_title: "PoolRunner._prewarming"
@@ -648,6 +651,11 @@ nodes:
       ```
     parents: [{ id: n6_createmodulefetcher, rel: [calls] }, { id: n8_prewarmmodulegraph, rel: [calls] }, { id: n10_methodsoptions, rel: [uses-type] }]
     group: file_packages_vitest_src_node_pools_rpc_ts
+    outside: { use: 0, type: 0, test: 3 }
+    outside_uses:
+      - { as: test, rel: calls, path: "test/e2e/test/vm-threads.test.ts", line: 925, in: "test(\"prewarm skips factory-mocked and dynamically impo…\")", code: "const rpc = createMethodsRPC(project)" }
+      - { as: test, rel: calls, path: "test/e2e/test/vm-threads.test.ts", line: 993, in: "test(\"prewarm follows __mocks__ redirects and setup fil…\")", code: "const rpc = createMethodsRPC(project)" }
+      - { as: test, rel: calls, path: "test/e2e/test/vm-threads.test.ts", line: 1025, in: "test(\"prewarm registers files that the server did not s…\")", code: "await createMethodsRPC(project).prewarmModuleGraph('ssr', [testFile])" }
   n12_imports:
     title: "poolRunner.ts"
     short_title: "poolRunner.ts"
