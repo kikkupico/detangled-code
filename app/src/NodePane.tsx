@@ -3,6 +3,7 @@ import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import type { EdgeRel, Graph, GraphNode } from "./types";
 import { REL_STYLES } from "./edgeRelStyles";
 import { splitWhere } from "./changeRows";
+import { gatherClasses, type ClassUse } from "./classUses";
 import "./NodePane.css";
 
 // Widgets (```widget fences) are rare, and WidgetBlock pulls in DOMPurify —
@@ -36,43 +37,6 @@ const USED_BY: Record<EdgeRel, string> = {
   "re-exports": "re-exports it",
   names: "names it",
 };
-
-/** The members of one class a change is linked to only because it names the class. */
-interface ClassUse {
-  name: string;
-  /** The class's own change, when it has one. */
-  cls?: GraphNode;
-  members: GraphNode[];
-}
-
-/** A row's links, with those that come from naming a class gathered into one entry where
- *  the first of them stood. Even a single member: a link to it would say the change uses
- *  that member, and it doesn't name it. */
-function gatherClasses(nodes: GraphNode[], self: GraphNode): (GraphNode | ClassUse)[] {
-  const fileOf = (n: GraphNode) => n.group ?? "";
-  const uses = new Map<string, ClassUse>();
-  for (const n of nodes) {
-    const name = self.parentVia?.[n.id];
-    if (!name) continue;
-    const key = `${fileOf(n)}#${name}`;
-    const use = uses.get(key) ?? { name, members: [] };
-    use.members.push(n);
-    uses.set(key, use);
-  }
-  const placed = new Set<ClassUse>();
-  for (const n of nodes) {
-    const use = self.parentVia?.[n.id] ? undefined : uses.get(`${fileOf(n)}#${n.shortTitle}`);
-    if (use) use.cls = n;
-  }
-  return nodes.flatMap<GraphNode | ClassUse>((n) => {
-    const via = self.parentVia?.[n.id];
-    const use = uses.get(`${fileOf(n)}#${via ?? n.shortTitle}`);
-    if (!use || (!via && use.cls !== n)) return [n];
-    if (placed.has(use)) return [];
-    placed.add(use);
-    return [use];
-  });
-}
 
 function RelKind({ rels, label }: { rels: EdgeRel[]; label: string }) {
   return (

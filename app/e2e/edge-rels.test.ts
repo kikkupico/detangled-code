@@ -156,8 +156,11 @@ nodes:
   await expect(up.locator('.node-class-use .node-link')).toHaveText(['Store.get', 'Store.put'])
   // The other way round, the member says it is the class that is used.
   await expect(page.locator('.map-details-section', { hasText: 'Gets.' }).locator('.node-nav--down')).toContainText('uses Store as a type', { useInnerText: true })
+  // The map draws one line for the class and one for helper, and a member's own when it is open.
+  await expect(page.locator('.map-edge')).toHaveCount(2)
   await up.locator('.node-class-use .node-link').last().click()
   await expect(page).toHaveURL(/\/put$/)
+  await expect(page.locator('.map-edge')).toHaveCount(3)
 })
 
 // The CLI opens each change with `path:lines` · +added −removed. The counts go beside the

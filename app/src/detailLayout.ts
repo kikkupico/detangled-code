@@ -2,6 +2,7 @@
 // stands, each region's outline, the edges between nodes and the marks between regions.
 // Pure, and slow enough (milliseconds to a tenth of a second) that graphDetail.ts keeps
 // the result.
+import { foldedParents } from "./classUses";
 import { deriveViewGraph, familyTints, groupHatchAngles } from "./viewGraph";
 import { LAND_TINT } from "./mapGeometry";
 import { parseGraph } from "./parseGraph";
@@ -168,6 +169,9 @@ export interface GraphDetail {
   /** Index for index with `edges`: whether the edge's strongest kind is a weak one (a
    *  type, an import, a name in a comment), which the map draws fainter. */
   edgeWeak: boolean[];
+  /** Parallel to `edges`: this one repeats a class use another edge already draws (see
+   *  classUses.ts), and shows only while the member it leads to is selected. */
+  edgeFolded: boolean[];
   /** Each edge's bounding box, index for index with `edges`, in the SAME frame as
    *  `nodes` — that is, with the layout's rotation already applied, even though the edge
    *  geometry itself is drawn on the other side of it.
@@ -475,6 +479,8 @@ export function computeDetail(yaml: string): GraphDetail {
     const rel = strongest(to, from) ?? strongest(from, to);
     return !!rel && !!REL_STYLES[rel].weak;
   });
+  const folded = new Map(Object.values(graph.nodes).map((n) => [n.id, foldedParents(graph, n)]));
+  const edgeFolded = edgeEnds.map(({ from, to }) => folded.get(to)?.has(from) ?? false);
   const edgeBounds = edges.map((e) => rotatedPathBounds(e.ribbon || e.d, layout.rotate));
   const edgeOrder = edges.map((_, i) => i).sort((a, b) => edges[a].weight - edges[b].weight);
 
@@ -509,6 +515,7 @@ export function computeDetail(yaml: string): GraphDetail {
     edges,
     edgeEnds,
     edgeWeak,
+    edgeFolded,
     edgeBounds,
     edgeOrder,
     rotateTransform: layout.rotate?.transform ?? "",

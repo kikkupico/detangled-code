@@ -555,6 +555,9 @@ function MapBlob({ frame, scale, view, hovered, hoveredNodeId, faded, selectedNo
                       at some arbitrary altitude. Paint order is free: one colour at one
                       alpha composites to the same result either way round. */}
                   {detail.edges.map((e, i) => {
+                    // A member's own page lists everything that uses its class, so its lines
+                    // are all there while it is open.
+                    if (detail.edgeFolded[i] && detail.edgeEnds[i].from !== selectedNodeId) return null;
                     // edgeBounds is already in the node frame, which is the frame `clip`
                     // is in — the edge's own geometry stays on the other side of the
                     // rotation above, untouched. See detailLayout.ts.
