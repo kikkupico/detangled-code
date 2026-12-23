@@ -16,6 +16,8 @@ export interface Decl {
   start: number;
   end: number;
   parent?: Decl;
+  /** A test by what is written on it, wherever it is (Rust's `#[test]`) */
+  test?: boolean;
 }
 
 export interface Binding {
@@ -34,6 +36,8 @@ export interface Ref {
   member?: string;
   /** `this.member`: name is the enclosing class */
   self?: boolean;
+  /** Means the member and nothing else: without a change to it there is no link to its type */
+  exact?: boolean;
   /** Set when the name is imported inside the function that uses it, not at the top of the file */
   from?: Binding;
 }
@@ -46,8 +50,12 @@ export interface FileInfo {
   reexports: Map<string, Binding | { local: string }>;
   starExports: string[];
   /** Imports that bring names in without listing them (Haskell's `import Foo`), searched for
-   *  a name nothing else explains; `as` is what a qualified use of them writes. */
-  open?: { spec: string; as: string; qualified: boolean; hiding: string[] }[];
+   *  a name nothing else explains; `as` is what a qualified use of them writes. With `types`,
+   *  `a.b` is member `b` of an imported `a`, not `b` of a module called `a`. */
+  open?: { spec: string; as: string; qualified: boolean; hiding: string[]; types?: boolean }[];
+  /** Declarations that are members of a type declared elsewhere, perhaps in another file:
+   *  `on` is that type, as a reference from here. */
+  members?: { on: Pick<Ref, 'name' | 'member' | 'from'>; member: string; decl: Decl }[];
   /** Names that stand for part of a declaration, and the declaration: in languages with a
    *  `scope`, `Type.field` -> `Type`. Looked up when nothing changed has the name itself. */
   parts?: Map<string, string>;

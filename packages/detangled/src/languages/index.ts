@@ -6,6 +6,7 @@ import { clojure } from './clojure.js';
 import { go } from './go.js';
 import { haskell } from './haskell.js';
 import { python } from './python.js';
+import { rust } from './rust.js';
 import { typescript } from './typescript.js';
 
 /** One side of the diff, as a module resolver sees it. */
@@ -48,7 +49,7 @@ export interface Language {
   typeFile?: RegExp;
 }
 
-export const LANGUAGES: Language[] = [typescript, python, go, haskell, clojure];
+export const LANGUAGES: Language[] = [typescript, python, go, rust, haskell, clojure];
 
 /** Languages whose `prepare` failed: their files are listed like any other text. */
 const unavailable = new Set<Language>();

@@ -84,7 +84,7 @@ re-exports and `tsconfig` paths. There is no model anywhere in it.
 - **Every edge is in the code.** Each link is a name your code uses, resolved to the
   declaration it means.
 - **No key, no account, no bill.** A local diff is analysed offline (after a first
-  [grammar download](#languages-and-limits) for Haskell); only opening a GitHub
+  [grammar download](#languages-and-limits) for Rust or Haskell); only opening a GitHub
   PR goes through the GitHub CLI.
 
 ## Install
@@ -131,9 +131,10 @@ works.
 - **Python** (`.py .pyi`), parsed with tree-sitter.
 - **Go** (`.go`), parsed with tree-sitter. Interfaces a type satisfies without saying so
   are not linked.
-- **Haskell** (`.hs`) and **Clojure** (`.clj .cljs .cljc .bb`), both early. Haskell's
-  tree-sitter grammar (3.8 MB) is downloaded from unpkg.com the first time a diff has
-  Haskell in it, checked against a fixed checksum and kept in the cache.
+- **Rust** (`.rs`), **Haskell** (`.hs`) and **Clojure** (`.clj .cljs .cljc .bb`), all early.
+- The tree-sitter grammars for Rust (1.1 MB) and Haskell (3.8 MB) are downloaded from
+  unpkg.com the first time a diff has that language in it, checked against a fixed checksum
+  and kept in the cache.
 - Other files are listed, unordered, at the end.
 
 Edges are syntactic, found without a type checker: calls through object properties,

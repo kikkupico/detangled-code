@@ -140,7 +140,7 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
       n = {
         id, file, symbol, top: decl ? decl.top : symbol, kind,
         hunks: [], slices: new Map(), added: 0, removed: 0, deps: new Map(), kinds: new Map(), mentions: new Map(), code,
-        test: TEST_DIR.test(file) || !!lang?.testFile.test(file),
+        test: !!decl?.test || TEST_DIR.test(file) || !!lang?.testFile.test(file),
         typeLike: TYPE_KINDS.has(kind) || !!lang?.typeFile?.test(file),
         fileIdx, line,
       };
@@ -257,10 +257,10 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
     }
   });
 
-  // Resolve references now that every changed declaration has a node.
-  for (const { node, side, path, info, ref } of pending) {
-    const r = side === 'base' ? base.resolver : head.resolver;
-    let target: { file: string; name: string; member?: string } | null = null;
+  type Target = { file: string; name: string; member?: string };
+  /** The declaration a reference names, wherever it is. */
+  const locate = (r: Resolver, path: string, info: FileInfo, ref: Omit<Ref, 'kind'>): Target | null => {
+    let target: Target | null = null;
     const b = ref.self ? undefined : ref.from ?? info.imports.get(ref.name);
     if (b) {
       const mod = r.resolveModule(path, b.spec);
@@ -280,20 +280,49 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
       target = { file: path, name: ref.name, member: ref.member };
     } else {
       for (const o of info.open ?? []) {
-        if (ref.member ? o.as !== ref.name : o.qualified || o.hiding.includes(ref.name)) continue;
+        const type = !!o.types && !!ref.member;
+        if (ref.member && !type ? o.as !== ref.name : o.qualified || o.hiding.includes(ref.name)) continue;
         const mod = r.resolveModule(path, o.spec);
-        target = mod ? r.resolveExport(mod, ref.member ?? ref.name) : null;
+        target = mod ? r.resolveExport(mod, type ? ref.name : ref.member ?? ref.name) : null;
+        if (target && type) target = { ...target, member: ref.member };
         if (target) break;
       }
     }
+    return target;
+  };
+
+  /** Changed members by the type they are on: `file#Type.member`, the file being the type's. */
+  const members = new Map<string, Set<ChangeNode>>();
+  for (const d of diffs) {
+    for (const side of ['base', 'head'] as const) {
+      const path = side === 'base' ? d.oldPath : d.newPath;
+      if (d.binary || !path || !languageOf(path)) continue;
+      const r = (side === 'base' ? base : head).resolver;
+      const info = r.changed(path);
+      for (const m of info?.members ?? []) {
+        let decl: Decl | undefined = m.decl;
+        while (decl && !nodes.has(`${d.path}#${decl.name}`)) decl = decl.parent;
+        const type = decl && locate(r, path, info!, m.on);
+        if (!type) continue;
+        const key = `${topKey(keyOf(side, type.file), type.name)}.${m.member}`;
+        members.set(key, (members.get(key) ?? new Set()).add(nodes.get(`${d.path}#${decl!.name}`)!));
+      }
+    }
+  }
+
+  // Resolve references now that every changed declaration has a node.
+  for (const { node, side, path, info, ref } of pending) {
+    const r = side === 'base' ? base.resolver : head.resolver;
+    const target = locate(r, path, info, ref);
     if (!target) continue;
     const inFile = keyOf(side, target.file);
     let all = byTop.get(topKey(inFile, target.name));
     const whole = all ? undefined : parts.get(topKey(inFile, target.name));
     if (whole) all = byTop.get(topKey(inFile, target.name = whole));
     all ??= [];
-    const exact = target.member ? all.filter((n) => n.symbol === `${target!.name}.${target!.member}`) : [];
-    const deps = ref.self || exact.length ? exact : all;
+    const exact = target.member
+      ? [...all.filter((n) => n.symbol === `${target.name}.${target.member}`), ...members.get(`${topKey(inFile, target.name)}.${target.member}`) ?? []] : [];
+    const deps = ref.self || ref.exact || exact.length ? exact : all;
     for (const dep of deps) {
       if (dep === node) continue;
       // Members of one class order each other only through an exact `this.member` / `Class.member` reference.

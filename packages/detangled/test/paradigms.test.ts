@@ -84,3 +84,30 @@ test('Go: a package over several files, methods, fields, interfaces, enums and s
     'type Kind <-', 'type Store <- uses-type Logger',
   ]);
 });
+
+test('Rust: methods in another file, trait impls, modules, crates, macros and inline tests', async (t) => {
+  if ((await prepareLanguages(['a.rs'])).length && !process.env.CI) return t.skip('no network for the grammar');
+  assert.deepEqual(await links({
+    'Cargo.toml': '[workspace]\nmembers = ["core", "app"]\n',
+    'core/Cargo.toml': '[package]\nname = "my-core"\nversion = "0.1.0"\n',
+    'core/src/lib.rs': 'pub mod store;\nmod open;\npub use store::Store;\n',
+    'core/src/store/mod.rs': 'mod kind;\npub use kind::*;\n\n/// Keeps items.\n#[derive(Debug)]\npub struct Store {\n    pub size: u32,\n}\n\npub trait Load {\n    fn load(&self) -> u32;\n}\n\nimpl Load for Store {\n    fn load(&self) -> u32 { self.size }\n}\n',
+    'core/src/store/kind.rs': 'pub enum Kind { Small, Large(u32) }\n',
+    'core/src/open.rs': 'use crate::store::Store;\nuse super::store::{self, Load as L};\n\nimpl Store {\n    pub fn open() -> Self { Self { size: limit() } }\n\n    fn check(&self) -> bool { self.missing(); true }\n}\n\nfn limit() -> u32 { 1 }\n\nfn boxed<T: L>(x: T) -> u32 { x.load() }\n\nfn plain(limit: u32) -> store::Kind { store::Kind::Large(limit) }\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    fn limit() -> u32 { 2 }\n\n    #[test]\n    fn opens() {\n        let n = Store::open().load();\n        assert_eq!(limit(), n);\n    }\n}\n',
+    'app/Cargo.toml': '[package]\nname = "app"\n',
+    'app/src/main.rs': 'use my_core::Store;\n\nmacro_rules! show { ($x:expr) => { println!("{}", $x) }; }\n\nfn main() {\n    let s: Store = Store::open();\n    if s.check() { show!(s.load()); }\n}\n\nfn kinds(k: my_core::store::Kind) {\n    match k { my_core::store::Kind::Small => {}, main => {} }\n}\n',
+  }), [
+    'enum Kind <-', 'file (file) <-', 'file (file) <-', 'file (file) <-',
+    'function boxed <- calls+uses-type Load',
+    'function kinds <- uses+uses-type Kind',
+    'function limit <-',
+    'function main <- calls Load for Store, calls Store.check, calls Store.open, calls show, uses-type Store',
+    'function plain <- calls+uses-type Kind',
+    'function tests.limit <-',
+    'function tests.opens <- calls Load for Store, calls Store.open, calls tests.limit',
+    'instance Load for Store <- extends Load, uses+uses-type Store',
+    'interface Load <-', 'macro show <-',
+    'method Store.check <-', 'method Store.open <- calls limit, uses-type Store',
+    'type Store <-',
+  ]);
+});
