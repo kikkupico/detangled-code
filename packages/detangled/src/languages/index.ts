@@ -3,6 +3,7 @@
 // renderings) is shared.
 import type { FileInfo } from '../symbols.js';
 import { clojure } from './clojure.js';
+import { go } from './go.js';
 import { haskell } from './haskell.js';
 import { python } from './python.js';
 import { typescript } from './typescript.js';
@@ -36,6 +37,9 @@ export interface Language {
   analyze(path: string, text: string, refs: boolean): FileInfo;
   /** Made once per side of the diff, so it can read that side's config. */
   moduleResolver(ctx: ResolveContext): ModuleResolver;
+  /** For languages whose files share their names without importing them (a Go package is a
+   *  directory): what the files that do have in common. Otherwise a file's names are its own. */
+  scope?(path: string): string;
   /** A line that is only a comment */
   comment: RegExp;
   /** Test files by name, beyond the shared test directories */
@@ -44,7 +48,7 @@ export interface Language {
   typeFile?: RegExp;
 }
 
-export const LANGUAGES: Language[] = [typescript, python, haskell, clojure];
+export const LANGUAGES: Language[] = [typescript, python, go, haskell, clojure];
 
 /** Languages whose `prepare` failed: their files are listed like any other text. */
 const unavailable = new Set<Language>();

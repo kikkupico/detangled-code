@@ -73,6 +73,8 @@ export class Resolver {
 
   /** Where an exported name of a module is actually declared. */
   resolveExport(file: string, name: string): { file: string; name: string } | null {
+    // Any file of the scope stands for all of it.
+    if (languageOf(file)?.scope) return { file, name };
     const key = `${file}\0${name}`;
     if (!this.exports.has(key)) this.exports.set(key, this.findExport(file, name, new Set()));
     return this.exports.get(key)!;

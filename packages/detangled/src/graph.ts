@@ -126,6 +126,10 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
   for (const d of diffs) if (d.oldPath && d.newPath && d.oldPath !== d.newPath) renamed.set(d.oldPath, d.newPath);
   const keyOf = (side: 'base' | 'head', path: string) => (side === 'base' ? renamed.get(path) ?? path : path);
 
+  /** Where a declaration is looked up: in its file, or in all that share its names. */
+  const topKey = (file: string, top: string) => `${languageOf(file)?.scope?.(file) ?? file}#${top}`;
+  const parts = new Map<string, string>();
+
   const getNode = (file: string, fileIdx: number, decl: Decl | null, code: boolean, line: number): ChangeNode => {
     const symbol = decl ? decl.name : code ? '(module)' : '(file)';
     const id = `${file}#${symbol}`;
@@ -142,7 +146,7 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
       };
       nodes.set(id, n);
       if (decl) {
-        const k = `${file}#${decl.top}`;
+        const k = topKey(file, decl.top);
         byTop.set(k, [...(byTop.get(k) ?? []), n]);
       }
     }
@@ -170,6 +174,7 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
     const hText = code && d.newPath ? head.read(d.newPath) : null;
     const bInfo = bText !== null && d.oldPath ? base.resolver.changed(d.oldPath) : null;
     const hInfo = hText !== null && d.newPath ? head.resolver.changed(d.newPath) : null;
+    for (const info of [bInfo, hInfo]) for (const [part, whole] of info?.parts ?? []) parts.set(topKey(d.path, part), whole);
     if (contextLines > 0 && !d.binary && d.hunks.length) {
       // The new file when there is one; a deleted file only has its old side.
       const text = d.newPath ? hText ?? head.read(d.newPath) : d.oldPath ? bText ?? base.read(d.oldPath) : null;
@@ -282,7 +287,11 @@ export function analyzeDiff(diffs: FileDiff[], base: Side, head: Side, options: 
       }
     }
     if (!target) continue;
-    const all = byTop.get(`${keyOf(side, target.file)}#${target.name}`) ?? [];
+    const inFile = keyOf(side, target.file);
+    let all = byTop.get(topKey(inFile, target.name));
+    const whole = all ? undefined : parts.get(topKey(inFile, target.name));
+    if (whole) all = byTop.get(topKey(inFile, target.name = whole));
+    all ??= [];
     const exact = target.member ? all.filter((n) => n.symbol === `${target!.name}.${target!.member}`) : [];
     const deps = ref.self || exact.length ? exact : all;
     for (const dep of deps) {

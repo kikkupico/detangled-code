@@ -58,3 +58,29 @@ test('Clojure: aliases, refers, locals, macros, multimethods, specs and tests', 
     'macro with-log <-', 'variable ::pair <- uses ::size', 'variable ::size <-',
   ]);
 });
+
+test('Go: a package over several files, methods, fields, interfaces, enums and shadowing', async () => {
+  assert.deepEqual(await links({
+    'go.mod': 'module example.com/app\n\ngo 1.24\n',
+    'store/store.go': 'package store\n\n// Store keeps items.\ntype Store struct {\n\tsize int\n\tlog  Logger\n}\n\ntype Logger interface {\n\tLog(s string)\n}\n\nvar _ Getter = (*Store)(nil)\n',
+    'store/get.go': 'package store\n\ntype Getter interface{ Get(k string) int }\n\nfunc (s *Store) Get(k string) int {\n\ts.log.Log(k)\n\treturn s.load(k) + int(Small)\n}\n\nfunc (s *Store) load(k string) int { return helper(k) }\n\nfunc New() *Store { return &Store{} }\n\nfunc apart(helper int) int { return helper }\n',
+    'store/kind.go': 'package store\n\ntype Kind int\n\nconst (\n\tLarge Kind = iota\n\tSmall\n)\n',
+    'store/helper_linux.go': 'package store\n\nfunc helper(k string) int { return 1 }\n',
+    'store/helper_windows.go': 'package store\n\nfunc helper(k string) int { return 2 }\n',
+    'cmd/main.go': 'package main\n\nimport st "example.com/app/store"\n\nfunc main() {\n\ts := st.New()\n\tvar t *st.Store = s\n\tt.Get("a")\n}\n\nfunc other() { New := 1; _ = New }\n\nfunc _() {}\n',
+    'store/store_test.go': 'package store\n\nfunc TestGet(t *testing.T) {\n\ts := &Store{}\n\ts.Get("a")\n}\n',
+  }), [
+    'enum Large <- uses-type Kind', 'file (file) <-',
+    'function New <- uses-type Store',
+    'function TestGet <- calls Store.Get, uses-type Store',
+    'function _ <-', 'function apart <-', 'function helper <-', 'function helper <-',
+    'function main <- calls New, calls Store.Get, uses-type Store',
+    'function other <-',
+    'instance Store is Getter <- extends Getter, uses Store',
+    'interface Getter <-', 'interface Logger <-',
+    // `s.log.Log` is not followed: what `log` is, another file says.
+    'method Store.Get <- calls Store.load, uses Large, uses+uses-type Store',
+    'method Store.load <- calls helper, calls helper, uses-type Store',
+    'type Kind <-', 'type Store <- uses-type Logger',
+  ]);
+});

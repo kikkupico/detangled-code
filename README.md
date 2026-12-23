@@ -129,6 +129,8 @@ works.
 - **TypeScript and JavaScript** (`.ts .tsx .js .jsx .mts .cts .mjs .cjs`), parsed with the
   TypeScript compiler API.
 - **Python** (`.py .pyi`), parsed with tree-sitter.
+- **Go** (`.go`), parsed with tree-sitter. Interfaces a type satisfies without saying so
+  are not linked.
 - **Haskell** (`.hs`) and **Clojure** (`.clj .cljs .cljc .bb`), both early. Haskell's
   tree-sitter grammar (3.8 MB) is downloaded from unpkg.com the first time a diff has
   Haskell in it, checked against a fixed checksum and kept in the cache.

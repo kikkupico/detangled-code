@@ -48,6 +48,9 @@ export interface FileInfo {
   /** Imports that bring names in without listing them (Haskell's `import Foo`), searched for
    *  a name nothing else explains; `as` is what a qualified use of them writes. */
   open?: { spec: string; as: string; qualified: boolean; hiding: string[] }[];
+  /** Names that stand for part of a declaration, and the declaration: in languages with a
+   *  `scope`, `Type.field` -> `Type`. Looked up when nothing changed has the name itself. */
+  parts?: Map<string, string>;
   /** Local name of the default export, if it has one */
   defaultName?: string;
   refsByLine: Map<number, Ref[]>;
