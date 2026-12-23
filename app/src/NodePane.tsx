@@ -1,4 +1,4 @@
-import { useMemo, forwardRef, lazy, Suspense } from "react";
+import { useCallback, useMemo, forwardRef, lazy, Suspense } from "react";
 import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import type { EdgeRel, Graph, GraphNode } from "./types";
 import { REL_STYLES } from "./edgeRelStyles";
@@ -257,15 +257,19 @@ interface Props {
   graph: Graph;
   parents?: GraphNode[];
   children?: GraphNode[];
-  onSelect?: (id: string) => void;
+  /** Follow a link to `id`, out of the section `from`. */
+  onSelect?: (id: string, from: string) => void;
   /** Ancestor groups, outermost-first — the section's eyebrow, rendered as links. */
   groupPath?: Crumb[];
 }
 
 const NodePane = forwardRef<HTMLElement, Props>(function NodePane(
-  { node, graph, parents = [], children = [], onSelect, groupPath = [] },
+  { node, graph, parents = [], children = [], onSelect: onFollow, groupPath = [] },
   ref
 ) {
+  // Stable, because the prose is re-parsed whenever it changes (see NodeContent).
+  const onSelect = useCallback((id: string) => onFollow?.(id, node.id), [onFollow, node.id]);
+
   // The head block is the section's opening line: which group it sits in, and where the
   // reader arrived from. When a node has neither, there is no head.
   const head = groupPath.length + parents.length;

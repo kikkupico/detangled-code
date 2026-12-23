@@ -400,12 +400,12 @@ export default function MapView({
   // scrolls to it (MapDetails reads `nodeId` off the selection) and the panel opens if it
   // wasn't already. Everything that answers a tap — a pin, a search result, a related-node
   // link — wants both; only "tether" wants the camera move alone.
-  const focusEntity = useCallback((entryId: string, nodeId: string | null) => {
+  const focusEntity = useCallback((entryId: string, nodeId: string | null, jump?: MapSelection["jump"]) => {
     // Read before setSelection below overwrites it: this is what the panel looked like a
     // moment ago, which is exactly "was anything open" — see openColumn's own note on why
     // that distinction matters on a phone.
     const wasClosed = focusRef.current.selection === null;
-    setSelection({ entryId, nodeId });
+    setSelection({ entryId, nodeId, jump });
     openColumn(wasClosed);
     frameEntity(entryId, nodeId);
   }, [openColumn, frameEntity]);
@@ -423,9 +423,9 @@ export default function MapView({
    *  inline, it changed on every render — and this component re-renders on every frame of
    *  every camera move, so panning the map re-parsed the prose of every node on screen,
    *  sixty times a second. */
-  const selectNodeHere = useCallback((nodeId: string | null) => {
+  const selectNodeHere = useCallback((nodeId: string | null, from?: string | null) => {
     const entryId = focusRef.current.selection?.entryId;
-    if (entryId) focusEntity(entryId, nodeId);
+    if (entryId) focusEntity(entryId, nodeId, { from });
   }, [focusEntity]);
 
   /** The "tether" toggle's own version of the above: as the column scrolls, the section
@@ -454,7 +454,7 @@ export default function MapView({
 
   const handleMapClick = useCallback((clientX: number, clientY: number) => {
     const target = clickTarget(selection, hitTest(clientX, clientY));
-    if (target) { focusEntity(target.entryId, target.nodeId); return; }
+    if (target) { focusEntity(target.entryId, target.nodeId, {}); return; }
     if (!selection) return;
     // Off the graph and onto open ground: let go of it and step back a little. Ends any
     // running tour too: with the card gone there is nothing left to control it by.
@@ -539,7 +539,7 @@ export default function MapView({
     // back to the peek — collapsing the reader's own reading surface to answer a search
     // within the thing they were already reading.
     openColumn(focusRef.current.selection === null);
-    setSelection({ entryId: hit.entryId, nodeId: hit.nodeId });
+    setSelection({ entryId: hit.entryId, nodeId: hit.nodeId, jump: {} });
     setPendingFocus({ entryId: hit.entryId, nodeId: hit.nodeId });
   }, [openColumn]);
 

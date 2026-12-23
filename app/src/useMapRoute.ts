@@ -37,10 +37,17 @@ export function useMapRoute({
     if (prev === selKey || (arrivingRef.current && selection === null)) return;
     reportedRef.current = selKey;
     // A new graph is somewhere the reader chose to go, and gets its own history entry so
-    // Back walks the reading path. Moving between the nodes of a graph already open —
-    // every stop of a tour, every link followed in the column — replaces instead: a tour
-    // of forty stops should not cost forty presses of Back to leave.
-    const push = selection !== null && (prev === null || prev.split("::")[0] !== selection.entryId);
+    // Back walks the reading path. So does a jump inside a graph: a link followed, a search
+    // result, a tap on the map. Scrolling through one replaces instead: forty changes read
+    // in a row should not cost forty presses of Back to leave.
+    const newGraph = selection !== null && (prev === null || prev.split("::")[0] !== selection.entryId);
+    const push = newGraph || Boolean(selection?.jump);
+    // The section a link was followed out of need not be the one selected: several fit on
+    // screen, and untethered the column scrolls without selecting. Back should return to it.
+    const from = selection?.jump?.from;
+    if (selection && !newGraph && from !== undefined) {
+      onSelectionChange({ entryId: selection.entryId, nodeId: from }, false);
+    }
     onSelectionChange(selection, push);
   }, [selKey, selection, onSelectionChange]);
 

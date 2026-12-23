@@ -13,6 +13,13 @@ import "./MapDetails.css";
 export interface MapSelection {
   entryId: string;
   nodeId: string | null;
+  /** Set when the reader jumped here (a link, a search result, a tap on the map) rather
+   *  than scrolled, so that Back returns to where they were (see useMapRoute). */
+  jump?: {
+    /** The section the followed link sits in, null for the card above them all. Absent
+     *  when the jump was not made from the column. */
+    from?: string | null;
+  };
 }
 
 /** Where the reader is in the column's order: the change selected, counted along it.
@@ -32,8 +39,8 @@ interface Props {
   nodeId: string | null;
   /** Follow a link inside the panel: parents, children, members, breadcrumbs, group
    *  chips. The map moves to whatever is chosen, the way tapping a related place on a map
-   *  pans to it — and the panel scrolls to its section. */
-  onSelectNode: (nodeId: string | null) => void;
+   *  pans to it — and the panel scrolls to its section. `from` is the section the link is in, null for the card. */
+  onSelectNode: (nodeId: string | null, from?: string | null) => void;
   /** Absent beside the map, where the collapse button next to the search box puts the panel
    *  away. Supplied on mobile, where the panel is a bottom sheet, and is consumed only by the condensed dropdown's "Close this graph" item. */
   onClose?: () => void;
@@ -188,6 +195,11 @@ export default function MapDetails({
   // React may run one, two or no renders after the selection it describes was set.
   const tetherEmittedRef = useRef<{ entryId: string; id: string | null } | null>(null);
   useEffect(() => {
+    const echo = tetherEmittedRef.current;
+    const isEcho = echo !== null && echo.entryId === entry.id && echo.id === nodeId;
+    // Anything else moves the column off what was reported, so that stops being where the
+    // reader is: coming Back to it has to scroll, and scrolling to it has to be reported.
+    if (!isEcho) tetherEmittedRef.current = null;
     if (nodeId === null) {
       scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
       return;
@@ -211,8 +223,7 @@ export default function MapDetails({
     // perfectly ordinary thing to have tethered to, so a bare id would go on matching the
     // `null` node of the NEXT graph the reader opens and leave its column parked at the
     // old one's scroll position.
-    const echo = tetherEmittedRef.current;
-    if (echo && echo.entryId === entry.id && echo.id === nodeId) return;
+    if (isEcho) return;
 
     target.scrollIntoView({ block: "start", behavior: "auto" });
 
@@ -417,8 +428,10 @@ export default function MapDetails({
     // Emitting anyway would re-select and re-aim the camera at the same node every time —
     // restarting the fly tween from wherever it had got to, so it never actually arrives
     // while the reader is still scrolling. Only a genuine change is worth reporting.
-    // `undefined` as the initial value, since `null` is itself a real position (the card).
-    let emitted: string | null | undefined = undefined;
+    const reported = (id: string | null) => {
+      const last = tetherEmittedRef.current;
+      return last !== null && last.entryId === entry.id && last.id === id;
+    };
 
     // Only the reader's own scrolling moves the selection. The column also scrolls when
     // the app moves it — a node picked on the map, a search result, a tour step, a link in
@@ -459,8 +472,7 @@ export default function MapDetails({
         if (r.top > triggerY || r.bottom <= rootRect.top) continue;
         if (!best || r.top > best.top) best = { id, top: r.top };
       }
-      if (!best || best.id === emitted || !report) return;
-      emitted = best.id;
+      if (!best || reported(best.id) || !report) return;
       tetherEmittedRef.current = { entryId: entry.id, id: best.id };
       onTetherNodeRef.current?.(best.id);
     };
@@ -725,7 +737,7 @@ export default function MapDetails({
             graph={graph}
             fallbackTitle={entry.title}
             nodeCount={entry.nodeCount}
-            onOpenNode={onSelectNode}
+            onOpenNode={(id) => onSelectNode(id, null)}
             order={order}
             {...controlsProps}
             // On the card, where the rest of the graph's actions are. The bar's pill

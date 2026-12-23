@@ -1392,8 +1392,6 @@ test.describe('Map: the place is in the URL', () => {
     await expect(page.locator('.map-details-title')).toHaveText('Linkable Graph')
     await expect(page).toHaveURL(/#g\//)
 
-    // A node inside it replaces rather than pushes: a tour of forty stops should not cost
-    // forty presses of Back to leave.
     const graphUrl = page.url()
     await page.locator('.map-details-scroll .node-link', { hasText: 'Child' }).first().click()
     await expect(page).toHaveURL(/#g\/[^/]+\/child$/)
@@ -1403,10 +1401,14 @@ test.describe('Map: the place is in the URL', () => {
     await expect(page.locator('.map-details-title')).toHaveText('Linkable Graph')
     await expect(page.locator('.map-details-section--current')).toContainText('Child')
 
-    // Back returns to the map itself, since only the graph was pushed, and the map follows.
+    // Back returns to the section the link was in, then to the map itself, which follows.
+    await page.goBack()
+    await expect(page).toHaveURL(`${graphUrl}/root`)
+    await expect(page.locator('.map-details-section--current')).toContainText('Root Node')
     await page.goBack()
     await expect(page).toHaveURL(/\/map$/)
     await expect(page.locator('.map-details')).toHaveCount(0)
+    await page.goForward()
     await page.goForward()
     await expect(page).toHaveURL(`${graphUrl}/child`)
     await expect(page.locator('.map-details-title')).toHaveText('Linkable Graph')
@@ -1428,6 +1430,50 @@ test.describe('Map: the place is in the URL', () => {
       await expect(page).toHaveURL(new RegExp(`#g/${first}$`))
       await expect(title).toHaveText('First Read')
     }
+  })
+
+  test('jumping to a change is a step Back can undo, and scrolling to one is not', async ({ page }) => {
+    const filler = Array.from({ length: 60 }, (_, i) => `      Line ${i}.\n\n`).join('')
+    const id = await createGraph(page, `\
+meta:
+  title: "Long Read"
+  start: [a]
+nodes:
+${['a', 'b', 'c', 'd'].map((n, i) => `  ${n}:
+    title: Change ${n}
+    content: |
+${filler}
+    parents: [${i ? 'abcd'[i - 1] : ''}]
+`).join('')}`)
+    const length = () => page.evaluate(() => window.history.length)
+    const at = (n: string) => new RegExp(`#g/${id}/${n}$`)
+    const section = (n: string) => page.locator(`.map-details-section[data-node-id="${n}"]`)
+    const before = await length()
+
+    // Scrolling moves the address and adds nothing to the history.
+    await page.locator('.map-details-scroll').hover()
+    await expect(async () => {
+      await page.mouse.wheel(0, 500)
+      await expect(page).toHaveURL(at('c'), { timeout: 250 })
+    }).toPass()
+    expect(await length()).toBe(before)
+
+    // A link out of it does, and Back returns to the section it was in.
+    await section('c').locator('.node-nav--up .node-link').click()
+    await expect(page).toHaveURL(at('b'))
+    expect(await length()).toBe(before + 1)
+    await page.goBack()
+    await expect(page).toHaveURL(at('c'))
+    await expect(section('c')).toHaveClass(/--current/)
+    await expect(section('c').locator('.node-title')).toBeInViewport()
+
+    // So does a search result.
+    await page.getByRole('combobox').fill('Change a')
+    await page.getByRole('option', { name: /Change a/ }).first().click()
+    await expect(page).toHaveURL(at('a'))
+    await page.goBack()
+    await expect(page).toHaveURL(at('c'))
+    await expect(section('c').locator('.node-title')).toBeInViewport()
   })
 
   test('a reload leaves the history as it was', async ({ page }) => {
