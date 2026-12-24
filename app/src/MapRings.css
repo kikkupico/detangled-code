@@ -1,11 +1,12 @@
 .map-rings, .map-ring-labels { pointer-events: none; }
+.map-ring-slice { stroke: var(--map-ground); stroke-linejoin: round; }
+.map-ring-slice--picked { stroke: var(--text-primary); }
 .map-ring-label {
   fill: var(--text-primary);
   paint-order: stroke;
   stroke: var(--map-ground);
   stroke-width: 3px;
   stroke-linejoin: round;
-  dominant-baseline: middle;
   font-family: var(--font-sans);
   font-weight: 500;
 }

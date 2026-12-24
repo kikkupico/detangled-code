@@ -16,7 +16,7 @@ interface Props {
   selection: MapSelection | null;
   /** What the pointer is over, down to the region or node. */
   hovered: MapSelection | null;
-  /** Set while the open graph's rings are on: which of their groups has its card open. */
+  /** Set while the open graph's rings are on: which of their slices has its card open. */
   rings: { picked: string | null } | null;
 }
 
