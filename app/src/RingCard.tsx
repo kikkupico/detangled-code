@@ -1,25 +1,25 @@
 import type { ChangeInfo } from "./types";
-import type { RingCluster } from "./ringLayout";
+import type { RingSlice } from "./ringLayout";
 import { SourceLine } from "./OutsideUses";
 
 const HOW = ["Uses the change", "One step further", "Two steps further"];
 
-/** What one group on a ring holds: each place, with the line that ties it to the ring before. */
-export default function RingCard({ cluster, reached, change, capped, onClose }: {
-  cluster: RingCluster;
+/** What one slice of a ring holds: each place, with the line that ties it to the ring before. */
+export default function RingCard({ slice, reached, change, capped, onClose }: {
+  slice: RingSlice;
   /** Only these, when something is selected. */
   reached: Set<string> | null;
   change?: ChangeInfo;
   capped: boolean;
   onClose: () => void;
 }) {
-  const places = reached ? cluster.places.filter((p) => reached.has(p.id)) : cluster.places;
+  const places = reached ? slice.places.filter((p) => reached.has(p.id)) : slice.places;
   return (
-    <aside className="map-ring-card ambient amb-elevation-3 elevation-3" aria-label={`Code in ${cluster.label}`}>
+    <aside className="map-ring-card ambient amb-elevation-3 elevation-3" aria-label={`Code in ${slice.label}`}>
       <header>
         <div>
-          <strong>{cluster.label}</strong>
-          <span>{HOW[cluster.ring - 1]}{capped ? " · not every file was read" : ""}</span>
+          <strong>{slice.label}</strong>
+          <span>{HOW[slice.ring - 1]}{capped ? " · not every file was read" : ""}</span>
         </div>
         <button type="button" onClick={onClose} aria-label="Close this list">×</button>
       </header>

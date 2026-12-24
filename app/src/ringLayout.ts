@@ -1,34 +1,38 @@
 // The rings around an open graph: the unchanged code its change reaches (types.ts's Reach),
-// grouped by folder and set on bands that follow the outline of the graph, each beside what
-// it uses. Everything is in the graph's own layout units, and none of it moves the graph.
+// grouped by folder. Each ring follows the outline of the graph and is cut into slices, one for
+// each folder, as near what it uses as the others allow. Everything is in the graph's own
+// layout units, and none of it moves the graph.
 import type { GraphDetail } from "./detailLayout";
 import type { Box } from "./mapGeometry";
 import type { ReachPlace } from "./types";
 
 interface Pt { x: number; y: number }
 
-/** The places of one folder in one ring. */
-export interface RingCluster extends Pt {
+/** The places of one folder in one ring: a slice of it. `x` and `y` are its middle. */
+export interface RingSlice extends Pt {
   id: string;
   ring: number;
-  r: number;
-  /** Outwards from the graph, for the label. */
-  out: Pt;
   label: string;
   places: ReachPlace[];
+  d: string;
+  /** Its corners, for what is under a point. */
+  shape: Pt[];
+  bounds: Box;
+  /** Along its middle from end to end, for the label. */
+  spine: Pt[];
 }
 
 export interface RingLink { from: Pt; to: Pt; ring: number }
 
 export interface RingLayout {
-  /** The edge of each ring, innermost first. */
-  bands: string[];
-  clusters: RingCluster[];
+  /** The ground between the graph and the first ring. */
+  ground: string;
+  slices: RingSlice[];
   bounds: Box;
 }
 
 /** The most folders one ring shows; the rest are gathered into one. */
-const MAX_CLUSTERS = 12;
+const MAX_SLICES = 12;
 
 /** Convex hull, anticlockwise in the y-down frame the layout uses (Andrew's chain). */
 function hullOf(points: Pt[]): Pt[] {
@@ -49,19 +53,21 @@ function hullOf(points: Pt[]): Pt[] {
   return hull.length ? hull : pts.slice(0, 1);
 }
 
-/** The curve `d` outside a hull, as points a little apart, each with its way out. */
-function offsetCurve(hull: Pt[], d: number, gap: number): (Pt & { out: Pt })[] {
-  const out: (Pt & { out: Pt })[] = [];
+/** A point of a hull and a way out of it: `d` along that is on the curve `d` outside. */
+interface Ray { from: Pt; out: Pt }
+
+const along = ({ from, out }: Ray, d: number): Pt => ({ x: from.x + out.x * d, y: from.y + out.y * d });
+
+/** Once round a hull, in rays that are at most `gap` apart at the distance `d`. */
+function raysOf(hull: Pt[], d: number, gap: number): Ray[] {
+  const rays: Ray[] = [];
   const n = hull.length;
   // The way out of each side. A lone point has none, and is walked round in full.
   const normal = (i: number): number => {
     const a = hull[i % n], b = hull[(i + 1) % n];
     return Math.atan2(-(b.x - a.x), b.y - a.y);
   };
-  const push = (p: Pt, angle: number) => {
-    const o = { x: Math.cos(angle), y: Math.sin(angle) };
-    out.push({ x: p.x + o.x * d, y: p.y + o.y * d, out: o });
-  };
+  const push = (from: Pt, angle: number) => rays.push({ from, out: { x: Math.cos(angle), y: Math.sin(angle) } });
   for (let i = 0; i < n; i++) {
     const before = n > 1 ? normal(i + n - 1) : 0;
     let turn = n > 1 ? normal(i) - before : 2 * Math.PI;
@@ -70,35 +76,74 @@ function offsetCurve(hull: Pt[], d: number, gap: number): (Pt & { out: Pt })[] {
     for (let s = 0; s <= steps; s++) push(hull[i], before + (turn * s) / steps);
     if (n < 2) break;
     const a = hull[i], b = hull[(i + 1) % n];
-    const along = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / gap);
-    for (let s = 1; s < along; s++) push({ x: a.x + ((b.x - a.x) * s) / along, y: a.y + ((b.y - a.y) * s) / along }, normal(i));
+    const parts = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / gap);
+    for (let s = 1; s < parts; s++) push({ x: a.x + ((b.x - a.x) * s) / parts, y: a.y + ((b.y - a.y) * s) / parts }, normal(i));
   }
-  return out;
+  return rays;
+}
+
+/** Those rays by how far along they are on the curve they make at the distance `d`. */
+function measured(rays: Ray[], d: number) {
+  const line = rays.map((r) => along(r, d));
+  const lengths = [0];
+  for (let i = 1; i <= line.length; i++) {
+    const p = line[i - 1], q = line[i % line.length];
+    lengths.push(lengths[i - 1] + Math.hypot(q.x - p.x, q.y - p.y));
+  }
+  const length = lengths[line.length];
+  const at = (s: number): Ray => {
+    const want = ((s % length) + length) % length;
+    let i = 1;
+    while (i < line.length && lengths[i] < want) i++;
+    const p = rays[i - 1], q = rays[i % rays.length];
+    const t = (want - lengths[i - 1]) / (lengths[i] - lengths[i - 1] || 1);
+    const mix = (u: Pt, v: Pt): Pt => ({ x: u.x + (v.x - u.x) * t, y: u.y + (v.y - u.y) * t });
+    const out = mix(p.out, q.out);
+    const size = Math.hypot(out.x, out.y) || 1;
+    return { from: mix(p.from, q.from), out: { x: out.x / size, y: out.y / size } };
+  };
+  const between = (a: number, b: number): Ray[] => {
+    const inside: Ray[] = [];
+    for (let turn = Math.floor(a / length); turn * length < b; turn++) {
+      rays.forEach((r, i) => { const s = turn * length + lengths[i]; if (s > a && s < b) inside.push(r); });
+    }
+    return [at(a), ...inside, at(b)];
+  };
+  /** How far along the curve comes nearest to a point. */
+  const nearest = (p: Pt): number => {
+    let best = 0;
+    line.forEach((q, i) => { if (Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(line[best].x - p.x, line[best].y - p.y)) best = i; });
+    return lengths[best];
+  };
+  return { length, at, between, nearest };
+}
+
+const lineOf = (pts: Pt[]) => pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("");
+
+function boxOf(pts: Pt[]): Box {
+  const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const p of pts) {
+    box.x0 = Math.min(box.x0, p.x); box.x1 = Math.max(box.x1, p.x);
+    box.y0 = Math.min(box.y0, p.y); box.y1 = Math.max(box.y1, p.y);
+  }
+  return box;
 }
 
 const folderOf = (path: string) => path.split("/").slice(0, -1).join("/");
 const mean = (pts: Pt[]): Pt => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length });
 
-/** Spreads circles along a closed line of `length` so that none overlap, each as near as
- *  it can be to where it wants to be: pushed apart a little at a time. */
-function spread(items: { at: number; r: number }[], length: number, gap: number): void {
-  if (items.length < 2) return;
-  const need = items.reduce((s, c) => s + 2 * c.r + gap, 0);
-  const squeeze = Math.min(1, length / need);
-  items.sort((a, b) => a.at - b.at);
-  for (let round = 0; round < 200; round++) {
-    let moved = false;
-    for (let i = 0; i < items.length; i++) {
-      const a = items[i], b = items[(i + 1) % items.length];
-      const apart = b.at - a.at + (i === items.length - 1 ? length : 0);
-      const want = (a.r + b.r + gap) * squeeze;
-      if (apart >= want - 1e-6) continue;
-      a.at -= (want - apart) / 2;
-      b.at += (want - apart) / 2;
-      moved = true;
-    }
-    if (!moved) break;
+/** Lays slices end to end round a closed line of `length`: in the order of where they want to
+ *  be, turned as one to where that is least far off. Returns where the first begins. */
+function arrange(items: { goal: number; size: number }[], length: number): number {
+  items.sort((a, b) => a.goal - b.goal);
+  let start = 0, sin = 0, cos = 0;
+  for (const { goal, size } of items) {
+    const off = ((goal - (start + size / 2)) / length) * 2 * Math.PI;
+    sin += Math.sin(off);
+    cos += Math.cos(off);
+    start += size;
   }
+  return (Math.atan2(sin, cos) / (2 * Math.PI)) * length;
 }
 
 const cache = new WeakMap<GraphDetail, RingLayout | null>();
@@ -121,50 +166,47 @@ function layout(detail: GraphDetail): RingLayout | null {
 
   // Where each node or place is, for what uses it.
   const at = new Map<string, Pt>(detail.nodes.map((n) => [n.id, n]));
-  const bands: string[] = [];
-  const clusters: RingCluster[] = [];
-  const box = { ...bounds };
+  const slices: RingSlice[] = [];
   for (let ring = 1; ring <= Math.max(...places.map((p) => p.ring)); ring++) {
     const byFolder = new Map<string, ReachPlace[]>();
     for (const p of places) if (p.ring === ring) byFolder.set(folderOf(p.path), [...(byFolder.get(folderOf(p.path)) ?? []), p]);
     if (!byFolder.size) break;
     const folders = [...byFolder].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1));
-    const shown = folders.length > MAX_CLUSTERS ? folders.slice(0, MAX_CLUSTERS - 1) : folders;
+    const shown = folders.length > MAX_SLICES ? folders.slice(0, MAX_SLICES - 1) : folders;
     const groups = shown.map(([dir, list]) => ({ key: dir, label: dir ? `${dir.split("/").slice(-2).join("/")}/` : "root", list }));
     const rest = folders.slice(shown.length);
     if (rest.length) groups.push({ key: "*", label: `${rest.length} more folders`, list: rest.flatMap(([, list]) => list) });
 
-    const line = offsetCurve(hull, coast + step * (ring - 0.45), step / 8);
-    const lengths = [0];
-    for (let i = 1; i < line.length; i++) lengths.push(lengths[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y));
-    const length = lengths[line.length - 1] + Math.hypot(line[0].x - line[line.length - 1].x, line[0].y - line[line.length - 1].y);
+    const inner = coast + step * (ring - 1), middle = inner + step / 2, outer = inner + step;
+    const curve = measured(raysOf(hull, middle, step / 8), middle);
+    // By the root, so that one large folder doesn't leave the others as slivers.
+    const total = groups.reduce((sum, g) => sum + Math.sqrt(g.list.length), 0);
     const items = groups.map((g) => {
       const near = g.list.flatMap((p) => p.uses).map((u) => at.get(u)).filter((p): p is Pt => !!p);
-      const goal = near.length ? mean(near) : line[0];
-      let best = 0;
-      for (let i = 1; i < line.length; i++) {
-        if (Math.hypot(line[i].x - goal.x, line[i].y - goal.y) < Math.hypot(line[best].x - goal.x, line[best].y - goal.y)) best = i;
-      }
-      return { g, at: lengths[best], r: step * Math.min(0.34, 0.13 + 0.05 * Math.sqrt(g.list.length)) };
+      return { g, goal: near.length ? curve.nearest(mean(near)) : 0, size: (curve.length * Math.sqrt(g.list.length)) / total };
     });
-    spread(items, length, step * 0.12);
-    for (const { g, at: s, r } of items) {
-      const want = ((s % length) + length) % length;
-      let i = lengths.findIndex((l) => l >= want);
-      if (i < 0) i = 0;
-      const c: RingCluster = { id: `${ring}:${g.key}`, ring, x: line[i].x, y: line[i].y, out: line[i].out, r, label: g.label, places: g.list };
-      clusters.push(c);
-      for (const p of g.list) at.set(p.id, c);
-    }
-
-    const edge = offsetCurve(hull, coast + step * ring, step / 8);
-    bands.push(`${edge.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("")}Z`);
-    for (const p of edge) {
-      box.x0 = Math.min(box.x0, p.x); box.x1 = Math.max(box.x1, p.x);
-      box.y0 = Math.min(box.y0, p.y); box.y1 = Math.max(box.y1, p.y);
+    let start = arrange(items, curve.length);
+    for (const { g, size } of items) {
+      const rays = curve.between(start, start + size);
+      const [far, near] = [rays.map((r) => along(r, outer)), rays.map((r) => along(r, inner)).reverse()];
+      // Alone it is the whole ring, with no ends to draw.
+      const d = items.length > 1 ? `${lineOf([...far, ...near])}Z` : `${lineOf(far)}Z${lineOf(near)}Z`;
+      const slice: RingSlice = {
+        id: `${ring}:${g.key}`, ring, label: g.label, places: g.list, d,
+        ...along(curve.at(start + size / 2), middle),
+        shape: [...far, ...near], bounds: boxOf(far.concat(near)), spine: rays.map((r) => along(r, middle)),
+      };
+      slices.push(slice);
+      for (const p of g.list) at.set(p.id, slice);
+      start += size;
     }
   }
-  return { bands, clusters, bounds: box };
+  const boxes = [bounds, ...slices.map((s) => s.bounds)];
+  return {
+    ground: `${lineOf(raysOf(hull, coast, step / 8).map((r) => along(r, coast)))}Z`,
+    slices,
+    bounds: boxOf(boxes.flatMap((b) => [{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y1 }])),
+  };
 }
 
 /** The places a node reaches, or every node of a region: itself outwards, ring by ring. Null
@@ -181,28 +223,30 @@ export function reachedFrom(detail: GraphDetail, nodeId: string | null | undefin
 /** The way outwards from what is selected, one line for each pair it joins. */
 export function ringLinks(detail: GraphDetail, rings: RingLayout, reached: Set<string>, nodeId: string): RingLink[] {
   const nodes = new Map(detail.nodes.map((n) => [n.id, n]));
-  const clusterOf = new Map(rings.clusters.flatMap((c) => c.places.map((p) => [p.id, c] as const)));
+  const sliceOf = new Map(rings.slices.flatMap((c) => c.places.map((p) => [p.id, c] as const)));
   const links = new Map<string, RingLink>();
-  for (const c of rings.clusters) {
+  for (const c of rings.slices) {
     for (const p of c.places) {
       if (!reached.has(p.id)) continue;
       for (const u of p.uses) {
         const mine = u === nodeId || detail.graph.nodes[u]?.groupPath?.includes(nodeId);
-        const from = c.ring === 1 ? (mine ? nodes.get(u) : undefined) : reached.has(u) ? clusterOf.get(u) : undefined;
-        if (from) links.set(`${c.ring === 1 ? u : clusterOf.get(u)!.id}>${c.id}`, { from, to: c, ring: c.ring });
+        const from = c.ring === 1 ? (mine ? nodes.get(u) : undefined) : reached.has(u) ? sliceOf.get(u) : undefined;
+        if (from) links.set(`${c.ring === 1 ? u : sliceOf.get(u)!.id}>${c.id}`, { from, to: c, ring: c.ring });
       }
     }
   }
   return [...links.values()];
 }
 
-/** The group of places under a point, with a little room around it for a finger. */
-export function clusterAt(rings: RingLayout, x: number, y: number, slack: number): RingCluster | null {
-  let best: RingCluster | null = null;
-  let near = Infinity;
-  for (const c of rings.clusters) {
-    const d = Math.hypot(c.x - x, c.y - y);
-    if (d <= c.r + slack && d < near) { near = d; best = c; }
-  }
-  return best;
+/** The slice under a point. */
+export function sliceAt(rings: RingLayout, x: number, y: number): RingSlice | null {
+  return rings.slices.find(({ bounds: b, shape }) => {
+    if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return false;
+    let inside = false;
+    for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+      const p = shape[i], q = shape[j];
+      if (p.y > y !== q.y > y && x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x) inside = !inside;
+    }
+    return inside;
+  }) ?? null;
 }

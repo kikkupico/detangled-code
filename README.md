@@ -81,8 +81,9 @@ named elsewhere is marked. The search is static like the rest, so "No uses found
 that there are none.
 
 On the map, the button with the circles draws the same thing as rings around the graph: the code
-that uses the change, then the code that uses that, three steps out and fainter each time, grouped
-by folder. Pick a change to see only its own way outwards, or a group to read its lines.
+that uses the change, then the code that uses that, three steps out and fainter each time. Each
+ring is cut into slices, one for each folder. Pick a change to see only its own way outwards, or a
+slice to read its lines.
 
 ## No AI. Just static analysis.
 

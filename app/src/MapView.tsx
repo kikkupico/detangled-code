@@ -8,7 +8,7 @@ import MapSearch, { type PrHit, type SearchHit, type SearchSection } from "./Map
 import MapMenu from "./MapMenu";
 import { fitAround, frameBox, frameGraph, framePlace, wholeMapFit } from "./mapFraming";
 import RingCard from "./RingCard";
-import { clusterAt, reachedFrom, ringLayoutOf } from "./ringLayout";
+import { reachedFrom, ringLayoutOf, sliceAt } from "./ringLayout";
 import { clickTarget, cullRectFor, placeAt, placeTitles, titleSeedsFor, visibleFrames } from "./mapScene";
 import { panesFor, readCamera, readSplit, saveCamera, saveSplit, type MapSplit } from "./mapPanes";
 import { useMapRoute } from "./useMapRoute";
@@ -386,14 +386,15 @@ export default function MapView({
     const rings = ringed && detail ? ringLayoutOf(detail) : null;
     if (rings && detail) {
       const reached = reachedFrom(detail, nodeId);
-      const lit = reached && rings.clusters.filter((c) => c.places.some((p) => reached.has(p.id)));
+      const lit = reached && rings.slices.filter((c) => c.places.some((p) => reached.has(p.id)));
       const node = detail.nodes.find((n) => n.id === nodeId);
       if (!lit) { flyTo(frameBox(f, detail, rings.bounds, pane)); return; }
       if (lit.length && node) {
-        const all = [...lit, { x: node.x, y: node.y, r: detail.nodeRadius * 2 }];
+        const r = detail.nodeRadius * 2;
+        const all = [...lit.map((c) => c.bounds), { x0: node.x - r, y0: node.y - r, x1: node.x + r, y1: node.y + r }];
         flyTo(frameBox(f, detail, {
-          x0: Math.min(...all.map((c) => c.x - c.r)), y0: Math.min(...all.map((c) => c.y - c.r)),
-          x1: Math.max(...all.map((c) => c.x + c.r)), y1: Math.max(...all.map((c) => c.y + c.r)),
+          x0: Math.min(...all.map((b) => b.x0)), y0: Math.min(...all.map((b) => b.y0)),
+          x1: Math.max(...all.map((b) => b.x1)), y1: Math.max(...all.map((b) => b.y1)),
         }, pane));
         return;
       }
@@ -476,7 +477,8 @@ export default function MapView({
     frameEntity(entryId, nodeId, true);
   }, [frameEntity]);
 
-  /** The open graph's group of outside code under a point, while its rings are on. */
+  /** The slice of the open graph's rings under a point, while they are on and if what is
+   *  selected reaches it. */
   const ringHit = useCallback((clientX: number, clientY: number): string | null => {
     const { selection: cur, ringsOn: on, placed: all } = focusRef.current;
     const p = on && cur ? all.find((x) => x.entry.id === cur.entryId) : undefined;
@@ -488,7 +490,9 @@ export default function MapView({
     const { fit, dcx, dcy } = fitOf(p.size, detail);
     const lx = ((clientX - rect.left - x) / scale - p.x) / fit + dcx;
     const ly = ((clientY - rect.top - y) / scale - p.y) / fit + dcy;
-    return clusterAt(rings, lx, ly, 6 / (scale * fit))?.id ?? null;
+    const slice = sliceAt(rings, lx, ly);
+    const reached = reachedFrom(detail, cur!.nodeId);
+    return slice && (!reached || slice.places.some((p) => reached.has(p.id))) ? slice.id : null;
   }, [transformRef]);
 
   const toggleRings = useCallback(() => {
@@ -500,10 +504,12 @@ export default function MapView({
   }, [frameEntity]);
 
   const handleMapClick = useCallback((clientX: number, clientY: number) => {
-    const ring = ringHit(clientX, clientY);
+    const hit = hitTest(clientX, clientY);
+    // The rings lie under the graphs, and reach over the ground of the ones around.
+    const ring = hit ? null : ringHit(clientX, clientY);
     setRingPick(ring);
     if (ring) return;
-    const target = clickTarget(selection, hitTest(clientX, clientY));
+    const target = clickTarget(selection, hit);
     if (target) { focusEntity(target.entryId, target.nodeId, {}); return; }
     if (!selection) return;
     // Off the graph and onto open ground: let go of it and step back a little. Ends any
@@ -628,7 +634,7 @@ export default function MapView({
   const openRings = openDetail && ringLayoutOf(openDetail);
   const openReached = openDetail ? reachedFrom(openDetail, selection?.nodeId) : null;
   // Picked before the selection moved on, a group may hold nothing the new one reaches.
-  const pickedRing = (ringsOn && openRings?.clusters.find((c) => c.id === ringPick && (!openReached || c.places.some((p) => openReached.has(p.id))))) || null;
+  const pickedRing = (ringsOn && openRings?.slices.find((c) => c.id === ringPick && (!openReached || c.places.some((p) => openReached.has(p.id))))) || null;
 
   const selectedEntry = selection ? entries.find((e) => e.id === selection.entryId) ?? null : null;
 
@@ -812,7 +818,7 @@ export default function MapView({
       )}
       {!mobileFull && pickedRing && (
         <RingCard
-          cluster={pickedRing}
+          slice={pickedRing}
           reached={openReached}
           change={openDetail?.graph.meta.change}
           capped={!!openDetail?.graph.reach?.capped}
