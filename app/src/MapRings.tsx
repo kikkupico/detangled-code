@@ -1,6 +1,6 @@
 // The rings of code a change reaches, drawn around its graph (see ringLayout.ts).
 import { memo } from "react";
-import { LAND_TINT, nodeLabelWidth, trim, type Frame } from "./mapGeometry";
+import { LAND_TINT, nodeLabelWidth, sameBox, trim, type Box, type Frame } from "./mapGeometry";
 import { reachedFrom, ringLayoutOf, ringLinks, type RingSlice } from "./ringLayout";
 
 /** How strongly each ring is drawn: the further out, the weaker the claim. */
@@ -15,6 +15,11 @@ interface Props {
   /** The slice whose card is open. */
   picked: string | null;
 }
+
+/** Whether a graph sits where it did. `frames` is rebuilt on every frame of a pan, so by the
+ *  fields read here and not by identity, as MapBlob and MapLabels compare theirs. */
+const sameFrame = (a: Frame, b: Frame) =>
+  a.detail === b.detail && a.x === b.x && a.y === b.y && a.fit === b.fit && a.dcx === b.dcx && a.dcy === b.dcy;
 
 const litCount = (s: RingSlice, reached: Set<string> | null) => (reached ? s.places.filter((p) => reached.has(p.id)).length : s.places.length);
 
@@ -44,7 +49,7 @@ export const MapRings = memo(function MapRings({ frame, scale, selectedNodeId, p
       ))}
     </g>
   );
-});
+}, (a, b) => a.scale === b.scale && a.selectedNodeId === b.selectedNodeId && a.picked === b.picked && sameFrame(a.frame, b.frame));
 
 const FONT = 11;
 /** Fewer letters of a folder than this say nothing. */
@@ -52,8 +57,12 @@ const MIN_LETTERS = 6;
 const ownName = (label: string) => label.replace(/^[^/]+\/(?=.)/, "");
 
 /** Their names, at one size on screen, each written along its slice and cut to fit it. One
- *  with no room for a name is left without, and gets it closer in. */
-export const MapRingLabels = memo(function MapRingLabels({ frame, scale, selectedNodeId }: Omit<Props, "picked">) {
+ *  with no room for a name is left without, and gets it closer in; so is one that would print
+ *  under a graph's name. */
+export const MapRingLabels = memo(function MapRingLabels({ frame, scale, selectedNodeId, titles }: Omit<Props, "picked"> & {
+  /** Where the graphs' names are, in the space these are laid out in. */
+  titles: Box[];
+}) {
   const { detail, x, y, fit, dcx, dcy } = frame;
   const rings = detail && ringLayoutOf(detail);
   if (!detail || !rings) return null;
@@ -78,6 +87,8 @@ export const MapRingLabels = memo(function MapRingLabels({ frame, scale, selecte
         // Left to right where the label is, whichever way round the ring runs there.
         const half = Math.min(length, nodeLabelWidth(text, FONT)) / 2;
         const after = (at: number) => line[Math.max(0, lengths.findIndex((l) => l >= at))];
+        const under = line.filter((_, k) => Math.abs(lengths[k] - length / 2) <= half).concat(after(length / 2 - half), after(length / 2 + half));
+        if (titles.some((t) => under.some((p) => p.x > t.x0 - FONT / 2 && p.x < t.x1 + FONT / 2 && p.y > t.y0 - FONT / 2 && p.y < t.y1 + FONT / 2))) return null;
         if (after(length / 2 + half).x < after(length / 2 - half).x) line.reverse();
         const id = `map-ring-spine-${i}`;
         return (
@@ -91,4 +102,5 @@ export const MapRingLabels = memo(function MapRingLabels({ frame, scale, selecte
       })}
     </g>
   );
-});
+}, (a, b) => a.scale === b.scale && a.selectedNodeId === b.selectedNodeId && sameFrame(a.frame, b.frame)
+  && a.titles.length === b.titles.length && a.titles.every((t, i) => sameBox(t, b.titles[i])));

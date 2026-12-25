@@ -98,6 +98,18 @@ export default function MapSearch({ query, onQuery, sections, indexing, onPick, 
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open]);
 
+  // Results are still arriving while the list is open, so it can get shorter than this.
+  const current = Math.min(active, flat.length - 1);
+  const hitId = (i: number) => `map-search-hit-${i}`;
+  // The arrow keys can walk past the end of what the list shows; the pointer cannot, and
+  // must not have rows scrolled out from under it.
+  const byKeyRef = useRef(false);
+  useEffect(() => {
+    if (!byKeyRef.current) return;
+    byKeyRef.current = false;
+    document.getElementById(hitId(active))?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
   const pick = (hit: SearchHit) => {
     setOpen(false);
     inputRef.current?.blur();
@@ -116,13 +128,15 @@ export default function MapSearch({ query, onQuery, sections, indexing, onPick, 
     }
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((i) => (i + 1) % flat.length);
+      byKeyRef.current = true;
+      setActive((current + 1) % flat.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActive((i) => (i - 1 + flat.length) % flat.length);
+      byKeyRef.current = true;
+      setActive((current - 1 + flat.length) % flat.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      pick(flat[Math.min(active, flat.length - 1)]);
+      pick(flat[current]);
     }
   };
 
@@ -163,6 +177,7 @@ export default function MapSearch({ query, onQuery, sections, indexing, onPick, 
           role="combobox"
           aria-expanded={listOpen}
           aria-controls="map-search-results"
+          aria-activedescendant={listOpen && current >= 0 ? hitId(current) : undefined}
           aria-autocomplete="list"
         />
         {query && (
@@ -187,13 +202,17 @@ export default function MapSearch({ query, onQuery, sections, indexing, onPick, 
                 return (
                   <button
                     key={`${hit.entryId}:${hit.nodeId ?? ""}`}
-                    className={`map-search-hit${i === active ? " map-search-hit--active" : ""}`}
+                    id={hitId(i)}
+                    className={`map-search-hit${i === current ? " map-search-hit--active" : ""}`}
                     role="option"
-                    aria-selected={i === active}
-                    onMouseEnter={() => setActive(i)}
-                    // Mousedown, not click: the input's blur would otherwise tear the row
-                    // out from under the press.
-                    onMouseDown={(e) => { e.preventDefault(); pick(hit); }}
+                    aria-selected={i === current}
+                    // Moved, not entered: scrolling the list by key brings rows under a
+                    // pointer that is standing still.
+                    onMouseMove={() => setActive(i)}
+                    // Keeps the focus in the box through the press. The pick itself is a
+                    // click, so that Enter on the row and a screen reader can make it too.
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => pick(hit)}
                   >
                     <span className="map-search-hit-icon" aria-hidden>
                       {hit.kind === "node" ? hit.emoji || "•" : hit.kind === "pr" ? "⇡" : "◈"}

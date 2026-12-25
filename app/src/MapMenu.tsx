@@ -42,7 +42,8 @@ const PR_LISTS = [
   { id: "mine", label: "Your pull requests" },
 ] as const;
 
-// The user's own pull requests, fetched the first time the drawer opens.
+// The user's own pull requests, fetched when the drawer first opens, and again the next time
+// it opens after a failure: the reader may have just run what the failure told them to.
 function PullRequestLists({ open, onOpenPr }: { open: boolean; onOpenPr: (ref: { repo: string; number: number }) => void }) {
   const [gh, setGh] = useState<Gh | null>(null);
   const [lists, setLists] = useState<Record<string, Pr[] | string>>({});
@@ -51,16 +52,17 @@ function PullRequestLists({ open, onOpenPr }: { open: boolean; onOpenPr: (ref: {
   useEffect(() => {
     if (!open || asked.current) return;
     asked.current = true;
+    const retry = () => { asked.current = false; };
     api<Gh>("/api/prs/status").then((s) => {
       setGh(s);
-      if (s.state !== "ok") return;
+      if (s.state !== "ok") { retry(); return; }
       for (const l of PR_LISTS) {
         api<{ prs: Pr[] }>(`/api/prs?list=${l.id}`).then(
           (r) => setLists((x) => ({ ...x, [l.id]: r.prs })),
-          (e: unknown) => setLists((x) => ({ ...x, [l.id]: e instanceof Error ? e.message : String(e) })),
+          (e: unknown) => { retry(); setLists((x) => ({ ...x, [l.id]: e instanceof Error ? e.message : String(e) })); },
         );
       }
-    }, (e: unknown) => setGh({ state: "failed", error: e instanceof Error ? e.message : undefined }));
+    }, (e: unknown) => { retry(); setGh({ state: "failed", error: e instanceof Error ? e.message : undefined }); });
   }, [open]);
 
   if (!gh) return null;
@@ -117,6 +119,19 @@ export default function MapMenu({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  // It covers the page, so the keyboard goes into it when it opens, and back to what
+  // opened it when it closes.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!open || !panel) return;
+    const opener = document.activeElement;
+    panel.focus({ preventScroll: true });
+    return () => {
+      const at = document.activeElement;
+      if (opener instanceof HTMLElement && (at === document.body || panel.contains(at))) opener.focus({ preventScroll: true });
+    };
+  }, [open]);
+
   // Most recently opened first — the same order the search box's suggestions use, so the
   // two lists agree about what "your graphs" looks like.
   const rows = useMemo(() => [...entries].sort(byOpened(openedAt)), [entries, openedAt]);
@@ -126,13 +141,14 @@ export default function MapMenu({
       {open && <div className="map-menu-scrim" onClick={onClose} aria-hidden="true" />}
       <aside
         ref={panelRef}
+        tabIndex={-1}
         className={`map-menu ambient amb-elevation-3 elevation-3${open ? " map-menu--open" : ""}`}
         aria-label="Your library"
         aria-hidden={!open}
         inert={!open ? true : undefined}
       >
         <div className="map-menu-head">
-          <a href="/" className="map-menu-brand" aria-label="All graphs">
+          <a href="/" className="map-menu-brand" aria-label="detangled home">
             <span className="wordmark map-menu-wordmark"><span className="wordmark-dot wordmark-d">d</span>et<span className="wordmark-dot wordmark-a">a</span>n<span className="wordmark-dot wordmark-g">g</span>led</span>
           </a>
           <button type="button" className="map-menu-close" onClick={onClose} title="Close" aria-label="Close the library">

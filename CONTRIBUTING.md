@@ -6,7 +6,7 @@ open an issue first, so we can agree on the shape before you write it.
 ## Layout
 
 - `packages/detangled`: the CLI (TypeScript, Node.js 20+). `src/analyze.ts` turns a range
-  into changed declarations, `src/languages/` holds the TypeScript and Python readers,
+  into changed declarations, `src/languages/` holds a reader for each language,
   `src/graph.ts` orders them, `src/render.ts`, `src/html.ts` and `src/detangled.ts` write
   the output formats, and `src/serve.ts` with `src/api.ts` is the local server for the viewer.
 - `app`: the graph viewer (React, Vite). The CLI serves its build from `app/dist`. The same

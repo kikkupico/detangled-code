@@ -48,10 +48,11 @@ Options:
   -v, --version
   -h, --help
 
-Reads TypeScript, JavaScript and Python. Each changed declaration (function, class,
-member, type, variable) is one node. A node depends on another when its changed lines
-reference a name the other declares, resolved through imports, re-exports, tsconfig paths
-and workspace packages. Cycles are grouped; ties put types first, tests last, then file and line order.
+Reads TypeScript, JavaScript, Python, Java, Go, Rust, Haskell, Clojure and SQL migrations.
+Each changed declaration (function, class, member, type, variable) is one node. A node
+depends on another when its changed lines reference a name the other declares, resolved
+through imports, re-exports, tsconfig paths and workspace packages. Cycles are grouped;
+ties put types first, tests last, then file and line order.
 yaml is a Detangled graph: folders and files as groups, dependencies as edges.
 `;
 

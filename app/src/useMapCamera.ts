@@ -261,6 +261,9 @@ export function useMapCamera(
   }, [apply]);
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
+    // The other buttons are the browser's: its context menu can swallow the release, which
+    // would leave the map stuck to the pointer.
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     // Taking hold of the map stops it moving on its own, whatever was moving it.
     halt();
     try {
