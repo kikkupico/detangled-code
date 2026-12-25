@@ -828,6 +828,7 @@ export default function MapView({
           slice={pickedRing}
           reached={openReached}
           change={openDetail?.graph.meta.change}
+          codebase={openDetail?.graph.reach?.files}
           capped={!!openDetail?.graph.reach?.capped}
           onClose={() => setRingPick(null)}
         />

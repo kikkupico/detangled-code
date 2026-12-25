@@ -31,6 +31,8 @@ export interface ReachPlace {
 
 export interface Reach {
   places: ReachPlace[];
+  /** Code files in the whole repository; missing from graphs made before it was counted. */
+  files?: number;
   capped: boolean;
 }
 

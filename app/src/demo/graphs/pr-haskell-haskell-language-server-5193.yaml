@@ -1791,6 +1791,7 @@ nodes:
     parents: []
     group: dir_root
 reach:
+  files: 377
   capped: false
   places:
     - { id: r1, ring: 1, path: "plugins/hls-retrie-plugin/src/Ide/Plugin/Retrie.hs", line: 193, in: "checkBinder", uses: [n17_siterestriction, n24_triviallyselectable], code: "when (siteRestriction == Everywhere && referencesName (unLoc name) matches) $" }

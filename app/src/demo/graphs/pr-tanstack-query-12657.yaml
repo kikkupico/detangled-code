@@ -949,6 +949,7 @@ nodes:
     parents: []
     group: dir_changeset
 reach:
+  files: 1997
   capped: false
   places:
     - { id: r1, ring: 1, path: "packages/preact-query/src/types.ts", line: 51, in: "UseBaseQueryOptions", uses: [n2_queryobserveroptions], code: "> extends QueryObserverOptions<" }

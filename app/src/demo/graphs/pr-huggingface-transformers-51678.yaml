@@ -9304,6 +9304,7 @@ nodes:
     parents: []
     group: dir_docs_source_en_model_doc
 reach:
+  files: 3448
   capped: true
   places:
     - { id: r1, ring: 1, path: "src/transformers/cli/add_new_model_like.py", line: 149, in: "ModelInfos.__init__", uses: [n10_tokenizer_mapping_names], code: "if self.lowercase_name in TOKENIZER_MAPPING_NAMES:" }

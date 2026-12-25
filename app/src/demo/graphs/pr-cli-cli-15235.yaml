@@ -1710,6 +1710,7 @@ nodes:
     parents: [{ id: n10_repocreateinput, rel: [tests, uses, uses-type] }]
     group: file_pkg_cmd_repo_create_http_test_go
 reach:
+  files: 706
   capped: false
   places:
     - { id: r1, ring: 1, path: "git/client.go", line: 377, in: "Client.Commits", uses: [n5_commitlogre], code: "commitLogs := commitLogRE.FindAllString(string(out), -1)" }

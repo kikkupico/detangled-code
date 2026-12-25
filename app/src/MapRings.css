@@ -1,5 +1,8 @@
 .map-rings, .map-ring-labels { pointer-events: none; }
 .map-ring-slice { stroke: var(--map-ground); stroke-linejoin: round; }
+.map-ring { fill: #71717a; }
+/* A border in the ground's colour would eat a thin one. */
+.map-ring-slice--scaled { stroke: none; }
 .map-ring-slice--picked { stroke: var(--text-primary); }
 .map-ring-label {
   fill: var(--text-primary);

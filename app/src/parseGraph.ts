@@ -71,7 +71,10 @@ function parseReach(raw: unknown, nodes: Record<string, GraphNode>): Reach | und
       uses,
     });
   }
-  return places.size ? { places: [...places.values()], capped: r.capped === true } : undefined;
+  // Fewer than are listed can't be right, and would draw more than a whole ring.
+  const files = count(r.files);
+  const listed = new Set([...places.values()].map((p) => p.path)).size;
+  return places.size ? { places: [...places.values()], ...(files >= listed && { files }), capped: r.capped === true } : undefined;
 }
 
 function parseOutside(raw: RawNode | undefined): Outside | undefined {
