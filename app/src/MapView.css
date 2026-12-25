@@ -603,6 +603,12 @@
     height: 44px;
   }
 
+  /* Above the sheet the column has only a third of the screen, less its margins and the
+     lines between the buttons: on a short phone five full buttons run off the top. */
+  .map-bottom-right--above-panel .map-control-btn {
+    height: clamp(28px, calc((100dvh - var(--map-inset-b, 0px) - 28px) / 5), 44px);
+  }
+
   .map-attribution {
     left: 12px;
     bottom: 16px;

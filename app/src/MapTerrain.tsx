@@ -73,7 +73,7 @@ export default function MapTerrain({ frames, titles, titleSeeds, transform, cull
             chrome over the terrain, not part of it — so it's projected here rather
             than counter-scaled inside the scaled group above. */}
         <g className="map-labels">
-          {ringed && <MapRingLabels frame={ringed} scale={transform.scale} selectedNodeId={selection?.nodeId} />}
+          {ringed && <MapRingLabels frame={ringed} scale={transform.scale} selectedNodeId={selection?.nodeId} titles={[...titleSeeds.values()]} />}
           {frames.map((f) => (
             <MapLabels
               key={f.entry.id}

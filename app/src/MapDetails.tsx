@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import NodePane, { type Crumb } from "./NodePane";
 import { buildGroupPaths, buildMemberOf } from "./viewGraph";
-import { defaultTourId, testIds, tourReadingOrder, tourTitle } from "./tours";
+import { defaultTourId, testIds, tourReadingOrder, tourStops, tourTitle } from "./tours";
 import MapPlaceCard, { PlaceCardControls } from "./MapPlaceCard";
 import type { GraphDetail } from "./detailLayout";
 import type { MapEntry } from "./mapData";
@@ -22,15 +22,6 @@ export interface MapSelection {
   };
 }
 
-/** Where the reader is in the column's order: the change selected, counted along it.
- *  Built by MapView, which knows the selection and the order; shown in the bar over the
- *  column. `index` is -1 while nothing in the order is selected (the graph itself, or a
- *  group), when there is no position to report. */
-export interface ReadingPosition {
-  index: number;
-  total: number;
-}
-
 interface Props {
   entry: MapEntry;
   /** Null while the graph's content is still being fetched and laid out. The panel opens
@@ -46,8 +37,6 @@ interface Props {
   onClose?: () => void;
   /** Load one of the graph's tours: the camera frames its first stop. */
   onStartTour: (tourId: string) => void;
-  /** Which change the reader is on, out of how many. Null outside a selection. */
-  position?: ReadingPosition | null;
   activeTourId?: string;
   /** Mobile only: which of the sheet's two visible-content states this is — the fixed
    *  peek height once something is selected, or the full height that hides the map. Absent
@@ -105,7 +94,6 @@ export default function MapDetails({
   onSelectNode,
   onClose,
   onStartTour,
-  position,
   activeTourId,
   sheetState,
   onExpandSheet,
@@ -130,7 +118,10 @@ export default function MapDetails({
   // which would then stick, even on a graph whose author wrote a cover-to-cover tour for
   // it. `defaultTourId` is what knows the difference.
   const [selectedTourId, setSelectedTourId] = useState<string | null>(null);
-  const effectiveTourId = activeTourId ?? selectedTourId ?? (graph ? defaultTourId(graph) : "topological");
+  // The pick outlives a move to another graph, which may not have as many orders.
+  const picked = activeTourId ?? selectedTourId;
+  const offered = picked !== null && (!picked.startsWith("custom:") || Boolean(graph?.meta.tours[Number(picked.slice(7))]));
+  const effectiveTourId = offered ? picked : graph ? defaultTourId(graph) : "topological";
 
   // Every node of the graph, in the order the CURRENT tour reads them — the same order
   // the transport walks, because both come from tourReadingOrder. The column used to be
@@ -144,6 +135,14 @@ export default function MapDetails({
     () => (graph ? tourReadingOrder(graph, effectiveTourId, { testsLast }) : []),
     [graph, effectiveTourId, testsLast],
   );
+
+  // Which change the reader is on, out of how many: counted along the order above, so the
+  // number is the one the column shows. No index (-1) on the graph itself or a group.
+  const stops = useMemo(
+    () => (graph ? tourStops(graph, effectiveTourId, { testsLast }) : []),
+    [graph, effectiveTourId, testsLast],
+  );
+  const position = nodeId === null ? -1 : stops.indexOf(nodeId);
 
   // The section a selection lands on. A group has none of its own (the column is a flat
   // list, and each section names the groups it is in), so picking a region on the map
@@ -649,9 +648,9 @@ export default function MapDetails({
             {/* How far along the reader is, now that scrolling (with the map tethered to it)
                 is how one moves through the order. Only on a change in the order: on the
                 graph itself or a group there is no position to give. */}
-            {position && position.index >= 0 && (
-              <span className="map-details-bar-position" aria-label={`Change ${position.index + 1} of ${position.total}`}>
-                {" · "}{position.index + 1} of {position.total}
+            {position >= 0 && (
+              <span className="map-details-bar-position" aria-label={`Change ${position + 1} of ${stops.length}`}>
+                {" · "}{position + 1} of {stops.length}
               </span>
             )}
           </span>

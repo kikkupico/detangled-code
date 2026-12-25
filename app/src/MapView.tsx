@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { loadMapEntries, type MapEntry } from "./mapData";
+import { byOpened, loadMapEntries, type MapEntry } from "./mapData";
 import { api, hasApi } from "./api";
 import { getLoadError } from "./storage";
 import { getDetail, requestDetail, requestNodeIndex, nodeIndexSettled, clearDetail } from "./graphDetail";
@@ -104,9 +104,10 @@ export default function MapView({
   // search result inside a graph whose interior hasn't been loaded yet.
   const [pendingFocus, setPendingFocus] = useState<MapSelection | null>(null);
   /** Whether the open graph is drawn with the code it reaches around it, and the group of
-   *  that code whose card is open. */
+   *  that code whose card is open. A group is named by its folder, which another graph may
+   *  have too, so it is kept with the graph it was picked in. */
   const [ringsOn, setRingsOn] = useState(false);
-  const [ringPick, setRingPick] = useState<string | null>(null);
+  const [ringPick, setRingPick] = useState<{ entryId: string; slice: string } | null>(null);
   const [split, setSplit] = useState<MapSplit>(readSplit);
   const [status, setStatus] = useState<Status | null>(null);
 
@@ -360,7 +361,13 @@ export default function MapView({
   // move the map off a text-pane scroll without also re-selecting the node: the normal
   // path's setSelection is what scrolls the column TO a node in the first place, and
   // running that off the column's own scroll would fight the reader's finger.
-  const frameEntity = useCallback((entryId: string, nodeId: string | null, tethered = false, ringed = focusRef.current.ringsOn) => {
+  const frameEntity = useCallback((entryId: string, nodeId: string | null, { tethered = false, opens = false, ringed = focusRef.current.ringsOn }: {
+    /** The camera is following the column's scroll. */
+    tethered?: boolean;
+    /** The panel opens with this move, if it is closed or put away. */
+    opens?: boolean;
+    ringed?: boolean;
+  } = {}) => {
     const f = focusRef.current.placed.find((p) => p.entry.id === entryId);
     if (!f) return;
 
@@ -375,9 +382,10 @@ export default function MapView({
 
     // Where the panel WILL be once this selection has opened it, which is not where it is
     // right now if it is closed or put away: a camera that centres against a panel that
-    // is about to appear lands its target off to one side for the length of the slide.
+    // is about to appear lands its target off to one side for the length of the slide. And
+    // one that makes room for a panel that stays shut leaves it off to one side for good.
     const { viewport: vp, isMobile: stacked, selection: cur, split: curSplit } = focusRef.current;
-    const opening = cur === null || curSplit === "map";
+    const opening = opens && (cur === null || curSplit === "map");
     const { l, b } = opening ? openInsets(vp, stacked) : insetRef.current;
     const pane = { l, w: Math.max(1, vp.w - l), h: Math.max(1, vp.h - b) };
     if (pane.w < MAP_MIN_PX) return;
@@ -432,12 +440,12 @@ export default function MapView({
     const wasClosed = focusRef.current.selection === null;
     setSelection({ entryId, nodeId, jump });
     openColumn(wasClosed);
-    frameEntity(entryId, nodeId);
+    frameEntity(entryId, nodeId, { opens: true });
   }, [openColumn, frameEntity]);
 
   const {
-    tour, testsLast, readingPosition, startTour, stopTour, stopTourElsewhere, toggleTestsLast,
-  } = useTour(selection, detailTick, focusEntity);
+    tour, testsLast, startTour, stopTour, stopTourElsewhere, toggleTestsLast,
+  } = useTour(focusEntity);
 
   /** "Go to this node of whatever graph the panel is showing" — stable, because it reads
    *  the selection out of the same ref focusEntity does.
@@ -474,7 +482,7 @@ export default function MapView({
     // Never a fresh object for an unchanged position: this fires off scroll, and a new
     // selection identity per scroll callback would rebuild the whole prose column.
     setSelection((cur) => (cur && cur.entryId === entryId && cur.nodeId === nodeId ? cur : { entryId, nodeId }));
-    frameEntity(entryId, nodeId, true);
+    frameEntity(entryId, nodeId, { tethered: true });
   }, [frameEntity]);
 
   /** The slice of the open graph's rings under a point, while they are on and if what is
@@ -500,14 +508,14 @@ export default function MapView({
     setRingsOn(on);
     setRingPick(null);
     const cur = focusRef.current.selection;
-    if (cur) frameEntity(cur.entryId, cur.nodeId, false, on);
+    if (cur) frameEntity(cur.entryId, cur.nodeId, { ringed: on });
   }, [frameEntity]);
 
   const handleMapClick = useCallback((clientX: number, clientY: number) => {
     const hit = hitTest(clientX, clientY);
     // The rings lie under the graphs, and reach over the ground of the ones around.
     const ring = hit ? null : ringHit(clientX, clientY);
-    setRingPick(ring);
+    setRingPick(ring && selection ? { entryId: selection.entryId, slice: ring } : null);
     if (ring) return;
     const target = clickTarget(selection, hit);
     if (target) { focusEntity(target.entryId, target.nodeId, {}); return; }
@@ -570,9 +578,9 @@ export default function MapView({
   // last opened. Only the camera moves. The reader is still on the node they were reading,
   // and the column stays on it, so a glance at the whole map costs them nothing.
   const fitToScreen = useCallback(() => {
-    const targetEntryId = selection?.entryId || recentId || (entries.length > 0 ? entries[0].id : null);
+    const targetEntryId = selection?.entryId ?? [...entries].sort(byOpened(openedAt))[0]?.id;
     if (targetEntryId) frameEntity(targetEntryId, null);
-  }, [selection, recentId, entries, frameEntity]);
+  }, [selection, openedAt, entries, frameEntity]);
 
   /** Back up to the whole library — the view the map opened on. Clears the selection on the
    *  way: "show me everything" and "keep this one graph's card open" are different
@@ -632,9 +640,11 @@ export default function MapView({
 
   const openDetail = selection ? getDetail(selection.entryId) : null;
   const openRings = openDetail && ringLayoutOf(openDetail);
-  const openReached = openDetail ? reachedFrom(openDetail, selection?.nodeId) : null;
+  const openNodeId = selection?.nodeId;
+  const openReached = useMemo(() => (openDetail ? reachedFrom(openDetail, openNodeId) : null), [openDetail, openNodeId]);
+  const pickedSlice = ringPick && ringPick.entryId === selection?.entryId ? ringPick.slice : null;
   // Picked before the selection moved on, a group may hold nothing the new one reaches.
-  const pickedRing = (ringsOn && openRings?.slices.find((c) => c.id === ringPick && (!openReached || c.places.some((p) => openReached.has(p.id))))) || null;
+  const pickedRing = (ringsOn && openRings?.slices.find((c) => c.id === pickedSlice && (!openReached || c.places.some((p) => openReached.has(p.id))))) || null;
 
   const selectedEntry = selection ? entries.find((e) => e.id === selection.entryId) ?? null : null;
 
@@ -683,7 +693,7 @@ export default function MapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- litKey stands in for litIds; frames must not retrigger this
   }, [litKey]);
 
-  const ringState = useMemo(() => ({ picked: ringPick }), [ringPick]);
+  const ringState = useMemo(() => ({ picked: pickedSlice }), [pickedSlice]);
 
   // The details panel, held as a memoised element for the same reason the prose inside it
   // is (see NodeContent): this component re-renders on every frame of every camera move,
@@ -709,9 +719,6 @@ export default function MapView({
         // and closes from its own.
         onClose={panelOpen && !isMobile ? undefined : () => { setSelection(null); stopTour(); }}
         onStartTour={(tourId) => startTour(selection.entryId, tourId)}
-        // No stepper dock on a phone: the sheet is already the thumb's whole surface, and
-        // scrolling the column is how a reader moves through it there.
-        position={readingPosition}
         activeTourId={tour?.entryId === selectedEntry.id ? tour.tourId : undefined}
         // Mobile only: the sheet's own two states with content on screen, and the steps
         // between them. The grip walks the pair in both directions — full is a step down to
@@ -730,7 +737,7 @@ export default function MapView({
       />
     );
 
-  }, [selection, selectedEntry, detailTick, panelOpen, isMobile, tour, readingPosition,
+  }, [selection, selectedEntry, detailTick, panelOpen, isMobile, tour,
       selectNodeHere, startTour, stopTour, split, tetherNodeHere, testsLast, toggleTestsLast]);
 
   return (
@@ -801,7 +808,7 @@ export default function MapView({
         activeEntryId={selection?.entryId ?? null}
         onPick={(entryId) => {
           setMenuOpen(false);
-          stopTour();
+          stopTourElsewhere(entryId);
           pickResult({ kind: "graph", entryId, nodeId: null, title: "" });
         }}
       />
@@ -859,6 +866,9 @@ export default function MapView({
         onPointerMove={camera.handlers.onPointerMove}
         onPointerUp={camera.handlers.onPointerUp}
         onPointerCancel={camera.handlers.onPointerCancel}
+        // Off the map nothing is under the pointer, however the map moves: reading with it
+        // tethered would otherwise light whatever passes where the pointer last was.
+        onPointerLeave={() => { pointerRef.current = null; setHovered(null); }}
       >
         {!mobileFull && (
           <MapTerrain

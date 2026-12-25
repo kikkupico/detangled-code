@@ -33,7 +33,11 @@
 .map-menu--open {
   transform: translateX(0);
   visibility: visible;
+  /* At once, not at the first frame of the slide: a hidden panel can't take the focus. */
+  transition: transform var(--transition-med), visibility 0s;
 }
+
+.map-menu:focus { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .map-menu { transition: none; }

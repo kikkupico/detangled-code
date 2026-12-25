@@ -75,7 +75,9 @@ export function readSplit(): MapSplit {
 }
 
 export function saveSplit(state: MapSplit): void {
-  sessionStorage.setItem(SPLIT_KEY, JSON.stringify({ state }));
+  try {
+    sessionStorage.setItem(SPLIT_KEY, JSON.stringify({ state }));
+  } catch { /* as in saveCamera: blocked storage must not take the page down */ }
 }
 
 export function readCamera(): Transform | null {
