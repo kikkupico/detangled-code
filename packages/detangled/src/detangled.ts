@@ -201,7 +201,7 @@ function reachOf(a: Analysis, nodeId: Map<number, string>, pos: Map<string, numb
   if (!places.length) return [];
   const ids = new Map(places.map(([key], i) => [key, `r${i + 1}`]));
   const idOf = (key: string) => ids.get(key) ?? nodeId.get(pos.get(key)!);
-  return ['reach:', `  capped: ${a.rings!.capped}`, '  places:', ...places.map(([key, p]) => {
+  return ['reach:', `  files: ${a.rings!.files}`, `  capped: ${a.rings!.capped}`, '  places:', ...places.map(([key, p]) => {
     const code = p.code.length > 160 ? `${p.code.slice(0, 159)}…` : p.code;
     return `    - { id: ${ids.get(key)}, ring: ${p.ring}, path: ${q(p.path)}, line: ${p.line}${p.within ? `, in: ${q(p.within)}` : ''}, uses: [${[...p.uses].map(idOf).filter(Boolean).join(', ')}], code: ${q(code)} }`;
   })];

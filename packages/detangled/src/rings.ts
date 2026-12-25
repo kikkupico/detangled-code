@@ -23,6 +23,9 @@ export interface RingPlace {
 
 export interface Rings {
   places: Map<string, RingPlace>;
+  /** Code files in the whole repository, tests left out, as they are from the rings: what the
+   *  reached files are a share of. */
+  files: number;
   /** Some files, or some of a ring, were left out. */
   capped: boolean;
 }
@@ -32,6 +35,14 @@ const RINGS = 3;
 const MAX_RING = 300;
 /** The most files read for one ring past the first. */
 const MAX_FILES = 400;
+
+const isTest = (path: string): boolean => TEST_DIR.test(path) || !!languageOf(path)?.testFile.test(path);
+
+/** The files the rings are a share of, out of all of a repository's. */
+export const codeFiles = (paths: string[]): string[] => paths.filter((p) => {
+  const lang = languageOf(p);
+  return lang && lang.name !== 'sql' && !isTest(p);
+});
 
 export const placeId = (p: { path: string; within?: string }): string => `${p.path}#${p.within ?? ''}`;
 
@@ -50,15 +61,15 @@ function near(findFiles: FindFiles, used: string[]): FindFiles {
   };
   return (sets) => {
     const { paths, capped } = findFiles(sets, Infinity);
-    const code = paths.filter((p) => !TEST_DIR.test(p) && !languageOf(p)?.testFile.test(p));
+    const code = paths.filter((p) => !isTest(p));
     const order = new Map(code.map((p) => [p, shared(p)]));
     return { paths: code.sort((a, b) => order.get(b)! - order.get(a)! || (a < b ? -1 : 1)).slice(0, MAX_FILES), capped: capped || code.length > MAX_FILES };
   };
 }
 
-export function findRings(a: Analysis, head: Side, findFiles: FindFiles): Rings {
+export function findRings(a: Analysis, head: Side, findFiles: FindFiles, files: number): Rings {
   const places = new Map<string, RingPlace>();
-  if (!a.outside) return { places, capped: false };
+  if (!a.outside) return { places, files, capped: false };
   const changed = new Set(a.nodes.map((n) => n.id));
   let capped = a.outside.capped;
   let uses = a.outside.uses;
@@ -97,5 +108,5 @@ export function findRings(a: Analysis, head: Side, findFiles: FindFiles): Rings 
     capped ||= next.capped;
     uses = next.uses;
   }
-  return { places, capped };
+  return { places, files, capped };
 }

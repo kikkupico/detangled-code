@@ -2663,6 +2663,7 @@ nodes:
     parents: []
     group: dir_root
 reach:
+  files: 298
   capped: false
   places:
     - { id: r1, ring: 1, path: "crates/bin/docs_rs_builder/src/docbuilder/rustwide_builder.rs", line: 514, in: "RustwideBuilder.publish_release", uses: [n28_finish_build], code: "self.runtime.block_on(finish_build(" }

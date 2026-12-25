@@ -4307,6 +4307,7 @@ nodes:
     parents: []
     group: dir_root
 reach:
+  files: 32
   capped: false
   places:
     - { id: r1, ring: 1, path: "src/click/core.py", line: 1195, in: "Command.collect_usage_pieces", uses: [n41_command_get_params], code: "for param in self.get_params(ctx):" }

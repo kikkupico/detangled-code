@@ -615,6 +615,7 @@ nodes:
     parents: [{ id: n6_retrylink, rel: [names], note: "in the text" }, { id: n7_createtrpcclient, rel: [names], note: "in the text" }]
     group: dir_www_v11_docs_client_links
 reach:
+  files: 811
   capped: true
   places:
     - { id: r1, ring: 1, path: "examples/.experimental/next-app-dir/src/app/rsc-edge/page.tsx", line: 15, in: "Page", uses: [n7_createtrpcclient], code: "client: createTRPCClient({" }

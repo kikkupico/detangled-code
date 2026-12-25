@@ -82,8 +82,9 @@ that there are none.
 
 On the map, the button with the circles draws the same thing as rings around the graph: the code
 that uses the change, then the code that uses that, three steps out and fainter each time. Each
-ring is cut into slices, one for each folder. Pick a change to see only its own way outwards, or a
-slice to read its lines.
+ring stands for the whole codebase, in grey. The coloured sectors, one for each folder, are the
+share of its code files that the change reaches at that step, tests left out. Pick a change to see
+only its own way outwards, or a folder to read its lines.
 
 ## No AI. Just static analysis.
 

@@ -2,7 +2,7 @@ import { basename, extname } from 'node:path';
 import { diff, type Range, type Repo } from './git.js';
 import { analyzeDiff, type Analysis, type AnalyzeOptions, type Side } from './graph.js';
 import { languageOf, prepareLanguages } from './languages/index.js';
-import { findRings } from './rings.js';
+import { codeFiles, findRings } from './rings.js';
 import { Resolver } from './resolve.js';
 import type { FindFiles, WordSet } from './outside.js';
 import type { FileInfo } from './symbols.js';
@@ -77,7 +77,7 @@ export async function analyzeRange(repo: Repo, range: Range, options: AnalyzeOpt
   };
   const head = side(range.head);
   const analysis = analyzeDiff(files, side(range.base), head, { ...(repo.partial() || !exts.length ? {} : { findFiles }), ...options });
-  if (analysis.outside) analysis.rings = findRings(analysis, head, findFiles);
+  if (analysis.outside) analysis.rings = findRings(analysis, head, findFiles, codeFiles(repo.listFiles(range.head).filter((p) => !NOT_OURS.test(p))).length);
   return unread.length ? { ...analysis, unread } : analysis;
 }
 

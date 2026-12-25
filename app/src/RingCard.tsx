@@ -1,15 +1,17 @@
 import type { ChangeInfo } from "./types";
-import type { RingSlice } from "./ringLayout";
+import { filesIn, type RingSlice } from "./ringLayout";
 import { SourceLine } from "./OutsideUses";
 
 const HOW = ["Uses the change", "One step further", "Two steps further"];
 
 /** What one slice of a ring holds: each place, with the line that ties it to the ring before. */
-export default function RingCard({ slice, reached, change, capped, onClose }: {
+export default function RingCard({ slice, reached, change, codebase, capped, onClose }: {
   slice: RingSlice;
   /** Only these, when something is selected. */
   reached: Set<string> | null;
   change?: ChangeInfo;
+  /** Code files in the whole repository, if the graph says. */
+  codebase?: number;
   capped: boolean;
   onClose: () => void;
 }) {
@@ -19,7 +21,7 @@ export default function RingCard({ slice, reached, change, capped, onClose }: {
       <header>
         <div>
           <strong>{slice.label}</strong>
-          <span>{HOW[slice.ring - 1]}{capped ? " · not every file was read" : ""}</span>
+          <span>{HOW[slice.ring - 1]}{codebase ? ` · ${filesIn(places)} of the codebase's ${codebase.toLocaleString("en")} code files` : ""}{capped ? " · not every file was read" : ""}</span>
         </div>
         <button type="button" onClick={onClose} aria-label="Close this list">×</button>
       </header>

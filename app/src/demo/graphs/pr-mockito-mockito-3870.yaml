@@ -2443,6 +2443,7 @@ nodes:
     parents: [{ id: n19_defaultvaluerenderer, rel: [names], note: "in the text" }]
     group: dir_mockito_integration_tests_extensions_tests_src_test_resources_mockito_extensions
 reach:
+  files: 513
   capped: false
   places:
     - { id: r1, ring: 1, path: "mockito-core/src/main/java/org/mockito/internal/configuration/plugins/PluginInitializer.java", line: 78, in: "PluginInitializer.loadImpls", uses: [n30_pluginfinder_findpluginclasses], code: ".findPluginClasses(Iterables.toIterable(resources));" }

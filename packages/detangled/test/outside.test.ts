@@ -96,7 +96,7 @@ test('rings: what uses the change, then what uses that, each place once and no t
     '3 - e.ts:3 <- delta',
     '3 top c.ts:3 <- delta',
   ]);
-  assert.match(yaml, /^reach:\n  capped: false\n  places:\n    - \{ id: r1, ring: 1, .*uses: \[n\d+_alpha\]/m);
+  assert.match(yaml, /^reach:\n  files: 5\n  capped: false\n  places:\n    - \{ id: r1, ring: 1, .*uses: \[n\d+_alpha\]/m);
 });
 
 test('outside: the working tree is searched as it is', async () => {
